@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_create_parity_verified_legacy_membership_baseline_running",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-create-parity-closed-membership-116.md",
+  "status": "native_compose_legacy_membership_tab_failure_diagnosed_qa_correction_running",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-legacy-membership-tab-reselection-117.md",
   "verified_at": "2026-11-28",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact signed candidate unchanged, corrected creation parity closed with actual two-emulator archives; legacy membership QA-only new run in progress.",
-  "next": "عند Continue تحقق HEAD live و[legacy membership baseline 46179769008](https://github.com/alwansan/CP/actions/runs/46179769008) QA 3f67857423c256eced22adeb69b6492faa3b5e69؛ no duplicate. Require CP_LEGACY_MEMBERSHIP_STATIC_PASS and CP_LEGACY_GROUP_MEMBERSHIP_PASS sameNameDistinct=verified exactMembers=verified emptyToast=verified back=verified same_data=verified cleanup=verified; actual artifact SHA/CRC/identity/signature/ABI/screens/video/logcat; groups 810001/810002 same name, exact member sets {1,2}/{3}, empty810003 toast, item4 unassigned, Back restores same card positions and root list, exact cleanup. Inspect failure not weaken. Creation parity/overflow/lab already verified; no rerun. After actual legacy baseline pass implement bounded owner member read on original worker/ticket with ephemeral owner-issued handle tied to loaded group page/native ID/generation, no raw ID/cursor/displayKey authority, bound collectionID keyset and revalidate group/membership before/after, fail closed/back invalidates/no polling. Then other actual actions and nine RTL routes; actual ambiguous timeout/detach, ARM64/phone/performance remain open. No old UI disable/owner APK; read-only CL/Html/feature/download-stability, no force/bypass/secrets.",
+  "build_note": "Same exact signed candidate, creation parity/overflow/lab closed. QA-only original membership tab correction, prepare passed, runtime pending.",
+  "next": "عند Continue تحقق من HEAD الحيين والتشغيل المصحح 46180796297 (QA b36728449932abcd47fdc4b9ee284ea22e129ab6) قبل أي إعادة؛ prepare 141089640418 success CP_LEGACY_MEMBERSHIP_STATIC_PASS، parity 141089732766 in_progress عند الفحص. نزّل artifact الفعلي عند الاكتمال وراجع SHA/CRC/identity/ABI/signature/صور العشر والفيديو وLogcat/ANR/crash. اشترط CP_LEGACY_GROUP_MEMBERSHIP_PASS sameNameDistinct=verified exactMembers=verified emptyToast=verified back=verified same_data=verified cleanup=verified وCP_LEGACY_MEMBER_ROOT_TABS_PASS exactItems=verified مع reselected witness، IDs 810001/810002 sets [1,2]/[3]، empty810003 toast/no route، الرجوع الحقيقي وصور cards نفسها و4 root titles وثبات البيانات والتنظيف. لا تخفف الفحص ولا تعد تشغيل نجاح الإنشاء أو overflow/lab. بعد إغلاق baseline نفّذ bounded owner member read على عامل المالك الأصلي وticket/ephemeral page-generation selection handle، لا raw ID/cursor/displayKey authority، bound collectionID+keyset وrevalidate group/membership، fail closed/back invalidation/no polling؛ ثم بقية الأفعال والمسارات التسعة RTL وخمس وجهات بحث وسطاً والأداء. actual UNKNOWN/detach وARM64/phone مفتوحة. لا APK للمالك أو تعطيل القديم؛ Room/engine/queue/signing/3 MKV محفوظة؛ CL/Html/feature/download-stability read-only، no bypass/force/secrets.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "4ec7e132ff79bf2242671d7e31d3c6c70383f8b9",
+  "last_verified_head": "af030599da49ad460724975f8e20f929a7e317a3",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -4455,5 +4455,99 @@
     },
     "session": "memory/sessions/2026-11-28_cp-dl-create-parity-closed-membership-116.md",
     "next": "عند Continue تحقق HEAD live و[legacy membership baseline 46179769008](https://github.com/alwansan/CP/actions/runs/46179769008) QA 3f67857423c256eced22adeb69b6492faa3b5e69؛ no duplicate. Require CP_LEGACY_MEMBERSHIP_STATIC_PASS and CP_LEGACY_GROUP_MEMBERSHIP_PASS sameNameDistinct=verified exactMembers=verified emptyToast=verified back=verified same_data=verified cleanup=verified; actual artifact SHA/CRC/identity/signature/ABI/screens/video/logcat; groups 810001/810002 same name, exact member sets {1,2}/{3}, empty810003 toast, item4 unassigned, Back restores same card positions and root list, exact cleanup. Inspect failure not weaken. Creation parity/overflow/lab already verified; no rerun. After actual legacy baseline pass implement bounded owner member read on original worker/ticket with ephemeral owner-issued handle tied to loaded group page/native ID/generation, no raw ID/cursor/displayKey authority, bound collectionID keyset and revalidate group/membership before/after, fail closed/back invalidates/no polling. Then other actual actions and nine RTL routes; actual ambiguous timeout/detach, ARM64/phone/performance remain open. No old UI disable/owner APK; read-only CL/Html/feature/download-stability, no force/bypass/secrets."
+  },
+  "native_compose_ui_rollout_117": {
+    "entry_head": "af030599da49ad460724975f8e20f929a7e317a3",
+    "last_observed_main_head_before_checkpoint": "af030599da49ad460724975f8e20f929a7e317a3",
+    "app_source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+    "qa_entry_head": "3f67857423c256eced22adeb69b6492faa3b5e69",
+    "qa_head": "b36728449932abcd47fdc4b9ee284ea22e129ab6",
+    "verified_candidate": {
+      "source_sha": "68466d6e494ec6a872543eba8c541498a077aa1c",
+      "run": 46175842828,
+      "attempt": 1,
+      "job": 141074179587,
+      "artifact": 15275569835,
+      "zip_sha256": "770d539089b3faf8584c8fbc7a56b606ea235def8b730f0831e61bc87dff3048",
+      "apk_sha256": "3ec00f2f384fd2b227977a47c663f64a18a65e5e18e44aec9d10ed30026d65f6",
+      "bytes": 58239557,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "jarsigner_v1_local": true,
+      "ci_apksigner_v1_v2_v3": true,
+      "scope": "actual group create IPC/UI and prior owner gates; not final phone candidate"
+    },
+    "create_parity": "closed run46179068570; see session116",
+    "actual_overflow": "closed known rollback; not UNKNOWN/detach",
+    "legacy_membership": {
+      "failed_run": 46179769008,
+      "prepare_job": 141086457707,
+      "parity_job": 141086558759,
+      "conclusion": "failure",
+      "artifact": 15277017820,
+      "zip_sha256": "d574009c3960b3ef5f65ef759517832f79b52f6153f9600b50ece53a06c708c7",
+      "artifact_verified": true,
+      "screenshots_reviewed": 9,
+      "video_seconds": 30.0396,
+      "video_sampled": true,
+      "focus": "DownloadsActivity at failure",
+      "anr": false,
+      "crash_buffer_empty": true,
+      "exact_member_sets": {
+        "810001": [
+          1,
+          2
+        ],
+        "810002": [
+          3
+        ]
+      },
+      "empty_group": 810003,
+      "empty_toast_verified": true,
+      "back_cards_verified": true,
+      "digest": "7dc838151355a0c8832d71157c08434f6075a49d03d95cf6cf79e936c530a12d",
+      "root_return_verified": false,
+      "cleanup_verified": false,
+      "diagnosis": "Items highlighted with group grid still displayed after Back; initial create control disappears; clickText Items fails; underlying listener cause not established",
+      "corrected_qa_commit": "b36728449932abcd47fdc4b9ee284ea22e129ab6",
+      "corrected_run": 46180796297,
+      "prepare": {
+        "job": 141089640418,
+        "status": "completed",
+        "conclusion": "success",
+        "marker": "CP_LEGACY_MEMBERSHIP_STATIC_PASS",
+        "lock_tests": 3
+      },
+      "parity": {
+        "job": 141089732766,
+        "status": "in_progress"
+      },
+      "runtime_validated": false
+    },
+    "gates": {
+      "legacy_create_baseline": "pass",
+      "populated_group_parity": "pass_prior_locked",
+      "original_callable_contract": "pass",
+      "create_core_art": "pass",
+      "create_ipc_ui_android": "pass",
+      "signed_apk_verified": true,
+      "standalone_lab": "pass_attempt2_preserve_failure1",
+      "create_ui_parity": "pass_closed",
+      "file_witness": "dual_exact_pass_closed",
+      "actual_overflow": "pass_known_rollback",
+      "actual_unknown_detach_android": "open",
+      "group_membership": "legacy_failed_final_tab_return_corrected_static_pass_runtime_pending",
+      "other_mutations": "open",
+      "old_ui_disabled": false,
+      "rtl_routes": "open",
+      "arm64_phone": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-legacy-membership-tab-reselection-117.md",
+    "next": "عند Continue تحقق من HEAD الحيين والتشغيل المصحح 46180796297 (QA b36728449932abcd47fdc4b9ee284ea22e129ab6) قبل أي إعادة؛ prepare 141089640418 success CP_LEGACY_MEMBERSHIP_STATIC_PASS، parity 141089732766 in_progress عند الفحص. نزّل artifact الفعلي عند الاكتمال وراجع SHA/CRC/identity/ABI/signature/صور العشر والفيديو وLogcat/ANR/crash. اشترط CP_LEGACY_GROUP_MEMBERSHIP_PASS sameNameDistinct=verified exactMembers=verified emptyToast=verified back=verified same_data=verified cleanup=verified وCP_LEGACY_MEMBER_ROOT_TABS_PASS exactItems=verified مع reselected witness، IDs 810001/810002 sets [1,2]/[3]، empty810003 toast/no route، الرجوع الحقيقي وصور cards نفسها و4 root titles وثبات البيانات والتنظيف. لا تخفف الفحص ولا تعد تشغيل نجاح الإنشاء أو overflow/lab. بعد إغلاق baseline نفّذ bounded owner member read على عامل المالك الأصلي وticket/ephemeral page-generation selection handle، لا raw ID/cursor/displayKey authority، bound collectionID+keyset وrevalidate group/membership، fail closed/back invalidation/no polling؛ ثم بقية الأفعال والمسارات التسعة RTL وخمس وجهات بحث وسطاً والأداء. actual UNKNOWN/detach وARM64/phone مفتوحة. لا APK للمالك أو تعطيل القديم؛ Room/engine/queue/signing/3 MKV محفوظة؛ CL/Html/feature/download-stability read-only، no bypass/force/secrets."
   }
 }
