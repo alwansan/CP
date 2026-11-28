@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_private_mutation_ipc_witness_verified_full_owner_ui_regression_fix_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-private-ipc-witness-pass-owner-header-regression-127.md",
+  "status": "native_compose_corrected_ipc_full_gate_verified_group_mutation_ui_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-snapshot-ipc-pass-group-mutation-compose-ui-128.md",
   "verified_at": "2026-11-29",
   "app_code_changed": true,
   "new_build_triggered": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Actual private IPC 11 stages/cleanup, failed later header/list stale mismatch; 5/6 CI. Targeted shared snapshot fix 9aef86bc; full owner UI and standalone regression pending. No new candidate.",
-  "next": "عند Continue تحقق HEAD الحي Native-Compose وQA 37955c0ae34079c6145f8376362c44bf9b87d253 و[owner UI46194714430](https://github.com/alwansan/CP/actions/runs/46194714430) job141133193174 و[standalone lab46194714458](https://github.com/alwansan/CP/actions/runs/46194714458) job141133193632 على source 9aef86bc6ccc238bd10d63085137808447730132. Do not duplicate running runs or closed parity/primitive. Earlier source 1918436222f73720f8078c65bad2b8e9e4a9e726 5/6 CI pass; actual 11 mutation IPC stages and cleanup passed, but full Owner UI failed later (instrumentation code0, no aggregate IPC success marker or runner witness marker, no published phone candidate); keep failure. New correction only OwnerReadPanel.kt, OwnerRecompositionTest.kt, run-android-test.sh, no engine/IPC/model changes. Require actual standalone OK (4 tests), CP_COMPOSE_OWNER_COHERENT_SNAPSHOT_PASS rows=0,4,0 serial=2,3,13 metadataUpdates=8 listSkipped=verified plus prior recomposition/keyset/IPC/timeout/startup/metrics markers. Actual full owner UI must show original unmodified checks Reply:3 and page 1/4 rows exact progress250, Reply:4 750, Reply:5 empty; full CP_REAL_OWNER_COMPOSE_POPULATED_PASS rows=4 progress=250,750 collision=1 missing=1 cleanup=verified serial=5, 452 paired pressure, x86 remux/auto/presentation and all prior group read/create/member marks, actual CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified and CP_REAL_OWNER_MUTATION_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed, CP_REAL_OWNER_MUTATION_IPC_WITNESS_PASS stages=11 exactBindings=verified file=stable, instrumentation -1. Download actual artifacts, verify SHA/CRC/source/cert/ABI/APK and independent V2/V3 as possible, all 19 UI screenshots, crash/ANR and exact 11 IPC states from session126. Keep verified candidate15281654420 source 0b2203a64d235296e7b9dd2614337fd33a247f2b APK b6287886ba57ede2699d1b95e4fa10a5d3b606c7bd7eb7de116f09cd266d3cc0 until corrected full gate passes and actual candidate is verified. Earlier successful model/IPC/startup/renderer source unchanged except presentation correction; do not manually rerun those old runs. If failure inspect concrete stage. Header/list split observation hypothesis is not conclusively proven cause (accessibility cache possible); do not increase timeout/relax expected exact Reply:3 or counts; gather actual drawn/semantics diagnostics if recurring. After corrected full success wire actual group card actions and rename/delete confirmation in Compose with exact action/title/member count and current prompt, Arabic UX, explicit cancel/dismiss, no hidden polling or fallback destructive call, known outcomes vs UNKNOWN, unsafe/oversize/>64 legacy manual fallback; test actual :nativeui with same-signed APK, cancel/commit/duplicate/stale/unsupported/empty/populated deletion, full other fields and dual-bound4096 file and return/close/no polling, screenshots/video and then exact same-APK legacy vs Compose mutation parity on isolated QA. No repeated closed membership/create/mutation baseline or primitive46190577766. Actual Android running detach/UNKNOWN proof separate no production fault hook; current actual detach only prepared capability and JVM running UNKNOWN. Other item actions, nine routes/five RTL dock/search center, engine isolation, indexed performance, ARM64/phone/performance/release open. Only Native-Compose and QA writes; CL/Html/feature/download-stability read-only. No final APK/legacy disable.",
+  "build_note": "Full corrected owner IPC/Compose + Lab artifacts verified. New group mutation UI source and mandatory test pending five automatic workflows; no final release.",
+  "next": "عند Continue تحقق HEAD الحي Native-Compose وQA 37955c0ae34079c6145f8376362c44bf9b87d253 قبل أي كتابة. لا تكرر تشغيلات الإصلاح 46194714430/46194714458 أو المقارنات والبدائيات المغلقة. مصدر UI الجديد a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 وأتمتة المصدر بدأت: [owner UI46196418172](https://github.com/alwansan/CP/actions/runs/46196418172) job141138508595، [lab46196418185](https://github.com/alwansan/CP/actions/runs/46196418185) job141138508652، [IPC46196418182](https://github.com/alwansan/CP/actions/runs/46196418182) job141138508347، [startup46196418170](https://github.com/alwansan/CP/actions/runs/46196418170) job141138508431، [renderer46196418178](https://github.com/alwansan/CP/actions/runs/46196418178) job141138508637. جميعها in_progress عند الفحص؛ لا تُعِد تشغيلها. راجع jobs/logs/artifact ZIP/SHA/CRC/هوية المرشح والتوقيع والـABI وكل اللقطات الجديدة والقديمة/ANR/crash. بوابة UI الجديدة تتطلب CP_REAL_OWNER_GROUP_MUTATION_UI_PASS cancel=verified back=verified rename=verified stale=verified unsupported=verified delete=verified empty=verified exactClose=verified file=verified cleanup=verified؛ CP_REAL_OWNER_MUTATION_UI_WITNESS_PASS stages=10 exactBindings=verified file=stable؛ 7 prepares/4 confirms/2 cancels/13 results/8 reads، CP_REAL_OWNER_MUTATION_UI_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed، exact close/no polling 11500ms، 12 PNG جديدة، و-1 instrumentation وجميع البوابات السابقة. لا دليل فعلي بعد على هذه التغييرات أو الفيديو؛ إن فشل الاختبار احتفظ بالأدلة والسبب المحدد ولا تخفف الشروط. الحالة UNKNOWN والانقطاع أثناء confirm/detach الحقيقي على Android ما زالت بوابة منفصلة (JVM سابق، لا fault hook في الإنتاج)، واختبار invalid rename و>64 عبر UI لا يزال مطلوباً إن لم تثبته البوابة. تحقق كذلك من عدم إعادة الطلب بعد الانقطاع أو عند إعادة الواجهة؛ لا تعتبر النص وحده إثباتاً. المرشح الوسيط المتحقق منه 15282919902 source 9aef86bc6ccc238bd10d63085137808447730132 APK SHA256 5f477066bf61fa7f5dcd5a392d379d3f8efee632a6c1209aff20f2fb1e3e2119 يبقى آخر مرشح معتمد للاختبار فقط حتى اجتياز UI الجديد وفحص الحزمة الفعلية. بعد نجاح UI، نفّذ مقارنة نفس APK للمجموعات مع الواجهة القديمة على QA معزول وتحقق من التكافؤ والبيانات والفيديو والرجوع، بلا حذف تلقائي أو إعادة اختبارات baseline المغلقة. باقي أفعال العناصر، المسارات التسعة والـRTL dock خمس وجهات والبحث وسطاً، أداء/عزل المحرك والاستعادة وARM64 والهاتف مفتوحة. لا APK نهائي أو تعطيل القديم؛ CL/Html/feature/download-stability قراءة فقط.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "9aef86bc6ccc238bd10d63085137808447730132",
+  "last_verified_head": "a3af313fd0abf2a5e0413b1ff5e13c2edfb02505",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -9983,5 +9983,132 @@
         }
       ]
     }
+  },
+  "native_compose_ui_rollout_128": {
+    "entry_head": "daec98dbfe3b3cc79c03e8dd3b75790dcafef87d",
+    "last_observed_main_head_before_checkpoint": "a3af313fd0abf2a5e0413b1ff5e13c2edfb02505",
+    "entry_qa": "37955c0ae34079c6145f8376362c44bf9b87d253",
+    "qa_head": "37955c0ae34079c6145f8376362c44bf9b87d253",
+    "app_source": "a3af313fd0abf2a5e0413b1ff5e13c2edfb02505",
+    "corrected_source": "9aef86bc6ccc238bd10d63085137808447730132",
+    "previous_failure_preserved": 46193166540,
+    "verified_runs": [
+      {
+        "run": 46194714430,
+        "job": 141133193174,
+        "conclusion": "success"
+      },
+      {
+        "run": 46194714458,
+        "job": 141133193632,
+        "conclusion": "success"
+      }
+    ],
+    "last_verified_candidate": {
+      "source_sha": "9aef86bc6ccc238bd10d63085137808447730132",
+      "run": 46194714430,
+      "job": 141133193174,
+      "artifact": 15282919902,
+      "zip_sha256": "51351539609b61645fa5a3a9ca0745f38b5bb8d411f6a4907fcb5b49a8e775ac",
+      "apk_sha256": "5f477066bf61fa7f5dcd5a392d379d3f8efee632a6c1209aff20f2fb1e3e2119",
+      "bytes": 58272325,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "ci_apksigner_v1_v2_v3": true,
+      "local_v2_v3_signature_and_chunked_content_digest": true,
+      "scope": "corrected full owner mutation IPC, earlier create/member/reading UI, x86 pressure; no mutation UI or ARM64 device"
+    },
+    "archives": [
+      {
+        "artifact": 15283094355,
+        "bytes": 1759759,
+        "entries": 80,
+        "sha256": "448cd2a9375c0a5c61a7932ea4190dcdf1f277d70964b62642aa14222dfbfc91"
+      },
+      {
+        "artifact": 15282919902,
+        "bytes": 58272916,
+        "entries": 3,
+        "sha256": "51351539609b61645fa5a3a9ca0745f38b5bb8d411f6a4907fcb5b49a8e775ac"
+      },
+      {
+        "artifact": 15283336419,
+        "bytes": 8532000,
+        "entries": 7,
+        "sha256": "6128dcd92f539bcc25d607099efc4d88a65377bb5e43217d602b1f89510ba25c"
+      }
+    ],
+    "all_zip_sha_crc_verified": true,
+    "corrected_owner_ipc": {
+      "instrumentation_code": -1,
+      "aggregate": true,
+      "witness_stages": 11,
+      "exact_bindings": true,
+      "other_data_sha256": "c02dcc9439c12828345ad35b3291e2a7051742cc3a9e88c9701f9ae69b81c04f",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_bytes": 4096,
+      "mtime": 1795903999800,
+      "cleanup": true,
+      "reply_3_4_5_mandatory_source_assertions_passed": true,
+      "populated_marker": true,
+      "pressure_rows": 452,
+      "screenshots_reviewed": 19,
+      "anr_reports_none": true,
+      "crash_buffers_empty": true
+    },
+    "lab": {
+      "tests": 4,
+      "code": -1,
+      "coherent_snapshot": true,
+      "apk_sha256": "cc598e2f2a3e6af1931cb55005b370dd9af704b142a7069b448a8669c0456678"
+    },
+    "new_mutation_ui": {
+      "source_sha": "a3af313fd0abf2a5e0413b1ff5e13c2edfb02505",
+      "files": 4,
+      "actual_verified": false,
+      "witness_stages_required": 10,
+      "screenshots_required": 12,
+      "required_prepares": 7,
+      "required_confirms": 4,
+      "required_cancels": 2,
+      "runs": [
+        {
+          "run": 46196418172,
+          "job": 141138508595,
+          "status": "in_progress"
+        },
+        {
+          "run": 46196418185,
+          "job": 141138508652,
+          "status": "in_progress"
+        },
+        {
+          "run": 46196418182,
+          "job": 141138508347,
+          "status": "in_progress"
+        },
+        {
+          "run": 46196418170,
+          "job": 141138508431,
+          "status": "in_progress"
+        },
+        {
+          "run": 46196418178,
+          "job": 141138508637,
+          "status": "in_progress"
+        }
+      ]
+    },
+    "same_apk_mutation_parity": false,
+    "actual_running_detach_unknown": false,
+    "arm64_device": false,
+    "final_apk": false,
+    "legacy_disabled": false,
+    "next": "عند Continue تحقق HEAD الحي Native-Compose وQA 37955c0ae34079c6145f8376362c44bf9b87d253 قبل أي كتابة. لا تكرر تشغيلات الإصلاح 46194714430/46194714458 أو المقارنات والبدائيات المغلقة. مصدر UI الجديد a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 وأتمتة المصدر بدأت: [owner UI46196418172](https://github.com/alwansan/CP/actions/runs/46196418172) job141138508595، [lab46196418185](https://github.com/alwansan/CP/actions/runs/46196418185) job141138508652، [IPC46196418182](https://github.com/alwansan/CP/actions/runs/46196418182) job141138508347، [startup46196418170](https://github.com/alwansan/CP/actions/runs/46196418170) job141138508431، [renderer46196418178](https://github.com/alwansan/CP/actions/runs/46196418178) job141138508637. جميعها in_progress عند الفحص؛ لا تُعِد تشغيلها. راجع jobs/logs/artifact ZIP/SHA/CRC/هوية المرشح والتوقيع والـABI وكل اللقطات الجديدة والقديمة/ANR/crash. بوابة UI الجديدة تتطلب CP_REAL_OWNER_GROUP_MUTATION_UI_PASS cancel=verified back=verified rename=verified stale=verified unsupported=verified delete=verified empty=verified exactClose=verified file=verified cleanup=verified؛ CP_REAL_OWNER_MUTATION_UI_WITNESS_PASS stages=10 exactBindings=verified file=stable؛ 7 prepares/4 confirms/2 cancels/13 results/8 reads، CP_REAL_OWNER_MUTATION_UI_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed، exact close/no polling 11500ms، 12 PNG جديدة، و-1 instrumentation وجميع البوابات السابقة. لا دليل فعلي بعد على هذه التغييرات أو الفيديو؛ إن فشل الاختبار احتفظ بالأدلة والسبب المحدد ولا تخفف الشروط. الحالة UNKNOWN والانقطاع أثناء confirm/detach الحقيقي على Android ما زالت بوابة منفصلة (JVM سابق، لا fault hook في الإنتاج)، واختبار invalid rename و>64 عبر UI لا يزال مطلوباً إن لم تثبته البوابة. تحقق كذلك من عدم إعادة الطلب بعد الانقطاع أو عند إعادة الواجهة؛ لا تعتبر النص وحده إثباتاً. المرشح الوسيط المتحقق منه 15282919902 source 9aef86bc6ccc238bd10d63085137808447730132 APK SHA256 5f477066bf61fa7f5dcd5a392d379d3f8efee632a6c1209aff20f2fb1e3e2119 يبقى آخر مرشح معتمد للاختبار فقط حتى اجتياز UI الجديد وفحص الحزمة الفعلية. بعد نجاح UI، نفّذ مقارنة نفس APK للمجموعات مع الواجهة القديمة على QA معزول وتحقق من التكافؤ والبيانات والفيديو والرجوع، بلا حذف تلقائي أو إعادة اختبارات baseline المغلقة. باقي أفعال العناصر، المسارات التسعة والـRTL dock خمس وجهات والبحث وسطاً، أداء/عزل المحرك والاستعادة وARM64 والهاتف مفتوحة. لا APK نهائي أو تعطيل القديم؛ CL/Html/feature/download-stability قراءة فقط."
   }
 }
