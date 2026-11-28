@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_populated_downloads_parity_qa_started_unverified",
+  "status": "native_compose_populated_downloads_parity_failed_title_drift_diagnostic_running",
   "last_session": "memory/sessions/2026-11-28_cp-dl-populated-downloads-qa-102.md",
   "verified_at": "2026-11-28",
   "app_code_changed": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Exact signed candidate from 45879366577 reused; no new production build; separate QA instrumentation built.",
-  "next": "افحص التشغيل 46160436779 نفسه ومخرجاته عند اكتماله قبل أي إعادة تشغيل؛ تحقق من لقطات القديم والجديد عند 25 و75 ومطابقة بصمة بيانات الصفوف في كل زوج، عزل التعارض، الرجوع من قائمة ممتلئة وعدم polling والتنظيف، وراجع الفشل إذا وجد. ثم أكمل تكافؤ أفعال التنزيلات ومجموعاتها بأوامر المالك الأصلي واختبارات نجاح/فشل وعدم التكرار، ثم شريط RTL الفعلي بخمس وجهات. لا تعطّل القديم قبل البوابات.",
+  "next": "راجع التشغيل التشخيصي 46160937819 على QA commit c1e63f2ed49fc74448c1f44590bbdb7552d6a04e قبل أي إعادة تشغيل. قارن CP_PARITY_FIELD لكل صف بين seed25/legacy25/compose25/advanced75/compose75/legacy75 لتحديد الحقل والمرحلة، وتحقق من فيديو/صور مستقرة وLogcat وCP_PARITY_CLOSE_PASS والتنظيف؛ لا تُحسب مراقبة progress بعنوان عام نجاح هوية. إن ثبت تغير title في Room تتبع كاتب الحقل في المسار القديم/المحرك وميّز نقص fixture عن عيب بيانات حقيقي؛ إن بقي title صحيحاً تتبع ExistingOwnerPageSource ثم OwnerPageRead/IPC/OwnerReadPanel. إصلاح أصغر نطاق ممكن مع اختبار عدم فقد عنوان معروف وعدم تكرار تنزيل. ثم أفعال التنزيلات والمجموعات وRTL الفعلي. لا تعطّل القديم قبل تكافؤ الوظائف وإيقاف الرسم والتحديث.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "b6c7415b98231fad15c7b0492c200d6cd958633d",
+  "last_verified_head": "a8ff16ec5290d0da7b788ae7652f062b3931976e",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -2377,7 +2377,7 @@
     "qa_job_id": 141026326200,
     "qa_status_at_checkpoint": "completed",
     "qa_conclusion_at_checkpoint": "failure",
-    "qa_artifacts_reviewed": false,
+    "qa_artifacts_reviewed": true,
     "qa_steps": [
       {
         "name": "Run actions/download-artifact@v4",
@@ -2418,15 +2418,42 @@
     "gates": {
       "exact_candidate": "verified",
       "historical_compose_populated_identity_progress_close": "pass_historical",
-      "same_dataset_legacy_compose": "open_unreviewed",
+      "same_dataset_legacy_compose": "failed_title_identity_and_dataset_stability",
       "legacy_actions": "open",
       "old_ui_disabled": false,
       "arm64_original_remux": "open",
       "physical_device_performance": "open",
-      "remaining_routes": "open"
+      "remaining_routes": "open",
+      "populated_close_new": "not_reached",
+      "progress_75_new": "not_reached"
     },
     "matrix": "docs/NATIVE_COMPOSE_ROUTE_MATRIX_AR.md",
     "session": "memory/sessions/2026-11-28_cp-dl-populated-downloads-qa-102.md",
-    "next": "افحص التشغيل 46160436779 نفسه ومخرجاته عند اكتماله قبل أي إعادة تشغيل؛ تحقق من لقطات القديم والجديد عند 25 و75 ومطابقة بصمة بيانات الصفوف في كل زوج، عزل التعارض، الرجوع من قائمة ممتلئة وعدم polling والتنظيف، وراجع الفشل إذا وجد. ثم أكمل تكافؤ أفعال التنزيلات ومجموعاتها بأوامر المالك الأصلي واختبارات نجاح/فشل وعدم التكرار، ثم شريط RTL الفعلي بخمس وجهات. لا تعطّل القديم قبل البوابات."
+    "next": "راجع التشغيل التشخيصي 46160937819 على QA commit c1e63f2ed49fc74448c1f44590bbdb7552d6a04e قبل أي إعادة تشغيل. قارن CP_PARITY_FIELD لكل صف بين seed25/legacy25/compose25/advanced75/compose75/legacy75 لتحديد الحقل والمرحلة، وتحقق من فيديو/صور مستقرة وLogcat وCP_PARITY_CLOSE_PASS والتنظيف؛ لا تُحسب مراقبة progress بعنوان عام نجاح هوية. إن ثبت تغير title في Room تتبع كاتب الحقل في المسار القديم/المحرك وميّز نقص fixture عن عيب بيانات حقيقي؛ إن بقي title صحيحاً تتبع ExistingOwnerPageSource ثم OwnerPageRead/IPC/OwnerReadPanel. إصلاح أصغر نطاق ممكن مع اختبار عدم فقد عنوان معروف وعدم تكرار تنزيل. ثم أفعال التنزيلات والمجموعات وRTL الفعلي. لا تعطّل القديم قبل تكافؤ الوظائف وإيقاف الرسم والتحديث.",
+    "qa_artifact_id": 15269595610,
+    "qa_artifact_sha256": "5e0c547e2af5518456ee84bb18045c86d8bee0b83bcb0bfa79d6082d1091dc39",
+    "failure_stage": "parity-compose25",
+    "failure": "missing drawn text CP disposable UI 1; rows 1–3 generic labels; full field digest changed after opening legacy, cause not yet proven",
+    "legacy_visible_titles": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "compose_visible_original_titles": [
+      4
+    ],
+    "compose_observed_progress_percent": 25,
+    "conflict_visible": true,
+    "new_75_and_close": "not_reached",
+    "crash_log_empty": true,
+    "last_anr_none": true,
+    "legacy_screenshot_mismatch": true,
+    "legacy_video_evidence_seconds": 16,
+    "diagnostic_qa_commit": "c1e63f2ed49fc74448c1f44590bbdb7552d6a04e",
+    "diagnostic_qa_run_id": 46160937819,
+    "diagnostic_qa_status_at_checkpoint": "in_progress",
+    "diagnostic_qa_conclusion_at_checkpoint": null,
+    "diagnostic_artifacts_reviewed": false
   }
 }
