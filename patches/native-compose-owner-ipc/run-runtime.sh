@@ -71,6 +71,20 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MUTATION_CORE_PASS worker=verified confirmation=verified cancel=verified stale=verified bound=verified delete=verified image=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_MUTATION_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_MUTATION_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
+    python3 - "$OUT/report/live-owner-ui.txt" <<'PY'
+import re,sys
+from pathlib import Path
+s=Path(sys.argv[1]).read_text()
+rows=re.findall(r"CP_REAL_OWNER_MUTATION_IPC_STATE stage=([a-z-]+) groups=(\[[^\]]+\]) bindings=(\[[^\]]+\]) otherData=([0-9a-f]{64}) file=([0-9a-f]{64}) length=4096 mtime=([0-9]+)",s)
+a="[850001, 850002, 850003, 850004]";v="[850001, 850001, 850002, 0]"
+expected=[(stage,a,v) for stage in ("seed","negative-prepared","cancel","unsupported","rename","page-retired","stale-image")]
+expected += [("stale-members",a,"[850001, 850001, 850002, 850001]"),("generation-retired",a,v),
+    ("delete","[850002, 850003, 850004]","[0, 0, 850002, 0]"),("empty-delete","[850002, 850004]","[0, 0, 850002, 0]")]
+assert [r[:3] for r in rows]==expected and len({r[3:] for r in rows})==1 and int(rows[0][-1])>0,"exact IPC stage witness"
+print("CP_REAL_OWNER_MUTATION_IPC_WITNESS_PASS stages=11 exactBindings=verified file=stable")
+PY
     grep -F 'CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MEMBERS_UI_PASS duplicate=verified exactMembers=verified emptyToast=verified back=verified noPollAfterBack=11500ms same_data=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"

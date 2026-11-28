@@ -1237,7 +1237,8 @@ public final class GateInstrumentation extends Instrumentation {
         require(file.equals(file.getCanonicalFile())&&file.isFile()&&file.length()==4096&&file.lastModified()==mtime,"file identity/mtime");
         String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(file.toPath())));
         require(fileSha.equals(sha),"file bytes");
-        Log.i(TAG,"CP_REAL_OWNER_MUTATION_STATE stage="+stage+" groups="+groups.keySet()+" bindings="+bindings+
+        boolean ipc=stage.startsWith("ipc-");
+        Log.i(TAG,(ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(ipc?stage.substring(4):stage)+" groups="+groups.keySet()+" bindings="+bindings+
             " otherData="+data+" file="+sha+" length=4096 mtime="+mtime);
     }
     private void groupMutationArt(Context ctx)throws Exception{
@@ -1340,12 +1341,223 @@ public final class GateInstrumentation extends Instrumentation {
         Log.i(TAG,"CP_REAL_OWNER_MUTATION_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed");
     }
 
+    // A separate actual Messenger probe. Same-signed instrumentation uses
+    // the app's existing non-exported service; no production diagnostic hook.
+    private final class MutationWire implements AutoCloseable{
+        final Context app;
+        final HandlerThread thread=new HandlerThread("cp-mutation-ipc-test");
+        final java.util.concurrent.BlockingQueue<CreateReply> replies=new java.util.concurrent.ArrayBlockingQueue<>(32),foreignReplies=new java.util.concurrent.ArrayBlockingQueue<>(8);
+        final Messenger inbox,foreign;
+        final java.util.concurrent.CompletableFuture<IBinder> binder=new java.util.concurrent.CompletableFuture<>();
+        final ServiceConnection connection=new ServiceConnection(){
+            public void onServiceConnected(ComponentName c,IBinder b){binder.complete(b);}
+            public void onServiceDisconnected(ComponentName c){binder.completeExceptionally(new IllegalStateException("owner disconnected"));}
+        };
+        Messenger remote;boolean bound;long generation;int serial;
+        MutationWire(Context ctx)throws Exception{
+            app=ctx.getApplicationContext();thread.start();
+            inbox=new Messenger(new Handler(thread.getLooper(),m->{require(replies.offer(new CreateReply(m)),"bounded mutation inbox");return true;}));
+            foreign=new Messenger(new Handler(thread.getLooper(),m->{require(foreignReplies.offer(new CreateReply(m)),"bounded foreign inbox");return true;}));
+            try{
+                bound=app.bindService(new Intent().setClassName(PKG,"cp.realowner.RealOwnerService"),connection,Context.BIND_AUTO_CREATE);
+                require(bound,"private mutation service bind");
+                remote=new Messenger(binder.get(12,java.util.concurrent.TimeUnit.SECONDS));attach();
+            }catch(Exception|Error e){try{close();}catch(Exception suppressed){e.addSuppressed(suppressed);}throw e;}
+        }
+        Bundle meta(){return createEnvelope(generation);}
+        Bundle selection(String handle,String action,String name){
+            Bundle b=meta();b.putString("selectionHandle",handle);b.putString("action",action);
+            if(name!=null)b.putString("name",name);return b;
+        }
+        Bundle decision(String token){Bundle b=meta();b.putString("token",token);return b;}
+        void send(int what,int s,int nav,Bundle b)throws Exception{sendCreateProbe(remote,inbox,what,s,nav,b);}
+        CreateReply take(int what,int s)throws Exception{
+            CreateReply r=takeCreateReply(replies,what,s);require(r.nav==0,"no reply navigation");
+            return r;
+        }
+        void metaReply(CreateReply r,boolean status)throws Exception{
+            checkCreateMeta(r,generation,status);
+            require(r.data.get("generation") instanceof Long&&r.data.get("ownerPid") instanceof Integer,"typed mutation reply");
+            if(status)require(r.data.get("status") instanceof String,"typed result status");
+        }
+        void attach()throws Exception{
+            long old=generation;
+            if(old>0)send(3,0,0,meta());
+            send(1,0,0,null);CreateReply r=take(4,0);generation=r.data.getLong("generation");
+            require(generation>old,"fresh owner generation");metaReply(r,false);serial=0;
+        }
+        void reject(int what,int nav,Bundle b)throws Exception{
+            int s=++serial;send(what,s,nav,b);metaReply(take(6,s),false);
+        }
+        Bundle page(Map<Integer,List<String>> expected)throws Exception{
+            int s=++serial;send(7,s,1,meta());CreateReply r=take(8,s);Bundle b=r.data;
+            require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys","selectionHandles")))&&
+                b.get("generation") instanceof Long&&b.get("ownerPid") instanceof Integer&&b.getLong("generation")==generation&&
+                b.getInt("ownerPid")==android.os.Process.myPid()&&"OBSERVED".equals(b.getString("status"))&&b.get("more") instanceof Boolean&&!b.getBoolean("more"),"exact mutation group page");
+            String[] names=b.getStringArray("titles"),keys=b.getStringArray("displayKeys"),handles=b.getStringArray("selectionHandles");
+            require(names!=null&&keys!=null&&handles!=null&&names.length==expected.size()&&keys.length==names.length&&handles.length==names.length,"group page count");
+            Set<String> uniqueKeys=new HashSet<>(),uniqueHandles=new HashSet<>();int i=0;
+            for(List<String> row:expected.values()){
+                String name=row.get(0);
+                require(name.substring(0,Math.min(160,name.length())).equals(names[i])&&keys[i]!=null&&keys[i].matches("[0-9a-f]{64}")&&uniqueKeys.add(keys[i])&&
+                    handles[i]!=null&&handles[i].matches("m:[0-9a-f]{64}")&&uniqueHandles.add(handles[i]),"exact group page order/handles");
+                i++;
+            }
+            return b;
+        }
+        String handle(Bundle page,int index){return page.getStringArray("selectionHandles")[index];}
+        String prepare(String handle,String action,String name,String status,String title,int members,boolean replay)throws Exception{
+            int s=++serial;Bundle b=selection(handle,action,name);
+            send(16,s,0,b);if(replay)send(16,s,0,b);
+            CreateReply r=take(17,s);Bundle out=r.data;
+            require(status.equals(out.getString("status")),"prepare IPC status");
+            if(!"PREPARED".equals(status)){metaReply(r,true);return null;}
+            Set<String> fields=new HashSet<>(Arrays.asList("generation","ownerPid","status","token","action","title","memberCount"));
+            if("RENAME".equals(action))fields.add("name");
+            require(out.keySet().equals(fields)&&out.get("generation") instanceof Long&&out.get("ownerPid") instanceof Integer&&
+                out.getLong("generation")==generation&&out.getInt("ownerPid")==android.os.Process.myPid()&&
+                action.equals(out.get("action"))&&title.equals(out.get("title"))&&Objects.equals(name,out.get("name"))&&
+                out.get("memberCount") instanceof Integer&&out.getInt("memberCount")==members,"exact bounded preparation envelope");
+            String token=out.getString("token");
+            require(token!=null&&token.matches("g:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"),"opaque single confirmation");
+            return token;
+        }
+        void confirm(String token,String status,boolean replay)throws Exception{
+            int s=++serial;Bundle b=decision(token);
+            send(18,s,0,b);if(replay)send(18,s,0,b);
+            CreateReply r=take(19,s);metaReply(r,true);require(status.equals(r.data.getString("status")),"actual confirm status");
+        }
+        void cancel(String token,boolean replay)throws Exception{
+            int s=++serial;Bundle b=decision(token);send(20,s,0,b);if(replay)send(20,s,0,b);
+            metaReply(take(21,s),false);
+        }
+        void noExtraReplies()throws Exception{
+            require(replies.poll(300,java.util.concurrent.TimeUnit.MILLISECONDS)==null&&foreignReplies.poll(100,java.util.concurrent.TimeUnit.MILLISECONDS)==null,"no retired/replayed/foreign reply");
+        }
+        @Override public void close()throws Exception{
+            try{if(remote!=null&&generation>0)send(3,0,0,meta());}
+            finally{generation=0;if(bound){app.unbindService(connection);bound=false;}thread.quitSafely();}
+        }
+    }
+    private void groupMutationIpc(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
+        String longName=new String(new char[161]).replace('\0','x');
+        Map<Integer,List<String>> expected=new TreeMap<>();
+        expected.put(MUTATION_A,Arrays.asList(MUTATION_SAME,MUTATION_IMAGE));
+        expected.put(MUTATION_B,Arrays.asList(MUTATION_SAME,"B fixture"));
+        expected.put(MUTATION_EMPTY,Arrays.asList("CP empty mutation",""));
+        expected.put(MUTATION_LONG,Arrays.asList(longName,""));
+        File dir=ctx.getFilesDir().getCanonicalFile(),file=new File(dir,"cp-owner-mutation-ipc-witness.bin");
+        require(file.equals(file.getCanonicalFile())&&dir.equals(file.getParentFile())&&!file.exists()&&file.createNewFile(),"new exact fixture file");
+        byte[] bytes=new byte[4096];for(int i=0;i<bytes.length;i++)bytes[i]=(byte)((i*31+17)&255);
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(bytes);out.getFD().sync();}
+        long mtime=file.lastModified();require(mtime>0,"file mtime");
+        String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+        f.mutationPath=file.getAbsolutePath();
+        require(!f.mutationPath.contains("/downloads/")&&f.mutationPath.equals(f.type("re4").getMethod("h0",String.class,String.class,String.class,int.class)
+            .invoke(null,f.mutationPath,"/downloads/",null,2)),"original path normalization");
+        f.transaction(f.ar,()->{
+            Class<?> e=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            for(Map.Entry<Integer,List<String>> group:expected.entrySet()){
+                Object row=e.getConstructor(int.class,String.class,String.class,List.class)
+                    .newInstance(group.getKey(),group.getValue().get(0),group.getValue().get(1),Collections.emptyList());
+                require(((Long)f.type("x31").getMethod("g",Object.class).invoke(adapter,row)).longValue()==group.getKey(),"native group fixture insert");
+            }
+            return null;
+        });
+        f.seed();
+        List<Integer> original=Arrays.asList(MUTATION_A,MUTATION_A,MUTATION_B,0),unassigned=Arrays.asList(0,0,MUTATION_B,0);
+        String data=mutationCoreOtherData(f,original);mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-seed");
+        MutationWire wire=new MutationWire(ctx);
+        try{
+            final String fake="m:"+String.join("",Collections.nCopies(64,"a"));
+            wire.reject(16,0,wire.selection(fake,"DELETE",null)); // no observed page
+            Bundle page=wire.page(expected);
+            String handle=wire.handle(page,0);
+            wire.reject(16,0,wire.selection("850001","DELETE",null));
+            wire.reject(16,0,wire.selection(page.getStringArray("displayKeys")[0],"DELETE",null));
+            wire.reject(16,0,wire.selection(handle,"RENAME"," "));
+            wire.reject(16,0,wire.selection(handle,"DELETE","extra"));
+            wire.reject(16,0,wire.selection(handle,"delete",null));
+            wire.reject(16,1,wire.selection(handle,"DELETE",null));
+            Bundle extra=wire.selection(handle,"DELETE",null);extra.putInt("id",MUTATION_A);wire.reject(16,0,extra);
+            Bundle type=wire.selection(handle,"RENAME",MUTATION_RENAMED);type.putInt("name",123);wire.reject(16,0,type);
+            wire.reject(18,0,wire.decision(handle));wire.reject(20,0,wire.decision(handle));
+            Bundle wrongGen=wire.selection(handle,"DELETE",null);wrongGen.putLong("generation",wire.generation+1);
+            wire.send(16,wire.serial+1,0,wrongGen);
+            sendCreateProbe(wire.remote,wire.foreign,16,wire.serial+1,0,wire.selection(handle,"DELETE",null));
+            // A valid ordered request is the barrier; foreign and wrong
+            // generation requests must be silent, not consume a selection.
+            String token=wire.prepare(handle,"RENAME",MUTATION_RENAMED,"PREPARED",MUTATION_SAME,2,true);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-negative-prepared");
+            Bundle extraDecision=wire.decision(token);extraDecision.putString("name",MUTATION_RENAMED);wire.reject(18,0,extraDecision);
+            Bundle badToken=wire.meta();badToken.putInt("token",1);wire.reject(20,0,badToken);
+            int prepareSerial=wire.serial-2;
+            wire.cancel(token,true);
+            wire.reject(18,0,wire.decision(token));wire.reject(20,0,wire.decision(token));
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-cancel");
+            // Completed prepare/cancel replays are silently retired too.
+            wire.send(16,prepareSerial,0,wire.selection(handle,"RENAME",MUTATION_RENAMED));
+            page=wire.page(expected);wire.reject(16,0,wire.selection(handle,"DELETE",null));
+            wire.prepare(wire.handle(page,3),"DELETE",null,"UNSUPPORTED",null,0,false);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-unsupported");
+            page=wire.page(expected);
+            token=wire.prepare(wire.handle(page,0),"RENAME",MUTATION_RENAMED,"PREPARED",MUTATION_SAME,2,false);
+            wire.confirm(token,"COMMITTED",true);int committedSerial=wire.serial;
+            expected.put(MUTATION_A,Arrays.asList(MUTATION_RENAMED,MUTATION_IMAGE));
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-rename");
+            wire.reject(7,3,wire.meta()); // admitted confirm invalidates old cursor
+            wire.reject(18,0,wire.decision(token));
+            page=wire.page(expected);wire.send(18,committedSerial,0,wire.decision(token));
+            token=wire.prepare(wire.handle(page,0),"DELETE",null,"PREPARED",MUTATION_RENAMED,2,false);
+            page=wire.page(expected);wire.reject(18,0,wire.decision(token)); // new page retires it
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-page-retired");
+            token=wire.prepare(wire.handle(page,0),"DELETE",null,"PREPARED",MUTATION_RENAMED,2,false);
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","changed image",MUTATION_A,MUTATION_IMAGE);return null;});
+            expected.put(MUTATION_A,Arrays.asList(MUTATION_RENAMED,"changed image"));
+            wire.confirm(token,"STALE",false);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-stale-image");
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?",MUTATION_IMAGE,MUTATION_A,"changed image");return null;});
+            expected.put(MUTATION_A,Arrays.asList(MUTATION_RENAMED,MUTATION_IMAGE));
+            page=wire.page(expected);token=wire.prepare(wire.handle(page,0),"DELETE",null,"PREPARED",MUTATION_RENAMED,2,false);
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE CinemanaDownloadItem SET collectionID = ? WHERE id = ? AND downloadTaskId = ? AND collectionID = 0",MUTATION_A,f.id(4),f.task(4));return null;});
+            wire.confirm(token,"STALE",false);
+            mutationCoreState(f,expected,Arrays.asList(MUTATION_A,MUTATION_A,MUTATION_B,MUTATION_A),data,file,sha,mtime,"ipc-stale-members");
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE CinemanaDownloadItem SET collectionID = 0 WHERE id = ? AND downloadTaskId = ? AND collectionID = ?",f.id(4),f.task(4),MUTATION_A);return null;});
+            page=wire.page(expected);token=wire.prepare(wire.handle(page,0),"DELETE",null,"PREPARED",MUTATION_RENAMED,2,false);
+            Bundle retired=wire.decision(token);wire.attach();
+            wire.send(18,1,0,retired); // retired generation cannot confirm
+            wire.reject(18,0,wire.decision(token)); // same token in fresh lease cannot confirm
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ipc-generation-retired");
+            page=wire.page(expected);token=wire.prepare(wire.handle(page,0),"DELETE",null,"PREPARED",MUTATION_RENAMED,2,true);
+            wire.confirm(token,"COMMITTED",true);expected.remove(MUTATION_A);
+            mutationCoreState(f,expected,unassigned,data,file,sha,mtime,"ipc-delete");
+            page=wire.page(expected);
+            token=wire.prepare(wire.handle(page,1),"DELETE",null,"PREPARED","CP empty mutation",0,false);
+            wire.confirm(token,"COMMITTED",true);expected.remove(MUTATION_EMPTY);
+            mutationCoreState(f,expected,unassigned,data,file,sha,mtime,"ipc-empty-delete");
+            page=wire.page(expected);require(page.getStringArray("titles").length==2&&MUTATION_SAME.equals(page.getStringArray("titles")[0]),"same-name survivor");
+            wire.noExtraReplies();
+        }finally{wire.close();}
+        // Only after all checks and settled exact lease. On failure discard the
+        // fresh test emulator; never guess cleanup after an ambiguous command.
+        f.cleanup();
+        f.transaction(f.ar,()->{
+            require(expected.equals(mutationCoreGroups(f)),"scoped group cleanup");
+            for(Map.Entry<Integer,List<String>> group:expected.entrySet())
+                f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",group.getKey(),group.getValue().get(0),group.getValue().get(1));
+            require(mutationCoreGroups(f).isEmpty(),"group cleanup");return null;
+        });
+        require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0&&file.delete()&&!file.exists(),"exact fixture cleanup");
+        Log.i(TAG,"CP_REAL_OWNER_MUTATION_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed");
+    }
+
     // Test APK only. No new diagnostic mutation provider is installed.
     // The actual private service is exercised with a same-UID Messenger;
     // the subsequent Compose test exercises the distinct :nativeui client.
     private static final class CreateReply {
-        final int what,serial,uid;final Bundle data;
-        CreateReply(Message m){what=m.what;serial=m.arg1;uid=m.sendingUid;data=new Bundle(m.getData());}
+        final int what,serial,uid,nav;final Bundle data;
+        CreateReply(Message m){what=m.what;serial=m.arg1;nav=m.arg2;uid=m.sendingUid;data=new Bundle(m.getData());}
     }
     private CreateReply takeCreateReply(java.util.concurrent.BlockingQueue<CreateReply> q,int what,int serial)throws Exception{
         CreateReply r=q.poll(12,java.util.concurrent.TimeUnit.SECONDS);
@@ -2149,6 +2361,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-mutation-core");
                 groupMutationArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_MUTATION_CORE_PASS worker=verified confirmation=verified cancel=verified stale=verified bound=verified delete=verified image=verified file=verified cleanup=verified\n";
+                setStage("real-owner-group-mutation-ipc");
+                groupMutationIpc(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified\n";
                 setStage("real-owner-group-ui");
                 groupUi(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms\n";
