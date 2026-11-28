@@ -34,3 +34,6 @@
 
 ## تحديث 108
 IPC group Android pass على 25337cd4c10ae94d4292f54a4af420c0d3b2d134؛ renderer/startup/lab pass. owner UI attempt 1 [46167551989](https://github.com/alwansan/CP/actions/runs/46167551989) failure system ANR قبل group، attempt2 جارٍ. [QA 79474d8e89f1fad3b8a3bf29b2af98e706a47c11](https://github.com/alwansan/CP/commit/79474d8e89f1fad3b8a3bf29b2af98e706a47c11) compile/identity checks [46169349119](https://github.com/alwansan/CP/actions/runs/46169349119) pass، runtime skipped لعدم lock. لا مقارنة مجموعات populated مثبتة ولا mutation. [جلسة 108](../memory/sessions/2026-11-28_cp-dl-group-parity-qa-108.md).
+
+## تحديث 109
+[owner gate attempt2](https://github.com/alwansan/CP/actions/runs/46167551989) success source 25337cd4c10ae94d4292f54a4af420c0d3b2d134، verified APK 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11؛ group drawing 24+2/empty/return passed. final matching group-close log omitted CPOwnerAuto، remains independent gate. [group parity](https://github.com/alwansan/CP/actions/runs/46170906369) locked exact APK، prepare/identity/build pass؛ [original create baseline](https://github.com/alwansan/CP/actions/runs/46171052028) prepare pass؛ runtime pending. No member navigation/production mutation/old UI disable/ARM64 proof. [جلسة 109](../memory/sessions/2026-11-28_cp-dl-group-candidate-qa-109.md).
