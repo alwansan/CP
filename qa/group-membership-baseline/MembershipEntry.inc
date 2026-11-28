@@ -152,6 +152,34 @@
         membershipRows(f,true);memberBindings(f);
         require(seed.equals(dataset(f,label)),"read navigation changed measured data "+label);
     }
+    // Original UI can return from the member destination with the Items tab
+    // styled/selected, although the original group recycler is still displayed.
+    // Observe both actual tab nodes and the create control, never send a direct
+    // NavController call or substitute fixture state for a user action.
+    private boolean memberCreateVisible(){
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        require(root!=null,"root for original tab witness");
+        try{
+            require(PKG.equals(str(root.getPackageName())),"original root for tab witness");
+            List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByViewId(PKG+":id/create_collection_button");
+            try{
+                for(AccessibilityNodeInfo n:nodes)if(n.isVisibleToUser())return true;
+                return false;
+            }finally{for(AccessibilityNodeInfo n:nodes)n.recycle();}
+        }finally{root.recycle();}
+    }
+    private void memberTabWitness(String label)throws Exception{
+        requireFocused(LEGACY);
+        for(String name:new String[]{"العناصر","المجموعات"}){
+            AccessibilityNodeInfo n=find(name,10000);
+            try{
+                Rect bounds=new Rect();n.getBoundsInScreen(bounds);
+                require(PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&!bounds.isEmpty(),"original visible tab "+name);
+                Log.i(TAG,"CP_LEGACY_MEMBER_TAB label="+label+" name="+name+" bounds="+bounds+" selected="+n.isSelected()+" enabled="+n.isEnabled()+" clickable="+n.isClickable()+" actions="+n.getActionList());
+            }finally{n.recycle();}
+        }
+        Log.i(TAG,"CP_LEGACY_MEMBER_TAB_CREATE label="+label+" visible="+memberCreateVisible());
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
@@ -166,13 +194,14 @@
             openParity(ctx,LEGACY);
             find("CP disposable UI 4",15000).recycle();
             Set<Integer> before=captureParity("membership-items-before");
-            require(before.contains(4),"unassigned item in root list");
+            require(before.equals(new TreeSet<>(Arrays.asList(1,2,3,4))),"exact four original root items including unassigned row");
             clickText("المجموعات");
             List<Rect> original=memberCards(MEMBER_NAME,2);
             Rect empty=memberCards(MEMBER_EMPTY_NAME,1).get(0);
             List<Rect> all=new ArrayList<>(original);all.add(empty);
             for(int i=0;i<all.size();i++)for(int j=i+1;j<all.size();j++)require(!Rect.intersects(all.get(i),all.get(j)),"group titles overlap");
-            captureParity("membership-groups");
+            require(captureParity("membership-groups").isEmpty(),"unexpected root items in group grid");
+            memberTabWitness("initial-groups");require(memberCreateVisible(),"original Groups tab create control");
             stableMembership(f,seed,"membership-groups");
             Set<Integer> ids=new HashSet<>();
             for(int i=0;i<2;i++){
@@ -183,7 +212,9 @@
                 stableMembership(f,seed,"membership-member-"+(i+1));
                 shell("input keyevent 4");
                 require(original.equals(memberCards(MEMBER_NAME,2))&&empty.equals(memberCards(MEMBER_EMPTY_NAME,1).get(0)),"back did not restore exact group cards");
-                captureParity("membership-back-"+(i+1));
+                require(captureParity("membership-back-"+(i+1)).isEmpty(),"member route still visible after Back");
+                memberTabWitness("back-"+(i+1));
+                stableMembership(f,seed,"membership-back-"+(i+1));
             }
             require(ids.equals(new HashSet<>(Arrays.asList(MEMBER_A,MEMBER_B))),"both original groups not navigated");
             setStage("membership-empty");
@@ -201,10 +232,27 @@
                 shell("screencap -p /data/local/tmp/cp-parity-membership-empty-toast.png");
             }finally{if(toast!=null)toast.recycle();}
             require(original.equals(memberCards(MEMBER_NAME,2))&&empty.equals(memberCards(MEMBER_EMPTY_NAME,1).get(0)),"empty card navigated away");
-            captureParity("membership-empty-stay");
+            require(captureParity("membership-empty-stay").isEmpty(),"empty card opened a member route");
             stableMembership(f,seed,"membership-empty");
+            setStage("membership-root-tabs");
+            memberTabWitness("after-empty");
+            // Run 46179769008: both exact member routes and the toast passed;
+            // Back left groups drawn but hid create and highlighted Items.
+            // Re-select Groups via its real visible tab, only when that witnessed
+            // inconsistent root state exists, then verify the original control.
+            boolean reselected=!memberCreateVisible();
+            if(reselected)clickText("المجموعات");
+            find("انشاء",15000).recycle();requireFocused(LEGACY);
+            require(memberCreateVisible(),"Groups tab did not restore create control");
+            require(original.equals(memberCards(MEMBER_NAME,2))&&empty.equals(memberCards(MEMBER_EMPTY_NAME,1).get(0)),"root tab reselection changed group cards");
+            require(captureParity("membership-groups-reselected").isEmpty(),"foreign items after group tab reselection");
+            memberTabWitness("groups-reselected");
+            stableMembership(f,seed,"membership-groups-reselected");
             clickText("العناصر");find("CP disposable UI 4",15000).recycle();requireFocused(LEGACY);
-            require(before.equals(captureParity("membership-items-after")),"root item list changed");
+            require(before.equals(captureParity("membership-items-after"))&&currentMemberTitles().equals(before),"root item list changed");
+            require(!memberCreateVisible(),"group create control remained on Items");
+            memberTabWitness("items-after");
+            Log.i(TAG,"CP_LEGACY_MEMBER_ROOT_TABS_PASS reselected="+reselected+" exactItems=verified");
             stableMembership(f,seed,"membership-return");
             // Exact cleanup only after successful navigation; never delete ambiguous rows.
             f.cleanup();

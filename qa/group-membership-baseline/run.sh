@@ -45,7 +45,7 @@ collect() {
     if [[ "$rc" = 0 ]]; then
         python3 - <<'PY'
 from pathlib import Path
-for label in ("membership-items-before","membership-groups","membership-members-1","membership-back-1","membership-members-2","membership-back-2","membership-empty-toast","membership-empty-stay","membership-items-after"):
+for label in ("membership-items-before","membership-groups","membership-members-1","membership-back-1","membership-members-2","membership-back-2","membership-empty-toast","membership-empty-stay","membership-groups-reselected","membership-items-after"):
     f = Path("evidence/screens/cp-parity-"+label+".png")
     assert f.stat().st_size > 1024 and f.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", label
 videos=list(Path("evidence/video").glob("cp-membership-video-*.mp4"))
@@ -81,7 +81,7 @@ record_pid=$!
 timeout --kill-after=10s 360 adb shell am instrument -w -r cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
 grep -F 'CP_LEGACY_GROUP_MEMBERSHIP_PASS sameNameDistinct=verified exactMembers=verified emptyToast=verified back=verified same_data=verified cleanup=verified' evidence/instrumentation.txt
 adb logcat -d -s CPNativeGate:I CPOwnerAuto:I '*:S' > evidence/membership-gates.txt
-for gate in 'CP_LEGACY_MEMBER_FIXTURE_PASS' 'CP_LEGACY_MEMBER_ROUTE_PASS label=membership-members-1' 'CP_LEGACY_MEMBER_ROUTE_PASS label=membership-members-2' 'CP_LEGACY_MEMBER_EMPTY_TOAST_PASS' 'CP_LEGACY_MEMBER_CLEANUP_PASS'; do
+for gate in 'CP_LEGACY_MEMBER_FIXTURE_PASS' 'CP_LEGACY_MEMBER_ROUTE_PASS label=membership-members-1' 'CP_LEGACY_MEMBER_ROUTE_PASS label=membership-members-2' 'CP_LEGACY_MEMBER_EMPTY_TOAST_PASS' 'CP_LEGACY_MEMBER_ROOT_TABS_PASS' 'CP_LEGACY_MEMBER_CLEANUP_PASS'; do
   grep -F "$gate" evidence/membership-gates.txt
 done
 grep -F 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
