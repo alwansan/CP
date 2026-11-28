@@ -83,9 +83,10 @@
                 setStage("surface-sort");
                 clickText("فرز التنزيلات");
                 captureParity("surface-sort");
-                // Both labels are present in the pinned Arabic resources; fail closed if not drawn.
-                find("تصاعدي",10000).recycle();
-                find("تنازلي",10000).recycle();
+                // The actual tree from run 46165596030 includes direction arrows.
+                // Require every observed sort criterion plus both direction controls.
+                for(String label:new String[]{"ترتيب التنزيلات","اسم العمل","الحلقة","التاريخ","الموسم","خاص","↑ تصاعدي","↓ تنازلي"})
+                    find(label,10000).recycle();
                 shell("input keyevent 4"); // cancel, never commit a sort setting
                 find("CP disposable UI 1",15000).recycle();
                 requireFocused(LEGACY);
