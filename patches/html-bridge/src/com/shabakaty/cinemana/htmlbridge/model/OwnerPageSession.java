@@ -95,6 +95,12 @@ public final class OwnerPageSession {
         // Invalidate the route, but do not release a queued/running owner ticket.
         clearMember();return true;
     }
+    // The IPC Back consumes a fresh serial even while a member ticket is
+    // running. Retire the selection, never release that worker early.
+    public synchronized boolean leaveMembers(long g,long serial){
+        if(serial<=0||serial<=lastSerial||!leaveMembers(g))return false;
+        lastSerial=serial;return true;
+    }
     public synchronized Ticket beginMembers(long g,long serial,String handle){
         if(writeUncertain||!attached||g!=generation||serial<=lastSerial||serial<=0||active!=null||member!=null||
             handle==null||!handle.matches("m:[0-9a-f]{64}"))return null;

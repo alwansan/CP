@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 @Immutable
 internal data class OwnerRow(val index: Int, val progress: Long, val total: Long, val transport: String, val observation: String, val title: String = "", val displayKey: String = "")
 @Immutable
-internal data class OwnerGroupRow(val title: String,val displayKey: String)
+internal data class OwnerGroupRow(val title: String,val displayKey: String,val selectionHandle: String = "")
 private const val READ_GROUPS=7
 private const val GROUP_PAGE=8
 private const val CREATE_GROUP=9
@@ -177,7 +177,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             val expected=when(m.what) {
                 LabOwnerService.ATTACHED,LabOwnerService.REJECTED->setOf("generation","ownerPid")
                 LabOwnerService.PAGE->if(groupMode) emptySet() else setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")
-                GROUP_PAGE->if(groupMode) setOf("generation","ownerPid","status","more","titles","displayKeys") else emptySet()
+                GROUP_PAGE->if(groupMode) setOf("generation","ownerPid","status","more","titles","displayKeys","selectionHandles") else emptySet()
                 CREATE_RESULT->if(groupMode) setOf("generation","ownerPid","status") else emptySet()
                 else->emptySet()
             }
@@ -241,8 +241,9 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         val status=b.getString("status")
         if(groupMode){
             val titles=b.getStringArray("titles");val keys=b.getStringArray("displayKeys")
+            val handles=b.getStringArray("selectionHandles")
             val n=titles?.size ?: -1;val more=b.getBoolean("more")
-            if(n !in 0..24||keys?.size!=n||(more&&n!=24)){
+            if(n !in 0..24||keys?.size!=n||handles?.size!=n||(more&&n!=24)){
                 finish(OwnerClientEpoch.Outcome.INVALID,false);return
             }
             if(status=="CHANGED"||status=="UNAVAILABLE"){
@@ -252,13 +253,15 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
                 return
             }
             if(status!="OBSERVED"){finish(OwnerClientEpoch.Outcome.INVALID,false);return}
-            val rows=ArrayList<OwnerGroupRow>(n);val seen=HashSet<String>(n);val pattern=Regex("[0-9a-f]{64}")
+            val rows=ArrayList<OwnerGroupRow>(n);val seen=HashSet<String>(n);val seenHandles=HashSet<String>(n)
+            val pattern=Regex("[0-9a-f]{64}");val capability=Regex("m:[0-9a-f]{64}")
             for(i in 0 until n){
-                val title=titles!![i];val key=keys!![i]
-                if(title==null||title!=OwnerPageRead.safeTitle(title)||key==null||!pattern.matches(key)||!seen.add(key)){
+                val title=titles!![i];val key=keys!![i];val handle=handles!![i]
+                if(title==null||title!=OwnerPageRead.safeTitle(title)||key==null||!pattern.matches(key)||!seen.add(key)||
+                    handle==null||(handle.isNotEmpty()&&(!capability.matches(handle)||!seenHandles.add(handle)))){
                     finish(OwnerClientEpoch.Outcome.INVALID,false);return
                 }
-                rows.add(OwnerGroupRow(title,key))
+                rows.add(OwnerGroupRow(title,key,handle))
             }
             if(finish(OwnerClientEpoch.Outcome.OBSERVED,more)){
                 val page=gate.page()

@@ -45,10 +45,11 @@ public final class UiIpcProbeProvider extends ContentProvider {
     }
     private static void checkEmptyGroups(Reply r,long generation,int owner){
         Bundle b=r.data;
-        require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys"))),"unexpected group fields");
+        require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys","selectionHandles"))),"unexpected group fields");
         require(b.getLong("generation")==generation&&b.getInt("ownerPid")==owner&&"OBSERVED".equals(b.getString("status"))&&!b.getBoolean("more"),"group observation");
         String[] titles=b.getStringArray("titles"),keys=b.getStringArray("displayKeys");
-        require(titles!=null&&keys!=null&&titles.length==0&&keys.length==0,"not empty groups");
+        String[] handles=b.getStringArray("selectionHandles");
+        require(titles!=null&&keys!=null&&handles!=null&&titles.length==0&&keys.length==0&&handles.length==0,"not empty groups");
     }
     @Override public Bundle call(String method,String arg,Bundle extras){
         require(android.os.Binder.getCallingUid()==android.os.Process.myUid()&&("probe".equals(method)||"probe-key".equals(method))&&arg==null&&extras==null,"unauthorized probe");

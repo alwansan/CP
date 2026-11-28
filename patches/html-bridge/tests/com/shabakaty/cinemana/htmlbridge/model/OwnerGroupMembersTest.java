@@ -149,9 +149,11 @@ public final class OwnerGroupMembersTest {
             f.entered=new CountDownLatch(1);f.release=new CountDownLatch(1);
             CompletableFuture<OwnerPageSession.View> pending=new CompletableFuture<>();
             ok(p.submitMembers(l,2,token,pending::complete)==Submission.ACCEPTED);
-            ok(f.entered.await(5,TimeUnit.SECONDS)&&p.leaveMembers(l));
-            ok(p.submitGroups(l,3,REFRESH,x->{})==Submission.REJECTED);
-            ok(p.submitMemberPage(l,3,REFRESH,x->{})==Submission.REJECTED);
+            ok(f.entered.await(5,TimeUnit.SECONDS));
+            ok(!p.leaveMembers(l,2)&&!p.leaveMembers(l,0));
+            ok(p.leaveMembers(l,3)&&!p.leaveMembers(l,3));
+            ok(p.submitGroups(l,4,REFRESH,x->{})==Submission.REJECTED);
+            ok(p.submitMemberPage(l,4,REFRESH,x->{})==Submission.REJECTED);
             ok(p.detach(l));Lease fresh=p.attach();
             ok(p.submitGroups(fresh,1,FIRST,x->{})==Submission.REJECTED);
             f.release.countDown();ok(pending.get(5,TimeUnit.SECONDS)==null);
@@ -161,8 +163,8 @@ public final class OwnerGroupMembersTest {
             ok(p.submitMembers(fresh,2,token,x->{})==Submission.REJECTED);
             pending=new CompletableFuture<>();ok(p.submitMembers(fresh,2,handle(latest,1),pending::complete)==Submission.ACCEPTED);
             OwnerPageSession.View result=pending.get(5,TimeUnit.SECONDS);rows(result,27,1,false);
-            ok(p.canDeliver(fresh,result)&&p.leaveMembers(fresh)&&!p.canDeliver(fresh,result));
-            ok(p.submitMemberPage(fresh,3,REFRESH,x->{})==Submission.REJECTED&&p.detach(fresh));
+            ok(p.canDeliver(fresh,result)&&!p.leaveMembers(fresh,2)&&p.leaveMembers(fresh,3)&&!p.canDeliver(fresh,result));
+            ok(p.submitMemberPage(fresh,4,REFRESH,x->{})==Submission.REJECTED&&p.detach(fresh));
         }finally{if(f.release!=null)f.release.countDown();worker.shutdownNow();}
         ok(f.unfiltered==0);
         System.out.println("CP_OWNER_GROUP_MEMBERS_PASS assertions="+checks+" exactFilter=verified handle=page_generation singleTicket=verified stale=verified back=verified");

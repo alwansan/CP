@@ -9,9 +9,10 @@ import com.shabakaty.cinemana.htmlbridge.model.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Private same-UID owner bridge: bounded reads and explicit group creation only. */
+/** Private same-UID owner bridge: bounded item/group/member reads and explicit group creation only. */
 public final class RealOwnerService extends Service {
-    public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8, CREATE_GROUP=9, CREATE_RESULT=10;
+    public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8, CREATE_GROUP=9, CREATE_RESULT=10,
+        OPEN_MEMBERS=11, READ_MEMBERS=12, MEMBER_PAGE=13, LEAVE_MEMBERS=14, MEMBERS_LEFT=15;
     private HandlerThread controlThread;
     private Handler control;
     private Messenger endpoint, client;
@@ -21,7 +22,7 @@ public final class RealOwnerService extends Service {
     private static OwnerProcessReads processReads;
     private OwnerProcessReads reads;
     private OwnerProcessReads.Lease lease;
-    private int lastAdmittedCreate;
+    private int lastAdmittedCreate,lastAdmittedMember,lastMemberBack;
     private volatile boolean destroyed;
     private static synchronized OwnerProcessReads getReads(Context app){
         if(Build.VERSION.SDK_INT<28||!"com.cinemana.pro".equals(app.getPackageName())||
@@ -44,7 +45,7 @@ public final class RealOwnerService extends Service {
     private void detach(){
         if(client!=null&&death!=null)client.getBinder().unlinkToDeath(death,0);
         if(lease!=null)reads.detach(lease);
-        lease=null;client=null;death=null;lastAdmittedCreate=0;
+        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;
     }
     private void send(Messenger to,int what,int serial,Bundle data){
         if(destroyed||to==null)return;
@@ -94,33 +95,62 @@ public final class RealOwnerService extends Service {
             else send(to,REJECTED,serial,meta(g));
             return true;
         }
-        if((m.what!=READ&&m.what!=READ_GROUPS)||m.arg1<=0)return true;
-        final boolean groups=m.what==READ_GROUPS;
+        if(m.arg1<=0)return true;
         final int serial=m.arg1;
-        OwnerPageSession.Move move=m.arg2==1?OwnerPageSession.Move.FIRST:m.arg2==2?OwnerPageSession.Move.NEXT:m.arg2==3?OwnerPageSession.Move.REFRESH:null;
-        // No arbitrary cursor, test delay, or command payload is accepted.
-        if(!request.keySet().equals(Collections.singleton("generation"))){
-            send(to,REJECTED,serial,meta(g));return true;
+        final boolean groups=m.what==READ_GROUPS,opening=m.what==OPEN_MEMBERS,
+            members=opening||m.what==READ_MEMBERS,leaving=m.what==LEAVE_MEMBERS;
+        if(m.what!=READ&&!groups&&!members&&!leaving)return true;
+        if((members||leaving)&&(serial==lastAdmittedMember||serial==lastMemberBack))return true;
+        final OwnerPageSession.Move move=m.arg2==1?OwnerPageSession.Move.FIRST:m.arg2==2?OwnerPageSession.Move.NEXT:m.arg2==3?OwnerPageSession.Move.REFRESH:null;
+        final String handle;
+        try{
+            if(opening){
+                if(m.arg2!=0||!request.keySet().equals(new HashSet<>(Arrays.asList("generation","selectionHandle")))||
+                    !(request.get("selectionHandle") instanceof String)||!((String)request.get("selectionHandle")).matches("m:[0-9a-f]{64}")){
+                    send(to,REJECTED,serial,meta(g));return true;
+                }
+                handle=(String)request.get("selectionHandle");
+            }else{
+                // No arbitrary group ID, display key, cursor or command input.
+                if(!request.keySet().equals(Collections.singleton("generation"))||
+                    (leaving?m.arg2!=0:move==null||(members&&move==OwnerPageSession.Move.FIRST))){
+                    send(to,REJECTED,serial,meta(g));return true;
+                }
+                handle=null;
+            }
+        }catch(RuntimeException invalid){send(to,REJECTED,serial,meta(g));return true;}
+        if(leaving){
+            if(reads.leaveMembers(accepted,serial)){
+                lastMemberBack=serial;
+                send(to,MEMBERS_LEFT,serial,meta(g));
+            }else send(to,REJECTED,serial,meta(g));
+            return true;
         }
         java.util.function.Consumer<OwnerPageSession.View> delivery=result->control.post(()->{
                     if(destroyed||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted))return;
+                    // A Back accepted while a member read was running retires
+                    // its result (including a null/failed result). No late reply.
+                    if(members&&serial<lastMemberBack)return;
                     if(result==null){send(to,REJECTED,serial,meta(g));return;}
-                    if(!reads.canDeliver(accepted,result)||result.groups!=groups)return;
+                    if(!reads.canDeliver(accepted,result)||result.groups!=groups||result.members!=members)return;
                     Bundle out=meta(g);out.putString("status",result.status.name());out.putBoolean("more",result.hasMore);
                     if(groups){
                         int n=result.groupRows.size();
-                        String[] titles=new String[n],keys=new String[n];
-                        for(int i=0;i<n;i++){OwnerGroupRead.Row row=result.groupRows.get(i);titles[i]=row.title;keys[i]=row.displayKey;}
-                        out.putStringArray("titles",titles);out.putStringArray("displayKeys",keys);
+                        String[] titles=new String[n],keys=new String[n],handles=new String[n];
+                        for(int i=0;i<n;i++){OwnerGroupRead.Row row=result.groupRows.get(i);titles[i]=row.title;keys[i]=row.displayKey;handles[i]=row.selectionHandle;}
+                        out.putStringArray("titles",titles);out.putStringArray("displayKeys",keys);out.putStringArray("selectionHandles",handles);
                         send(to,GROUP_PAGE,serial,out);return;
                     }
                     int n=result.rows.size();int[] indices=new int[n];long[] progress=new long[n],total=new long[n];String[] states=new String[n],observations=new String[n],titles=new String[n],keys=new String[n];
                     for(int i=0;i<n;i++){OwnerPageRead.Row row=result.rows.get(i);indices[i]=row.index;progress[i]=row.progressBytes;total[i]=row.totalBytes;states[i]=row.transport.name();observations[i]=row.result.name();titles[i]=row.displayTitle;keys[i]=row.displayKey;}
                     out.putIntArray("indices",indices);out.putLongArray("progress",progress);out.putLongArray("total",total);out.putStringArray("states",states);out.putStringArray("observations",observations);out.putStringArray("titles",titles);out.putStringArray("displayKeys",keys);
-                    send(to,PAGE,serial,out);
+                    send(to,members?MEMBER_PAGE:PAGE,serial,out);
             });
-        OwnerProcessReads.Submission submission=groups?reads.submitGroups(accepted,serial,move,delivery):reads.submit(accepted,serial,move,delivery);
-        if(submission!=OwnerProcessReads.Submission.ACCEPTED)send(to,REJECTED,serial,meta(g));
+        OwnerProcessReads.Submission submission=opening?reads.submitMembers(accepted,serial,handle,delivery):
+            members?reads.submitMemberPage(accepted,serial,move,delivery):
+            groups?reads.submitGroups(accepted,serial,move,delivery):reads.submit(accepted,serial,move,delivery);
+        if(submission==OwnerProcessReads.Submission.ACCEPTED){if(members)lastAdmittedMember=serial;}
+        else send(to,REJECTED,serial,meta(g));
         return true;
     }
     @Override public void onDestroy(){

@@ -88,6 +88,9 @@ public final class OwnerProcessReads {
     public synchronized boolean leaveMembers(Lease lease){
         return isCurrent(lease)&&session.leaveMembers(lease.generation);
     }
+    public synchronized boolean leaveMembers(Lease lease,long serial){
+        return isCurrent(lease)&&session.leaveMembers(lease.generation,serial);
+    }
     private Submission scheduleRead(OwnerPageSession.Ticket ticket,Consumer<OwnerPageSession.View> delivery){
         try{
             worker.execute(()->{

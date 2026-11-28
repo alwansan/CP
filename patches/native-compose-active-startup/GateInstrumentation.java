@@ -1045,12 +1045,14 @@ public final class GateInstrumentation extends Instrumentation {
         require(r.data.keySet().equals(fields)&&r.data.getLong("generation")==g&&r.data.getInt("ownerPid")==android.os.Process.myPid(),"create IPC result envelope");
     }
     private void checkCreateGroups(CreateReply r,long g,String name,int count){
-        require(r.data.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys")))&&
+        require(r.data.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys","selectionHandles")))&&
             r.data.getLong("generation")==g&&r.data.getInt("ownerPid")==android.os.Process.myPid()&&"OBSERVED".equals(r.data.getString("status"))&&!r.data.getBoolean("more"),"create group read envelope");
         String[] titles=r.data.getStringArray("titles"),keys=r.data.getStringArray("displayKeys");
-        require(titles!=null&&keys!=null&&titles.length==count&&keys.length==count,"create group read size");
-        Set<String> distinct=new HashSet<>();
-        for(int i=0;i<count;i++)require(name.equals(titles[i])&&keys[i]!=null&&keys[i].matches("[a-f0-9]{64}")&&distinct.add(keys[i]),"exact created group title/key");
+        String[] handles=r.data.getStringArray("selectionHandles");
+        require(titles!=null&&keys!=null&&handles!=null&&titles.length==count&&keys.length==count&&handles.length==count,"create group read size");
+        Set<String> distinct=new HashSet<>(),selections=new HashSet<>();
+        for(int i=0;i<count;i++)require(name.equals(titles[i])&&keys[i]!=null&&keys[i].matches("[a-f0-9]{64}")&&distinct.add(keys[i])&&
+            handles[i]!=null&&handles[i].matches("m:[a-f0-9]{64}")&&selections.add(handles[i]),"exact created group title/key/selection");
     }
     private void groupCreateIpc(Context ctx)throws Exception{
         final String name="CP create IPC fixture";
