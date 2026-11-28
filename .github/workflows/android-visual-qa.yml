@@ -1,0 +1,89 @@
+name: CP reusable Android visual and performance QA
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths:
+      - 'qa/android-visual/**'
+      - '.github/workflows/android-visual-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-android-visual-qa-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_id: ${{ steps.config.outputs.run_id }}
+      artifact_name: ${{ steps.config.outputs.artifact_name }}
+      modes: ${{ steps.config.outputs.modes }}
+      apis: ${{ steps.config.outputs.apis }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa/android-visual
+          persist-credentials: false
+      - name: Validate runner syntax, selector logic and configuration
+        id: config
+        run: |
+          python3 -m py_compile qa/android-visual/runner.py qa/android-visual/postprocess.py
+          python3 qa/android-visual/runner.py self-test
+          python3 qa/android-visual/runner.py prepare
+  test:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mode: ${{ fromJSON(needs.prepare.outputs.modes) }}
+        api: ${{ fromJSON(needs.prepare.outputs.apis) }}
+    name: Android API ${{ matrix.api }} / ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa/android-visual
+          persist-credentials: false
+      - name: Retrieve exact original APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.prepare.outputs.artifact_name }}
+          run-id: ${{ needs.prepare.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify APK and source identity before boot
+        run: python3 qa/android-visual/runner.py verify --out evidence
+      - name: Enable KVM
+        run: |
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Run real Android QA (visual and performance isolated)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: python3 qa/android-visual/runner.py ${{ matrix.mode }} --out evidence
+      - name: Derive visual contact sheets and video review frames
+        if: always() && matrix.mode == 'visual'
+        continue-on-error: true
+        run: python3 qa/android-visual/postprocess.py evidence
+      - name: Publish concise QA summary
+        if: always()
+        run: |
+          if [[ -f evidence/REPORT.md ]]; then cat evidence/REPORT.md >> "$GITHUB_STEP_SUMMARY"; else echo 'No runtime report available; inspect preceding failed or blocked step.' >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload original evidence even on test failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CP-QA-api${{ matrix.api }}-${{ matrix.mode }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
