@@ -857,6 +857,123 @@ public final class GateInstrumentation extends Instrumentation {
         require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"item and transfer data untouched");
         Log.i(TAG,"CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified");
     }
+    // Exact APK owner core, test-only fixture inside the original app Room
+    // rollback. This is not service IPC, Compose navigation or ARM64 proof.
+    private void checkMemberCoreRows(Object view,int start,int count,boolean more)throws Exception{
+        Class<?> type=view.getClass();
+        require(type.getField("members").getBoolean(view)&&!type.getField("groups").getBoolean(view)&&
+            "OBSERVED".equals(type.getField("status").get(view).toString())&&
+            type.getField("hasMore").getBoolean(view)==more,"exact member core page");
+        List<?> rows=(List<?>)type.getField("rows").get(view);
+        require(rows.size()==count&&((List<?>)type.getField("groupRows").get(view)).isEmpty(),"exact bounded member rows");
+        for(int i=0;i<count;i++){
+            Object row=rows.get(i);Class<?> rt=row.getClass();
+            require(("CP member core "+(start+i)).equals(rt.getField("displayTitle").get(row))&&
+                "NO_TRANSPORT_ROW".equals(rt.getField("result").get(row).toString()),"exact member title/binding ordinal="+(start+i));
+        }
+    }
+    private void groupMembersArt(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);
+        final String model="com.shabakaty.cinemana.htmlbridge.model.";
+        Class<?> pageType=Class.forName(model+"OwnerPageRead"),groupType=Class.forName(model+"OwnerGroupRead");
+        Object page=pageType.getConstructor(Class.forName(model+"OwnerPageRead$Source")).newInstance(
+            Class.forName(model+"ExistingOwnerPageSource").getConstructor(Object.class).newInstance(ctx.getApplicationContext()));
+        Object groups=groupType.getConstructor(Class.forName(model+"OwnerGroupRead$Source")).newInstance(
+            Class.forName(model+"ExistingOwnerGroupSource").getConstructor(Object.class).newInstance(ctx.getApplicationContext()));
+        Class<?> sessionType=Class.forName(model+"OwnerPageSession"),moveType=Class.forName(model+"OwnerPageSession$Move");
+        Class<?> ticketType=Class.forName(model+"OwnerPageSession$Ticket"),viewType=Class.forName(model+"OwnerPageSession$View");
+        Object session=sessionType.getConstructor(pageType,groupType).newInstance(page,groups);
+        java.lang.reflect.Method attach=sessionType.getMethod("attach",long.class),leave=sessionType.getMethod("leaveMembers",long.class);
+        java.lang.reflect.Method beginGroups=sessionType.getMethod("beginGroups",long.class,long.class,moveType);
+        java.lang.reflect.Method beginMember=sessionType.getMethod("beginMembers",long.class,long.class,String.class);
+        java.lang.reflect.Method memberPage=sessionType.getMethod("beginMemberPage",long.class,long.class,moveType);
+        java.lang.reflect.Method execute=sessionType.getMethod("execute",ticketType),current=sessionType.getMethod("isCurrent",viewType);
+        Object first=moveType.getField("FIRST").get(null),next=moveType.getField("NEXT").get(null),refresh=moveType.getField("REFRESH").get(null);
+        java.lang.reflect.Field groupRows=viewType.getField("groupRows"),status=viewType.getField("status");
+        java.lang.reflect.Field title=Class.forName(model+"OwnerGroupRead$Row").getField("title");
+        java.lang.reflect.Field display=Class.forName(model+"OwnerGroupRead$Row").getField("displayKey");
+        java.lang.reflect.Field handle=Class.forName(model+"OwnerGroupRead$Row").getField("selectionHandle");
+        require(Boolean.TRUE.equals(attach.invoke(session,1L)),"member session generation");
+        Object empty=execute.invoke(session,beginGroups.invoke(session,1L,1L,first));
+        require("OBSERVED".equals(status.get(empty).toString())&&((List<?>)groupRows.get(empty)).isEmpty(),"refuse preexisting member groups");
+        f.rt.getMethod("i").invoke(f.ar);
+        try{
+            Class<?> entity=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            java.lang.reflect.Method insert=f.type("x31").getMethod("g",Object.class);
+            char[] longName=new char[161];Arrays.fill(longName,'x');
+            for(int i=1;i<=4;i++){
+                Object e=entity.getConstructor().newInstance();
+                entity.getField("r").setInt(e,810000+i);
+                entity.getField("s").set(e,i<=2?"CP duplicate member group":i==3?"CP empty member group":new String(longName));
+                entity.getField("t").set(e,"");
+                require(((Long)insert.invoke(adapter,e)).longValue()==810000L+i,"member group original insert");
+            }
+            for(int n=1;n<=28;n++){
+                Object e=f.item.getConstructor().newInstance();
+                f.item.getField("id").set(e,f.id(n));f.item.getField("title").set(e,"CP member core "+n);
+                f.item.getField("downloadTaskId").setInt(e,0);
+                f.item.getField("collectionID").setInt(e,n<=26?810001:n==27?810002:0);
+                f.item.getField("path").set(e,"");f.item.getField("qualityName").set(e,"fixture");
+                ((java.util.concurrent.Callable<?>)f.insert.newInstance(f.ad,e)).call();
+            }
+            Object view=execute.invoke(session,beginGroups.invoke(session,1L,2L,refresh));
+            List<?> cards=(List<?>)groupRows.get(view);
+            require("OBSERVED".equals(status.get(view).toString())&&cards.size()==4&&
+                title.get(cards.get(0)).equals(title.get(cards.get(1)))&&
+                !display.get(cards.get(0)).equals(display.get(cards.get(1))),"equal names distinct native identities");
+            String a=(String)handle.get(cards.get(0)),oldB=(String)handle.get(cards.get(1));
+            require(a.matches("m:[0-9a-f]{64}")&&oldB.matches("m:[0-9a-f]{64}")&&!a.equals(oldB)&&
+                "".equals(handle.get(cards.get(3))),"page handles and overlong fail closed");
+            require(beginMember.invoke(session,1L,3L,display.get(cards.get(0)))==null&&
+                beginMember.invoke(session,1L,3L,"810001")==null&&beginMember.invoke(session,2L,3L,a)==null,
+                "raw/display/stale authority rejected");
+            Object members=execute.invoke(session,beginMember.invoke(session,1L,3L,a));
+            checkMemberCoreRows(members,1,24,true);
+            require(Boolean.TRUE.equals(current.invoke(session,members)),"current member page");
+            members=execute.invoke(session,memberPage.invoke(session,1L,4L,next));
+            checkMemberCoreRows(members,25,2,false);
+            require(memberPage.invoke(session,1L,5L,next)==null&&Boolean.TRUE.equals(leave.invoke(session,1L))&&
+                Boolean.FALSE.equals(current.invoke(session,members))&&memberPage.invoke(session,1L,5L,refresh)==null,
+                "Back invalidates exact membership and continuation");
+            view=execute.invoke(session,beginGroups.invoke(session,1L,5L,refresh));cards=(List<?>)groupRows.get(view);
+            require(beginMember.invoke(session,1L,6L,oldB)==null&&!oldB.equals(handle.get(cards.get(1))),"retired page handle");
+            members=execute.invoke(session,beginMember.invoke(session,1L,6L,handle.get(cards.get(1))));
+            checkMemberCoreRows(members,27,1,false);
+            require(Boolean.TRUE.equals(leave.invoke(session,1L)),"leave second group");
+            view=execute.invoke(session,beginGroups.invoke(session,1L,7L,refresh));cards=(List<?>)groupRows.get(view);
+            members=execute.invoke(session,beginMember.invoke(session,1L,8L,handle.get(cards.get(2))));
+            checkMemberCoreRows(members,0,0,false);
+            require(Boolean.TRUE.equals(leave.invoke(session,1L)),"leave empty observation");
+            view=execute.invoke(session,beginGroups.invoke(session,1L,9L,refresh));cards=(List<?>)groupRows.get(view);
+            String stale=(String)handle.get(cards.get(1));
+            // Deliberate test-only rename on exact fixture key in the same rollback.
+            f.delete(f.ar,"UPDATE DownloadsCollectionItem SET name = ? WHERE id = ? AND name = ?","CP changed member group",810002,"CP duplicate member group");
+            members=execute.invoke(session,beginMember.invoke(session,1L,10L,stale));
+            require("CHANGED".equals(status.get(members).toString())&&
+                ((List<?>)viewType.getField("rows").get(members)).isEmpty()&&
+                memberPage.invoke(session,1L,11L,refresh)==null,"renamed selected group fails closed");
+            require(Boolean.TRUE.equals(leave.invoke(session,1L)),"leave changed observation");
+            Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,
+                "SELECT id,downloadTaskId,collectionID,title FROM CinemanaDownloadItem ORDER BY id LIMIT 29",0);
+            android.database.Cursor c=null;
+            try{
+                c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.ar,q,false,null);
+                require(c.getCount()==28,"exact member core fixture count");
+                int n=0;
+                while(c.moveToNext()){
+                    n++;
+                    require(f.id(n).equals(c.getString(0))&&c.getInt(1)==0&&
+                        c.getInt(2)==(n<=26?810001:n==27?810002:0)&&("CP member core "+n).equals(c.getString(3)),"member core changed original binding");
+                }
+                require(n==28,"complete fixture bindings");
+            }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+        }finally{f.rt.getMethod("j").invoke(f.ar);}
+        Object after=execute.invoke(session,beginGroups.invoke(session,1L,11L,refresh));
+        require("OBSERVED".equals(status.get(after).toString())&&((List<?>)groupRows.get(after)).isEmpty()&&
+            f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"member fixture original rollback");
+        sessionType.getMethod("detach",long.class).invoke(session,1L);
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified");
+    }
     private List<Long> createCoreRows(UiFixture f,String name)throws Exception{
         Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,
             "SELECT id,name,image FROM DownloadsCollectionItem ORDER BY id LIMIT 3",0);
@@ -1315,6 +1432,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-read");
                 groupReadArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified\n";
+                setStage("real-owner-group-members-core");
+                groupMembersArt(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified\n";
                 setStage("real-owner-group-create-core");
                 groupCreateArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified\n";

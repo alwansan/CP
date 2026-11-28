@@ -10,7 +10,8 @@ mkdir -p "$OUT/report" "$OUT/classes" "$OUT/dex" "$OUT/assets"
 # the original app, and use the existing original Application/Room owner.
 javac -source 8 -target 8 -cp "$SDK" -d "$OUT/classes" "$P/OwnerProbe.java" \
     "$MODEL/DownloadModel.java" "$MODEL/BoundedDownloadRead.java" "$MODEL/OwnerPageRead.java" \
-    "$MODEL/ExistingDaoSource.java" "$MODEL/ExistingOwnerPageSource.java"
+    "$MODEL/ExistingDaoSource.java" "$MODEL/ExistingOwnerPageSource.java" \
+    "$MODEL/OwnerGroupRead.java" "$MODEL/ExistingOwnerGroupSource.java"
 jar cf "$OUT/probe.jar" -C "$OUT/classes" .
 "$BT/d8" --lib "$SDK" --min-api 28 --output "$OUT/dex" "$OUT/probe.jar"
 "$BT/aapt" package -f -M "$P/AndroidManifest.xml" -I "$SDK" -A "$OUT/assets" -F "$OUT/unsigned.apk"

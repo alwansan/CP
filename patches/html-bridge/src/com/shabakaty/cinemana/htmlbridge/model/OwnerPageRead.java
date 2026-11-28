@@ -158,6 +158,7 @@ public final class OwnerPageRead {
             if(Thread.currentThread().isInterrupted())throw new InterruptedException();
             List<BoundedDownloadRead.AppRow> second=fetchPage(nativeCursor,group);
             if(group!=null&&!group.same(source.group((int)group.id)))return empty(Status.CHANGED);
+            if(Thread.currentThread().isInterrupted())throw new InterruptedException();
             if(first.size()!=second.size())return empty(Status.CHANGED);
             for(int i=0;i<first.size();i++)if(!first.get(i).same(second.get(i)))return empty(Status.CHANGED);
             boolean more=first.size()>PAGE;
