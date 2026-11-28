@@ -1,3 +1,59 @@
+    // QA-only: the prior actual screenshot and tree show this optional app update sheet.
+    // Never select Update or the Don't show again checkbox, never dismiss ANR dialogs.
+    private AccessibilityNodeInfo uniqueSurfaceNode(AccessibilityNodeInfo root,String label){
+        List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByText(label);
+        AccessibilityNodeInfo found=null;int count=0;
+        try{
+            for(AccessibilityNodeInfo n:nodes)if(matches(n,label)){
+                count++;
+                if(found==null)found=AccessibilityNodeInfo.obtain(n);
+            }
+            if(count==1)return found;
+            if(found!=null)found.recycle();
+            return null;
+        }finally{for(AccessibilityNodeInfo n:nodes)n.recycle();}
+    }
+    private boolean dismissOptionalUpdate(AccessibilityNodeInfo root)throws Exception{
+        if(!PKG.equals(str(root.getPackageName())))return false;
+        AccessibilityNodeInfo title=uniqueSurfaceNode(root,"هناك تحديث");
+        AccessibilityNodeInfo later=uniqueSurfaceNode(root,"لاحقًا");
+        AccessibilityNodeInfo update=uniqueSurfaceNode(root,"تحديث");
+        AccessibilityNodeInfo optout=uniqueSurfaceNode(root,"لا تعرض ثانية");
+        try{
+            if(title==null||later==null||update==null||optout==null||
+               !later.isClickable()||!later.isEnabled())return false;
+            requireFocused(HOME);
+            Rect b=new Rect();later.getBoundsInScreen(b);
+            Log.i(TAG,"CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4 later_bounds="+b);
+            require(later.performAction(AccessibilityNodeInfo.ACTION_CLICK),"optional update Later click rejected");
+            Log.i(TAG,"CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true");
+            return true;
+        }finally{
+            for(AccessibilityNodeInfo n:new AccessibilityNodeInfo[]{title,later,update,optout})
+                if(n!=null)n.recycle();
+        }
+    }
+    private void openSurfaceHome(Context ctx)throws Exception{
+        ctx.startActivity(new Intent().setClassName(PKG,HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        long deadline=SystemClock.elapsedRealtime()+45000;
+        boolean deferred=false;
+        do{
+            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+            if(root!=null)try{
+                if(recoverLauncher(root))continue;
+                if(!deferred&&dismissOptionalUpdate(root)){deferred=true;SystemClock.sleep(500);continue;}
+                // The original exact visible text and focus requirements remain mandatory.
+                AccessibilityNodeInfo hit=walk(root,"التنزيلات",0,new int[]{1024});
+                if(hit!=null){
+                    try{observed(hit,"التنزيلات","surface-home-tree");}finally{hit.recycle();}
+                    requireFocused(HOME);
+                    return;
+                }
+            }finally{root.recycle();}
+            SystemClock.sleep(250);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("missing drawn text التنزيلات after optional update check");
+    }
     // UI-only baseline of legacy management affordances. No actual deletion, group
     // creation, task dispatch, file playback, or mutation is authorized by this probe.
     @Override public void onStart(){
@@ -11,7 +67,7 @@
             require("com.shabakaty.cinemana.CinemanaApplication".equals(ctx.getApplicationContext().getClass().getName()),"wrong owner Application");
             guardSelfTest();
             setStage("surface-home");
-            openParity(ctx,HOME);
+            openSurfaceHome(ctx);
             fixture=new UiFixture(ctx);
             try{
                 fixture.seed();
