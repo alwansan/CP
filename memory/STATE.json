@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_legacy_membership_closed_owner_member_core_jvm_pass_android_pending",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-legacy-membership-closed-owner-core-118.md",
+  "status": "native_compose_member_core_art_verified_private_member_ipc_source_pending_android",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-member-core-verified-ipc-contract-119.md",
   "verified_at": "2026-11-28",
   "app_code_changed": true,
   "new_build_triggered": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Legacy membership corrected evidence closed; bounded owner core b817ac7c JVM pass Android pending; last verified signed APK 68466d6e. No IPC/UI member route or owner delivery.",
-  "next": "عند Continue تحقق HEAD وQA b36728449932abcd47fdc4b9ee284ea22e129ab6 وrun IDs source b817ac7cf3be8443d60192e5f47913d249540c3f قبل أي إعادة. Model46181897158 job141093109825 success (137 new assertions); owner UI46181897138 job141093109901، original Room46181897126 job141093109815، IPC46181897219 job141093109854، renderer46181897095 job141093109795، startup46181897104 job141093109870 جارية عند الفحص. لا تكرر التشغيل. اشترط CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified وجميع البوابات السابقة وART/Room/signature/ABI/actual logs/screens/crash/ANR/new signed artifact identity. لا تعد legacy46180796297/create parity/overflow/lab. أصلح أي فشل دون تخفيف. إن نجح ART، اربط IPC صريحاً same UID/lease/generation/serial exact Bundle fields: opaque group-page selection handles only; OPEN member by handle, NEXT/REFRESH active owner cursor, Back invalidation; reject raw ID/displayKey/cursor/stale/extra fields; client timeout/detach suppression and no polling after Back. Then Compose distinct cards, exact Arabic empty toast no screen, members and real Back, RTL parity against exact signed APK with isolated QA. Long original names not exactly represented by bounded prefix remain visible but selection fails closed; resolve compatibility before final UI release. Bounded results not proof of indexed query performance. Actual UNKNOWN/detach, actions, nine routes, five RTL dock/search center, ARM64 phone/performance remain open. Room/schema/engine/queue/signing/three MKV unchanged; no new worker/DB, no bypass/force, CL/Html/feature/download-stability read only. No final APK or old UI disable.",
+  "build_note": "Member core b817ac7c actual ART pass, signed artifact15278059818 verified. Private member IPC source ad1d5392; mandatory real Messenger gate and regression CI pending, no member UI activation or delivery.",
+  "next": "عند Continue تحقق HEAD وQA b36728449932abcd47fdc4b9ee284ea22e129ab6 والتشغيلات source ad1d5392dc5e78097f5e3659608391166d2ffb57 قبل أي إعادة. Model46183567909 job141098344500، owner UI46183567967 job141098344684، IPC46183567907 job141098344493، standalone lab46183567981 job141098344857، renderer46183567941 job141098344616، startup46183567901 job141098344445 كانت جارية عند الفحص (model Java tests step success observed by progression; final run/marker not yet read). لا duplicate. اشترط actual CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified وجميع البوابات السابقة، artifact SHA/CRC/source/identity/cert/ABI/logs/screens/ANR/crash. لا تعِد legacy membership46180796297 أو create parity/overflow/lab successes أو verified core b817ac7c. عند النجاح اربط LabOwnerClient وOwnerClientEpoch member route open/next/refresh/numbered Back/ack على serial وgeneration والمفتاح ephemeral من الصفحة؛ validate exact MEMBER_PAGE fields/status/indices/size/no raw data؛ empty observed -> exact Arabic toast \"المجموعة فارغة!\" ولا تفتح route؛ invalidate previous handles وrefresh group page once بعد Back/empty، no poll/no auto replay. Back during pending read must suppress old result immediately without releasing owner ticket, fail closed on timeout/disconnect, no stale navigation/delivery; test real separate :nativeui Compose duplicate cards, exact members, empty toast, real Back/root items, stable data/cleanup and post-Back no polling >=11500ms، QA parity only after signed gate. Resolve long-name compatibility (current >160 SQLite chars exact witness unselectable) before rollout; no silent hiding, old UI remains. Bounded query results not proof of index performance. Actual unknown/detach Android (create), all other actions, nine routes/five RTL dock/search/motion/ARM64 phone/performance remain open. Room schema/engine/queue/signing/three MKV unchanged; no new worker/DB, no bypass/force, CL/Html/feature/download-stability read-only. No final APK or disabling old UI.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "b817ac7cf3be8443d60192e5f47913d249540c3f",
+  "last_verified_head": "ad1d5392dc5e78097f5e3659608391166d2ffb57",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -4704,5 +4704,257 @@
     },
     "session": "memory/sessions/2026-11-28_cp-dl-legacy-membership-closed-owner-core-118.md",
     "next": "عند Continue تحقق HEAD وQA b36728449932abcd47fdc4b9ee284ea22e129ab6 وrun IDs source b817ac7cf3be8443d60192e5f47913d249540c3f قبل أي إعادة. Model46181897158 job141093109825 success (137 new assertions); owner UI46181897138 job141093109901، original Room46181897126 job141093109815، IPC46181897219 job141093109854، renderer46181897095 job141093109795، startup46181897104 job141093109870 جارية عند الفحص. لا تكرر التشغيل. اشترط CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified وجميع البوابات السابقة وART/Room/signature/ABI/actual logs/screens/crash/ANR/new signed artifact identity. لا تعد legacy46180796297/create parity/overflow/lab. أصلح أي فشل دون تخفيف. إن نجح ART، اربط IPC صريحاً same UID/lease/generation/serial exact Bundle fields: opaque group-page selection handles only; OPEN member by handle, NEXT/REFRESH active owner cursor, Back invalidation; reject raw ID/displayKey/cursor/stale/extra fields; client timeout/detach suppression and no polling after Back. Then Compose distinct cards, exact Arabic empty toast no screen, members and real Back, RTL parity against exact signed APK with isolated QA. Long original names not exactly represented by bounded prefix remain visible but selection fails closed; resolve compatibility before final UI release. Bounded results not proof of indexed query performance. Actual UNKNOWN/detach, actions, nine routes, five RTL dock/search center, ARM64 phone/performance remain open. Room/schema/engine/queue/signing/three MKV unchanged; no new worker/DB, no bypass/force, CL/Html/feature/download-stability read only. No final APK or old UI disable."
+  },
+  "native_compose_ui_rollout_119": {
+    "entry_head": "f23bb8b4cae0f6fa072e9a53fe313b5701ad05b6",
+    "last_observed_main_head_before_checkpoint": "ad1d5392dc5e78097f5e3659608391166d2ffb57",
+    "app_source": "ad1d5392dc5e78097f5e3659608391166d2ffb57",
+    "qa_head": "b36728449932abcd47fdc4b9ee284ea22e129ab6",
+    "last_verified_candidate": {
+      "source_sha": "b817ac7cf3be8443d60192e5f47913d249540c3f",
+      "run": 46181897138,
+      "attempt": 1,
+      "job": 141093109901,
+      "artifact": 15278059818,
+      "zip_sha256": "17ec6862b4d743e2d02d5c38199c5df61b22c36b66a986fecda2790c39a8b281",
+      "apk_sha256": "ce72f6e8a31ce332884bbb38a6a74d436992860234af7e019371b0a134ff426c",
+      "bytes": 58247749,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "jarsigner_v1_local": true,
+      "ci_apksigner_v1_v2_v3": true,
+      "scope": "actual bounded owner member core, prior create/UI/pressure/x86 gates; no member IPC/UI or ARM64 phone proof"
+    },
+    "legacy_membership": {
+      "run": 46180796297,
+      "prepare": 141089640418,
+      "job": 141089732766,
+      "conclusion": "success",
+      "qa_commit": "b36728449932abcd47fdc4b9ee284ea22e129ab6",
+      "artifact": 15277042967,
+      "zip_sha256": "3049b61ba8db9430f04ce0c68975e8ff382f22993e18bfea44dc1d04d0ced167",
+      "artifact_verified": true,
+      "exact_member_sets": {
+        "810001": [
+          1,
+          2
+        ],
+        "810002": [
+          3
+        ]
+      },
+      "empty_group": 810003,
+      "empty_toast_event": true,
+      "empty_toast_visual": "empty-stay and video",
+      "back": true,
+      "reselected": true,
+      "root_return": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "same_data_stages": 9,
+      "digest": "7dc838151355a0c8832d71157c08434f6075a49d03d95cf6cf79e936c530a12d",
+      "cleanup": {
+        "groups": 0,
+        "items": 0,
+        "transfers": 0
+      },
+      "screenshots_reviewed": 10,
+      "video_seconds": 36.345711,
+      "video_sampled": true,
+      "anr": false,
+      "crash_buffer_empty": true,
+      "previous_failed_run": 46179769008,
+      "closed": true
+    },
+    "core": {
+      "commits": [
+        "4c17063e0d5e92abc5dfd234911fe27aa50719a7",
+        "c9677869c49464b5ab46698707e0bf398cbe19d5",
+        "b817ac7cf3be8443d60192e5f47913d249540c3f"
+      ],
+      "files": 11,
+      "scope": "owner read only, 24+1 lookahead, bound collectionID/keyset, same original worker/ticket, one-use page/generation handle, group/member revalidation, Back/detach invalidation",
+      "long_names": "visible but selection fails closed if full original name not represented by bounded prefix; compatibility pending",
+      "ipc_exposed": false,
+      "compose_navigation": false,
+      "jvm": {
+        "run": 46181897158,
+        "job": 141093109825,
+        "conclusion": "success",
+        "assertions": 137,
+        "prior_gates": "pass"
+      },
+      "art_gate": "CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified",
+      "art_verified": true,
+      "runs": [
+        {
+          "run": 46181897158,
+          "job": 141093109825,
+          "name": "JVM model",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897138,
+          "job": 141093109901,
+          "name": "owner UI",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897126,
+          "job": 141093109815,
+          "name": "original Room",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897219,
+          "job": 141093109854,
+          "name": "IPC",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897095,
+          "job": 141093109795,
+          "name": "renderer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897104,
+          "job": 141093109870,
+          "name": "startup",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "artifact": 15278094515,
+      "zip_sha256": "aef96db21ae6125d735251d97fd9c608fa235d67358df71517a5d81dcd2e251c",
+      "screenshots_reviewed": 7,
+      "all_archives_verified": true,
+      "companion_artifacts": [
+        {
+          "run": 46181897126,
+          "artifact": 15278455519,
+          "zip_sha256": "f511d743cf3e4232e7bf03a257711ee8c86c243a7eeda7d5985881a37e046467",
+          "anr": false
+        },
+        {
+          "run": 46181897095,
+          "artifact": 15277124756,
+          "zip_sha256": "5c12f5789c91bf01ff22cf6d39c1c0d615277f40b3b7760803d8c6bd3aa758f7",
+          "anr": "Pixel Launcher no focused window 19:43:17"
+        },
+        {
+          "run": 46181897104,
+          "artifact": 15278545697,
+          "zip_sha256": "48347e7f3f127b95ee7e15f8008e9082d7096e505a59581690d901f84a4c1269",
+          "anr": "Pixel Launcher no focused window 19:43:02"
+        },
+        {
+          "run": 46181897219,
+          "artifact": 15278645134,
+          "zip_sha256": "71422d55a54c43a128c562485d2d01d9ed427b8be7754fa7e97f249195869fdf",
+          "anr": "Pixel Launcher no focused window 19:41:11"
+        }
+      ],
+      "owner_ui_anr": false,
+      "all_crash_buffers_empty": true
+    },
+    "member_ipc": {
+      "commits": [
+        "ebe36c9f9971c2525e909b661ec8577088e49f39",
+        "ad1d5392dc5e78097f5e3659608391166d2ffb57"
+      ],
+      "files": 8,
+      "opcodes": {
+        "OPEN_MEMBERS": 11,
+        "READ_MEMBERS": 12,
+        "MEMBER_PAGE": 13,
+        "LEAVE_MEMBERS": 14,
+        "MEMBERS_LEFT": 15
+      },
+      "exact_payload": true,
+      "numbered_back": true,
+      "selection_handles_exposed": true,
+      "client_member_commands": false,
+      "compose_navigation": false,
+      "android_verified": false,
+      "art_gate": "CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified",
+      "runs": [
+        {
+          "run": 46183567909,
+          "job": 141098344500,
+          "name": "JVM model",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46183567967,
+          "job": 141098344684,
+          "name": "owner UI",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46183567907,
+          "job": 141098344493,
+          "name": "IPC",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46183567981,
+          "job": 141098344857,
+          "name": "standalone lab",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46183567941,
+          "job": 141098344616,
+          "name": "renderer",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46183567901,
+          "job": 141098344445,
+          "name": "startup",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    "gates": {
+      "legacy_create_baseline": "pass",
+      "populated_group_parity": "pass_prior_locked",
+      "original_callable_contract": "pass",
+      "create_core_art": "pass",
+      "create_ipc_ui_android": "pass",
+      "signed_apk_verified": true,
+      "standalone_lab": "pass_attempt2_preserve_failure1",
+      "create_ui_parity": "pass_closed",
+      "file_witness": "dual_exact_pass_closed",
+      "actual_overflow": "pass_known_rollback",
+      "actual_unknown_detach_android": "open",
+      "group_membership": "legacy_and_owner_core_pass_closed_private_ipc_pending",
+      "other_mutations": "open",
+      "old_ui_disabled": false,
+      "rtl_routes": "open",
+      "arm64_phone": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-member-core-verified-ipc-contract-119.md",
+    "next": "عند Continue تحقق HEAD وQA b36728449932abcd47fdc4b9ee284ea22e129ab6 والتشغيلات source ad1d5392dc5e78097f5e3659608391166d2ffb57 قبل أي إعادة. Model46183567909 job141098344500، owner UI46183567967 job141098344684، IPC46183567907 job141098344493، standalone lab46183567981 job141098344857، renderer46183567941 job141098344616، startup46183567901 job141098344445 كانت جارية عند الفحص (model Java tests step success observed by progression; final run/marker not yet read). لا duplicate. اشترط actual CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified وجميع البوابات السابقة، artifact SHA/CRC/source/identity/cert/ABI/logs/screens/ANR/crash. لا تعِد legacy membership46180796297 أو create parity/overflow/lab successes أو verified core b817ac7c. عند النجاح اربط LabOwnerClient وOwnerClientEpoch member route open/next/refresh/numbered Back/ack على serial وgeneration والمفتاح ephemeral من الصفحة؛ validate exact MEMBER_PAGE fields/status/indices/size/no raw data؛ empty observed -> exact Arabic toast \"المجموعة فارغة!\" ولا تفتح route؛ invalidate previous handles وrefresh group page once بعد Back/empty، no poll/no auto replay. Back during pending read must suppress old result immediately without releasing owner ticket, fail closed on timeout/disconnect, no stale navigation/delivery; test real separate :nativeui Compose duplicate cards, exact members, empty toast, real Back/root items, stable data/cleanup and post-Back no polling >=11500ms، QA parity only after signed gate. Resolve long-name compatibility (current >160 SQLite chars exact witness unselectable) before rollout; no silent hiding, old UI remains. Bounded query results not proof of index performance. Actual unknown/detach Android (create), all other actions, nine routes/five RTL dock/search/motion/ARM64 phone/performance remain open. Room schema/engine/queue/signing/three MKV unchanged; no new worker/DB, no bypass/force, CL/Html/feature/download-stability read-only. No final APK or disabling old UI."
   }
 }
