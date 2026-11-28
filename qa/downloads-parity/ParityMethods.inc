@@ -11,7 +11,7 @@
 
     // Snapshot only bounded, original, synthetic identities/progress via the same Room owners.
     // No private files, URLs, or real accounts are read. The fixture constructor refuses nonempty data.
-    private void digestQuery(UiFixture f,Object db,String sql,java.security.MessageDigest md)throws Exception{
+    private void digestQuery(UiFixture f,Object db,String sql,java.security.MessageDigest md,String label,boolean appRows)throws Exception{
         Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,sql,0);
         android.database.Cursor c=null;
         try{
@@ -19,19 +19,32 @@
                 boolean.class,CancellationSignal.class).invoke(null,db,q,false,null);
             require(c.getCount()==4,"fixture dataset drift: expected four rows");
             while(c.moveToNext()){
+                String id=c.getString(appRows?0:1);
+                int ordinal=-1;
+                for(int n=1;n<=5;n++)if(f.id(n).equals(id))ordinal=n;
+                require(ordinal>0&&(!appRows||ordinal<=4),"nonfixture identity in diagnostic query");
+                // Report only synthetic ordinal and field hashes/classifications; never raw paths or arbitrary titles.
+                StringBuilder fields=new StringBuilder();
                 for(int i=0;i<c.getColumnCount();i++){
                     String v=c.isNull(i)?"<null>":c.getString(i);
                     byte[] data=v.getBytes("UTF-8");
+                    byte[] fingerprint=java.security.MessageDigest.getInstance("SHA-256").digest(data);
+                    StringBuilder shortHex=new StringBuilder();
+                    for(int k=0;k<8;k++)shortHex.append(String.format(Locale.ROOT,"%02x",fingerprint[k]&255));
+                    fields.append(" ").append(c.getColumnName(i)).append("=").append(shortHex);
+                    if(appRows&&i==5)fields.append(":").append(v.equals("CP disposable UI "+ordinal)?"original":(v.trim().isEmpty()||v.equals("<null>")?"blank":"other"));
+                    if(!appRows&&(i==2||i==3)&&v.matches("[0-9]{1,12}"))fields.append(":").append(v);
                     md.update(java.nio.ByteBuffer.allocate(4).putInt(data.length).array());
                     md.update(data);
                 }
+                Log.i(TAG,"CP_PARITY_FIELD "+label+" table="+(appRows?"app":"transport")+" row="+ordinal+fields);
             }
         }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
     }
     private String dataset(UiFixture f,String label)throws Exception{
         java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
-        digestQuery(f,f.ar,"SELECT id,downloadTaskId,collectionID,qualityName,path,title FROM CinemanaDownloadItem ORDER BY id,downloadTaskId",md);
-        digestQuery(f,f.tr,"SELECT task_id,external_id,progress_bytes,size_bytes,status FROM Downloads ORDER BY task_id,external_id",md);
+        digestQuery(f,f.ar,"SELECT id,downloadTaskId,collectionID,qualityName,path,title FROM CinemanaDownloadItem ORDER BY id,downloadTaskId",md,label,true);
+        digestQuery(f,f.tr,"SELECT task_id,external_id,progress_bytes,size_bytes,status FROM Downloads ORDER BY task_id,external_id",md,label,false);
         StringBuilder hex=new StringBuilder();
         for(byte b:md.digest())hex.append(String.format(Locale.ROOT,"%02x",b&255));
         Log.i(TAG,"CP_PARITY_DATA "+label+" sha256="+hex);
@@ -58,10 +71,12 @@
         String focus=shell("dumpsys window displays");
         for(String line:focus.split("\n"))if(line.contains("mCurrentFocus=")||line.contains("mFocusedApp="))
             Log.i(TAG,"CP_PARITY_FOCUS "+label+" "+line.trim());
-        shell("screencap -p /data/local/tmp/cp-parity-"+label+".png");
+        // Focus and accessibility can precede presentation of the first frame; allow compositor to settle.
+        SystemClock.sleep(1200);
         Set<Integer> titles=new TreeSet<>();
         AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
         if(root!=null)try{collectParity(root,label,titles,0,new int[]{1024});}finally{root.recycle();}
+        shell("screencap -p /data/local/tmp/cp-parity-"+label+".png");
         Log.i(TAG,"CP_PARITY_CAPTURE "+label+" visible_fixture_titles="+titles);
         return titles;
     }
@@ -88,8 +103,16 @@
         try{find(text,timeout).recycle();return true;}
         catch(AssertionError e){Log.w(TAG,"CP_PARITY_NOT_VISIBLE "+text);return false;}
     }
-    private void checkProgress(String value)throws Exception{
-        AccessibilityNodeInfo title=find("CP disposable UI 1",15000), progress=null;
+    private boolean checkProgress(String value)throws Exception{
+        boolean exactTitle=true;
+        AccessibilityNodeInfo title;
+        try{title=find("CP disposable UI 1",3500);}
+        catch(AssertionError e){
+            exactTitle=false;
+            Log.e(TAG,"CP_PARITY_TITLE_GATE_FAIL expected=fixture1 progress="+value+"; fallback observation is diagnostic only");
+            title=find("عنصر 1",5000);
+        }
+        AccessibilityNodeInfo progress=null;
         try{
             progress=find(value,15000);
             Rect a=new Rect(),b=new Rect();title.getBoundsInScreen(a);progress.getBoundsInScreen(b);
@@ -103,8 +126,9 @@
                 Rect c=new Rect();next.getBoundsInScreen(c);
                 require(b.bottom<=c.top,"progress appears under another row");
             }finally{next.recycle();}
-            Log.i(TAG,"CP_PARITY_PROGRESS "+value+" title=1 title_bounds="+a+" progress_bounds="+b);
+            Log.i(TAG,"CP_PARITY_PROGRESS "+value+" exactTitle="+exactTitle+" title_bounds="+a+" progress_bounds="+b);
         }finally{title.recycle();if(progress!=null)progress.recycle();}
+        return exactTitle;
     }
     @Override public void onStart(){
         Bundle result=new Bundle(); UiFixture fixture=null;
@@ -133,7 +157,7 @@
                 clickText("معاينة التنزيلات");
                 requireFocused(COMPOSE);
                 find("صفحة 1 · 4 عنصر",15000).recycle();
-                checkProgress("25%");
+                boolean exact25=checkProgress("25%");
                 find("تعارض بيانات النقل",15000).recycle();
                 find("حالة النقل غير متاحة",15000).recycle();
                 find("اكتمل النقل · لم تثبت جاهزية الملف",15000).recycle();
@@ -144,7 +168,7 @@
                 setStage("parity-compose75");
                 fixture.advance();
                 String advanced=dataset(fixture,"advanced75");
-                checkProgress("75%");
+                boolean exact75=checkProgress("75%");
                 Set<Integer> new75=captureList("compose75");
                 String newData75=dataset(fixture,"compose75");
                 requireFocused(COMPOSE);
@@ -167,6 +191,8 @@
                     "new Compose polling after closing a populated screen");
                 Log.i(TAG,"CP_PARITY_CLOSE_PASS session="+session+" noPollAfterClose=11500ms populated=true");
 
+                Log.i(TAG,"CP_PARITY_GATE_SUMMARY exact25="+exact25+" exact75="+exact75+" seed25Stable="+(seed.equals(oldData25)&&seed.equals(newData25))+" advanced75Stable="+(advanced.equals(newData75)&&advanced.equals(oldData75))+" old25="+old25+" new25="+new25+" old75="+old75+" new75="+new75);
+                require(exact25&&exact75,"title identity gate failed; diagnostic progress is not a pass");
                 require(seed.equals(oldData25)&&seed.equals(newData25),"25% shared data drift");
                 require(!seed.equals(advanced)&&advanced.equals(newData75)&&advanced.equals(oldData75),"75% shared data drift");
                 require(new25.size()==4&&new75.size()==4,"Compose titles not fully observed");
@@ -174,8 +200,7 @@
                 // filters the synthetic rows or its UI cannot expose all four identities.
                 require(old25.size()==4&&old75.size()==4,"legacy fixture visibility incomplete; inspect screenshots/trees");
                 Log.i(TAG,"CP_PARITY_SHARED_DATA_PASS rows=4 legacy25="+old25+" compose25="+new25+" compose75="+new75+" legacy75="+old75);
-            }finally{fixture.cleanup();}
-            Log.i(TAG,"CP_PARITY_CLEANUP_PASS");
+            }finally{fixture.cleanup();Log.i(TAG,"CP_PARITY_CLEANUP_PASS");}
             result.putString("stream","CP_DOWNLOADS_POPULATED_COMPARISON_PASS rows=4 same_data=verified progress=25,75 close=verified cleanup=verified; legacy status/action semantics require review\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable t){
