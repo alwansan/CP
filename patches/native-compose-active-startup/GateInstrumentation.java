@@ -1237,8 +1237,8 @@ public final class GateInstrumentation extends Instrumentation {
         require(file.equals(file.getCanonicalFile())&&file.isFile()&&file.length()==4096&&file.lastModified()==mtime,"file identity/mtime");
         String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(file.toPath())));
         require(fileSha.equals(sha),"file bytes");
-        boolean ipc=stage.startsWith("ipc-");
-        Log.i(TAG,(ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(ipc?stage.substring(4):stage)+" groups="+groups.keySet()+" bindings="+bindings+
+        boolean ipc=stage.startsWith("ipc-"),ui=stage.startsWith("ui-");
+        Log.i(TAG,(ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":ui?"CP_REAL_OWNER_MUTATION_UI_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(ipc?stage.substring(4):ui?stage.substring(3):stage)+" groups="+groups.keySet()+" bindings="+bindings+
             " otherData="+data+" file="+sha+" length=4096 mtime="+mtime);
     }
     private void groupMutationArt(Context ctx)throws Exception{
@@ -2188,6 +2188,148 @@ public final class GateInstrumentation extends Instrumentation {
         require(settled&&createCoreRows(f,name).isEmpty()&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"UI fixture cleanup");
         Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified");
     }
+
+    private void mutationUiCapture(String label,String expected)throws Exception{
+        require(label.matches("[a-z0-9-]+"),"fixed mutation UI capture label");
+        find(expected,15000).recycle();SystemClock.sleep(500);
+        find(expected,5000).recycle();
+        shell("screencap -p /data/local/tmp/cp-owner-mutation-"+label+".png");
+    }
+    private void mutationUiPrepare(int index,boolean rename)throws Exception{
+        require(index>=1&&index<=4,"fixture row position");
+        clickEnabledText("إدارة "+index);find("إدارة المجموعة",15000).recycle();
+        if(rename){
+            clickEnabledText("إعادة التسمية");find("إعادة تسمية المجموعة",15000).recycle();
+            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+            require(root!=null,"rename dialog root");List<AccessibilityNodeInfo> fields=new ArrayList<>();
+            try{
+                require(PKG.equals(str(root.getPackageName())),"own package rename input");
+                createEditables(root,fields,0,new int[]{1024});require(fields.size()==1,"one rename field");
+                Bundle args=new Bundle();args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,MUTATION_RENAMED);
+                require(fields.get(0).performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,args),"rename exact input");
+            }finally{for(AccessibilityNodeInfo n:fields)n.recycle();root.recycle();}
+            find(MUTATION_RENAMED,15000).recycle();clickEnabledText("متابعة");
+        }else clickEnabledText("حذف المجموعة");
+    }
+    private void mutationUiPrompt(boolean rename,String title,int count,String capture)throws Exception{
+        String heading=rename?"مراجعة إعادة التسمية":"مراجعة حذف المجموعة";
+        find(heading,15000).recycle();find(title,15000).recycle();
+        find("عدد العناصر: "+count,15000).recycle();
+        if(rename)find("الاسم الجديد: "+MUTATION_RENAMED,15000).recycle();
+        else find("تُزال المجموعة فقط، وتبقى ملفات التنزيل والعناصر دون حذف.",15000).recycle();
+        mutationUiCapture(capture,heading);
+    }
+    private void mutationUiResult(String result,int count)throws Exception{
+        find(result,15000).recycle();find("صفحة 1 · "+count+" مجموعة",15000).recycle();
+        requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
+    }
+    private void groupMutationUi(Context ctx)throws Exception{
+        final String component="com.alwansan.cinemana.composelab.NativeUiProbeActivity";
+        UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
+        Map<Integer,List<String>> expected=new TreeMap<>();
+        expected.put(MUTATION_A,Arrays.asList(MUTATION_SAME,MUTATION_IMAGE));
+        expected.put(MUTATION_B,Arrays.asList(MUTATION_SAME,"B fixture"));
+        expected.put(MUTATION_EMPTY,Arrays.asList("CP empty mutation",""));
+        expected.put(MUTATION_LONG,Arrays.asList(new String(new char[161]).replace('\0','x'),""));
+        File dir=ctx.getFilesDir().getCanonicalFile(),file=new File(dir,"cp-owner-mutation-ui-witness.bin");
+        require(file.equals(file.getCanonicalFile())&&dir.equals(file.getParentFile())&&!file.exists()&&file.createNewFile(),"new exact UI fixture file");
+        byte[] bytes=new byte[4096];for(int i=0;i<bytes.length;i++)bytes[i]=(byte)((i*31+17)&255);
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(bytes);out.getFD().sync();}
+        long mtime=file.lastModified();require(mtime>0,"file mtime");
+        String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+        f.mutationPath=file.getAbsolutePath();
+        require(!f.mutationPath.contains("/downloads/")&&f.mutationPath.equals(f.type("re4").getMethod("h0",String.class,String.class,String.class,int.class)
+            .invoke(null,f.mutationPath,"/downloads/",null,2)),"original path normalization");
+        f.transaction(f.ar,()->{
+            Class<?> e=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            for(Map.Entry<Integer,List<String>> group:expected.entrySet()){
+                Object row=e.getConstructor(int.class,String.class,String.class,List.class)
+                    .newInstance(group.getKey(),group.getValue().get(0),group.getValue().get(1),Collections.emptyList());
+                require(((Long)f.type("x31").getMethod("g",Object.class).invoke(adapter,row)).longValue()==group.getKey(),"native UI group fixture insert");
+            }return null;
+        });
+        f.seed();
+        List<Integer> original=Arrays.asList(MUTATION_A,MUTATION_A,MUTATION_B,0),unassigned=Arrays.asList(0,0,MUTATION_B,0);
+        String data=mutationCoreOtherData(f,original);
+        mutationCoreState(f,expected,original,data,file,sha,mtime,"ui-seed");
+        try{
+            ctx.startActivity(new Intent().setClassName(PKG,component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("cp_real_owner",true).putExtra("cp_download_presentation",true));
+            find("صفحة 1 · 4 عنصر",45000).recycle();requireFocused(component);
+            clickText("المجموعات");find("صفحة 1 · 4 مجموعة",15000).recycle();requireFocused(component);
+            mutationUiCapture("groups","صفحة 1 · 4 مجموعة");
+            // The first duplicate is selected by current rendered row, not a name lookup.
+            mutationUiPrepare(1,true);mutationUiPrompt(true,MUTATION_SAME,2,"rename-cancel");
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ui-prepared");
+            clickEnabledText("إلغاء");mutationUiResult("تم إلغاء العملية",4);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ui-cancel");
+            mutationUiPrepare(1,true);mutationUiPrompt(true,MUTATION_SAME,2,"rename-confirm");
+            clickEnabledText("تأكيد إعادة التسمية");mutationUiResult("تم تعديل المجموعة",4);
+            expected.put(MUTATION_A,Arrays.asList(MUTATION_RENAMED,MUTATION_IMAGE));
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ui-rename");
+            mutationUiCapture("renamed",MUTATION_RENAMED);
+            mutationUiPrepare(1,false);mutationUiPrompt(false,MUTATION_RENAMED,2,"delete-cancel");
+            shell("input keyevent 4");mutationUiResult("تم إلغاء العملية",4);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ui-back-cancel");
+            mutationUiPrepare(1,false);mutationUiPrompt(false,MUTATION_RENAMED,2,"stale-confirm");
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","changed image",MUTATION_A,MUTATION_IMAGE);return null;});
+            expected.put(MUTATION_A,Arrays.asList(MUTATION_RENAMED,"changed image"));
+            clickEnabledText("تأكيد حذف المجموعة");mutationUiResult("تغيرت المجموعة، لم يُنفذ القرار",4);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ui-stale");
+            mutationUiCapture("stale","تغيرت المجموعة، لم يُنفذ القرار");
+            mutationUiPrepare(4,false);
+            mutationUiResult("لا تدعم هذه المجموعة التعديل هنا. يمكنك مراجعتها يدويًا في الواجهة القديمة.",4);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"ui-unsupported");
+            mutationUiCapture("unsupported","لا تدعم هذه المجموعة التعديل هنا. يمكنك مراجعتها يدويًا في الواجهة القديمة.");
+            mutationUiPrepare(1,false);mutationUiPrompt(false,MUTATION_RENAMED,2,"delete-populated");
+            clickEnabledText("تأكيد حذف المجموعة");mutationUiResult("تم تعديل المجموعة",3);
+            expected.remove(MUTATION_A);mutationCoreState(f,expected,unassigned,data,file,sha,mtime,"ui-delete");
+            mutationUiCapture("survivor",MUTATION_SAME);
+            mutationUiPrepare(2,false);mutationUiPrompt(false,"CP empty mutation",0,"delete-empty");
+            clickEnabledText("تأكيد حذف المجموعة");mutationUiResult("تم تعديل المجموعة",2);
+            expected.remove(MUTATION_EMPTY);mutationCoreState(f,expected,unassigned,data,file,sha,mtime,"ui-empty-delete");
+            String events=shell("logcat -d -s CPOwnerAuto:I '*:S'");
+            java.util.regex.Matcher m=Pattern.compile("CP_OWNER_GROUP_READ_BEGIN session=([a-f0-9]+) serial=[0-9]+").matcher(events);
+            String session=null;while(m.find())session=m.group(1);require(session!=null,"exact active mutation session");
+            String begin="CP_OWNER_GROUP_MUTATION_BEGIN session="+session+" serial=",result="CP_OWNER_GROUP_MUTATION_RESULT session="+session+" serial=",read="CP_OWNER_GROUP_READ_BEGIN session="+session+" serial=";
+            int prepares=0,confirms=0,cancels=0,reads=0,results=0;
+            for(String line:events.split("\\n")){
+                if(line.contains(begin)){
+                    if(line.endsWith("step=PREPARE"))prepares++;
+                    else if(line.endsWith("step=CONFIRM"))confirms++;
+                    else if(line.endsWith("step=CANCEL"))cancels++;
+                    else throw new AssertionError("unexpected mutation command");
+                }
+                if(line.contains(result))results++;if(line.contains(read))reads++;
+            }
+            require(prepares==7&&confirms==4&&cancels==2&&results==13&&reads==8,"exact decisions and no replay");
+            clickText("العناصر");find("صفحة 1 · 4 عنصر",15000).recycle();requireFocused(component);
+            mutationUiCapture("return-items","CP disposable UI 1");
+            String closed="CP_OWNER_GROUP_CLOSED session="+session;
+            long limit=SystemClock.elapsedRealtime()+10000;String after="";
+            do{after=shell("logcat -d -s CPOwnerAuto:I '*:S'");if(after.contains(closed))break;SystemClock.sleep(100);}while(SystemClock.elapsedRealtime()<limit);
+            require(after.contains(closed),"matching mutation session closed");
+            long at=SystemClock.elapsedRealtime();SystemClock.sleep(11500);
+            after=shell("logcat -d -s CPOwnerAuto:I '*:S'");int stop=after.lastIndexOf(closed);
+            require(stop>=0&&SystemClock.elapsedRealtime()-at>=11500&&!after.substring(stop).contains(begin)&&!after.substring(stop).contains(read),"no poll or mutation after close");
+            mutationCoreState(f,expected,unassigned,data,file,sha,mtime,"ui-return");
+            clickText("إغلاق");
+            Log.i(TAG,"CP_REAL_OWNER_MUTATION_UI_EXACT_CLOSE_PASS observedMs="+(SystemClock.elapsedRealtime()-at));
+        }catch(Throwable failure){
+            try{shell("screencap -p /data/local/tmp/cp-owner-mutation-failure.png");diagnose();}catch(Throwable ignored){}
+            throw failure;
+        }
+        // On ambiguous failure retain the disposable emulator evidence rather than deleting concurrently.
+        f.cleanup();f.transaction(f.ar,()->{
+            require(expected.equals(mutationCoreGroups(f)),"scoped mutation UI group cleanup");
+            for(Map.Entry<Integer,List<String>> group:expected.entrySet())
+                f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",group.getKey(),group.getValue().get(0),group.getValue().get(1));
+            require(mutationCoreGroups(f).isEmpty(),"UI group cleanup");return null;
+        });
+        require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0&&file.delete()&&!file.exists(),"exact mutation UI fixture cleanup");
+        Log.i(TAG,"CP_REAL_OWNER_MUTATION_UI_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed");
+    }
+
     // Separate, disposable committed group metadata fixture for the actual IPC/Compose path.
     // Original DAO adapter inserts, exact-key cleanup only. Never call a production mutation
     // from the new UI; no media, network, or task admission.
@@ -2379,6 +2521,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-create-ui");
                 groupCreateUi(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified\n";
+                setStage("real-owner-group-mutation-ui");
+                groupMutationUi(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_MUTATION_UI_PASS cancel=verified back=verified rename=verified stale=verified unsupported=verified delete=verified empty=verified exactClose=verified file=verified cleanup=verified\n";
                 setStage("real-owner-ui");
                 Intent real=new Intent().setClassName(PKG,"com.alwansan.cinemana.composelab.NativeUiProbeActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("cp_real_owner",true);

@@ -180,7 +180,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         val mutationOutcome=when(pending?.mutation){
             OwnerClientEpoch.MutationStep.CONFIRM->"UNKNOWN"
             OwnerClientEpoch.MutationStep.PREPARE,OwnerClientEpoch.MutationStep.CANCEL->"UNAVAILABLE"
-            else->snapshot.mutationStatus
+            else->if(snapshot.mutationPrompt!=null) "UNAVAILABLE" else snapshot.mutationStatus
         }
         gate.disconnect(epoch); releaseTransport()
         renderRevision.incrementAndGet();backRequested.set(false)
@@ -244,8 +244,8 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             }
         })queued.set(false)
     }
-    // Dormant presentation-facing methods. No automatic confirmation, no
-    // raw ID, no write retry; the next UI gate must call them explicitly.
+    // Presentation-facing methods. No automatic confirmation, raw ID,
+    // write retry, or action without an explicit current UI decision.
     fun prepareGroupMutation(row:OwnerGroupRow,action:OwnerGroupMutation.Action,name:String?=null){
         if(closed||!realOwner||!groupMode||row.selectionHandle.isEmpty()||
             (if(action==OwnerGroupMutation.Action.RENAME)!OwnerGroupCreate.validName(name) else name!=null)||
@@ -260,6 +260,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             publish(snapshot.copy(state="mutation-preparing",busy=true,more=false,mutationPrompt=null,mutationStatus="",
                 groupRows=snapshot.groupRows.map{it.copy(selectionHandle="")}))
             armDeadline()
+            android.util.Log.i("CPOwnerAuto","CP_OWNER_GROUP_MUTATION_BEGIN session="+autoTag+" serial="+q.serial+" step=PREPARE")
             if(!send(PREPARE_MUTATION,q.serial,0,createName=name,selectionHandle=row.selectionHandle,mutationAction=action)){
                 gate.sendFailed(q);terminal("unavailable")
             }
@@ -277,6 +278,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             renderRevision.incrementAndGet()
             publish(snapshot.copy(state=if(confirm)"mutation-committing" else "mutation-canceling",busy=true,mutationPrompt=null))
             armDeadline()
+            android.util.Log.i("CPOwnerAuto","CP_OWNER_GROUP_MUTATION_BEGIN session="+autoTag+" serial="+q.serial+" step="+(if(confirm)"CONFIRM" else "CANCEL"))
             if(!send(if(confirm)CONFIRM_MUTATION else CANCEL_MUTATION,q.serial,0,confirmationToken=prompt.token)){
                 gate.sendFailed(q);terminal("unavailable")
             }

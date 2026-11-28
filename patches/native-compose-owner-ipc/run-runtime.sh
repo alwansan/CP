@@ -49,7 +49,14 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
         for f in $(adb shell 'ls /data/local/tmp/cp-owner-member-*.png' 2>/dev/null | tr -d '\r'); do
             timeout 20 adb pull "$f" "$OUT/report/group-member-screens/$(basename "$f")" >/dev/null || true
         done
+        mkdir -p "$OUT/report/group-mutation-screens"
+        for f in $(adb shell 'ls /data/local/tmp/cp-owner-mutation-*.png' 2>/dev/null | tr -d '\r'); do
+            timeout 20 adb pull "$f" "$OUT/report/group-mutation-screens/$(basename "$f")" >/dev/null || true
+        done
         if [[ "$rc" == 0 ]]; then
+            for label in groups rename-cancel rename-confirm renamed delete-cancel stale-confirm stale unsupported delete-populated survivor delete-empty return-items; do
+                if [[ ! -s "$OUT/report/group-mutation-screens/cp-owner-mutation-$label.png" ]]; then rc=1; fi
+            done
             for label in empty invalid cancel-dialog submit-dialog first duplicate return-items; do
                 if [[ ! -s "$OUT/report/group-create-screens/cp-owner-create-$label.png" ]]; then rc=1; fi
             done
@@ -93,6 +100,20 @@ PY
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_MUTATION_UI_PASS cancel=verified back=verified rename=verified stale=verified unsupported=verified delete=verified empty=verified exactClose=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_MUTATION_UI_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_MUTATION_UI_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
+    python3 - "$OUT/report/live-owner-ui.txt" <<'PY'
+import re,sys
+from pathlib import Path
+s=Path(sys.argv[1]).read_text()
+rows=re.findall(r"CP_REAL_OWNER_MUTATION_UI_STATE stage=([a-z-]+) groups=(\[[^\]]+\]) bindings=(\[[^\]]+\]) otherData=([0-9a-f]{64}) file=([0-9a-f]{64}) length=4096 mtime=([0-9]+)",s)
+a="[850001, 850002, 850003, 850004]";v="[850001, 850001, 850002, 0]"
+expected=[(stage,a,v) for stage in ("seed","prepared","cancel","rename","back-cancel","stale","unsupported")]
+expected += [("delete","[850002, 850003, 850004]","[0, 0, 850002, 0]"),("empty-delete","[850002, 850004]","[0, 0, 850002, 0]"),("return","[850002, 850004]","[0, 0, 850002, 0]")]
+assert [r[:3] for r in rows]==expected and len({r[3:] for r in rows})==1 and int(rows[0][-1])>0,"exact UI stage witness"
+print("CP_REAL_OWNER_MUTATION_UI_WITNESS_PASS stages=10 exactBindings=verified file=stable")
+PY
     grep -F 'CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_DOWNLOADS_TEXT_CONTRAST_PASS title=status=empty=readable' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home' "$OUT/report/compose-owner-ui.txt"

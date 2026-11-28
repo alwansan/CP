@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupCreate
+import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupMutation
 
 // Rows are a bounded projection, not a second source of truth. A transport
 // response serial or busy flag alone does not invalidate the diagnostic list.
@@ -69,26 +70,38 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
     val memberRoute=state.memberRoute
     val memberTransition=state.memberRoute||state.memberOpening||state.memberReturning
     val groupScroll=rememberLazyListState()
+    val mutationLocked=groupMutationLocked(state)
+    var selected by remember(current,state.responseSerial){mutableStateOf<OwnerGroupRow?>(null)}
+    BackHandler(enabled=groups&&mutationLocked&&state.mutationStatus!="UNKNOWN") { /* wait for explicit decision/result */ }
     BackHandler(enabled=groups&&memberTransition) { current?.leaveMembers() }
     Column(Modifier.fillMaxSize().then(drawObserver),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(realOwner&&presentation&&!memberRoute) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected=!groups,onClick={switchGroups(false)},enabled=!memberTransition,label={Text("العناصر")})
-            FilterChip(selected=groups,onClick={switchGroups(true)},enabled=!memberTransition,label={Text("المجموعات")})
+            FilterChip(selected=!groups,onClick={switchGroups(false)},enabled=!memberTransition&&!mutationLocked,label={Text("العناصر")})
+            FilterChip(selected=groups,onClick={switchGroups(true)},enabled=!memberTransition&&!mutationLocked,label={Text("المجموعات")})
         }
         OwnerReadHeader(state,current,realOwner,presentation,groups,reconnect,close)
-        if(groups&&!memberRoute) OwnerGroupRows(state,Modifier.weight(1f),groupScroll){current?.openMembers(it)}
+        if(groups&&!memberRoute) {
+            val manage:((OwnerGroupRow)->Unit)?=if(realOwner&&presentation&&current!=null) ({row -> selected=row}) else null
+            OwnerGroupRows(state,Modifier.weight(1f),groupScroll,manage){current?.openMembers(it)}
+        }
         else {
             val fresh=presentation&&state.state=="observed"
             val visible=remember(state.page,state.rows,fresh){OwnerListSlice(state.page,state.rows,fresh)}
             OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed)
         }
     }
+    if(realOwner&&presentation&&groups&&!memberTransition&&current!=null) {
+        GroupMutationDialogs(state,current,selected,{selected=null})
+    }
 }
+
+private fun groupMutationLocked(state:OwnerScreen)=state.mutationPrompt!=null||state.state.startsWith("mutation-")||state.mutationStatus=="UNKNOWN"
 
 @Composable
 private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
     val groupRoot=groups&&!state.memberRoute
     val memberTransition=state.memberOpening||state.memberReturning
+    val mutationLocked=groupMutationLocked(state)
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(presentation) {
             Text(if(state.memberRoute) state.memberTitle.ifBlank{"مجموعة دون اسم"} else if(groups) "مجموعات التنزيلات" else "التنزيلات",
@@ -101,6 +114,10 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
                 else -> when(state.state) {
                 "observed" -> if(groups) "مجموعات التنزيلات الأصلية" else "تحديث تلقائي · آخر قراءة من محرك التنزيل"
                 "creating" -> "جارٍ إنشاء المجموعة"
+                "mutation-preparing" -> "جارٍ التحقق من المجموعة"
+                "mutation-confirmation" -> "بانتظار قرارك"
+                "mutation-committing" -> "جارٍ تنفيذ القرار"
+                "mutation-canceling" -> "جارٍ إلغاء العملية"
                 "connecting","reading" -> "جارٍ تحديث البيانات"
                 "changed" -> "تغيرت القائمة، حدّث البيانات"
                 else -> "تعذر تحديث البيانات"
@@ -113,17 +130,20 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
             Text("PID: ${state.pid}",Modifier.testTag("owner-pid"))
             Text("Reply: ${state.responseSerial}",Modifier.testTag("owner-serial"))
         }
-        if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
+        if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN" && state.mutationStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
         Text(if(groupRoot) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
         Row {
-            if(!state.memberRoute)TextButton(onClick={current?.request(1)},enabled=!state.busy && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
-            TextButton(onClick={current?.request(2)},enabled=!state.busy&&state.more,modifier=Modifier.testTag("owner-next")){Text("التالي")}
-            TextButton(onClick={current?.request(3)},enabled=!state.busy&&state.page>0,modifier=Modifier.testTag("owner-refresh")){Text("تحديث")}
+            if(!state.memberRoute)TextButton(onClick={current?.request(1)},enabled=!state.busy && !mutationLocked && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
+            TextButton(onClick={current?.request(2)},enabled=!state.busy&&!mutationLocked&&state.more,modifier=Modifier.testTag("owner-next")){Text("التالي")}
+            TextButton(onClick={current?.request(3)},enabled=!state.busy&&!mutationLocked&&state.page>0,modifier=Modifier.testTag("owner-refresh")){Text("تحديث")}
             if(state.memberRoute||state.memberOpening||state.memberReturning)
                 TextButton(onClick={current?.leaveMembers()},enabled=!state.memberReturning,modifier=Modifier.testTag("member-back")){Text("رجوع")}
-            else TextButton(onClick=close,modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
+            else TextButton(onClick=close,enabled=!mutationLocked||state.mutationStatus=="UNKNOWN",modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
         }
-        if(realOwner && presentation && groupRoot && !memberTransition && current!=null) GroupCreateControls(current,state)
+        if(realOwner && presentation && groupRoot && !memberTransition && current!=null) {
+            GroupCreateControls(current,state)
+            GroupMutationResult(state)
+        }
         if(groupRoot&&state.memberNotice=="unavailable"&&!state.busy)Text("تعذر قراءة أعضاء المجموعة، اخترها من جديد")
         if(presentation && state.state=="observed") {
             if(groupRoot && state.groupRows.isEmpty()) Text("لا توجد مجموعات")
@@ -136,7 +156,7 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
 private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
     var dialog by remember(current) { mutableStateOf(false) }
     var name by remember(current) { mutableStateOf("") }
-    val canCreate=!state.busy && state.pid>0 && state.page>0 && state.state=="observed" && state.createStatus!="UNKNOWN"
+    val canCreate=!state.busy && !groupMutationLocked(state) && state.pid>0 && state.page>0 && state.state=="observed" && state.createStatus!="UNKNOWN"
     val message=when(state.createStatus){
         "COMMITTED" -> "تم إنشاء المجموعة"
         "ROLLED_BACK" -> "لم تُحفظ المجموعة"
@@ -164,19 +184,91 @@ private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
     }
 }
 
-/** Only a successful group reply renders names. No progress, playback or action
- * semantics are inferred. A stale/failed reply hides the previous group list.
- */
+/** Only the current owner-published prompt authorizes a decision. Local
+ * menu/name input is not a capability and cannot commit a mutation. */
 @Composable
-private fun OwnerGroupRows(state:OwnerScreen,modifier:Modifier,scroll:LazyListState,open:(OwnerGroupRow)->Unit) {
+private fun GroupMutationDialogs(state:OwnerScreen,current:LabOwnerClient,selected:OwnerGroupRow?,clear:()->Unit) {
+    val prompt=state.mutationPrompt
+    if(prompt!=null && state.state=="mutation-confirmation" && !state.busy) {
+        var decided by remember(current,prompt){mutableStateOf(false)}
+        val cancel={if(!decided){decided=true;current.cancelGroupMutation(prompt)}}
+        val confirm={if(!decided){decided=true;current.confirmGroupMutation(prompt)}}
+        val rename=prompt.action==OwnerGroupMutation.Action.RENAME
+        AlertDialog(
+            onDismissRequest=cancel,
+            title={Text(if(rename)"مراجعة إعادة التسمية" else "مراجعة حذف المجموعة")},
+            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(prompt.title)
+                Text("عدد العناصر: ${prompt.memberCount}")
+                if(rename)Text("الاسم الجديد: ${prompt.name.orEmpty()}")
+                else Text("تُزال المجموعة فقط، وتبقى ملفات التنزيل والعناصر دون حذف.")
+                Text("إذا انقطع الاتصال قبل ظهور النتيجة، راجع القائمة قبل أي محاولة جديدة.",style=MaterialTheme.typography.bodySmall)
+            }},
+            confirmButton={TextButton(onClick=confirm,enabled=!decided,modifier=Modifier.testTag("group-mutation-confirm")){
+                Text(if(rename)"تأكيد إعادة التسمية" else "تأكيد حذف المجموعة")
+            }},
+            dismissButton={TextButton(onClick=cancel,enabled=!decided,modifier=Modifier.testTag("group-mutation-cancel")){Text("إلغاء")}}
+        )
+    } else if(selected!=null && !state.busy && !groupMutationLocked(state) && state.state=="observed" &&
+        state.groupRows.contains(selected) && selected.selectionHandle.isNotEmpty()) {
+        var rename by remember(current,selected){mutableStateOf(false)}
+        var name by remember(current,selected){mutableStateOf(selected.title)}
+        if(rename) {
+            val valid=OwnerGroupCreate.validName(name)
+            AlertDialog(onDismissRequest=clear,title={Text("إعادة تسمية المجموعة")},
+                text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Text(selected.title)
+                    OutlinedTextField(value=name,onValueChange={name=it},label={Text("الاسم الجديد")},singleLine=true,
+                        isError=name.isNotEmpty()&&!valid,modifier=Modifier.fillMaxWidth().testTag("group-rename-name"))
+                }},
+                confirmButton={TextButton(onClick={clear();current.prepareGroupMutation(selected,OwnerGroupMutation.Action.RENAME,name)},
+                    enabled=valid,modifier=Modifier.testTag("group-rename-prepare")){Text("متابعة")}},
+                dismissButton={TextButton(onClick=clear){Text("إلغاء")}})
+        } else AlertDialog(onDismissRequest=clear,title={Text("إدارة المجموعة")},
+            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(selected.title)
+                Text("يُراجع المالك المجموعة الحالية قبل عرض أي تأكيد.")
+                TextButton(onClick={rename=true},modifier=Modifier.testTag("group-rename-open")){Text("إعادة التسمية")}
+                TextButton(onClick={clear();current.prepareGroupMutation(selected,OwnerGroupMutation.Action.DELETE)},
+                    modifier=Modifier.testTag("group-delete-prepare")){Text("حذف المجموعة")}
+            }},
+            confirmButton={TextButton(onClick=clear){Text("إلغاء")}})
+    }
+}
+
+@Composable
+private fun GroupMutationResult(state:OwnerScreen) {
+    val message=when(state.mutationStatus){
+        "COMMITTED" -> "تم تعديل المجموعة"
+        "CANCELED" -> "تم إلغاء العملية"
+        "STALE" -> "تغيرت المجموعة، لم يُنفذ القرار"
+        "UNSUPPORTED" -> "لا تدعم هذه المجموعة التعديل هنا. يمكنك مراجعتها يدويًا في الواجهة القديمة."
+        "INVALID" -> "طلب تعديل غير صالح"
+        "ROLLED_BACK" -> "لم يُحفظ التعديل"
+        "UNAVAILABLE","REJECTED" -> "تعذر تعديل المجموعة، راجع القائمة"
+        "UNKNOWN" -> "نتيجة التعديل غير مؤكدة. أغلق القائمة وراجع المجموعات قبل أي محاولة جديدة."
+        else -> ""
+    }
+    if(message.isNotEmpty())Text(message,Modifier.testTag("group-mutation-result"),style=MaterialTheme.typography.bodySmall)
+}
+
+/** Only a successful group reply renders names. A stale/failed reply
+ * hides old group rows. Display order labels are not authority. */
+@Composable
+private fun OwnerGroupRows(state:OwnerScreen,modifier:Modifier,scroll:LazyListState,manage:((OwnerGroupRow)->Unit)?,open:(OwnerGroupRow)->Unit) {
     val rows=if(state.state=="observed"||state.memberOpening||state.memberReturning)state.groupRows else emptyList()
     LazyColumn(modifier,state=scroll,verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        items(rows,key={it.displayKey},contentType={"group"}) { row ->
-            val enabled=!state.busy&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
-            Card(onClick={open(row)},enabled=enabled,modifier=Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text(row.title.ifEmpty { "مجموعة دون اسم" },style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
-                    if(row.selectionHandle.isEmpty()&&!state.busy)Text("الاسم طويل، افتح المجموعة من الواجهة القديمة",style=MaterialTheme.typography.bodySmall)
+        itemsIndexed(rows,key={_,row->row.displayKey},contentType={_,_->"group"}) { index,row ->
+            val enabled=!state.busy&&!groupMutationLocked(state)&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                Card(onClick={open(row)},enabled=enabled,modifier=Modifier.weight(1f)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(row.title.ifEmpty { "مجموعة دون اسم" },style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        if(row.selectionHandle.isEmpty()&&!state.busy)Text("الاسم طويل، افتح المجموعة من الواجهة القديمة",style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if(manage!=null)TextButton(onClick={manage(row)},enabled=enabled,modifier=Modifier.testTag("group-manage-${index+1}")){
+                    Text("إدارة ${index+1}")
                 }
             }
         }
