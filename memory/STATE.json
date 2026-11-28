@@ -12,10 +12,10 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_title_read_parity_pass_management_surface_running",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-title-parity-management-surface-105.md",
+  "status": "native_compose_group_read_model_pass_art_and_legacy_surface_running",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-owner-group-read-106.md",
   "verified_at": "2026-11-28",
-  "app_code_changed": false,
+  "app_code_changed": true,
   "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Existing signed title-sync candidate verified on populated exact APK read parity; standalone renderer retry passed; visual/performance collection passed but jank elevated; new independent read-only management UI baseline running. No production APK build or changes.",
-  "next": "عند Continue افحص أولاً [46164908255](https://github.com/alwansan/CP/actions/runs/46164908255) على QA ae9cb19fc38c3ab4008b33845ce208529cb62db4. نزّل artifact وراجع ZIP/identity/QA SHA وصور العناصر/الفرز/المجموعات/حوار الإنشاء/العودة والفيديو وLogcat وCP_LEGACY_MANAGEMENT_SURFACE_PASS والتنظيف وثبات measured digest. لا تكرر المقارنة الناجحة 46163976068 ولا renderer الناجح attempt 2. إن غاب selector راجع اللقطة والكود الفعلي لا تستبدل البوابة بتخمين. هذه تجربة فتح/إلغاء وليست تنفيذ فعل محرك. ثم تتبع exact original handlers/DAO/owner thread لأفعال pause/resume/delete/open، group create/rename/move/delete/selection/sort؛ افصل read-only group page bounded عن mutation، وثّق شروط الهوية/epoch/نتيجة المالك وسلامة الملف قبل أي أمر. RealOwnerService الحالي READ/ATTACH/DETACH فقط؛ displayKey للعرض لا يصلح أمرًا؛ ExistingControlSource hints ليست سلطة سلبية. نفذ مسارًا واحدًا أصليًا مع اختبار نجاح/فشل/تكرار/هوية stale/إغلاق على fixture disposable، دون صف/طابور/Room إضافي أو نقل IO للـUI أو تغيير 3 MKV slots. بعد تكافؤ الإدارة أكمل مصفوفة التسعة والـRTL dock خمس وجهات والبحث وسطاً والحركات والقياس المتكافئ ومسار الرجوع. لا تعطّل القديم ولا تطلب اختبار المالك؛ ARM64 والهاتف والأداء المقارن مفتوحة.",
+  "build_note": "Bounded original owner collection metadata reader implemented (not wired to IPC or Compose), JVM 88 assertions pass, ART build in progress; legacy surface corrected from observed optional update and exact sort labels, third run in progress. Last verified signed APK remains 04f8388.",
+  "next": "عند Continue افحص [QA 46165930730](https://github.com/alwansan/CP/actions/runs/46165930730) على 2b56df7104b4ccfe046ae497b873a329961a63b9، و[بناء 46165819893](https://github.com/alwansan/CP/actions/runs/46165819893) على ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142 ومرافقيه 46165819891/46165819844/46165819845. لا تعِد تشغيل جارياً. نزّل وراجع artifacts فعلياً؛ QA القديم pinned 04f8388 فقط، لا تخلط APK الجديد معه. تحقق من CP_LEGACY_MANAGEMENT_SURFACE_PASS أو سبب الفشل من شجرة/صور/فيديو/Logcat؛ عند نجاحه فتح وإلغاء فقط لا mutation parity. البناء الجديد يشترط CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified مع جميع ART/IPC/Room/render/452/x86 remux gates. إذا فشل، أصلح السبب المحدد ولا تضعف البوابة أو تعطل القديم. إذا نجح نزّل المخرج الجديد وتحقق ZIP وAPK SHA256 وSOURCE_COMMIT والتوقيع وABI، ثم اربط قراءة المجموعات في IPC/Compose مع نفس OwnerProcessReads worker، lease/generation/serial، إغلاق بلا polling، لا worker أو Room آخر، ولا تمرير raw IDs/cursors/action handles؛ تحقق أن `page` لا تُستعمل خارج read owner guard. اختبر empty/populated/keyset/stale/close/negative IPC وتكافؤ الصورة، ثم group create/rename/move/delete وأفعال pause/retry/open/delete الأصلية بشروط هوية وepoch ونتيجة مثبتة وعدم تكرار. لا تستدع ey0.l مباشرة ولا تعتمد على displayKey كأمر. بعدها RTL والمسارات التسعة. لا تعِد اختبارات العناوين السابقة على 04f8388 بلا سبب؛ إعادة إثبات على المرشح الجديد بحسب البوابة. لا اختبار مالك/ARM64 غير مثبت.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "5b4c94a91493246ef0d2a9ff97aad88bd78da1bd",
+  "last_verified_head": "ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -2743,6 +2743,126 @@
       "physical_device_performance": "open"
     },
     "session": "memory/sessions/2026-11-28_cp-dl-title-parity-management-surface-105.md",
-    "next": "عند Continue افحص أولاً [46164908255](https://github.com/alwansan/CP/actions/runs/46164908255) على QA ae9cb19fc38c3ab4008b33845ce208529cb62db4. نزّل artifact وراجع ZIP/identity/QA SHA وصور العناصر/الفرز/المجموعات/حوار الإنشاء/العودة والفيديو وLogcat وCP_LEGACY_MANAGEMENT_SURFACE_PASS والتنظيف وثبات measured digest. لا تكرر المقارنة الناجحة 46163976068 ولا renderer الناجح attempt 2. إن غاب selector راجع اللقطة والكود الفعلي لا تستبدل البوابة بتخمين. هذه تجربة فتح/إلغاء وليست تنفيذ فعل محرك. ثم تتبع exact original handlers/DAO/owner thread لأفعال pause/resume/delete/open، group create/rename/move/delete/selection/sort؛ افصل read-only group page bounded عن mutation، وثّق شروط الهوية/epoch/نتيجة المالك وسلامة الملف قبل أي أمر. RealOwnerService الحالي READ/ATTACH/DETACH فقط؛ displayKey للعرض لا يصلح أمرًا؛ ExistingControlSource hints ليست سلطة سلبية. نفذ مسارًا واحدًا أصليًا مع اختبار نجاح/فشل/تكرار/هوية stale/إغلاق على fixture disposable، دون صف/طابور/Room إضافي أو نقل IO للـUI أو تغيير 3 MKV slots. بعد تكافؤ الإدارة أكمل مصفوفة التسعة والـRTL dock خمس وجهات والبحث وسطاً والحركات والقياس المتكافئ ومسار الرجوع. لا تعطّل القديم ولا تطلب اختبار المالك؛ ARM64 والهاتف والأداء المقارن مفتوحة."
+    "next": "عند Continue افحص أولاً [46164908255](https://github.com/alwansan/CP/actions/runs/46164908255) على QA ae9cb19fc38c3ab4008b33845ce208529cb62db4. نزّل artifact وراجع ZIP/identity/QA SHA وصور العناصر/الفرز/المجموعات/حوار الإنشاء/العودة والفيديو وLogcat وCP_LEGACY_MANAGEMENT_SURFACE_PASS والتنظيف وثبات measured digest. لا تكرر المقارنة الناجحة 46163976068 ولا renderer الناجح attempt 2. إن غاب selector راجع اللقطة والكود الفعلي لا تستبدل البوابة بتخمين. هذه تجربة فتح/إلغاء وليست تنفيذ فعل محرك. ثم تتبع exact original handlers/DAO/owner thread لأفعال pause/resume/delete/open، group create/rename/move/delete/selection/sort؛ افصل read-only group page bounded عن mutation، وثّق شروط الهوية/epoch/نتيجة المالك وسلامة الملف قبل أي أمر. RealOwnerService الحالي READ/ATTACH/DETACH فقط؛ displayKey للعرض لا يصلح أمرًا؛ ExistingControlSource hints ليست سلطة سلبية. نفذ مسارًا واحدًا أصليًا مع اختبار نجاح/فشل/تكرار/هوية stale/إغلاق على fixture disposable، دون صف/طابور/Room إضافي أو نقل IO للـUI أو تغيير 3 MKV slots. بعد تكافؤ الإدارة أكمل مصفوفة التسعة والـRTL dock خمس وجهات والبحث وسطاً والحركات والقياس المتكافئ ومسار الرجوع. لا تعطّل القديم ولا تطلب اختبار المالك؛ ARM64 والهاتف والأداء المقارن مفتوحة.",
+    "superseded_by": "native_compose_ui_rollout_106"
+  },
+  "native_compose_ui_rollout_106": {
+    "entry_head": "92e9bd30557beb40baff17d551a705fabbbe3e61",
+    "last_observed_main_head_before_checkpoint": "ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142",
+    "latest_verified_source_sha": "04f8388357c68863c5206c20d902e04117c8b19c",
+    "source_build_run": 46162585748,
+    "source_apk_artifact": 15269549462,
+    "source_apk_sha256": "1ab52a4086b39f120f8ce257775172b32e31f8491862c8b6b1bcb09e79d9c829",
+    "source_zip_sha256": "ed72b13e0aed949402f28b8146ff71d2ec39b98c471ce7bd061d149444ce768f",
+    "qa": {
+      "branch": "qa/visual-smoke-45879366577",
+      "current_head": "2b56df7104b4ccfe046ae497b873a329961a63b9",
+      "attempts": [
+        {
+          "commit": "ae9cb19fc38c3ab4008b33845ce208529cb62db4",
+          "run": 46164908255,
+          "job": 141040167772,
+          "artifact": 15271546737,
+          "zip_sha256": "1cbe352c34d9031886d3b731eb8a2382f2e7d5a76e31d641ddc20935b358c447",
+          "identity_verified": true,
+          "reviewed": true,
+          "conclusion": "failure",
+          "stage": "surface-home",
+          "cause": "optional application update sheet obscured Downloads marker; no ANR/crash; no fixture created",
+          "video_seconds": 45.813089
+        },
+        {
+          "commit": "4cfa0086e67f909e4243bed42d7fda325de4f6cd",
+          "run": 46165596030,
+          "job": 141042306594,
+          "artifact": 15271886324,
+          "zip_sha256": "74a385d26f44723545d48df9e633d0c79e42070a5a7142e35a2c75e89bcba9ab",
+          "identity_verified": true,
+          "reviewed": true,
+          "conclusion": "failure",
+          "stage": "surface-sort",
+          "cause": "exact visible arrow labels did not match bare words",
+          "titles": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "seed_before_digest": "0bbef0947aa50f7fa4065d3b2727c736707165a04211e1b3ae8c9602b0e5edb5",
+          "cleanup": true,
+          "sort_popup_observed": true,
+          "sort_fields": [
+            "name",
+            "episode",
+            "date",
+            "season",
+            "special"
+          ],
+          "group_dialog": "not_reached",
+          "update_guard_exercised": false,
+          "video_seconds": 29.700344
+        },
+        {
+          "commit": "2b56df7104b4ccfe046ae497b873a329961a63b9",
+          "run": 46165930730,
+          "job": 141043329795,
+          "status": "in_progress",
+          "scope": "same exact APK, eight actual sort labels, open/cancel only"
+        }
+      ]
+    },
+    "group_read": {
+      "source_sha": "ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142",
+      "scope": "metadata only; same owner DAO; 24+1 keyset; positive native ID; double read; no command or image/paths; no IPC or UI activation",
+      "model": {
+        "run": 46165819854,
+        "job": 141042983887,
+        "conclusion": "success",
+        "assertions": 88,
+        "rows": 53,
+        "page": 24
+      },
+      "art": {
+        "run": 46165819893,
+        "job": 141042983920,
+        "status": "in_progress",
+        "required_marker": "CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified"
+      },
+      "companions": [
+        {
+          "run": 46165819891,
+          "job": 141042983766,
+          "status": "in_progress"
+        },
+        {
+          "run": 46165819844,
+          "job": 141042983827,
+          "status": "in_progress"
+        },
+        {
+          "run": 46165819845,
+          "job": 141042983795,
+          "status": "in_progress"
+        }
+      ],
+      "artifact_verified": false,
+      "ipc_ui": "not_wired",
+      "mutations": "not_implemented"
+    },
+    "gates": {
+      "previous_title_read_parity": "pass_synthetic_fixture",
+      "previous_renderer": "pass_attempt_2",
+      "legacy_management_surface": "pending",
+      "new_group_art": "pending",
+      "group_ipc_compose": "open",
+      "legacy_actions": "open",
+      "groups_mutations": "open",
+      "old_ui_disabled": false,
+      "rtl": "open",
+      "original_arm64_remux": "open",
+      "physical_device_performance": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-owner-group-read-106.md",
+    "next": "عند Continue افحص [QA 46165930730](https://github.com/alwansan/CP/actions/runs/46165930730) على 2b56df7104b4ccfe046ae497b873a329961a63b9، و[بناء 46165819893](https://github.com/alwansan/CP/actions/runs/46165819893) على ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142 ومرافقيه 46165819891/46165819844/46165819845. لا تعِد تشغيل جارياً. نزّل وراجع artifacts فعلياً؛ QA القديم pinned 04f8388 فقط، لا تخلط APK الجديد معه. تحقق من CP_LEGACY_MANAGEMENT_SURFACE_PASS أو سبب الفشل من شجرة/صور/فيديو/Logcat؛ عند نجاحه فتح وإلغاء فقط لا mutation parity. البناء الجديد يشترط CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified مع جميع ART/IPC/Room/render/452/x86 remux gates. إذا فشل، أصلح السبب المحدد ولا تضعف البوابة أو تعطل القديم. إذا نجح نزّل المخرج الجديد وتحقق ZIP وAPK SHA256 وSOURCE_COMMIT والتوقيع وABI، ثم اربط قراءة المجموعات في IPC/Compose مع نفس OwnerProcessReads worker، lease/generation/serial، إغلاق بلا polling، لا worker أو Room آخر، ولا تمرير raw IDs/cursors/action handles؛ تحقق أن `page` لا تُستعمل خارج read owner guard. اختبر empty/populated/keyset/stale/close/negative IPC وتكافؤ الصورة، ثم group create/rename/move/delete وأفعال pause/retry/open/delete الأصلية بشروط هوية وepoch ونتيجة مثبتة وعدم تكرار. لا تستدع ey0.l مباشرة ولا تعتمد على displayKey كأمر. بعدها RTL والمسارات التسعة. لا تعِد اختبارات العناوين السابقة على 04f8388 بلا سبب؛ إعادة إثبات على المرشح الجديد بحسب البوابة. لا اختبار مالك/ARM64 غير مثبت."
   }
 }
