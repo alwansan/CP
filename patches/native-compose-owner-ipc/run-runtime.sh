@@ -41,6 +41,15 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
         timeout 20 adb logcat -d -b crash > "$OUT/report/owner-ui-crash.txt" 2>&1 || true
         timeout 20 adb shell dumpsys -t 8 activity lastanr > "$OUT/report/owner-ui-lastanr.txt" 2>&1 || true
         timeout 20 adb shell dumpsys -t 8 window displays > "$OUT/report/owner-ui-window.txt" 2>&1 || true
+        mkdir -p "$OUT/report/group-create-screens"
+        for f in $(adb shell 'ls /data/local/tmp/cp-owner-create-*.png' 2>/dev/null | tr -d '\r'); do
+            timeout 20 adb pull "$f" "$OUT/report/group-create-screens/$(basename "$f")" >/dev/null || true
+        done
+        if [[ "$rc" == 0 ]]; then
+            for label in empty invalid cancel-dialog submit-dialog first duplicate return-items; do
+                if [[ ! -s "$OUT/report/group-create-screens/cp-owner-create-$label.png" ]]; then rc=1; fi
+            done
+        fi
         if [[ "$rc" != 0 ]]; then
             grep -E 'CP_NATIVE_GATE_STAGE|CP_REMUX_|CP_NATIVE_GATE_FAILURE_STAGE|FATAL EXCEPTION|ANR in com.cinemana.pro' "$OUT/report/live-owner-ui.txt" | tail -100 || true
         fi
@@ -52,6 +61,9 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     grep -F 'CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_DOWNLOADS_TEXT_CONTRAST_PASS title=status=empty=readable' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home' "$OUT/report/compose-owner-ui.txt"

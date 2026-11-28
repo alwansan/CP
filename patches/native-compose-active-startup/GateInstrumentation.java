@@ -905,6 +905,255 @@ public final class GateInstrumentation extends Instrumentation {
         }
         Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified");
     }
+    // Test APK only. No new diagnostic mutation provider is installed.
+    // The actual private service is exercised with a same-UID Messenger;
+    // the subsequent Compose test exercises the distinct :nativeui client.
+    private static final class CreateReply {
+        final int what,serial,uid;final Bundle data;
+        CreateReply(Message m){what=m.what;serial=m.arg1;uid=m.sendingUid;data=new Bundle(m.getData());}
+    }
+    private CreateReply takeCreateReply(java.util.concurrent.BlockingQueue<CreateReply> q,int what,int serial)throws Exception{
+        CreateReply r=q.poll(12,java.util.concurrent.TimeUnit.SECONDS);
+        require(r!=null&&r.what==what&&r.serial==serial&&r.uid==android.os.Process.myUid(),
+            "unexpected create IPC response expected="+what+"/"+serial+(r==null?" missing":" actual="+r.what+"/"+r.serial+" uid="+r.uid));
+        return r;
+    }
+    private void sendCreateProbe(Messenger remote,Messenger inbox,int what,int serial,int move,Bundle data)throws Exception{
+        Message m=Message.obtain(null,what,serial,move);m.replyTo=inbox;if(data!=null)m.setData(data);remote.send(m);
+    }
+    private Bundle createEnvelope(long generation){Bundle b=new Bundle();b.putLong("generation",generation);return b;}
+    private Bundle createPayload(long generation,String name){Bundle b=createEnvelope(generation);b.putString("name",name);return b;}
+    private void checkCreateMeta(CreateReply r,long g,boolean result){
+        Set<String> fields=new HashSet<>(Arrays.asList("generation","ownerPid"));if(result)fields.add("status");
+        require(r.data.keySet().equals(fields)&&r.data.getLong("generation")==g&&r.data.getInt("ownerPid")==android.os.Process.myPid(),"create IPC result envelope");
+    }
+    private void checkCreateGroups(CreateReply r,long g,String name,int count){
+        require(r.data.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys")))&&
+            r.data.getLong("generation")==g&&r.data.getInt("ownerPid")==android.os.Process.myPid()&&"OBSERVED".equals(r.data.getString("status"))&&!r.data.getBoolean("more"),"create group read envelope");
+        String[] titles=r.data.getStringArray("titles"),keys=r.data.getStringArray("displayKeys");
+        require(titles!=null&&keys!=null&&titles.length==count&&keys.length==count,"create group read size");
+        Set<String> distinct=new HashSet<>();
+        for(int i=0;i<count;i++)require(name.equals(titles[i])&&keys[i]!=null&&keys[i].matches("[a-f0-9]{64}")&&distinct.add(keys[i]),"exact created group title/key");
+    }
+    private void groupCreateIpc(Context ctx)throws Exception{
+        final String name="CP create IPC fixture";
+        UiFixture f=new UiFixture(ctx);require(createCoreRows(f,name).isEmpty(),"refuse preexisting IPC groups");
+        Context app=ctx.getApplicationContext();
+        HandlerThread thread=new HandlerThread("cp-create-gate-inbox");thread.start();
+        java.util.concurrent.BlockingQueue<CreateReply> q=new java.util.concurrent.ArrayBlockingQueue<>(16);
+        Messenger inbox=new Messenger(new Handler(thread.getLooper(),msg->{q.offer(new CreateReply(msg));return true;}));
+        java.util.concurrent.CompletableFuture<IBinder> boundService=new java.util.concurrent.CompletableFuture<>();
+        ServiceConnection conn=new ServiceConnection(){
+            public void onServiceConnected(ComponentName c,IBinder b){boundService.complete(b);}
+            public void onServiceDisconnected(ComponentName c){boundService.completeExceptionally(new IllegalStateException("owner disconnected"));}
+        };
+        boolean bound=false,settled=false;
+        try{
+            bound=app.bindService(new Intent().setClassName(PKG,"cp.realowner.RealOwnerService"),conn,Context.BIND_AUTO_CREATE);
+            require(bound,"bind original private create service");
+            Messenger remote=new Messenger(boundService.get(12,java.util.concurrent.TimeUnit.SECONDS));
+            sendCreateProbe(remote,inbox,1,0,0,null);
+            CreateReply a=takeCreateReply(q,4,0);long g=a.data.getLong("generation");
+            require(g>0,"positive owner generation");checkCreateMeta(a,g,false);
+            sendCreateProbe(remote,inbox,9,1,0,createPayload(g,name));checkCreateMeta(takeCreateReply(q,6,1),g,false);
+            sendCreateProbe(remote,inbox,7,2,1,createEnvelope(g));checkCreateGroups(takeCreateReply(q,8,2),g,name,0);
+            sendCreateProbe(remote,inbox,9,3,0,createPayload(g,"   "));checkCreateMeta(takeCreateReply(q,6,3),g,false);
+            Bundle extra=createPayload(g,name);extra.putString("displayKey",String.join("",Collections.nCopies(64,"a")));
+            sendCreateProbe(remote,inbox,9,4,0,extra);checkCreateMeta(takeCreateReply(q,6,4),g,false);
+            Bundle wrong=createEnvelope(g);wrong.putInt("name",123);
+            sendCreateProbe(remote,inbox,9,5,0,wrong);checkCreateMeta(takeCreateReply(q,6,5),g,false);
+            sendCreateProbe(remote,inbox,9,6,1,createPayload(g,name));checkCreateMeta(takeCreateReply(q,6,6),g,false);
+            sendCreateProbe(remote,inbox,9,7,0,createPayload(g+1,name)); // stale/future generation ignored
+            sendCreateProbe(remote,inbox,7,8,1,createEnvelope(g));checkCreateGroups(takeCreateReply(q,8,8),g,name,0);
+            require(createCoreRows(f,name).isEmpty(),"negative create request wrote a row");
+            // Exact replay of an admitted serial is ignored rather than
+            // emitting a false rejection before the original commit result.
+            sendCreateProbe(remote,inbox,9,9,0,createPayload(g,name));
+            sendCreateProbe(remote,inbox,9,9,0,createPayload(g,name));
+            CreateReply created=takeCreateReply(q,10,9);checkCreateMeta(created,g,true);
+            require("COMMITTED".equals(created.data.getString("status")),"actual create IPC commit");
+            sendCreateProbe(remote,inbox,7,10,3,createEnvelope(g));checkCreateMeta(takeCreateReply(q,6,10),g,false);
+            sendCreateProbe(remote,inbox,7,11,1,createEnvelope(g));checkCreateGroups(takeCreateReply(q,8,11),g,name,1);
+            List<Long> ids=createCoreRows(f,name);require(ids.size()==1,"exact one row for replayed serial");
+            sendCreateProbe(remote,inbox,9,9,0,createPayload(g,name)); // completed replay ignored too
+            sendCreateProbe(remote,inbox,3,0,0,createEnvelope(g));sendCreateProbe(remote,inbox,1,0,0,null);
+            CreateReply next=takeCreateReply(q,4,0);long fresh=next.data.getLong("generation");require(fresh>g,"new lease");checkCreateMeta(next,fresh,false);
+            sendCreateProbe(remote,inbox,9,1,0,createPayload(g,name)); // stale old lease ignored
+            sendCreateProbe(remote,inbox,9,1,0,createPayload(fresh,name));checkCreateMeta(takeCreateReply(q,6,1),fresh,false);
+            sendCreateProbe(remote,inbox,7,2,1,createEnvelope(fresh));checkCreateGroups(takeCreateReply(q,8,2),fresh,name,1);
+            require(ids.equals(createCoreRows(f,name)),"stale or replayed write");
+            sendCreateProbe(remote,inbox,3,0,0,createEnvelope(fresh));
+            require(q.poll(300,java.util.concurrent.TimeUnit.MILLISECONDS)==null,"unexpected replay reply");
+            settled=true;
+        }finally{
+            if(bound)app.unbindService(conn);thread.quitSafely();
+            // If a write timed out, preserve the disposable fixture rather
+            // than racing its possibly still-running owner transaction.
+            if(settled)f.transaction(f.ar,()->{
+                for(long id:createCoreRows(f,name))f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",id,name,"");
+                require(createCoreRows(f,name).isEmpty(),"IPC group cleanup");return null;
+            });
+        }
+        require(settled&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"IPC fixture cleanup");
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified");
+    }
+    private void createDigestRows(UiFixture f,Object db,String sql,java.security.MessageDigest md,boolean appRows)throws Exception{
+        Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,sql,0);
+        android.database.Cursor c=null;
+        try{
+            c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,db,q,false,null);
+            require(c.getCount()==4,"expected four synthetic download/transport rows");
+            while(c.moveToNext()){
+                String id=c.getString(appRows?0:1);boolean fixed=false;
+                for(int i=1;i<=(appRows?4:5);i++)if(f.id(i).equals(id))fixed=true;
+                require(fixed,"foreign download row");
+                for(int i=0;i<c.getColumnCount();i++){
+                    byte[] bytes=(c.isNull(i)?"<null>":c.getString(i)).getBytes("UTF-8");
+                    md.update(java.nio.ByteBuffer.allocate(4).putInt(bytes.length).array());md.update(bytes);
+                }
+            }
+        }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+    }
+    private String createDigest(UiFixture f,String label)throws Exception{
+        java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
+        createDigestRows(f,f.ar,"SELECT id,downloadTaskId,collectionID,qualityName,path,title FROM CinemanaDownloadItem ORDER BY id,downloadTaskId",md,true);
+        createDigestRows(f,f.tr,"SELECT task_id,external_id,progress_bytes,size_bytes,status FROM Downloads ORDER BY task_id,external_id",md,false);
+        StringBuilder hex=new StringBuilder();for(byte b:md.digest())hex.append(String.format(Locale.ROOT,"%02x",b&255));
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_DATA "+label+" sha256="+hex);return hex.toString();
+    }
+    private void createEditables(AccessibilityNodeInfo n,List<AccessibilityNodeInfo> out,int depth,int[] budget){
+        if(n==null||depth>24||budget[0]--<=0)return;
+        Rect r=new Rect();n.getBoundsInScreen(r);
+        if(PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&n.isEditable()&&
+            "android.widget.EditText".equals(str(n.getClassName()))&&!r.isEmpty())out.add(AccessibilityNodeInfo.obtain(n));
+        for(int i=0;i<n.getChildCount()&&budget[0]>0;i++){
+            AccessibilityNodeInfo child=n.getChild(i);
+            if(child!=null)try{createEditables(child,out,depth+1,budget);}finally{child.recycle();}
+        }
+    }
+    private AccessibilityNodeInfo createDialogField(){
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        require(root!=null,"create dialog root");
+        List<AccessibilityNodeInfo> fields=new ArrayList<>();
+        AccessibilityNodeInfo title=null,yes=null,no=null;
+        try{
+            require(PKG.equals(str(root.getPackageName())),"own-package create dialog");
+            title=walk(root,"إنشاء مجموعة",0,new int[]{1024});yes=walk(root,"إنشاء",0,new int[]{1024});no=walk(root,"إلغاء",0,new int[]{1024});
+            require(title!=null&&yes!=null&&no!=null,"exact create dialog controls");
+            createEditables(root,fields,0,new int[]{1024});require(fields.size()==1,"one visible create input");
+            return AccessibilityNodeInfo.obtain(fields.get(0));
+        }finally{
+            for(AccessibilityNodeInfo n:fields)n.recycle();
+            for(AccessibilityNodeInfo n:new AccessibilityNodeInfo[]{title,yes,no})if(n!=null)n.recycle();root.recycle();
+        }
+    }
+    private void setCreateName(String name)throws Exception{
+        require("   ".equals(name)||"CP create UI fixture".equals(name),"only fixed synthetic input");
+        AccessibilityNodeInfo field=createDialogField();
+        try{
+            Bundle args=new Bundle();args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,name);
+            require(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,args),"Compose create text action");
+        }finally{field.recycle();}
+        long deadline=SystemClock.elapsedRealtime()+5000;
+        do{
+            AccessibilityNodeInfo next=createDialogField();
+            try{if(name.equals(str(next.getText())))return;}finally{next.recycle();}
+            SystemClock.sleep(100);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("Compose create field did not retain exact input");
+    }
+    private void requireCreateDisabled(){
+        AccessibilityNodeInfo n=find("إنشاء",10000);boolean disabled=false;
+        for(int depth=0;depth<5&&n!=null;depth++){
+            if(!n.isEnabled()){disabled=true;n.recycle();n=null;break;}
+            if(n.isClickable()){n.recycle();n=null;break;}
+            AccessibilityNodeInfo p=n.getParent();n.recycle();n=p;
+        }
+        if(n!=null)n.recycle();
+        require(disabled,"blank create confirmation must be disabled");
+    }
+    private void createUiCapture(String label,String expected)throws Exception{
+        require(label.matches("[a-z0-9-]+"),"fixed capture label");
+        find(expected,15000).recycle();SystemClock.sleep(1000);
+        find(expected,5000).recycle();
+        shell("screencap -p /data/local/tmp/cp-owner-create-"+label+".png");
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_CAPTURE "+label);
+    }
+    private void groupCreateUi(Context ctx)throws Exception{
+        final String component="com.alwansan.cinemana.composelab.NativeUiProbeActivity",name="CP create UI fixture";
+        UiFixture f=new UiFixture(ctx);require(createCoreRows(f,name).isEmpty(),"refuse preexisting UI groups");
+        boolean settled=false;
+        try{
+            f.seed();String seed=createDigest(f,"seed");
+            Intent present=new Intent().setClassName(PKG,component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("cp_real_owner",true).putExtra("cp_download_presentation",true);
+            ctx.startActivity(present);
+            find("صفحة 1 · 4 عنصر",45000).recycle();find("CP disposable UI 1",15000).recycle();requireFocused(component);
+            clickText("المجموعات");find("لا توجد مجموعات",15000).recycle();requireFocused(component);
+            createUiCapture("empty","لا توجد مجموعات");
+            clickEnabledText("مجموعة جديدة");find("إنشاء مجموعة",15000).recycle();
+            requireCreateDisabled();setCreateName("   ");requireCreateDisabled();
+            createUiCapture("invalid","إنشاء مجموعة");clickEnabledText("إلغاء");
+            find("لا توجد مجموعات",15000).recycle();requireFocused(component);
+            require(createCoreRows(f,name).isEmpty()&&seed.equals(createDigest(f,"invalid")),"invalid input wrote data");
+            clickEnabledText("مجموعة جديدة");find("إنشاء مجموعة",15000).recycle();setCreateName(name);
+            createUiCapture("cancel-dialog","إنشاء مجموعة");clickEnabledText("إلغاء");
+            find("لا توجد مجموعات",15000).recycle();
+            require(createCoreRows(f,name).isEmpty()&&seed.equals(createDigest(f,"cancel")),"cancel wrote data");
+            clickEnabledText("مجموعة جديدة");find("إنشاء مجموعة",15000).recycle();setCreateName(name);
+            createUiCapture("submit-dialog","إنشاء مجموعة");clickEnabledText("إنشاء");
+            find("تم إنشاء المجموعة",15000).recycle();find("صفحة 1 · 1 مجموعة",15000).recycle();
+            find(name,15000).recycle();requireFocused(component);
+            List<Long> first=createCoreRows(f,name);require(first.size()==1&&seed.equals(createDigest(f,"first")),"first committed group and untouched downloads");
+            createUiCapture("first","صفحة 1 · 1 مجموعة");
+            clickEnabledText("مجموعة جديدة");find("إنشاء مجموعة",15000).recycle();setCreateName(name);clickEnabledText("إنشاء");
+            find("صفحة 1 · 2 مجموعة",15000).recycle();find("تم إنشاء المجموعة",15000).recycle();requireFocused(component);
+            List<Long> both=createCoreRows(f,name);
+            require(both.size()==2&&both.get(0).equals(first.get(0))&&both.get(1)>both.get(0)&&seed.equals(createDigest(f,"duplicate")),"deliberate duplicate names, distinct IDs");
+            createUiCapture("duplicate","صفحة 1 · 2 مجموعة");
+            // Exact active inbox has two explicit write results and no retry.
+            String before=shell("logcat -d -s CPOwnerAuto:I '*:S'");
+            java.util.regex.Matcher active=Pattern.compile("CP_OWNER_GROUP_READ_BEGIN session=([a-f0-9]+) serial=[0-9]+").matcher(before);
+            String session=null;while(active.find())session=active.group(1);
+            require(session!=null,"create UI active session");
+            String write="CP_OWNER_GROUP_CREATE_BEGIN session="+session+" serial=";
+            String result="CP_OWNER_GROUP_CREATE_RESULT session="+session+" serial=";
+            int writes=0,results=0;for(String line:before.split("\\n")){
+                if(line.contains(write))writes++;
+                if(line.contains(result)){require(line.endsWith("status=COMMITTED"),"noncommitted UI result");results++;}
+            }
+            require(writes==2&&results==2,"exactly two explicit UI writes and results");
+            clickText("العناصر");find("صفحة 1 · 4 عنصر",15000).recycle();find("CP disposable UI 1",15000).recycle();requireFocused(component);
+            createUiCapture("return-items","CP disposable UI 1");
+            Pattern closedPattern=Pattern.compile("CP_OWNER_GROUP_CLOSED session="+Pattern.quote(session)+"(?=\\s|$)");
+            long deadline=SystemClock.elapsedRealtime()+10000;boolean observed=false;
+            do{
+                if(closedPattern.matcher(shell("logcat -d -s CPOwnerAuto:I '*:S'")).find()){observed=true;break;}
+                SystemClock.sleep(100);
+            }while(SystemClock.elapsedRealtime()<deadline);
+            require(observed,"matching create session closed");long at=SystemClock.elapsedRealtime();SystemClock.sleep(11500);
+            String after=shell("logcat -d -s CPOwnerAuto:I '*:S'");java.util.regex.Matcher close=closedPattern.matcher(after);
+            int stop=-1;while(close.find())stop=close.start();
+            require(stop>=0&&SystemClock.elapsedRealtime()-at>=11500&&!after.substring(stop).contains(write)&&
+                !after.substring(stop).contains("CP_OWNER_GROUP_READ_BEGIN session="+session+" serial="),"create/read after exact closure");
+            require(both.equals(createCoreRows(f,name))&&seed.equals(createDigest(f,"return")),"post-close data changed");
+            clickText("إغلاق");
+            settled=true;
+            Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_UI_EXACT_CLOSE_PASS session="+session+" observedMs="+(SystemClock.elapsedRealtime()-at));
+        }catch(Throwable failure){
+            try{shell("screencap -p /data/local/tmp/cp-owner-create-failure.png");diagnose();}catch(Throwable ignored){}
+            throw failure;
+        }finally{
+            if(settled){
+                try{f.transaction(f.ar,()->{
+                    for(long id:createCoreRows(f,name))f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",id,name,"");
+                    require(createCoreRows(f,name).isEmpty(),"UI group cleanup");return null;
+                });}finally{f.cleanup();}
+            } // on an ambiguous failure preserve disposable evidence, no concurrent deletes
+        }
+        require(settled&&createCoreRows(f,name).isEmpty()&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"UI fixture cleanup");
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified");
+    }
     // Separate, disposable committed group metadata fixture for the actual IPC/Compose path.
     // Original DAO adapter inserts, exact-key cleanup only. Never call a production mutation
     // from the new UI; no media, network, or task admission.
@@ -1072,6 +1321,12 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-ui");
                 groupUi(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms\n";
+                setStage("real-owner-group-create-ipc");
+                groupCreateIpc(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified\n";
+                setStage("real-owner-group-create-ui");
+                groupCreateUi(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified\n";
                 setStage("real-owner-ui");
                 Intent real=new Intent().setClassName(PKG,"com.alwansan.cinemana.composelab.NativeUiProbeActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("cp_real_owner",true);
