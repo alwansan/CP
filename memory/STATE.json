@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_group_ui_candidate_verified_parity_and_legacy_create_qa_running",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-group-candidate-qa-109.md",
+  "status": "native_compose_legacy_group_create_pass_parity_header_fix_and_callable_contract_running",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-group-create-contract-110.md",
   "verified_at": "2026-11-28",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Owner gate retry on 25337cd success, exact signed candidate downloaded and verified. Group drawing passed; final matching group close independently unverified because live log omits CPOwnerAuto. Exact-artifact parity and independent original create baseline triggered; prepare succeeded, no runtime result yet. No app code change.",
-  "next": "عند Continue افحص [group parity 46170906369](https://github.com/alwansan/CP/actions/runs/46170906369) job 141058996525 (QA b81d9975b81798f1c1dff6883696b17e5c83032f) و[original create baseline 46171052028](https://github.com/alwansan/CP/actions/runs/46171052028) job 141059416650 (QA a011ca9baf460282c43f403f25ef854eb2cb3bf8)؛ لا تعِد تشغيل جارياً. كلاهما نفس signed APK artifact 15272797899/source 25337cd4c10ae94d4292f54a4af420c0d3b2d134/SHA256 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11، على محاكيين disposable مستقلين؛ prepare لكليهما ناجح. نزّل evidence عند completion وتحقق ZIP/identity/qa-commit/signature، screenshots الفعلية/video segments وLogcat/ANR/crash. parity يشترط CP_GROUP_PARITY_PASS all26 exact names old/new pages24+2، 4 titles 25→75 أثناء switch، measured digests per progress، CP_GROUP_PARITY_CLOSE_PASS لجلستي tab-switch وscreen-close بالـsession ID المطابق قبل action و>=11500ms من CLOSED لكل واحدة، لا read بعد close، cleanup. إن لم تظهر جميع الأسماء أو فشل scroll/return افحص الصورة والشجرة والـfocus؛ إذا انحراف Compose عند الصفحة/scroll فأصلح التطبيق، لا تسقط بوابة. create baseline يشترط CP_LEGACY_GROUP_CREATE_PASS cancel/blank/single/duplicateName/generatedIds/same_data/cleanup؛ actual controls/ids والصفان distinct وscope cleanup. إذا فشل، حلل actual failure ولا تفترض duplicate behavior قبل الإثبات. لا إعادة للجولات 46167551989/46167552025/renderer/startup/JVM الناجحة بلا سبب؛ آخر APK موقع verified. لا تُعد فتح اختبار قديم 04f8388. بعد نجاح المقارنة وبوابة original create، نفذ أول mutation مقيد **إنشاء مجموعة** على existing owner worker وactive ticket المشترك (لا executor/Room/queue جديد)، original callable kw0$f/gz0(id=0,name,image=\"\",members empty) مع transaction أصلية وread-back بالـgenerated ID ورفض overflow قبل commit، authoritative result، lease/generation/serial وتذكرة طلب واحدة، رفض payload زائد/replay/stale/blank/invalid، no automatic retry after timeout/ambiguous completion، لا تعتبر الاسم أو displayKey هوية طلب أو authorization. ادرس outer transaction rollback إذا فشل insert/verify أو ID خارج int؛ اختبر على ART أولاً. اختيار الاسم الجديد يجب أن يحترم حد العرض الحالي 160 UTF-16 مع validation واضح؛ لا truncate اسم المستخدم بصمت، لا تغير أسماء الأصل. لا وعد exactly-once عبر restart بلا journal durable؛ unknown outcome refresh/reconcile، لا إعادة إرسال تلقائي. التعديل القادم يضيف CPOwnerAuto:I إلى live-owner-ui logcat ويشدّد groupUi exact last-session close (لا rebuild منفصل لمجرد logging الآن). اختبر نجاح/فشل/replay/stale/busy/detach/read-back/cleanup وUI parity، ثم rename/move/delete وعضوية المجموعة/actions engine الأصلية، المسارات التسعة وRTL dock/search والحركة والقياس ومسار رجوع. ARM64/phone/performance النهائي مفتوحة؛ لا اختبار مالك بعد.",
+  "build_note": "Legacy create UI passed incl duplicate-name distinct IDs. Group parity first failed before Compose because legacy tabs collapse on scroll; all 26 legacy names and stable digest verified. Corrected bounded reveal-tabs test launched; independent original callable rollback/overflow contract launched. Signed candidate unchanged; no app mutation enabled.",
+  "next": "عند Continue افحص [corrected group parity 46171898210](https://github.com/alwansan/CP/actions/runs/46171898210) QA 1af06d9eaae678d82b18b77ff2b980ab61e229c5 job141062050987 و[original create callable contract 46172008406](https://github.com/alwansan/CP/actions/runs/46172008406) QA 913cb3b1ae9843e06a56014c01203008b079d8a1؛ لا تعِد تشغيل جارياً. كلاهما exact locked signed APK artifact15272797899 source 25337cd4c10ae94d4292f54a4af420c0d3b2d134 SHA256 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11. نزّل evidence عند completion وتحقق GitHub ZIP digest/CRC/identity/qa-commit/signature/logs/crash/ANR. الأول يتطلب CP_GROUP_PARITY_LEGACY_TABS_RESTORED actual visible header، 26 names legacy & Compose pages24+2، 4 items/progress25→75/digests per progress/cleanup، exact session CP_GROUP_PARITY_CLOSE_PASS tab-switch/screen-close >=11500ms after observed matching CLOSED ولا read after close، screenshot/video فعلياً. إن فشل، اعزل المرحلة، لا تُضعف البوابات. create UI baseline 46171052028 نجح ومثبت بالصور/فيديو، لا تعِده. contract يتطلب CP_GROUP_CREATE_CALLABLE_PASS nestedRollback=verified overflowRollback=verified generatedIds=verified readBack=verified same_data=verified cleanup=verified، actual markers ROLLBACK_PASS وOVERFLOW_OBSERVED generated=2147483648 وOVERFLOW_ROLLBACK_PASS وCOMMIT_PASS وCLEANUP_PASS؛ إذا فشل nested transaction أو int overflow، لا تفعّل mutation قبل تصميم متوافق مع الأصل. بعد نجاح parity وcontract ابدأ تنفيذ أول mutation مقيد **إنشاء مجموعة** على Native-Compose existing owner worker/active ticket/generation/serial فقط، original kw0$f/gz0(id0,name,image=\"\",empty members) داخل outer original Room transaction مع read-back authoritative generated Long positive int قبل commit؛ لا اسم/displayKey كهوية طلب ولا automatic retry بعد ambiguity/close/restart. Reject malformed/extra/replay/stale/busy/invalid/blank/overflow، name validation no truncation و<=160 UTF16 ليتوافق مع العرض، duplicate names مسموحة بعمليتين deliberate distinct IDs كما ثبت. Unknown outcome refresh/reconcile، لا exactly-once عبر restart بلا durable journal. اختبر ART/model/IPC/Compose actual create cancel/failure/detach/replay/readback/cleanup وdata/file stability. مع أول app change أضف CPOwnerAuto:I إلى live-owner-ui filter وشدّد groupUi final exact session before close + >=11500ms. لا new DB/executor/queue أو تغير schema/engine/three MKV/signature/legacy. بعد ذلك rename/move/delete/membership/actions الأصلية؛ 9 routes/RTL five dock/search center/motion/measurement/rollback قبل تعطيل القديم، ARM64/phone مفتوحة. لا اختبار مالك الآن.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "5a78878d68424458fd63616897ae14d445ab10e9",
+  "last_verified_head": "76ac1fa0ea80aaf8f42ac9e9945709dc7fb17758",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -3244,6 +3244,146 @@
       "arm64_phone": "open"
     },
     "session": "memory/sessions/2026-11-28_cp-dl-group-candidate-qa-109.md",
-    "next": "عند Continue افحص [group parity 46170906369](https://github.com/alwansan/CP/actions/runs/46170906369) job 141058996525 (QA b81d9975b81798f1c1dff6883696b17e5c83032f) و[original create baseline 46171052028](https://github.com/alwansan/CP/actions/runs/46171052028) job 141059416650 (QA a011ca9baf460282c43f403f25ef854eb2cb3bf8)؛ لا تعِد تشغيل جارياً. كلاهما نفس signed APK artifact 15272797899/source 25337cd4c10ae94d4292f54a4af420c0d3b2d134/SHA256 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11، على محاكيين disposable مستقلين؛ prepare لكليهما ناجح. نزّل evidence عند completion وتحقق ZIP/identity/qa-commit/signature، screenshots الفعلية/video segments وLogcat/ANR/crash. parity يشترط CP_GROUP_PARITY_PASS all26 exact names old/new pages24+2، 4 titles 25→75 أثناء switch، measured digests per progress، CP_GROUP_PARITY_CLOSE_PASS لجلستي tab-switch وscreen-close بالـsession ID المطابق قبل action و>=11500ms من CLOSED لكل واحدة، لا read بعد close، cleanup. إن لم تظهر جميع الأسماء أو فشل scroll/return افحص الصورة والشجرة والـfocus؛ إذا انحراف Compose عند الصفحة/scroll فأصلح التطبيق، لا تسقط بوابة. create baseline يشترط CP_LEGACY_GROUP_CREATE_PASS cancel/blank/single/duplicateName/generatedIds/same_data/cleanup؛ actual controls/ids والصفان distinct وscope cleanup. إذا فشل، حلل actual failure ولا تفترض duplicate behavior قبل الإثبات. لا إعادة للجولات 46167551989/46167552025/renderer/startup/JVM الناجحة بلا سبب؛ آخر APK موقع verified. لا تُعد فتح اختبار قديم 04f8388. بعد نجاح المقارنة وبوابة original create، نفذ أول mutation مقيد **إنشاء مجموعة** على existing owner worker وactive ticket المشترك (لا executor/Room/queue جديد)، original callable kw0$f/gz0(id=0,name,image=\"\",members empty) مع transaction أصلية وread-back بالـgenerated ID ورفض overflow قبل commit، authoritative result، lease/generation/serial وتذكرة طلب واحدة، رفض payload زائد/replay/stale/blank/invalid، no automatic retry after timeout/ambiguous completion، لا تعتبر الاسم أو displayKey هوية طلب أو authorization. ادرس outer transaction rollback إذا فشل insert/verify أو ID خارج int؛ اختبر على ART أولاً. اختيار الاسم الجديد يجب أن يحترم حد العرض الحالي 160 UTF-16 مع validation واضح؛ لا truncate اسم المستخدم بصمت، لا تغير أسماء الأصل. لا وعد exactly-once عبر restart بلا journal durable؛ unknown outcome refresh/reconcile، لا إعادة إرسال تلقائي. التعديل القادم يضيف CPOwnerAuto:I إلى live-owner-ui logcat ويشدّد groupUi exact last-session close (لا rebuild منفصل لمجرد logging الآن). اختبر نجاح/فشل/replay/stale/busy/detach/read-back/cleanup وUI parity، ثم rename/move/delete وعضوية المجموعة/actions engine الأصلية، المسارات التسعة وRTL dock/search والحركة والقياس ومسار رجوع. ARM64/phone/performance النهائي مفتوحة؛ لا اختبار مالك بعد."
+    "next": "عند Continue افحص [group parity 46170906369](https://github.com/alwansan/CP/actions/runs/46170906369) job 141058996525 (QA b81d9975b81798f1c1dff6883696b17e5c83032f) و[original create baseline 46171052028](https://github.com/alwansan/CP/actions/runs/46171052028) job 141059416650 (QA a011ca9baf460282c43f403f25ef854eb2cb3bf8)؛ لا تعِد تشغيل جارياً. كلاهما نفس signed APK artifact 15272797899/source 25337cd4c10ae94d4292f54a4af420c0d3b2d134/SHA256 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11، على محاكيين disposable مستقلين؛ prepare لكليهما ناجح. نزّل evidence عند completion وتحقق ZIP/identity/qa-commit/signature، screenshots الفعلية/video segments وLogcat/ANR/crash. parity يشترط CP_GROUP_PARITY_PASS all26 exact names old/new pages24+2، 4 titles 25→75 أثناء switch، measured digests per progress، CP_GROUP_PARITY_CLOSE_PASS لجلستي tab-switch وscreen-close بالـsession ID المطابق قبل action و>=11500ms من CLOSED لكل واحدة، لا read بعد close، cleanup. إن لم تظهر جميع الأسماء أو فشل scroll/return افحص الصورة والشجرة والـfocus؛ إذا انحراف Compose عند الصفحة/scroll فأصلح التطبيق، لا تسقط بوابة. create baseline يشترط CP_LEGACY_GROUP_CREATE_PASS cancel/blank/single/duplicateName/generatedIds/same_data/cleanup؛ actual controls/ids والصفان distinct وscope cleanup. إذا فشل، حلل actual failure ولا تفترض duplicate behavior قبل الإثبات. لا إعادة للجولات 46167551989/46167552025/renderer/startup/JVM الناجحة بلا سبب؛ آخر APK موقع verified. لا تُعد فتح اختبار قديم 04f8388. بعد نجاح المقارنة وبوابة original create، نفذ أول mutation مقيد **إنشاء مجموعة** على existing owner worker وactive ticket المشترك (لا executor/Room/queue جديد)، original callable kw0$f/gz0(id=0,name,image=\"\",members empty) مع transaction أصلية وread-back بالـgenerated ID ورفض overflow قبل commit، authoritative result، lease/generation/serial وتذكرة طلب واحدة، رفض payload زائد/replay/stale/blank/invalid، no automatic retry after timeout/ambiguous completion، لا تعتبر الاسم أو displayKey هوية طلب أو authorization. ادرس outer transaction rollback إذا فشل insert/verify أو ID خارج int؛ اختبر على ART أولاً. اختيار الاسم الجديد يجب أن يحترم حد العرض الحالي 160 UTF-16 مع validation واضح؛ لا truncate اسم المستخدم بصمت، لا تغير أسماء الأصل. لا وعد exactly-once عبر restart بلا journal durable؛ unknown outcome refresh/reconcile، لا إعادة إرسال تلقائي. التعديل القادم يضيف CPOwnerAuto:I إلى live-owner-ui logcat ويشدّد groupUi exact last-session close (لا rebuild منفصل لمجرد logging الآن). اختبر نجاح/فشل/replay/stale/busy/detach/read-back/cleanup وUI parity، ثم rename/move/delete وعضوية المجموعة/actions engine الأصلية، المسارات التسعة وRTL dock/search والحركة والقياس ومسار رجوع. ARM64/phone/performance النهائي مفتوحة؛ لا اختبار مالك بعد.",
+    "superseded_by": "native_compose_ui_rollout_110"
+  },
+  "native_compose_ui_rollout_110": {
+    "entry_head": "76ac1fa0ea80aaf8f42ac9e9945709dc7fb17758",
+    "last_observed_main_head_before_checkpoint": "76ac1fa0ea80aaf8f42ac9e9945709dc7fb17758",
+    "qa_entry_head": "a011ca9baf460282c43f403f25ef854eb2cb3bf8",
+    "qa_head": "913cb3b1ae9843e06a56014c01203008b079d8a1",
+    "verified_candidate": {
+      "source_sha": "25337cd4c10ae94d4292f54a4af420c0d3b2d134",
+      "run": 46167551989,
+      "attempt": 2,
+      "job": 141053217304,
+      "artifact": 15272797899,
+      "zip_sha256": "8e53a73d2203c9ef652203146fdd9681a972f594db6a7404e5c4f1d7506dbf39",
+      "apk_sha256": "757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11",
+      "bytes": 58210885,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "jarsigner_v1_local": true,
+      "ci_apksigner_v1_v2_v3": true,
+      "scope": "group read UI/IPC candidate, not final phone release"
+    },
+    "original_create_baseline": {
+      "run": 46171052028,
+      "job": 141059416650,
+      "artifact": 15273673253,
+      "zip_sha256": "30697af72139af59a7278e28fd8b9880974c7303779e508168b765398c207b30",
+      "conclusion": "success",
+      "downloaded_verified": true,
+      "actual_cancel_blank_single_duplicate_name_distinct_ids": true,
+      "digest": "0bbef0947aa50f7fa4065d3b2727c736707165a04211e1b3ae8c9602b0e5edb5",
+      "cleanup": true,
+      "screenshot_count": 9,
+      "video_seconds": 33.992989,
+      "visual_review": true,
+      "app_crash_buffer_empty": true,
+      "no_anr": true
+    },
+    "prior_group_parity": {
+      "run": 46170906369,
+      "job": 141058996525,
+      "artifact": 15273494135,
+      "zip_sha256": "e8ef230208281714551178a253747dec5e750d38826e336cfea4b041fccc620e",
+      "downloaded_verified": true,
+      "conclusion": "failure",
+      "stage": "group-parity-legacy",
+      "failure": "missing drawn text العناصر; actual legacy tab clipped by collapsed scroll header",
+      "all_26_legacy_names": true,
+      "legacy_viewports": 5,
+      "digest": "0bbef0947aa50f7fa4065d3b2727c736707165a04211e1b3ae8c9602b0e5edb5",
+      "compose_reached": false,
+      "cleanup": true,
+      "postcleanup_failure_image": true,
+      "video_seconds": 62.8632,
+      "visual_review": true,
+      "app_crash_buffer_empty": true,
+      "no_anr": true
+    },
+    "corrected_parity": {
+      "qa_commit": "1af06d9eaae678d82b18b77ff2b980ab61e229c5",
+      "observed": {
+        "run": 46171898210,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1,
+        "source": "1af06d9eaae678d82b18b77ff2b980ab61e229c5",
+        "jobs": [
+          {
+            "id": 141061954594,
+            "name": "prepare",
+            "status": "completed",
+            "conclusion": "success",
+            "active": []
+          },
+          {
+            "id": 141062050987,
+            "name": "parity",
+            "status": "in_progress",
+            "conclusion": null,
+            "active": [
+              "Compare real legacy and Compose group names and exact session close"
+            ]
+          }
+        ]
+      },
+      "scope": "restore actual visible legacy tab header with bounded validated list gestures; preserve precleanup failure evidence; all original gates retained",
+      "runtime_validated": false
+    },
+    "original_create_callable_contract": {
+      "qa_commit": "913cb3b1ae9843e06a56014c01203008b079d8a1",
+      "observed": {
+        "run": 46172008406,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1,
+        "source": "913cb3b1ae9843e06a56014c01203008b079d8a1",
+        "jobs": [
+          {
+            "id": 141062298261,
+            "name": "prepare",
+            "status": "completed",
+            "conclusion": "success",
+            "active": []
+          },
+          {
+            "id": 141062411782,
+            "name": "parity",
+            "status": "in_progress",
+            "conclusion": null,
+            "active": [
+              "Build separate same-signed instrumentation"
+            ]
+          }
+        ]
+      },
+      "scope": "test-only original kw0$f nested rollback/overflow/generated Long ID exact read-back/commit/cleanup; offline synthetic original Room worker",
+      "runtime_validated": false,
+      "production_mutation": false
+    },
+    "gates": {
+      "group_ipc_android": "pass",
+      "group_compose_android": "pass_draw_navigation",
+      "group_final_close": "pending_independent_exact_session",
+      "legacy_group_names": "pass_26_exact",
+      "populated_group_parity": "failed_before_compose_corrected_running",
+      "original_create_baseline": "pass",
+      "original_create_callable_contract": "running",
+      "group_member_navigation": "open",
+      "mutations": "open",
+      "old_ui_disabled": false,
+      "rtl_routes": "open",
+      "arm64_phone": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-group-create-contract-110.md",
+    "next": "عند Continue افحص [corrected group parity 46171898210](https://github.com/alwansan/CP/actions/runs/46171898210) QA 1af06d9eaae678d82b18b77ff2b980ab61e229c5 job141062050987 و[original create callable contract 46172008406](https://github.com/alwansan/CP/actions/runs/46172008406) QA 913cb3b1ae9843e06a56014c01203008b079d8a1؛ لا تعِد تشغيل جارياً. كلاهما exact locked signed APK artifact15272797899 source 25337cd4c10ae94d4292f54a4af420c0d3b2d134 SHA256 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11. نزّل evidence عند completion وتحقق GitHub ZIP digest/CRC/identity/qa-commit/signature/logs/crash/ANR. الأول يتطلب CP_GROUP_PARITY_LEGACY_TABS_RESTORED actual visible header، 26 names legacy & Compose pages24+2، 4 items/progress25→75/digests per progress/cleanup، exact session CP_GROUP_PARITY_CLOSE_PASS tab-switch/screen-close >=11500ms after observed matching CLOSED ولا read after close، screenshot/video فعلياً. إن فشل، اعزل المرحلة، لا تُضعف البوابات. create UI baseline 46171052028 نجح ومثبت بالصور/فيديو، لا تعِده. contract يتطلب CP_GROUP_CREATE_CALLABLE_PASS nestedRollback=verified overflowRollback=verified generatedIds=verified readBack=verified same_data=verified cleanup=verified، actual markers ROLLBACK_PASS وOVERFLOW_OBSERVED generated=2147483648 وOVERFLOW_ROLLBACK_PASS وCOMMIT_PASS وCLEANUP_PASS؛ إذا فشل nested transaction أو int overflow، لا تفعّل mutation قبل تصميم متوافق مع الأصل. بعد نجاح parity وcontract ابدأ تنفيذ أول mutation مقيد **إنشاء مجموعة** على Native-Compose existing owner worker/active ticket/generation/serial فقط، original kw0$f/gz0(id0,name,image=\"\",empty members) داخل outer original Room transaction مع read-back authoritative generated Long positive int قبل commit؛ لا اسم/displayKey كهوية طلب ولا automatic retry بعد ambiguity/close/restart. Reject malformed/extra/replay/stale/busy/invalid/blank/overflow، name validation no truncation و<=160 UTF16 ليتوافق مع العرض، duplicate names مسموحة بعمليتين deliberate distinct IDs كما ثبت. Unknown outcome refresh/reconcile، لا exactly-once عبر restart بلا durable journal. اختبر ART/model/IPC/Compose actual create cancel/failure/detach/replay/readback/cleanup وdata/file stability. مع أول app change أضف CPOwnerAuto:I إلى live-owner-ui filter وشدّد groupUi final exact session before close + >=11500ms. لا new DB/executor/queue أو تغير schema/engine/three MKV/signature/legacy. بعد ذلك rename/move/delete/membership/actions الأصلية؛ 9 routes/RTL five dock/search center/motion/measurement/rollback قبل تعطيل القديم، ARM64/phone مفتوحة. لا اختبار مالك الآن."
   }
 }
