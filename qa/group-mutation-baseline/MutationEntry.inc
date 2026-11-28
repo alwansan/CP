@@ -407,7 +407,9 @@
         List<Rect> out=new ArrayList<>();
         out.addAll(memberCards(MEMBER_NAME,renamed||removed?1:2));
         if(renamed&&!removed)out.add(memberCards(RENAMED,1).get(0));
+        if(removed)require(memberCards(RENAMED,0).isEmpty(),"deleted populated card still visible");
         if(!emptyRemoved)out.add(memberCards(MEMBER_EMPTY_NAME,1).get(0));
+        else require(memberCards(MEMBER_EMPTY_NAME,0).isEmpty(),"deleted empty card still visible");
         for(int i=0;i<out.size();i++)for(int j=i+1;j<out.size();j++)require(!Rect.intersects(out.get(i),out.get(j)),"overlapping group titles");
         return out;
     }
@@ -437,7 +439,7 @@
             // Prove selected same-name card is group A before any mutation.
             clickMemberCard(MEMBER_NAME,target,all);
             require(observeMemberRoute("mutation-target-members")==MEMBER_A,"target must be group A");
-            shell("input keyevent 4");
+            shell("input keyevent 4");originalGroups(false,false,false);
             if(!memberCreateVisible())clickText("المجموعات");
             find("انشاء",15000).recycle();require(memberCreateVisible(),"Groups restored");
             require(all.equals(originalGroups(false,false,false))&&target.equals(memberCards(MEMBER_NAME,2).get(0)),"exact target card restored");
@@ -450,7 +452,8 @@
             mutationWitness(f,file,groups,original,seed,"rename-commit");
             all=originalGroups(true,false,false);target=memberCards(RENAMED,1).get(0);mutationCapture("renamed");
             clickMemberCard(RENAMED,target,all);require(observeMemberRoute("mutation-renamed-members")==MEMBER_A,"rename must preserve actual members");
-            shell("input keyevent 4");if(!memberCreateVisible())clickText("المجموعات");
+            shell("input keyevent 4");originalGroups(true,false,false);
+            if(!memberCreateVisible())clickText("المجموعات");
             find("انشاء",15000).recycle();require(memberCreateVisible(),"Groups restored after renamed member route");
             all=originalGroups(true,false,false);target=memberCards(RENAMED,1).get(0);
             mutationWitness(f,file,groups,original,seed,"rename-route");
@@ -463,7 +466,8 @@
             // Surviving duplicate has its own exact member; no foreign row was removed.
             Rect survivor=memberCards(MEMBER_NAME,1).get(0);
             clickMemberCard(MEMBER_NAME,survivor,all);require(observeMemberRoute("mutation-survivor-members")==MEMBER_B,"survivor exact members");
-            shell("input keyevent 4");if(!memberCreateVisible())clickText("المجموعات");
+            shell("input keyevent 4");originalGroups(true,true,false);
+            if(!memberCreateVisible())clickText("المجموعات");
             find("انشاء",15000).recycle();all=originalGroups(true,true,false);
             mutationWitness(f,file,groups,unassigned,seed,"survivor-route");
             setStage("mutation-delete-empty");Rect empty=memberCards(MEMBER_EMPTY_NAME,1).get(0);
