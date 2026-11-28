@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_group_membership_exact_parity_verified_legacy_group_mutation_baseline_pending",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-member-parity-closed-group-mutation-baseline-122.md",
+  "status": "native_compose_legacy_group_mutation_rename_partial_pass_reordered_card_fix_pending",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-legacy-group-reordered-card-123.md",
   "verified_at": "2026-11-28",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact signed membership parity46186979328 closed actual both emulators and compare; legacy rename/delete baseline46187987708 prepare PASS, parity running. No app source change or final APK.",
-  "next": "عند Continue تحقق HEAD وQA 396edde05aef019f91df94d9913c39da5fda1231 و[legacy group mutation baseline46187987708](https://github.com/alwansan/CP/actions/runs/46187987708) قبل الكتابة أو إعادة التشغيل. Prepare141112115731 completed success, 3 negative lock tests, Java compile and CP_LEGACY_GROUP_MUTATION_STATIC_PASS; parity141112195347 in_progress at observation. اشترط actual CP_LEGACY_GROUP_MUTATION_PASS renameCancel=verified renameId=verified deleteCancel=verified unassign=verified emptyDelete=verified survivor=verified otherData=verified fileBytes=verified cleanup=verified، CP_LEGACY_GROUP_MUTATION_WITNESS_PASS stages=9 otherData=stable file=stable exactBindings=verified، INSTRUMENTATION_CODE -1، 17 exact PNG/video, actual ZIP SHA/CRC/source/QA/cert/ABI/logs and visual review. Same signed candidate source 3e90fe2ac5a21c5bb7c18397e37923ba875d18ed / run46185478515 attempt1 artifact15279837592 APK SHA e90bc395cacd401d5be31c3febbcbc3de9d33e8b68112253ec705972006433f5. Exact selected same-name ID810001 members1,2; rename retains id/image/members; cancel unchanged; confirm group-only delete must unassign exactly [1,2] (collectionID=0), B810002 member3 remains, empty810003 deletion changes no bindings, unassigned4 stays, four app/four transfer rows, full measured fields except collectionID stable, dual-bound 4096-byte file row2 bytes/path/mtime stable, final scoped cleanup. On failure inspect actual screen/tree/focus/log, retain failed evidence and fix QA only if harness issue; no weakening or rerun closed membership46186979328, create/overflow/legacy previous successes. On success prove original transaction callable contract (kw0$i/kw0$u, kw0$k/kw0$a; member updates original gw0/jw0.r/kw0$h/kw0$t rewrite full item, unsafe to reuse stale object). Reuse cached original app Room and worker, independent outer tx with exact current ID/name BLOB witness and preserve image, explicit confirmation, one-shot page/generation capability (not raw ID/name/displayKey), no borrowed tx, count/identity/postcondition, rollback/UNKNOWN latch. For delete use tested bounded/atomic current member unassignment + original group deletion; don't blindly reproduce legacy sequential stale-list guard, don't delete media or transfer rows, don't overwrite unrelated item fields. Establish actual ART contract before production IPC/UI; define explicit safe policy for blank/oversize names and >bounded members, never silently discard, retain old UI. Further item actions, nine routes, five RTL dock/search center, transitions, owner engine/UI isolation, actual UNKNOWN/detach Android, >4096-byte name fallback, index/ARM64/phone/performance/release gates remain open. No final APK/legacy disable. Only Native-Compose and QA writes; CL/Html/feature/download-stability read-only.",
+  "build_note": "Exact signed membership parity closed. Original legacy mutation failed after actual committed rename due card selector; corrected QA run46189436180 prepare PASS/runtime pending. No production changes.",
+  "next": "عند Continue تحقق HEAD الحي وQA 52493f6f2d1fa4a05b2e162c0568c40e45e01571 و[corrected legacy group mutation baseline46189436180](https://github.com/alwansan/CP/actions/runs/46189436180) قبل أي كتابة أو تشغيل. Prepare141116626101 success actual 3 negative lock tests + Java compile + CP_LEGACY_GROUP_MUTATION_STATIC_PASS; parity141116738732 queued at first observation. No duplicate. Require actual CP_LEGACY_GROUP_MUTATION_PASS renameCancel=verified renameId=verified deleteCancel=verified unassign=verified emptyDelete=verified survivor=verified otherData=verified fileBytes=verified cleanup=verified; CP_LEGACY_GROUP_MUTATION_WITNESS_PASS stages=9 otherData=stable file=stable exactBindings=verified; instrumentation -1, actual 17 PNG/video, all downloaded artifact SHA/CRC/identity/source/QA/cert/ABI/logs and visual review. Exact same signed APK source 3e90fe2ac5a21c5bb7c18397e37923ba875d18ed, run46185478515 attempt1 artifact15279837592 APK SHA e90bc395cacd401d5be31c3febbcbc3de9d33e8b68112253ec705972006433f5. Inspect new CP_LEGACY_MUTATION_ANCESTOR and CARD_TOUCH logs for real group selection; unique exact collection_title / collection_count / imageView10 / collections_recycler, observed count A عنصرين / B عنصر واحد / empty no nonempty count, two fresh identical snapshots, square preview interior based on original q42 with physical tap only once; require observed actual members [1,2] before any mutation, A renamed exact group ID/image/members, group-only delete unassigns exactly [1,2], B810002 member3 remains and empty810003 deletion doesn't alter bindings, unassigned4 stays. Exact 9 measured stages, all other app/transport fields and dual-bound row2 4096-byte file/path/mtime stable, final scoped cleanup. If fail inspect actual screenshot/tree/log/video and source; fix QA only if proven harness cause, no weaker check or automatic tap retry, no destructive production actions. Preserve original failure46187987708 and do not rerun closed membership46186979328/create/overflow/legacy successes. On successful actual baseline prove native transaction callable contract before production IPC/UI: kw0$i/kw0$u, kw0$k/kw0$a and original full item rewrite gw0/jw0.r/kw0$h/kw0$t not safe with stale object; reuse cached original app Room and original worker, independent outer tx, exact native ID/name BLOB witness and preserve image, explicit confirmation, one-shot current-page/generation capability (not raw ID/name/displayKey), no borrowed transaction, bounded membership, count/identity/postconditions, rollback/UNKNOWN latch; atomically unassign current selected group only without changing unrelated fields; no file/transfer delete or engine command, don't copy legacy sequential stale-list guard. Prove actual ART contract before production. Explicit safe policy for blank/oversized names and groups beyond bound. Further item actions, nine routes, five RTL dock/search center, transitions, engine/UI isolation, actual UNKNOWN/detach Android, >4096-byte name fallback, indexed query performance, ARM64/phone/performance/release open. Only Native-Compose and QA writes; CL/Html/feature/download-stability read-only. No final APK/legacy disable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "d12adb12e05c4359e3d315af3c0c688197e2b371",
+  "last_verified_head": "9eb0cf2765978e58df05974ae577e1c606846294",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -6259,5 +6259,560 @@
     },
     "session": "memory/sessions/2026-11-28_cp-dl-member-parity-closed-group-mutation-baseline-122.md",
     "next": "عند Continue تحقق HEAD وQA 396edde05aef019f91df94d9913c39da5fda1231 و[legacy group mutation baseline46187987708](https://github.com/alwansan/CP/actions/runs/46187987708) قبل الكتابة أو إعادة التشغيل. Prepare141112115731 completed success, 3 negative lock tests, Java compile and CP_LEGACY_GROUP_MUTATION_STATIC_PASS; parity141112195347 in_progress at observation. اشترط actual CP_LEGACY_GROUP_MUTATION_PASS renameCancel=verified renameId=verified deleteCancel=verified unassign=verified emptyDelete=verified survivor=verified otherData=verified fileBytes=verified cleanup=verified، CP_LEGACY_GROUP_MUTATION_WITNESS_PASS stages=9 otherData=stable file=stable exactBindings=verified، INSTRUMENTATION_CODE -1، 17 exact PNG/video, actual ZIP SHA/CRC/source/QA/cert/ABI/logs and visual review. Same signed candidate source 3e90fe2ac5a21c5bb7c18397e37923ba875d18ed / run46185478515 attempt1 artifact15279837592 APK SHA e90bc395cacd401d5be31c3febbcbc3de9d33e8b68112253ec705972006433f5. Exact selected same-name ID810001 members1,2; rename retains id/image/members; cancel unchanged; confirm group-only delete must unassign exactly [1,2] (collectionID=0), B810002 member3 remains, empty810003 deletion changes no bindings, unassigned4 stays, four app/four transfer rows, full measured fields except collectionID stable, dual-bound 4096-byte file row2 bytes/path/mtime stable, final scoped cleanup. On failure inspect actual screen/tree/focus/log, retain failed evidence and fix QA only if harness issue; no weakening or rerun closed membership46186979328, create/overflow/legacy previous successes. On success prove original transaction callable contract (kw0$i/kw0$u, kw0$k/kw0$a; member updates original gw0/jw0.r/kw0$h/kw0$t rewrite full item, unsafe to reuse stale object). Reuse cached original app Room and worker, independent outer tx with exact current ID/name BLOB witness and preserve image, explicit confirmation, one-shot page/generation capability (not raw ID/name/displayKey), no borrowed tx, count/identity/postcondition, rollback/UNKNOWN latch. For delete use tested bounded/atomic current member unassignment + original group deletion; don't blindly reproduce legacy sequential stale-list guard, don't delete media or transfer rows, don't overwrite unrelated item fields. Establish actual ART contract before production IPC/UI; define explicit safe policy for blank/oversize names and >bounded members, never silently discard, retain old UI. Further item actions, nine routes, five RTL dock/search center, transitions, owner engine/UI isolation, actual UNKNOWN/detach Android, >4096-byte name fallback, index/ARM64/phone/performance/release gates remain open. No final APK/legacy disable. Only Native-Compose and QA writes; CL/Html/feature/download-stability read-only."
+  },
+  "native_compose_ui_rollout_123": {
+    "entry_head": "9eb0cf2765978e58df05974ae577e1c606846294",
+    "last_observed_main_head_before_checkpoint": "9eb0cf2765978e58df05974ae577e1c606846294",
+    "app_source": "3e90fe2ac5a21c5bb7c18397e37923ba875d18ed",
+    "entry_qa": "396edde05aef019f91df94d9913c39da5fda1231",
+    "qa_head": "52493f6f2d1fa4a05b2e162c0568c40e45e01571",
+    "last_verified_candidate": {
+      "source_sha": "3e90fe2ac5a21c5bb7c18397e37923ba875d18ed",
+      "run": 46185478515,
+      "attempt": 1,
+      "job": 141104293938,
+      "artifact": 15279837592,
+      "zip_sha256": "77fd86e23ca62c513d2d65d1a37089a40b12bc6b7d7fad60fc8892f4633c4210",
+      "apk_sha256": "e90bc395cacd401d5be31c3febbcbc3de9d33e8b68112253ec705972006433f5",
+      "bytes": 58247749,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "jarsigner_v1_local": true,
+      "ci_apksigner_v1_v2_v3": true,
+      "scope": "actual member UI/core/IPC, long-name ART, prior creation/pressure/x86 gates; parity pending, no ARM64 phone proof"
+    },
+    "legacy_membership": {
+      "run": 46180796297,
+      "prepare": 141089640418,
+      "job": 141089732766,
+      "conclusion": "success",
+      "qa_commit": "b36728449932abcd47fdc4b9ee284ea22e129ab6",
+      "artifact": 15277042967,
+      "zip_sha256": "3049b61ba8db9430f04ce0c68975e8ff382f22993e18bfea44dc1d04d0ced167",
+      "artifact_verified": true,
+      "exact_member_sets": {
+        "810001": [
+          1,
+          2
+        ],
+        "810002": [
+          3
+        ]
+      },
+      "empty_group": 810003,
+      "empty_toast_event": true,
+      "empty_toast_visual": "empty-stay and video",
+      "back": true,
+      "reselected": true,
+      "root_return": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "same_data_stages": 9,
+      "digest": "7dc838151355a0c8832d71157c08434f6075a49d03d95cf6cf79e936c530a12d",
+      "cleanup": {
+        "groups": 0,
+        "items": 0,
+        "transfers": 0
+      },
+      "screenshots_reviewed": 10,
+      "video_seconds": 36.345711,
+      "video_sampled": true,
+      "anr": false,
+      "crash_buffer_empty": true,
+      "previous_failed_run": 46179769008,
+      "closed": true
+    },
+    "core": {
+      "commits": [
+        "4c17063e0d5e92abc5dfd234911fe27aa50719a7",
+        "c9677869c49464b5ab46698707e0bf398cbe19d5",
+        "b817ac7cf3be8443d60192e5f47913d249540c3f"
+      ],
+      "files": 11,
+      "scope": "owner read only, 24+1 lookahead, bound collectionID/keyset, same original worker/ticket, one-use page/generation handle, group/member revalidation, Back/detach invalidation",
+      "long_names": "visible but selection fails closed if full original name not represented by bounded prefix; compatibility pending",
+      "ipc_exposed": false,
+      "compose_navigation": false,
+      "jvm": {
+        "run": 46181897158,
+        "job": 141093109825,
+        "conclusion": "success",
+        "assertions": 137,
+        "prior_gates": "pass"
+      },
+      "art_gate": "CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified",
+      "art_verified": true,
+      "runs": [
+        {
+          "run": 46181897158,
+          "job": 141093109825,
+          "name": "JVM model",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897138,
+          "job": 141093109901,
+          "name": "owner UI",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897126,
+          "job": 141093109815,
+          "name": "original Room",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897219,
+          "job": 141093109854,
+          "name": "IPC",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897095,
+          "job": 141093109795,
+          "name": "renderer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46181897104,
+          "job": 141093109870,
+          "name": "startup",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "artifact": 15278094515,
+      "zip_sha256": "aef96db21ae6125d735251d97fd9c608fa235d67358df71517a5d81dcd2e251c",
+      "screenshots_reviewed": 7,
+      "all_archives_verified": true,
+      "companion_artifacts": [
+        {
+          "run": 46181897126,
+          "artifact": 15278455519,
+          "zip_sha256": "f511d743cf3e4232e7bf03a257711ee8c86c243a7eeda7d5985881a37e046467",
+          "anr": false
+        },
+        {
+          "run": 46181897095,
+          "artifact": 15277124756,
+          "zip_sha256": "5c12f5789c91bf01ff22cf6d39c1c0d615277f40b3b7760803d8c6bd3aa758f7",
+          "anr": "Pixel Launcher no focused window 19:43:17"
+        },
+        {
+          "run": 46181897104,
+          "artifact": 15278545697,
+          "zip_sha256": "48347e7f3f127b95ee7e15f8008e9082d7096e505a59581690d901f84a4c1269",
+          "anr": "Pixel Launcher no focused window 19:43:02"
+        },
+        {
+          "run": 46181897219,
+          "artifact": 15278645134,
+          "zip_sha256": "71422d55a54c43a128c562485d2d01d9ed427b8be7754fa7e97f249195869fdf",
+          "anr": "Pixel Launcher no focused window 19:41:11"
+        }
+      ],
+      "owner_ui_anr": false,
+      "all_crash_buffers_empty": true
+    },
+    "member_ipc": {
+      "commits": [
+        "ebe36c9f9971c2525e909b661ec8577088e49f39",
+        "ad1d5392dc5e78097f5e3659608391166d2ffb57"
+      ],
+      "files": 8,
+      "opcodes": {
+        "OPEN_MEMBERS": 11,
+        "READ_MEMBERS": 12,
+        "MEMBER_PAGE": 13,
+        "LEAVE_MEMBERS": 14,
+        "MEMBERS_LEFT": 15
+      },
+      "exact_payload": true,
+      "numbered_back": true,
+      "selection_handles_exposed": true,
+      "client_member_commands": false,
+      "compose_navigation": false,
+      "android_verified": true,
+      "art_gate": "CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified",
+      "runs": [
+        {
+          "run": 46183567909,
+          "job": 141098344500,
+          "name": "JVM model",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46183567967,
+          "job": 141098344684,
+          "name": "owner UI",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46183567907,
+          "job": 141098344493,
+          "name": "IPC",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46183567981,
+          "job": 141098344857,
+          "name": "standalone lab",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46183567941,
+          "job": 141098344616,
+          "name": "renderer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46183567901,
+          "job": 141098344445,
+          "name": "startup",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "jvm_assertions": 139,
+      "artifact": 15278694159,
+      "zip_sha256": "05f5befb1bf36543df3f7a621a6dc1110273db0eb93ad8f5c60159b65b15044d",
+      "screenshots_reviewed": 7,
+      "all_archives_verified": true,
+      "companion_artifacts": [
+        {
+          "run": 46183567907,
+          "artifact": 15279330879,
+          "zip_sha256": "791415f6802e843b46d5868232313444be65533281d2b61b94a8cc893b95e2c5",
+          "anr": false
+        },
+        {
+          "run": 46183567981,
+          "artifact": 15278383579,
+          "zip_sha256": "a0bc1e3b35cb60d7a6ace2c742c863f6112ee4d30a9ff400a267ebe120e9399c",
+          "anr": "Pixel Launcher no focused window 19:58:09"
+        },
+        {
+          "run": 46183567941,
+          "artifact": 15279271373,
+          "zip_sha256": "d3f25d23aae70a652db3c206bf922a6b13664e556169fdcc3324e51c1cda17c9",
+          "anr": false
+        },
+        {
+          "run": 46183567901,
+          "artifact": 15278982592,
+          "zip_sha256": "7ca77619781a95eac121c93378ce5a6e518676852b10098099189e5ad76315a6",
+          "anr": false
+        }
+      ],
+      "owner_ui_anr": false,
+      "original_crash_buffers_empty": true
+    },
+    "member_ui": {
+      "commits": [
+        "01fa65a805321d7a726a272a619d7903f83ddbd1",
+        "7e37c03abd1c87dabadef60aa671d0f9c8b71f5a",
+        "a4e6070c6de6f9175de7aaa62fcf80466a3f74af",
+        "3e90fe2ac5a21c5bb7c18397e37923ba875d18ed"
+      ],
+      "files": 11,
+      "source_implemented": true,
+      "android_verified": true,
+      "exact_ui_gate": "CP_REAL_OWNER_GROUP_MEMBERS_UI_PASS duplicate=verified exactMembers=verified emptyToast=verified back=verified noPollAfterBack=11500ms same_data=verified cleanup=verified",
+      "long_name_gate": "CP_REAL_OWNER_MEMBER_LONG_NAME_PASS bytes=4096,4097 exactSuffix=verified boundedDisplay=verified oversizeDenied=verified rollback=verified",
+      "client_epoch_gate": "CP_OWNER_CLIENT_MEMBER_EPOCH_PASS sharedSerial=verified pendingBack=verified stale=verified deadline=verified groupPage=verified",
+      "long_name_max_bytes": 4096,
+      "oversized": "visible with explicit legacy fallback, not full all-length compatibility",
+      "required_screens": 12,
+      "fixture": {
+        "groups": {
+          "830001": [
+            1,
+            2
+          ],
+          "830002": [
+            3
+          ],
+          "830003": []
+        },
+        "unassigned": 4
+      },
+      "back_no_poll_ms": 11500,
+      "runs": [
+        {
+          "run": 46185478519,
+          "job": 141104293848,
+          "name": "JVM model",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46185478515,
+          "job": 141104293938,
+          "name": "owner UI",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46185478525,
+          "job": 141104293920,
+          "name": "IPC",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46185478555,
+          "job": 141104294063,
+          "name": "standalone lab",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46185478535,
+          "job": 141104293903,
+          "name": "renderer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "run": 46185478514,
+          "job": 141104293998,
+          "name": "startup",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "jvm": {
+        "group_read_assertions": 92,
+        "group_members_assertions": 139,
+        "client_epoch_assertions": 859
+      },
+      "artifact": 15279483958,
+      "zip_sha256": "3564c0b5f6ac4968332fb798e6e265abf2d69099389d6ae9ad94810f7a9c2fda",
+      "screens_reviewed": {
+        "member": 12,
+        "create": 7
+      },
+      "all_archives_verified": true,
+      "all_android_anr_reports_clear": true,
+      "original_crash_buffers_empty": true,
+      "session": "7ae1542",
+      "back_no_poll_actual_ms": 11731,
+      "data_sha256": "93065e8939b841f280043fc775e7e225afddf26982957a8689453b4b7d2d9970",
+      "cleanup": true,
+      "empty_toast_visual": "empty-toast and empty-stay; items-after toast briefly persists",
+      "companion_artifacts": [
+        {
+          "run": 46185478525,
+          "artifact": 15279787096,
+          "zip_sha256": "cb98d46fea3658878a868cebc78837fb7575e4c09393bb3b7ee8e11255efc343"
+        },
+        {
+          "run": 46185478555,
+          "artifact": 15279053583,
+          "zip_sha256": "faab066eae81fa69ad636dfb0e427ef2abbab1fe69698a33322d9e500e4ae3ba"
+        },
+        {
+          "run": 46185478535,
+          "artifact": 15279687261,
+          "zip_sha256": "57788e08e6e1ad3ec30790f6fa7bcc8b27e8170245a0edd25743e18801e64ecf"
+        },
+        {
+          "run": 46185478514,
+          "artifact": 15278669777,
+          "zip_sha256": "aaf60a313de162b1785b81f6dc104f4be47bf3d789afd92f2bb637eafd38c759"
+        }
+      ]
+    },
+    "membership_parity": {
+      "qa_commit": "bbb2e3662619fb96213e397ae334d81a8d51ec4f",
+      "files_added": 10,
+      "run": 46186979328,
+      "prepare": {
+        "job": 141108962590,
+        "status": "completed",
+        "conclusion": "success",
+        "negative_lock_tests": 3,
+        "static_pass": true
+      },
+      "legacy": {
+        "job": 141109055862,
+        "status": "completed",
+        "conclusion": "success",
+        "artifact": 15279659280,
+        "sha256": "f2ee83a0e4dd29225d8c6fc101ac796c1572d21c4458eaeffdacea14bec53bfe",
+        "video_seconds": 28.235511,
+        "groups_reselected": true
+      },
+      "compose": {
+        "job": 141109055900,
+        "status": "completed",
+        "conclusion": "success",
+        "artifact": 15279759087,
+        "sha256": "decae69e67d5a05769351004de45978e48b0fb27bfb24c81e764e58ab139b667",
+        "video_seconds": 53.894522,
+        "groups_reselected": false,
+        "session": "816f8",
+        "no_poll_ms": 11521,
+        "close_ms": 11524
+      },
+      "compare": {
+        "job": 141109953284,
+        "status": "completed",
+        "conclusion": "success",
+        "artifact": 15280325580,
+        "sha256": "054c28ad46bfd00100d0901a876cf50e9ee4f7c6e6689654f97fd7be4ce44330"
+      },
+      "stages": 9,
+      "member_fixture": {
+        "810001": [
+          1,
+          2
+        ],
+        "810002": [
+          3
+        ],
+        "810003": []
+      },
+      "unassigned": 4,
+      "file_bytes": 4096,
+      "screens_per_emulator": 10,
+      "video_required": true,
+      "verified": true,
+      "all_archives_verified": true,
+      "screens_reviewed": 20,
+      "video_samples_reviewed": 12,
+      "video_codec": "h264 1080x2400",
+      "both_anr_clear": true,
+      "both_crash_empty": true,
+      "measured_digests": {
+        "data": "c4f725631e5e41d7018665945c4e799171f79b46c8663135c1d044b3c704e791",
+        "groups": "42d324188076f09847c1450253a7d4de6aea751b21f6cd5838d2952b212a5d51",
+        "file": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+        "path": "ebfd7b8f0289ed47689939f029165d0a51875826060aa18725bd00614a0c8dc1"
+      },
+      "cleanup": true
+    },
+    "group_mutation_baseline": {
+      "qa_commits": [
+        "c73fd5d2de617c56dc8cecb379c87cb5f9d1a482",
+        "396edde05aef019f91df94d9913c39da5fda1231"
+      ],
+      "files_added": 9,
+      "source_audit": "8bb7146e194374f0f6a1e2393fa24cbf56e48328",
+      "rename_chain": "ew0.s/cw0/dw0/hz0/fw0/jw0.i/kw0$i/kw0$u",
+      "delete_chain": "ew0.s/bw0/qh0/iz0/gw0/jw0.o/jw0.r/kw0$h/kw0$t/jw0.K/kw0$k/kw0$a",
+      "legacy_sequential": true,
+      "legacy_captured_empty_guard": true,
+      "actual_blank_rename": "open",
+      "run": 46187987708,
+      "prepare": {
+        "job": 141112115731,
+        "status": "completed",
+        "conclusion": "success",
+        "negative_lock_tests": 3,
+        "static_pass": true
+      },
+      "parity": {
+        "job": 141112195347,
+        "status": "completed",
+        "conclusion": "failure",
+        "artifact": 15281130354,
+        "sha256": "f0dbed8fc6dfdef9ea6d663be0e12a3186e8f9cd431fe2897b4a56950ca641d2",
+        "archive_verified": true,
+        "code": 0,
+        "failure": "no isolated clickable card for Rect(624, 1555 - 1006, 1618)",
+        "stage": "after rename-commit before renamed member route",
+        "screens_reviewed": 9,
+        "video_seconds": 56.875589,
+        "video_samples_reviewed": true,
+        "anr_clear": true,
+        "crash_empty": true,
+        "actual_target_id": 810001,
+        "actual_target_members": [
+          1,
+          2
+        ],
+        "actual_stage_passes": [
+          "seed",
+          "rename-cancel",
+          "rename-commit"
+        ],
+        "rename_commit_verified": true,
+        "delete_verified": false,
+        "cleanup_verified": false,
+        "measured_digests": {
+          "otherData": "7ea111e947fbaac0c97b8091ceab13c1ec30e2835af858fd42d45da311dc4bc7",
+          "file": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+          "path": "b6c07736b60302a8d159d5a543e9d65a92795a0ff0a627b776e50b1e58d72e6e",
+          "mtime": 1795898853172,
+          "bytes": 4096
+        }
+      },
+      "required_screens": 17,
+      "stages": 9,
+      "production_implemented": false,
+      "verified": false,
+      "correction": {
+        "commits": [
+          "ced294d11f980055cec9b769922bdfea13b7d697",
+          "52493f6f2d1fa4a05b2e162c0568c40e45e01571"
+        ],
+        "files_modified": 2,
+        "run": 46189436180,
+        "prepare": {
+          "job": 141116626101,
+          "status": "completed",
+          "conclusion": "success",
+          "negative_lock_tests": 3,
+          "static_pass": true
+        },
+        "parity": {
+          "job": 141116738732,
+          "status": "queued",
+          "conclusion": null
+        },
+        "selector": "fresh exact original resource title/count/RTL overflow and complete grid title bounds twice, count-selected duplicate, single physical preview tap",
+        "verified": false
+      }
+    },
+    "gates": {
+      "legacy_create_baseline": "pass",
+      "populated_group_parity": "pass_prior_locked",
+      "original_callable_contract": "pass",
+      "create_core_art": "pass",
+      "create_ipc_ui_android": "pass",
+      "signed_apk_verified": true,
+      "standalone_lab": "pass_attempt2_preserve_failure1",
+      "create_ui_parity": "pass_closed",
+      "file_witness": "dual_exact_pass_closed",
+      "actual_overflow": "pass_known_rollback",
+      "actual_unknown_detach_android": "open",
+      "group_membership": "legacy_core_ipc_compose_android_exact_same_apk_parity_pass_closed",
+      "other_mutations": "open",
+      "old_ui_disabled": false,
+      "rtl_routes": "open",
+      "arm64_phone": "open",
+      "group_rename_delete": "legacy_actual_rename_cancel_commit_pass_baseline_failed_selector_corrected_pending"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-legacy-group-reordered-card-123.md",
+    "next": "عند Continue تحقق HEAD الحي وQA 52493f6f2d1fa4a05b2e162c0568c40e45e01571 و[corrected legacy group mutation baseline46189436180](https://github.com/alwansan/CP/actions/runs/46189436180) قبل أي كتابة أو تشغيل. Prepare141116626101 success actual 3 negative lock tests + Java compile + CP_LEGACY_GROUP_MUTATION_STATIC_PASS; parity141116738732 queued at first observation. No duplicate. Require actual CP_LEGACY_GROUP_MUTATION_PASS renameCancel=verified renameId=verified deleteCancel=verified unassign=verified emptyDelete=verified survivor=verified otherData=verified fileBytes=verified cleanup=verified; CP_LEGACY_GROUP_MUTATION_WITNESS_PASS stages=9 otherData=stable file=stable exactBindings=verified; instrumentation -1, actual 17 PNG/video, all downloaded artifact SHA/CRC/identity/source/QA/cert/ABI/logs and visual review. Exact same signed APK source 3e90fe2ac5a21c5bb7c18397e37923ba875d18ed, run46185478515 attempt1 artifact15279837592 APK SHA e90bc395cacd401d5be31c3febbcbc3de9d33e8b68112253ec705972006433f5. Inspect new CP_LEGACY_MUTATION_ANCESTOR and CARD_TOUCH logs for real group selection; unique exact collection_title / collection_count / imageView10 / collections_recycler, observed count A عنصرين / B عنصر واحد / empty no nonempty count, two fresh identical snapshots, square preview interior based on original q42 with physical tap only once; require observed actual members [1,2] before any mutation, A renamed exact group ID/image/members, group-only delete unassigns exactly [1,2], B810002 member3 remains and empty810003 deletion doesn't alter bindings, unassigned4 stays. Exact 9 measured stages, all other app/transport fields and dual-bound row2 4096-byte file/path/mtime stable, final scoped cleanup. If fail inspect actual screenshot/tree/log/video and source; fix QA only if proven harness cause, no weaker check or automatic tap retry, no destructive production actions. Preserve original failure46187987708 and do not rerun closed membership46186979328/create/overflow/legacy successes. On successful actual baseline prove native transaction callable contract before production IPC/UI: kw0$i/kw0$u, kw0$k/kw0$a and original full item rewrite gw0/jw0.r/kw0$h/kw0$t not safe with stale object; reuse cached original app Room and original worker, independent outer tx, exact native ID/name BLOB witness and preserve image, explicit confirmation, one-shot current-page/generation capability (not raw ID/name/displayKey), no borrowed transaction, bounded membership, count/identity/postconditions, rollback/UNKNOWN latch; atomically unassign current selected group only without changing unrelated fields; no file/transfer delete or engine command, don't copy legacy sequential stale-list guard. Prove actual ART contract before production. Explicit safe policy for blank/oversized names and groups beyond bound. Further item actions, nine routes, five RTL dock/search center, transitions, engine/UI isolation, actual UNKNOWN/detach Android, >4096-byte name fallback, indexed query performance, ARM64/phone/performance/release open. Only Native-Compose and QA writes; CL/Html/feature/download-stability read-only. No final APK/legacy disable."
   }
 }
