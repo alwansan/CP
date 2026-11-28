@@ -16,6 +16,9 @@ import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupCreate
 // Rows are a bounded projection, not a second source of truth. A transport
 // response serial or busy flag alone does not invalidate the diagnostic list.
 // The presentation list must still invalidate when its freshness changes.
+// OwnerRow and published lists are immutable values. This projection is
+// stable across metadata-only snapshots; never mutate the list in place.
+@Immutable
 internal data class OwnerListSlice(val page:Int,val rows:List<OwnerRow>,val fresh:Boolean)
 internal fun ownerListSlice(state:OwnerScreen,presentation:Boolean)=
     OwnerListSlice(state.page,state.rows,presentation && state.state=="observed")
@@ -41,19 +44,30 @@ private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,In
         client=connection
         onDispose { connection?.close() }
     }
+    // Observe the screen exactly once at the route boundary. Header and
+    // rows must never independently subscribe to different recomposition
+    // scopes of a live IPC snapshot (the actual diagnostic tree showed
+    // Reply:2 / 0 rows alongside four fresh rows). Pass the immutable value
+    // explicitly; a metadata-only change still skips the equal list slice.
     val current=client
+    val state=current?.screen ?: OwnerScreen()
+    OwnerReadContent(state,current,realOwner,presentation,groups,switchGroups,{reconnect++},close,onDrawState)
+}
+
+/** Actual route content, also exercised with synthetic snapshots by the
+ * standalone Compose regression. No independent live state reads below it. */
+@Composable
+internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,
+    groups:Boolean,switchGroups:(Boolean)->Unit,reconnect:()->Unit,close:()->Unit,
+    onDrawState:((OwnerScreen,Int,Int)->Unit)?=null,onRowsComposed:(()->Unit)?=null) {
     val drawObserver=if(onDrawState==null)Modifier else Modifier.drawWithContent {
         drawContent()
-        // The optional diagnostic observer reads only in the draw phase.
-        onDrawState.invoke(current?.screen ?: OwnerScreen(),size.width.toInt(),size.height.toInt())
+        // Report the same composition snapshot supplied to the visible
+        // header/list, not a newly read client value in the draw phase.
+        onDrawState.invoke(state,size.width.toInt(),size.height.toInt())
     }
-    // Only route flags, not each transport tick or serial, invalidate the
-    // parent. Preserve the group list scroll state across a member route.
-    val memberRoute by remember(current){derivedStateOf{current?.screen?.memberRoute==true}}
-    val memberTransition by remember(current){derivedStateOf{
-        val s=current?.screen
-        s!=null&&(s.memberRoute||s.memberOpening||s.memberReturning)
-    }}
+    val memberRoute=state.memberRoute
+    val memberTransition=state.memberRoute||state.memberOpening||state.memberReturning
     val groupScroll=rememberLazyListState()
     BackHandler(enabled=groups&&memberTransition) { current?.leaveMembers() }
     Column(Modifier.fillMaxSize().then(drawObserver),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -61,16 +75,18 @@ private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,In
             FilterChip(selected=!groups,onClick={switchGroups(false)},enabled=!memberTransition,label={Text("العناصر")})
             FilterChip(selected=groups,onClick={switchGroups(true)},enabled=!memberTransition,label={Text("المجموعات")})
         }
-        OwnerReadHeader(current,realOwner,presentation,groups,{reconnect++},close)
-        val readSnapshot=remember(current) { { current?.screen ?: OwnerScreen() } }
-        if(groups&&!memberRoute) OwnerGroupRows(readSnapshot,Modifier.weight(1f),groupScroll){current?.openMembers(it)}
-        else OwnerReadRows(readSnapshot,realOwner,presentation,Modifier.weight(1f))
+        OwnerReadHeader(state,current,realOwner,presentation,groups,reconnect,close)
+        if(groups&&!memberRoute) OwnerGroupRows(state,Modifier.weight(1f),groupScroll){current?.openMembers(it)}
+        else {
+            val fresh=presentation&&state.state=="observed"
+            val visible=remember(state.page,state.rows,fresh){OwnerListSlice(state.page,state.rows,fresh)}
+            OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed)
+        }
     }
 }
 
 @Composable
-private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
-    val state=current?.screen ?: OwnerScreen()
+private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
     val groupRoot=groups&&!state.memberRoute
     val memberTransition=state.memberOpening||state.memberReturning
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -152,8 +168,7 @@ private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
  * semantics are inferred. A stale/failed reply hides the previous group list.
  */
 @Composable
-private fun OwnerGroupRows(readSnapshot:()->OwnerScreen,modifier:Modifier,scroll:LazyListState,open:(OwnerGroupRow)->Unit) {
-    val state=readSnapshot()
+private fun OwnerGroupRows(state:OwnerScreen,modifier:Modifier,scroll:LazyListState,open:(OwnerGroupRow)->Unit) {
     val rows=if(state.state=="observed"||state.memberOpening||state.memberReturning)state.groupRows else emptyList()
     LazyColumn(modifier,state=scroll,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         items(rows,key={it.displayKey},contentType={"group"}) { row ->
@@ -175,9 +190,13 @@ internal fun OwnerReadRows(readSnapshot:()->OwnerScreen,realOwner:Boolean,presen
             ownerListSlice(readSnapshot(),presentation)
         }
     }
-    // Optional test observer only; regular application callers supply null.
-    // Observe after a successful composition, not during drawing or IPC.
-    val visible=slice
+    OwnerReadSlice(slice,realOwner,presentation,modifier,onComposed)
+}
+
+/** Shared list renderer. Explicit stable slice, not a second live read.
+ * Equal page/rows/freshness skip metadata-only recomposition. */
+@Composable
+private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null) {
     if(onComposed!=null) SideEffect { onComposed() }
     LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         // Real owner keys are opaque, reader-local, and stable across shifts.

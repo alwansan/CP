@@ -20,6 +20,56 @@ import org.junit.runner.RunWith
 class OwnerRecompositionTest {
     @get:Rule val rule=createComposeRule()
 
+    @Test fun headerAndRowsUseOneSnapshotAcrossRapidReplies() {
+        val state=mutableStateOf(OwnerScreen("observed",123,1,emptyList(),false,false,2))
+        val commits=AtomicInteger()
+        val count:()->Unit={commits.incrementAndGet();Unit}
+        val row=OwnerRow(0,250,1000,"PROGRESS","OBSERVED","CP witness","a".repeat(64))
+        val four=listOf(row,
+            OwnerRow(1,1000,1000,"COMPLETED","OBSERVED","CP complete","b".repeat(64)),
+            OwnerRow(2,-1,-1,"UNKNOWN","CONFLICT","CP conflict","c".repeat(64)),
+            OwnerRow(3,-1,-1,"UNKNOWN","NO_TRANSPORT_ROW","CP missing","d".repeat(64)))
+        rule.setContent {
+            MaterialTheme {
+                OwnerReadContent(state.value,null,true,false,false,{}, {}, {},onRowsComposed=count)
+            }
+        }
+        rule.onNodeWithText("Reply: 2").assertIsDisplayed()
+        rule.onNodeWithText("صفحة 1 · 0 عنصر").assertIsDisplayed()
+        rule.runOnIdle {
+            // Reproduce the empty-to-populated refresh boundary; connecting,
+            // busy and completed snapshots can be coalesced by Compose.
+            state.value=state.value.copy(state="reading",busy=true)
+            state.value=state.value.copy(state="observed",busy=false,rows=four,responseSerial=3)
+        }
+        rule.onNodeWithText("Reply: 3").assertIsDisplayed()
+        rule.onNodeWithText("Reply: 2").assertDoesNotExist()
+        rule.onNodeWithText("صفحة 1 · 4 عنصر").assertIsDisplayed()
+        rule.onNodeWithText("صفحة 1 · 0 عنصر").assertDoesNotExist()
+        rule.onNodeWithText("عنصر 1 · 250/1000 · PROGRESS · OBSERVED").assertIsDisplayed()
+        rule.onNodeWithText("عنصر 2 · 1000/1000 · COMPLETED · OBSERVED").assertIsDisplayed()
+        val baseline=rule.runOnIdle { commits.get() }
+        repeat(8){i->
+            rule.runOnIdle {state.value=state.value.copy(busy=i%2==0,responseSerial=i+4)}
+            rule.onNodeWithText("Reply: "+(i+4)).assertIsDisplayed()
+            rule.onNodeWithText("صفحة 1 · 4 عنصر").assertIsDisplayed()
+            assertEquals("header-only update must skip list",baseline,rule.runOnIdle{commits.get()})
+        }
+        rule.runOnIdle {
+            state.value=state.value.copy(rows=listOf(row.copy(progress=750))+four.drop(1),busy=false,responseSerial=12)
+        }
+        rule.onNodeWithText("Reply: 12").assertIsDisplayed()
+        rule.onNodeWithText("عنصر 1 · 750/1000 · PROGRESS · OBSERVED").assertIsDisplayed()
+        rule.onNodeWithText("عنصر 1 · 250/1000 · PROGRESS · OBSERVED").assertDoesNotExist()
+        assertTrue("changed rows must compose",rule.runOnIdle{commits.get()}>baseline)
+        rule.runOnIdle {state.value=state.value.copy(rows=emptyList(),responseSerial=13)}
+        rule.onNodeWithText("Reply: 13").assertIsDisplayed()
+        rule.onNodeWithText("صفحة 1 · 0 عنصر").assertIsDisplayed()
+        rule.onNodeWithText("صفحة 1 · 4 عنصر").assertDoesNotExist()
+        rule.onNodeWithText("عنصر 1 · 750/1000 · PROGRESS · OBSERVED").assertDoesNotExist()
+        println("CP_COMPOSE_OWNER_COHERENT_SNAPSHOT_PASS rows=0,4,0 serial=2,3,13 metadataUpdates=8 listSkipped=verified")
+    }
+
     @Test fun metadataDoesNotRecomposeRowsButDataAndFreshnessDo() {
         val row=OwnerRow(0,25,100,"PROGRESS","OBSERVED","حلقة اختبار")
         val state=mutableStateOf(OwnerScreen("observed",123,1,listOf(row),false,false,1))

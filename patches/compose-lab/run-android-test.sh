@@ -24,6 +24,7 @@ grep -F 'CP_COMPOSE_IDLE' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_LOAD' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_FRAME_PHASES_PASS metrics=input,layout,draw,sync,gpu stages=idle,load' "$OUT/android-metrics.txt"
 grep -Fx 'INSTRUMENTATION_CODE: -1' "$OUT/android-test.txt"
-grep -F 'OK (3 tests)' "$OUT/android-test.txt"
+grep -F 'OK (4 tests)' "$OUT/android-test.txt"
+grep -F 'CP_COMPOSE_OWNER_COHERENT_SNAPSHOT_PASS rows=0,4,0 serial=2,3,13 metadataUpdates=8 listSkipped=verified' "$OUT/android-metrics.txt"
 if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED' "$OUT/android-test.txt"; then exit 1; fi
 echo CP_COMPOSE_LAB_RELEASE_GATE_PASS
