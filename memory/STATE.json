@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_group_mutation_full_owner_gate_verified_exact_apk_parity_qa_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-group-mutation-owner-full-pass-exact-apk-parity-130.md",
+  "status": "native_compose_group_mutation_parity_safety_verified_item_membership_contract_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-mutation-safety-item-membership-contract-132.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Owner UI attempt2 full pass, actual candidate and evidence verified. Same signed APK QA matrix started; no final release.",
-  "next": "عند Continue تحقق من HEAD الحي Native-Compose وQA 0a217aabad8572453ffaf44a011b00a837d43a59 ثم [QA46199848147](https://github.com/alwansan/CP/actions/runs/46199848147) prepare job141149357105 كان in_progress؛ اقرأ كل jobs legacy/compose/compare ولا تكرر التشغيل الجاري. مصدر التطبيق a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 لم يتغير، آخر مرشح وسيط متحقق منه artifact15285380465 run46196418172 attempt2 job141143368181 APK SHA256 df0794202a2bd07fb1acc7fc6e2a8e13028d6cea2365bcd4af4b721b50961b04، ZIP SHA256 2c05a195f726c151132bb0f99018b631933218abd3ab41031169408756d7878a. لا تكرر owner UI attempt2 أو Lab/IPC/startup/renderer أو baseline المغلقة. QA الجديد عشرة ملفات على فرع QA فقط: قفل exact successful attempt2 وsource/ZIP/APK/ABI/signature، محاكيان مستقلان offline API35 x86_64، اختبار تسع مراحل seed/rename-cancel/rename-commit/rename-route/delete-cancel/delete-populated/survivor-route/delete-empty/return، المجموعة 810001 [1,2] و810002 [3] متطابقتا الاسم، empty810003، item4 unassigned. اشترط 17 PNG لكل وضع وفيديو H264 ومراجعة فعلية، ثلاثة member routes exact، نفس جميع حقول app/transport الأخرى وبصمة file4096 وdual owner path، mtime ثابت داخل كل تشغيل (لا مقارنة timestamp بين محاكيين)، تنظيف exact، 5 prepare/3 confirm/2 cancel في Compose و10 نتائج exact serial/step، إغلاق بلا polling 11500ms، compare marker CP_GROUP_MUTATION_PARITY_PASS independentEmulators=2 stages=9 identicalData=true identicalFile=true selectedId=true exactClose=true cleanup=true. اطلع على ZIP/SHA/CRC والهوية وLogcat/ANR/crash ولقطات وفيديو كل وضع؛ إذا فشل لا تخلط الجزئي مع البوابة ولا تغيّر التطبيق لمجرد خطأ محددات QA. لا إعادة فعل داخل fixture غامض، لا تخفيف أو حذف تلقائي. بعد التكافؤ اختبر actual Android interruption/running detach/UNKNOWN بشكل منفصل ومعزول بلا production hook، invalid rename و>64 UI، no replay، ثم أفعال العناصر وفق الخطة، المسارات التسعة/RTL dock/search center، أداء وعزل المحرك والاستعادة وARM64/هاتف. لا تعطّل القديم ولا تعتمد APK نهائي قبل جميع البوابات. CL/Html/feature/download-stability للقراءة فقط.",
+  "build_note": "Exact same APK mutation parity and all three safety modes verified; new isolated item membership contract queued, not production build.",
+  "next": "عند Continue تحقق من HEAD الحي Native-Compose وQA fe18ddbc85fd417aeda68f9b9a38d57aa78304c4 ومن [46203836248](https://github.com/alwansan/CP/actions/runs/46203836248) item-membership-contract كان queued؛ لا تكرر التشغيل الجاري. المصدر a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 وlast verified candidate15285380465 run46196418172 attempt2، APK SHA256 df0794202a2bd07fb1acc7fc6e2a8e13028d6cea2365bcd4af4b721b50961b04 ZIP 2c05a195f726c151132bb0f99018b631933218abd3ab41031169408756d7878a. لا تعِد owner/companion/parity46199848147/safety46201363963 المغلقة. افحص prepare/contract jobs ثم ZIP actual SHA/CRC/identity/signatures/ABI/logcat/ANR/crash. اشترط CP_ITEM_MEMBERSHIP_CONTRACT_PASS originalNestedRollback=verified originalCommit=verified casRollback=verified wrongTask=verified staleSource=verified missingDestination=verified unassign=verified assign=verified return=verified file=stable، CP_ITEM_MEMBERSHIP_WITNESS_PASS stages=14 exactBindings=true otherData=stable file=stable وcleanup0 وinstrumentation -1. 14 stage witnesses exact groups [850001,850002,850003], A=[850001,850001,850002,0], B=[850001,850002,850002,0], Z=[850001,0,850002,0], E=[850001,850003,850002,0]; seed A/original-inner B/original-rollback A/original-commit-inner B/original-commit B/cas-negative B/cas-inner Z/cas-rollback B/unassign-inner Z/unassign Z/assign-inner E/assign E/return-inner A/return A. OtherData all fields except collectionID and four transport rows stable; bound nonmedia SHA 12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68 length4096 mtime unchanged. On failure exact diagnosis not automatic repeat. This contract test is not legacy item UI move or IPC authorization. Trace actual item completed-menu/collection picker original handler from pinned resources and smali; exact legacy UI baseline (only synthetic data, no playback/delete/engine) before owner item move. Original jw0.r -> kw0.r -> Commit105.prepare -> kw0$h -> kw0$t UPDATE OR REPLACE all24 WHERE id; prefer narrow conditional collectionID on current exact original identity/task/source and destination existence, atomic readback, current source/destination witness and bounded owner capability, explicit confirmation, one active ticket shared with existing owner reads/mutations, no auto retry/replay/fallback, invalidation/unknown rules; no production new engine/store. Prove actual ART/JVM/IPC/UI + same signed APK parity, then pause/retry/delete/open, selection/sort and other nine routes/RTL dock/search center/motion/performance/ARM64/phone. No old UI disable or final APK; CL/Html/feature/download-stability read-only.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "594b352329f728e730c14f0910d1b032c343f754",
+  "last_verified_head": "6dca76de55dde41157c003d0586b4f68ad895417",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -10359,5 +10359,136 @@
     "final_apk": false,
     "legacy_disabled": false,
     "next": "عند Continue تحقق من HEAD الحي Native-Compose وQA 0a217aabad8572453ffaf44a011b00a837d43a59 ثم [QA46199848147](https://github.com/alwansan/CP/actions/runs/46199848147) prepare job141149357105 كان in_progress؛ اقرأ كل jobs legacy/compose/compare ولا تكرر التشغيل الجاري. مصدر التطبيق a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 لم يتغير، آخر مرشح وسيط متحقق منه artifact15285380465 run46196418172 attempt2 job141143368181 APK SHA256 df0794202a2bd07fb1acc7fc6e2a8e13028d6cea2365bcd4af4b721b50961b04، ZIP SHA256 2c05a195f726c151132bb0f99018b631933218abd3ab41031169408756d7878a. لا تكرر owner UI attempt2 أو Lab/IPC/startup/renderer أو baseline المغلقة. QA الجديد عشرة ملفات على فرع QA فقط: قفل exact successful attempt2 وsource/ZIP/APK/ABI/signature، محاكيان مستقلان offline API35 x86_64، اختبار تسع مراحل seed/rename-cancel/rename-commit/rename-route/delete-cancel/delete-populated/survivor-route/delete-empty/return، المجموعة 810001 [1,2] و810002 [3] متطابقتا الاسم، empty810003، item4 unassigned. اشترط 17 PNG لكل وضع وفيديو H264 ومراجعة فعلية، ثلاثة member routes exact، نفس جميع حقول app/transport الأخرى وبصمة file4096 وdual owner path، mtime ثابت داخل كل تشغيل (لا مقارنة timestamp بين محاكيين)، تنظيف exact، 5 prepare/3 confirm/2 cancel في Compose و10 نتائج exact serial/step، إغلاق بلا polling 11500ms، compare marker CP_GROUP_MUTATION_PARITY_PASS independentEmulators=2 stages=9 identicalData=true identicalFile=true selectedId=true exactClose=true cleanup=true. اطلع على ZIP/SHA/CRC والهوية وLogcat/ANR/crash ولقطات وفيديو كل وضع؛ إذا فشل لا تخلط الجزئي مع البوابة ولا تغيّر التطبيق لمجرد خطأ محددات QA. لا إعادة فعل داخل fixture غامض، لا تخفيف أو حذف تلقائي. بعد التكافؤ اختبر actual Android interruption/running detach/UNKNOWN بشكل منفصل ومعزول بلا production hook، invalid rename و>64 UI، no replay، ثم أفعال العناصر وفق الخطة، المسارات التسعة/RTL dock/search center، أداء وعزل المحرك والاستعادة وARM64/هاتف. لا تعطّل القديم ولا تعتمد APK نهائي قبل جميع البوابات. CL/Html/feature/download-stability للقراءة فقط."
+  },
+  "native_compose_ui_rollout_131": {
+    "qa_head": "f888fc2d98e898224039002abcd9b0b3352b5510",
+    "parity_qa": "0a217aabad8572453ffaf44a011b00a837d43a59",
+    "app_source": "a3af313fd0abf2a5e0413b1ff5e13c2edfb02505",
+    "run": 46199848147,
+    "jobs": [
+      141149357105,
+      141149460075,
+      141149460079,
+      141150504167
+    ],
+    "conclusion": "success",
+    "same_apk_mutation_parity": true,
+    "stages": 9,
+    "screens": 34,
+    "video_seconds": {
+      "legacy": 93.255556,
+      "compose": 77.191978
+    },
+    "archives": [
+      {
+        "id": 15285392732,
+        "bytes": 6991963,
+        "entries": 35,
+        "sha": "c36ca8ce4580f6085ef2b511aa6688eedabbe554f12a9664d43b8e08465a5475"
+      },
+      {
+        "id": 15285103550,
+        "bytes": 3345062,
+        "entries": 35,
+        "sha": "002e769f2f29587d24587007aa28f25a6d1d7d00f53fb34d9e7eeac6bd1c87f5"
+      },
+      {
+        "id": 15285073835,
+        "bytes": 675,
+        "entries": 1,
+        "sha": "6f2dacb023ccead5d23a1f2e0e6b300a82b54059dbb39207bbcd7ad7268ad934"
+      }
+    ],
+    "exact_close_ms": 11534,
+    "cleanup": true,
+    "safety_run": 46201363963
+  },
+  "native_compose_ui_rollout_132": {
+    "entry_head": "6dca76de55dde41157c003d0586b4f68ad895417",
+    "entry_qa": "f888fc2d98e898224039002abcd9b0b3352b5510",
+    "qa_head": "fe18ddbc85fd417aeda68f9b9a38d57aa78304c4",
+    "app_source": "a3af313fd0abf2a5e0413b1ff5e13c2edfb02505",
+    "app_code_changed": false,
+    "candidate_artifact": 15285380465,
+    "apk_sha256": "df0794202a2bd07fb1acc7fc6e2a8e13028d6cea2365bcd4af4b721b50961b04",
+    "run": 46201363963,
+    "conclusion": "success",
+    "jobs": [
+      141154064222,
+      141154140823,
+      141154140880,
+      141154141040
+    ],
+    "actual_archives": [
+      {
+        "id": 15285946313,
+        "bytes": 2941627,
+        "entries": 23,
+        "sha": "aa1c37ac870fa322ea31c2129a5a2bc0054e4cac571cf001fba01ebf63551676"
+      },
+      {
+        "id": 15285896507,
+        "bytes": 1981642,
+        "entries": 24,
+        "sha": "7a097b4d61e8f23833f1caabee41e4d7f0e64bffb5bb6aba1f630d752a2cae03"
+      },
+      {
+        "id": 15285408742,
+        "bytes": 1546624,
+        "entries": 23,
+        "sha": "3d73a5a7861f342278424f6c54ab8ee01c2567f66e79d9e771403879ef2c26ef"
+      }
+    ],
+    "all_sha_crc_verified": true,
+    "screens_reviewed": 16,
+    "video_seconds": {
+      "limits": 29.796033,
+      "timeout": 58.996233,
+      "detach": 46.273811
+    },
+    "exact_stage_count": 11,
+    "other_data_sha": "e1cfbe3238fcc36d6cd69cd58055209cab436754199996318e4c8d6d83281750",
+    "file_sha": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+    "file_bytes": 4096,
+    "limits": {
+      "members": 65,
+      "items": 67,
+      "invalid_names": 2,
+      "prepares": 1,
+      "confirms": 0,
+      "full_data_sha": "0502fc8cc8ce726802eab0511758d6566dd24ad32930963da345a029141a4af8"
+    },
+    "timeout": {
+      "old_session": "54e1840",
+      "new_session": "7652135",
+      "observed_ms": 17166
+    },
+    "detach": {
+      "old_session": "dfc7a21",
+      "new_session": "cd238a3",
+      "observed_ms": 15755
+    },
+    "running_ticket_retained": true,
+    "old_generation": 2,
+    "replacement_generation": 3,
+    "replacement_rejected": true,
+    "no_replay": true,
+    "cleanup": true,
+    "crash_empty": 3,
+    "anr_none": 3,
+    "actual_service_process_death": false,
+    "actual_reboot": false,
+    "item_membership_contract": {
+      "qa": "fe18ddbc85fd417aeda68f9b9a38d57aa78304c4",
+      "run": 46203836248,
+      "status": "queued",
+      "required_stages": 14,
+      "verified": false
+    },
+    "same_apk_mutation_parity": true,
+    "arm64_device": false,
+    "final_apk": false,
+    "legacy_disabled": false,
+    "next": "عند Continue تحقق من HEAD الحي Native-Compose وQA fe18ddbc85fd417aeda68f9b9a38d57aa78304c4 ومن [46203836248](https://github.com/alwansan/CP/actions/runs/46203836248) item-membership-contract كان queued؛ لا تكرر التشغيل الجاري. المصدر a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 وlast verified candidate15285380465 run46196418172 attempt2، APK SHA256 df0794202a2bd07fb1acc7fc6e2a8e13028d6cea2365bcd4af4b721b50961b04 ZIP 2c05a195f726c151132bb0f99018b631933218abd3ab41031169408756d7878a. لا تعِد owner/companion/parity46199848147/safety46201363963 المغلقة. افحص prepare/contract jobs ثم ZIP actual SHA/CRC/identity/signatures/ABI/logcat/ANR/crash. اشترط CP_ITEM_MEMBERSHIP_CONTRACT_PASS originalNestedRollback=verified originalCommit=verified casRollback=verified wrongTask=verified staleSource=verified missingDestination=verified unassign=verified assign=verified return=verified file=stable، CP_ITEM_MEMBERSHIP_WITNESS_PASS stages=14 exactBindings=true otherData=stable file=stable وcleanup0 وinstrumentation -1. 14 stage witnesses exact groups [850001,850002,850003], A=[850001,850001,850002,0], B=[850001,850002,850002,0], Z=[850001,0,850002,0], E=[850001,850003,850002,0]; seed A/original-inner B/original-rollback A/original-commit-inner B/original-commit B/cas-negative B/cas-inner Z/cas-rollback B/unassign-inner Z/unassign Z/assign-inner E/assign E/return-inner A/return A. OtherData all fields except collectionID and four transport rows stable; bound nonmedia SHA 12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68 length4096 mtime unchanged. On failure exact diagnosis not automatic repeat. This contract test is not legacy item UI move or IPC authorization. Trace actual item completed-menu/collection picker original handler from pinned resources and smali; exact legacy UI baseline (only synthetic data, no playback/delete/engine) before owner item move. Original jw0.r -> kw0.r -> Commit105.prepare -> kw0$h -> kw0$t UPDATE OR REPLACE all24 WHERE id; prefer narrow conditional collectionID on current exact original identity/task/source and destination existence, atomic readback, current source/destination witness and bounded owner capability, explicit confirmation, one active ticket shared with existing owner reads/mutations, no auto retry/replay/fallback, invalidation/unknown rules; no production new engine/store. Prove actual ART/JVM/IPC/UI + same signed APK parity, then pause/retry/delete/open, selection/sort and other nine routes/RTL dock/search center/motion/performance/ARM64/phone. No old UI disable or final APK; CL/Html/feature/download-stability read-only."
   }
 }
