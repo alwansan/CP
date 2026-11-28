@@ -1116,6 +1116,173 @@ public final class GateInstrumentation extends Instrumentation {
         require(settled&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"IPC fixture cleanup");
         Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified");
     }
+    // Same-UID Messenger contract on the actual signed original owner. These
+    // exact synthetic rows are committed only on the disposable offline emulator.
+    private Bundle memberPayload(long generation,String handle){
+        Bundle b=createEnvelope(generation);b.putString("selectionHandle",handle);return b;
+    }
+    private String[] checkMemberIpcGroups(CreateReply r,long g){
+        Bundle b=r.data;
+        require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys","selectionHandles")))&&
+            b.getLong("generation")==g&&b.getInt("ownerPid")==android.os.Process.myPid()&&
+            "OBSERVED".equals(b.getString("status"))&&!b.getBoolean("more"),"member IPC group envelope");
+        String[] names=b.getStringArray("titles"),keys=b.getStringArray("displayKeys"),handles=b.getStringArray("selectionHandles");
+        require(names!=null&&keys!=null&&handles!=null&&names.length==3&&keys.length==3&&handles.length==3&&
+            "CP IPC member duplicate".equals(names[0])&&names[0].equals(names[1])&&"CP IPC member empty".equals(names[2]),"exact member IPC cards");
+        Set<String> seen=new HashSet<>(),selected=new HashSet<>();
+        for(int i=0;i<3;i++)require(keys[i]!=null&&keys[i].matches("[0-9a-f]{64}")&&seen.add(keys[i])&&
+            handles[i]!=null&&handles[i].matches("m:[0-9a-f]{64}")&&selected.add(handles[i]),"distinct scoped selection");
+        return handles;
+    }
+    private String[] checkMemberIpcPage(CreateReply r,long g,int first,int count,boolean more){
+        Bundle b=r.data;
+        require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")))&&
+            b.getLong("generation")==g&&b.getInt("ownerPid")==android.os.Process.myPid()&&"OBSERVED".equals(b.getString("status"))&&b.getBoolean("more")==more,
+            "exact member IPC page envelope");
+        int[] indices=b.getIntArray("indices");long[] progress=b.getLongArray("progress"),total=b.getLongArray("total");
+        String[] states=b.getStringArray("states"),obs=b.getStringArray("observations"),titles=b.getStringArray("titles"),keys=b.getStringArray("displayKeys");
+        require(indices!=null&&progress!=null&&total!=null&&states!=null&&obs!=null&&titles!=null&&keys!=null&&
+            indices.length==count&&progress.length==count&&total.length==count&&states.length==count&&obs.length==count&&titles.length==count&&keys.length==count,
+            "exact bounded IPC member arrays");
+        Set<String> seen=new HashSet<>();
+        for(int i=0;i<count;i++)require(indices[i]==i&&progress[i]==-1&&total[i]==-1&&"UNKNOWN".equals(states[i])&&
+            "NO_TRANSPORT_ROW".equals(obs[i])&&("CP IPC member "+(first+i)).equals(titles[i])&&
+            keys[i]!=null&&keys[i].matches("[0-9a-f]{64}")&&seen.add(keys[i]),"member IPC exact row "+(first+i));
+        return keys;
+    }
+    private String memberIpcDataset(UiFixture f,boolean seeded)throws Exception{
+        java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
+        for(String sql:new String[]{"SELECT id,name,image FROM DownloadsCollectionItem ORDER BY id LIMIT 4",
+                "SELECT id,downloadTaskId,collectionID,title FROM CinemanaDownloadItem ORDER BY id LIMIT 29"}){
+            boolean groups=sql.contains("DownloadsCollectionItem");
+            Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,sql,0);
+            android.database.Cursor c=null;
+            try{
+                c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.ar,q,false,null);
+                require(c.getCount()==(seeded?(groups?3:28):0),"member IPC fixture exact count");
+                int n=0;
+                while(c.moveToNext()){
+                    n++;
+                    if(groups)require(c.getInt(0)==820000+n&&(n==3?"CP IPC member empty":"CP IPC member duplicate").equals(c.getString(1))&&"".equals(c.getString(2)),"foreign or changed IPC group");
+                    else require(f.id(n).equals(c.getString(0))&&c.getInt(1)==0&&c.getInt(2)==(n<=26?820001:n==27?820002:0)&&
+                        ("CP IPC member "+n).equals(c.getString(3)),"foreign or changed IPC member");
+                    for(int i=0;i<c.getColumnCount();i++){
+                        require(!c.isNull(i),"null fixture binding");
+                        byte[] bytes=c.getString(i).getBytes("UTF-8");
+                        md.update(java.nio.ByteBuffer.allocate(4).putInt(bytes.length).array());md.update(bytes);
+                    }
+                }
+            }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+        }
+        require(f.count(f.tr,"Downloads")==0,"member IPC no transfer rows");
+        StringBuilder hex=new StringBuilder();for(byte v:md.digest())hex.append(String.format(Locale.ROOT,"%02x",v&255));
+        return hex.toString();
+    }
+    private void groupMembersIpc(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);memberIpcDataset(f,false);
+        f.transaction(f.ar,()->{
+            memberIpcDataset(f,false);
+            Class<?> entity=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            java.lang.reflect.Method insert=f.type("x31").getMethod("g",Object.class);
+            for(int i=1;i<=3;i++){
+                Object e=entity.getConstructor().newInstance();entity.getField("r").setInt(e,820000+i);
+                entity.getField("s").set(e,i==3?"CP IPC member empty":"CP IPC member duplicate");entity.getField("t").set(e,"");
+                require(((Long)insert.invoke(adapter,e)).longValue()==820000L+i,"original member IPC group insert");
+            }
+            for(int n=1;n<=28;n++){
+                Object e=f.item.getConstructor().newInstance();
+                f.item.getField("id").set(e,f.id(n));f.item.getField("title").set(e,"CP IPC member "+n);
+                f.item.getField("downloadTaskId").setInt(e,0);f.item.getField("collectionID").setInt(e,n<=26?820001:n==27?820002:0);
+                f.item.getField("path").set(e,"");f.item.getField("qualityName").set(e,"fixture");
+                ((java.util.concurrent.Callable<?>)f.insert.newInstance(f.ad,e)).call();
+            }
+            memberIpcDataset(f,true);return null;
+        });
+        String seed=memberIpcDataset(f,true);
+        Context app=ctx.getApplicationContext();
+        HandlerThread thread=new HandlerThread("cp-member-gate-inbox");thread.start();
+        java.util.concurrent.BlockingQueue<CreateReply> q=new java.util.concurrent.ArrayBlockingQueue<>(32);
+        Messenger inbox=new Messenger(new Handler(thread.getLooper(),msg->{q.offer(new CreateReply(msg));return true;}));
+        java.util.concurrent.CompletableFuture<IBinder> boundService=new java.util.concurrent.CompletableFuture<>();
+        ServiceConnection conn=new ServiceConnection(){
+            public void onServiceConnected(ComponentName c,IBinder b){boundService.complete(b);}
+            public void onServiceDisconnected(ComponentName c){boundService.completeExceptionally(new IllegalStateException("owner disconnected"));}
+        };
+        boolean bound=false,settled=false;
+        try{
+            bound=app.bindService(new Intent().setClassName(PKG,"cp.realowner.RealOwnerService"),conn,Context.BIND_AUTO_CREATE);
+            require(bound,"bind original private member service");
+            Messenger remote=new Messenger(boundService.get(12,java.util.concurrent.TimeUnit.SECONDS));
+            sendCreateProbe(remote,inbox,1,0,0,null);
+            CreateReply a=takeCreateReply(q,4,0);long g=a.data.getLong("generation");require(g>0,"member generation");checkCreateMeta(a,g,false);
+            sendCreateProbe(remote,inbox,11,1,0,memberPayload(g,"m:"+String.join("",Collections.nCopies(64,"a"))));checkCreateMeta(takeCreateReply(q,6,1),g,false);
+            sendCreateProbe(remote,inbox,7,2,1,createEnvelope(g));
+            CreateReply group=takeCreateReply(q,8,2);String[] old=checkMemberIpcGroups(group,g);
+            String display=group.data.getStringArray("displayKeys")[0];
+            Bundle extra=memberPayload(g,old[0]);extra.putInt("collectionID",820001);
+            sendCreateProbe(remote,inbox,11,3,0,extra);checkCreateMeta(takeCreateReply(q,6,3),g,false);
+            sendCreateProbe(remote,inbox,11,4,0,memberPayload(g,display));checkCreateMeta(takeCreateReply(q,6,4),g,false);
+            sendCreateProbe(remote,inbox,11,5,0,memberPayload(g,"820001"));checkCreateMeta(takeCreateReply(q,6,5),g,false);
+            Bundle wrong=createEnvelope(g);wrong.putInt("selectionHandle",820001);
+            sendCreateProbe(remote,inbox,11,6,0,wrong);checkCreateMeta(takeCreateReply(q,6,6),g,false);
+            sendCreateProbe(remote,inbox,11,7,0,memberPayload(g+1,old[0]));
+            sendCreateProbe(remote,inbox,7,8,3,createEnvelope(g));
+            String[] fresh=checkMemberIpcGroups(takeCreateReply(q,8,8),g);
+            require(!old[0].equals(fresh[0])&&!old[1].equals(fresh[1]),"member handles rotated");
+            sendCreateProbe(remote,inbox,11,9,0,memberPayload(g,old[0]));checkCreateMeta(takeCreateReply(q,6,9),g,false);
+            sendCreateProbe(remote,inbox,11,10,0,memberPayload(g,fresh[0]));
+            sendCreateProbe(remote,inbox,11,10,0,memberPayload(g,fresh[0])); // exact replay must not cause a second reply
+            String[] first=checkMemberIpcPage(takeCreateReply(q,13,10),g,1,24,true);
+            Bundle rawCursor=createEnvelope(g);rawCursor.putString("cursor",f.id(24));
+            sendCreateProbe(remote,inbox,12,11,2,rawCursor);checkCreateMeta(takeCreateReply(q,6,11),g,false);
+            sendCreateProbe(remote,inbox,12,12,1,createEnvelope(g));checkCreateMeta(takeCreateReply(q,6,12),g,false);
+            sendCreateProbe(remote,inbox,12,13,2,createEnvelope(g));
+            String[] tail=checkMemberIpcPage(takeCreateReply(q,13,13),g,25,2,false);
+            require(Collections.disjoint(Arrays.asList(first),Arrays.asList(tail)),"distinct exact keyset pages");
+            sendCreateProbe(remote,inbox,12,14,2,createEnvelope(g));checkCreateMeta(takeCreateReply(q,6,14),g,false);
+            sendCreateProbe(remote,inbox,12,15,3,createEnvelope(g));require(Arrays.equals(tail,checkMemberIpcPage(takeCreateReply(q,13,15),g,25,2,false)),"stable member refresh keys");
+            sendCreateProbe(remote,inbox,14,15,0,createEnvelope(g)); // admitted serial cannot become Back
+            Bundle badBack=createEnvelope(g);badBack.putString("selectionHandle",fresh[0]);
+            sendCreateProbe(remote,inbox,14,16,0,badBack);checkCreateMeta(takeCreateReply(q,6,16),g,false);
+            sendCreateProbe(remote,inbox,14,17,0,createEnvelope(g));checkCreateMeta(takeCreateReply(q,15,17),g,false);
+            sendCreateProbe(remote,inbox,14,17,0,createEnvelope(g)); // replay suppressed
+            sendCreateProbe(remote,inbox,12,18,3,createEnvelope(g));checkCreateMeta(takeCreateReply(q,6,18),g,false);
+            sendCreateProbe(remote,inbox,11,19,0,memberPayload(g,fresh[1]));checkCreateMeta(takeCreateReply(q,6,19),g,false);
+            sendCreateProbe(remote,inbox,7,20,3,createEnvelope(g));
+            String[] second=checkMemberIpcGroups(takeCreateReply(q,8,20),g);
+            sendCreateProbe(remote,inbox,11,21,0,memberPayload(g,second[1]));
+            checkMemberIpcPage(takeCreateReply(q,13,21),g,27,1,false);
+            sendCreateProbe(remote,inbox,14,22,0,createEnvelope(g));checkCreateMeta(takeCreateReply(q,15,22),g,false);
+            sendCreateProbe(remote,inbox,7,23,3,createEnvelope(g));
+            String[] third=checkMemberIpcGroups(takeCreateReply(q,8,23),g);
+            sendCreateProbe(remote,inbox,11,24,0,memberPayload(g,third[2]));
+            checkMemberIpcPage(takeCreateReply(q,13,24),g,0,0,false);
+            sendCreateProbe(remote,inbox,14,25,0,createEnvelope(g));checkCreateMeta(takeCreateReply(q,15,25),g,false);
+            sendCreateProbe(remote,inbox,3,0,0,createEnvelope(g));sendCreateProbe(remote,inbox,1,0,0,null);
+            CreateReply attached=takeCreateReply(q,4,0);long g2=attached.data.getLong("generation");
+            require(g2>g,"fresh member generation");checkCreateMeta(attached,g2,false);
+            sendCreateProbe(remote,inbox,11,1,0,memberPayload(g,third[0])); // old generation ignored
+            sendCreateProbe(remote,inbox,11,1,0,memberPayload(g2,third[0]));checkCreateMeta(takeCreateReply(q,6,1),g2,false);
+            sendCreateProbe(remote,inbox,7,2,1,createEnvelope(g2));
+            String[] current=checkMemberIpcGroups(takeCreateReply(q,8,2),g2);
+            require(!current[0].equals(third[0]),"new generation selection rotated");
+            sendCreateProbe(remote,inbox,11,3,0,memberPayload(g2,current[1]));checkMemberIpcPage(takeCreateReply(q,13,3),g2,27,1,false);
+            sendCreateProbe(remote,inbox,14,4,0,createEnvelope(g2));checkCreateMeta(takeCreateReply(q,15,4),g2,false);
+            sendCreateProbe(remote,inbox,3,0,0,createEnvelope(g2));
+            require(q.poll(300,java.util.concurrent.TimeUnit.MILLISECONDS)==null,"unexpected member replay reply");
+            require(seed.equals(memberIpcDataset(f,true)),"member IPC changed original bindings");settled=true;
+        }finally{
+            if(bound)app.unbindService(conn);thread.quitSafely();
+            if(settled)f.transaction(f.ar,()->{
+                require(seed.equals(memberIpcDataset(f,true)),"cleanup exact member dataset");
+                for(int n=1;n<=28;n++)f.delete(f.ar,"DELETE FROM CinemanaDownloadItem WHERE id = ? AND downloadTaskId = ? AND collectionID = ?",f.id(n),0,n<=26?820001:n==27?820002:0);
+                for(int i=1;i<=3;i++)f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",820000+i,i==3?"CP IPC member empty":"CP IPC member duplicate","");
+                memberIpcDataset(f,false);return null;
+            });
+        }
+        require(settled&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"member IPC cleanup");
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified");
+    }
     private void createDigestRows(UiFixture f,Object db,String sql,java.security.MessageDigest md,boolean appRows)throws Exception{
         Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,sql,0);
         android.database.Cursor c=null;
@@ -1443,6 +1610,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-ui");
                 groupUi(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms\n";
+                setStage("real-owner-group-members-ipc");
+                groupMembersIpc(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified\n";
                 setStage("real-owner-group-create-ipc");
                 groupCreateIpc(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified\n";
