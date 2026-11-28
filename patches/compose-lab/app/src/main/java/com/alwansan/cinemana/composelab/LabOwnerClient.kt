@@ -180,12 +180,12 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
     private fun startMemberBack(notice:String="") {
         if(closed)return
         if(gate.phase()==OwnerClientEpoch.Phase.LEAVING_MEMBERS)return
-        backRequested.set(true);renderRevision.incrementAndGet()
+        val manuallyRetired=backRequested.getAndSet(true);renderRevision.incrementAndGet()
         val q=gate.beginMemberBack(SystemClock.elapsedRealtime())
         if(q==null){terminal("unavailable");return}
         pending=q
         publish(snapshot.copy(state="returning",page=groupPageBefore,busy=true,rows=emptyList(),more=false,
-            memberRoute=false,memberOpening=false,memberReturning=true,memberNotice=notice))
+            memberRoute=false,memberOpening=false,memberReturning=true,memberNotice=if(manuallyRetired)"" else notice))
         android.util.Log.i("CPOwnerAuto","CP_OWNER_MEMBER_BACK_BEGIN session="+autoTag+" serial="+q.serial)
         armDeadline()
         if(!send(LEAVE_MEMBERS,q.serial,0)){gate.sendFailed(q);terminal("unavailable")}

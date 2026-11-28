@@ -14,6 +14,9 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class OwnerGroupRead {
     public static final int PAGE=24, LOOKAHEAD=25;
+    // The exact legacy name witness stays in the owner. Cap each SQLite BLOB
+    // result at 4 KiB, at most 25 per snapshot; display remains 160 characters.
+    static final int MAX_NAME_BYTES=4096;
     public enum Status { OBSERVED, CHANGED, UNAVAILABLE }
     public interface Source {
         void checkOwnerWorker() throws Exception;
@@ -23,9 +26,18 @@ public final class OwnerGroupRead {
         final long id;
         final String name;
         final boolean selectable;
+        private final byte[] exactName;
         public NativeRow(long id,String name){this(id,name,true);}
-        public NativeRow(long id,String name,boolean selectable){this.id=id;this.name=name;this.selectable=selectable;}
-        boolean same(NativeRow other){return other!=null&&id==other.id&&Objects.equals(name,other.name)&&selectable==other.selectable;}
+        public NativeRow(long id,String name,boolean selectable){
+            this(id,name,selectable&&name!=null?name.getBytes(StandardCharsets.UTF_8):null);
+        }
+        NativeRow(long id,String prefix,byte[] witness){
+            if(witness!=null&&witness.length>MAX_NAME_BYTES)throw new IllegalArgumentException("group name witness limit");
+            this.id=id;name=prefix;selectable=witness!=null;exactName=witness==null?null:witness.clone();
+        }
+        boolean same(NativeRow other){
+            return other!=null&&id==other.id&&Objects.equals(name,other.name)&&Arrays.equals(exactName,other.exactName);
+        }
     }
     public static final class Row {
         public final String title,displayKey;

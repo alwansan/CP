@@ -49,6 +49,17 @@ public final class OwnerGroupReadTest {
         f.rows.set(0,new NativeRow(1,null));empty(reader.read(null),Status.UNAVAILABLE);
         f.rows.set(0,new NativeRow(1,"A\u202eB"));check(reader.read(null).rows.get(0).title.equals("AB"),"safe title");
         f.rows.add(new NativeRow(1,"duplicate"));empty(reader.read(null),Status.UNAVAILABLE);
+        byte[] witness=new byte[OwnerGroupRead.MAX_NAME_BYTES];Arrays.fill(witness,(byte)'x');
+        NativeRow longA=new NativeRow(1,"same visible prefix",witness);
+        witness[witness.length-1]='y';
+        NativeRow longB=new NativeRow(1,"same visible prefix",witness);
+        check(!longA.same(longB),"exact long suffix change");
+        f.rows.clear();f.rows.add(longA);Page longPage=reader.read(null);
+        check(longPage.rows.size()==1&&!longPage.rows.get(0).selectionHandle.isEmpty(),"bounded long name selectable");
+        f.rows.set(0,new NativeRow(1,"same visible prefix",(byte[])null));Page oversized=reader.read(null);
+        check(oversized.rows.size()==1&&oversized.rows.get(0).selectionHandle.isEmpty(),"oversize visible but no authority");
+        boolean tooLarge=false;try{new NativeRow(1,"prefix",new byte[OwnerGroupRead.MAX_NAME_BYTES+1]);}catch(IllegalArgumentException e){tooLarge=true;}
+        check(tooLarge,"witness limit");
         f.seed(24);Page exact=reader.read(null);check(exact.rows.size()==24&&!exact.hasMore,"exact page boundary");
         f.seed(25);Page lookahead=reader.read(null);check(lookahead.rows.size()==24&&lookahead.hasMore,"lookahead boundary");
         check(reader.read(lookahead.nextNativeCursor).rows.size()==1,"one row tail");

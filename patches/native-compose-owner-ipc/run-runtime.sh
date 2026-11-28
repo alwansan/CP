@@ -67,6 +67,7 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     grep -F 'CP_TITLE_SYNC_MAPPING_PASS cases=8 exact_binding=verified blank=preserved nonblank=unchanged' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_MEMBER_LONG_NAME_PASS bytes=4096,4097 exactSuffix=verified boundedDisplay=verified oversizeDenied=verified rollback=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"

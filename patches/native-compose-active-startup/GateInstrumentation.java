@@ -900,7 +900,7 @@ public final class GateInstrumentation extends Instrumentation {
         try{
             Class<?> entity=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
             java.lang.reflect.Method insert=f.type("x31").getMethod("g",Object.class);
-            char[] longName=new char[161];Arrays.fill(longName,'x');
+            char[] longName=new char[4097];Arrays.fill(longName,'x');
             for(int i=1;i<=4;i++){
                 Object e=entity.getConstructor().newInstance();
                 entity.getField("r").setInt(e,810000+i);
@@ -973,6 +973,70 @@ public final class GateInstrumentation extends Instrumentation {
             f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"member fixture original rollback");
         sessionType.getMethod("detach",long.class).invoke(session,1L);
         Log.i(TAG,"CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified");
+    }
+    private void groupMembersLongNameArt(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);
+        final String model="com.shabakaty.cinemana.htmlbridge.model.";
+        Class<?> pageType=Class.forName(model+"OwnerPageRead"),groupType=Class.forName(model+"OwnerGroupRead");
+        Object page=pageType.getConstructor(Class.forName(model+"OwnerPageRead$Source")).newInstance(
+            Class.forName(model+"ExistingOwnerPageSource").getConstructor(Object.class).newInstance(ctx.getApplicationContext()));
+        Object groups=groupType.getConstructor(Class.forName(model+"OwnerGroupRead$Source")).newInstance(
+            Class.forName(model+"ExistingOwnerGroupSource").getConstructor(Object.class).newInstance(ctx.getApplicationContext()));
+        Class<?> sessionType=Class.forName(model+"OwnerPageSession"),moveType=Class.forName(model+"OwnerPageSession$Move");
+        Class<?> ticketType=Class.forName(model+"OwnerPageSession$Ticket"),viewType=Class.forName(model+"OwnerPageSession$View");
+        Object session=sessionType.getConstructor(pageType,groupType).newInstance(page,groups);
+        java.lang.reflect.Method beginGroups=sessionType.getMethod("beginGroups",long.class,long.class,moveType),
+            beginMember=sessionType.getMethod("beginMembers",long.class,long.class,String.class),
+            execute=sessionType.getMethod("execute",ticketType),leave=sessionType.getMethod("leaveMembers",long.class);
+        Object first=moveType.getField("FIRST").get(null),refresh=moveType.getField("REFRESH").get(null);
+        java.lang.reflect.Field rows=viewType.getField("groupRows"),status=viewType.getField("status");
+        java.lang.reflect.Field title=Class.forName(model+"OwnerGroupRead$Row").getField("title"),
+            handle=Class.forName(model+"OwnerGroupRead$Row").getField("selectionHandle");
+        require(Boolean.TRUE.equals(sessionType.getMethod("attach",long.class).invoke(session,1L)),"long member generation");
+        Object v=execute.invoke(session,beginGroups.invoke(session,1L,1L,first));
+        require("OBSERVED".equals(status.get(v).toString())&&((List<?>)rows.get(v)).isEmpty(),"refuse existing long groups");
+        char[] prefix=new char[4095];Arrays.fill(prefix,'x');
+        String common=new String(prefix),a=common+"a",b=common+"b",over=common+"cc";
+        f.rt.getMethod("i").invoke(f.ar);
+        try{
+            Class<?> entity=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            java.lang.reflect.Method insert=f.type("x31").getMethod("g",Object.class);
+            String[] names={a,b,over};
+            for(int i=0;i<names.length;i++){
+                Object e=entity.getConstructor().newInstance();entity.getField("r").setInt(e,840001+i);
+                entity.getField("s").set(e,names[i]);entity.getField("t").set(e,"");
+                require(((Long)insert.invoke(adapter,e)).longValue()==840001L+i,"long original group ID");
+            }
+            for(int i=1;i<=2;i++){
+                Object e=f.item.getConstructor().newInstance();f.item.getField("id").set(e,f.id(i));
+                f.item.getField("title").set(e,"CP member core "+i);f.item.getField("downloadTaskId").setInt(e,0);
+                f.item.getField("collectionID").setInt(e,840000+i);f.item.getField("path").set(e,"");f.item.getField("qualityName").set(e,"fixture");
+                ((java.util.concurrent.Callable<?>)f.insert.newInstance(f.ad,e)).call();
+            }
+            v=execute.invoke(session,beginGroups.invoke(session,1L,2L,refresh));List<?> cards=(List<?>)rows.get(v);
+            require("OBSERVED".equals(status.get(v).toString())&&cards.size()==3&&title.get(cards.get(0)).equals(title.get(cards.get(1)))&&
+                title.get(cards.get(0)).equals(title.get(cards.get(2)))&&((String)title.get(cards.get(0))).length()==160,"bounded long display");
+            String firstHandle=(String)handle.get(cards.get(0)),secondHandle=(String)handle.get(cards.get(1));
+            require(firstHandle.matches("m:[0-9a-f]{64}")&&secondHandle.matches("m:[0-9a-f]{64}")&&!firstHandle.equals(secondHandle)&&"".equals(handle.get(cards.get(2))),"long witness cap");
+            // Same display prefix, same length, changed suffix. Must never
+            // authorize a stale selection merely because the title matches.
+            f.delete(f.ar,"UPDATE DownloadsCollectionItem SET name = ? WHERE id = ? AND name = ?",common+"z",840001,a);
+            Object changed=execute.invoke(session,beginMember.invoke(session,1L,3L,firstHandle));
+            require("CHANGED".equals(status.get(changed).toString())&&((List<?>)viewType.getField("rows").get(changed)).isEmpty(),"long suffix change fail closed");
+            require(Boolean.TRUE.equals(leave.invoke(session,1L)),"leave changed long group");
+            v=execute.invoke(session,beginGroups.invoke(session,1L,4L,refresh));cards=(List<?>)rows.get(v);
+            require(cards.size()==3&&beginMember.invoke(session,1L,5L,secondHandle)==null,"old long page retired");
+            checkMemberCoreRows(execute.invoke(session,beginMember.invoke(session,1L,5L,handle.get(cards.get(1)))),2,1,false);
+            require(Boolean.TRUE.equals(leave.invoke(session,1L)),"leave long second");
+            v=execute.invoke(session,beginGroups.invoke(session,1L,6L,refresh));cards=(List<?>)rows.get(v);
+            checkMemberCoreRows(execute.invoke(session,beginMember.invoke(session,1L,7L,handle.get(cards.get(0)))),1,1,false);
+            require(Boolean.TRUE.equals(leave.invoke(session,1L)),"leave long first");
+        }finally{f.rt.getMethod("j").invoke(f.ar);}
+        v=execute.invoke(session,beginGroups.invoke(session,1L,8L,refresh));
+        require("OBSERVED".equals(status.get(v).toString())&&((List<?>)rows.get(v)).isEmpty()&&
+            f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"long name rollback");
+        sessionType.getMethod("detach",long.class).invoke(session,1L);
+        Log.i(TAG,"CP_REAL_OWNER_MEMBER_LONG_NAME_PASS bytes=4096,4097 exactSuffix=verified boundedDisplay=verified oversizeDenied=verified rollback=verified");
     }
     private List<Long> createCoreRows(UiFixture f,String name)throws Exception{
         Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,
@@ -1428,7 +1492,14 @@ public final class GateInstrumentation extends Instrumentation {
             find("أعضاء المجموعة · قراءة محدودة",15000).recycle();find("صفحة 1 · 2 عنصر",15000).recycle();
             requireFocused(component);memberUiExact("members-1",1,2);
             require(seed.equals(memberUiData(f,true,"member-1")),"first group changed data");
-            clickEnabledText("تحديث");find("أعضاء المجموعة · قراءة محدودة",15000).recycle();memberUiExact("members-refresh",1,2);
+            clickEnabledText("تحديث");
+            long refreshDeadline=SystemClock.elapsedRealtime()+15000;boolean refreshObserved=false;
+            do{
+                for(String line:memberUiEvents(session))if(line.contains("CP_OWNER_MEMBER_OBSERVED")&&line.endsWith("serial=3 rows=2 page=1"))refreshObserved=true;
+                if(refreshObserved)break;SystemClock.sleep(100);
+            }while(SystemClock.elapsedRealtime()<refreshDeadline);
+            require(refreshObserved,"actual member refresh observation");
+            find("أعضاء المجموعة · قراءة محدودة",15000).recycle();memberUiExact("members-refresh",1,2);
             // Real Android Back, not a direct client method or synthetic state.
             shell("input keyevent 4");
             find("صفحة 1 · 3 مجموعة",15000).recycle();requireFocused(component);
@@ -1815,6 +1886,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-members-core");
                 groupMembersArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_MEMBERS_CORE_PASS pages=24,2 duplicate=verified empty=verified rawRejected=verified stale=verified back=verified rollback=verified\n";
+                setStage("real-owner-member-long-name");
+                groupMembersLongNameArt(ctx);
+                markerResult+="CP_REAL_OWNER_MEMBER_LONG_NAME_PASS bytes=4096,4097 exactSuffix=verified boundedDisplay=verified oversizeDenied=verified rollback=verified\n";
                 setStage("real-owner-group-create-core");
                 groupCreateArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified\n";

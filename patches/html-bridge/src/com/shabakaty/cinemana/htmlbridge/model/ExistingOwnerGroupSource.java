@@ -13,9 +13,11 @@ public final class ExistingOwnerGroupSource implements OwnerGroupRead.Source {
     private volatile Thread validatedThread;
     private Class<?> room,query,cursor;
     private Method execute;
-    // Preserve the bounded display prefix; refuse issuing a selection if it is
-    // not the full exact name. This prevents undetected suffix-only renames.
-    static final String GROUP_COLUMNS="id,substr(name,1,160),CASE WHEN name COLLATE BINARY = substr(name,1,160) COLLATE BINARY THEN 1 ELSE 0 END";
+    // Separate display prefix from the exact native byte witness. This
+    // supports long legacy names without exposing them across IPC and catches
+    // same-prefix/same-length suffix changes, including embedded NUL bytes.
+    static final String GROUP_COLUMNS="id,substr(name,1,160),CASE WHEN length(CAST(name AS BLOB)) <= "+
+        OwnerGroupRead.MAX_NAME_BYTES+" THEN CAST(name AS BLOB) ELSE NULL END";
     private static final String SELECT="SELECT "+GROUP_COLUMNS+" FROM DownloadsCollectionItem";
     public ExistingOwnerGroupSource(Object applicationContext){app=Objects.requireNonNull(applicationContext);}
     @Override public void checkOwnerWorker() throws Exception {
@@ -52,11 +54,11 @@ public final class ExistingOwnerGroupSource implements OwnerGroupRead.Source {
             if(after!=null)query.getMethod("h0",int.class,long.class).invoke(q,1,after.longValue());
             room.getMethod("b").invoke(database);
             c=execute.invoke(null,database,q,false,null);
-            Method next=cursor.getMethod("moveToNext"),id=cursor.getMethod("getLong",int.class),name=cursor.getMethod("getString",int.class),exact=cursor.getMethod("getInt",int.class);
+            Method next=cursor.getMethod("moveToNext"),id=cursor.getMethod("getLong",int.class),name=cursor.getMethod("getString",int.class),exact=cursor.getMethod("getBlob",int.class);
             List<OwnerGroupRead.NativeRow> rows=new ArrayList<>(25);
             while(Boolean.TRUE.equals(next.invoke(c))){
                 if(rows.size()>=OwnerGroupRead.LOOKAHEAD)throw new IllegalStateException("row limit");
-                rows.add(new OwnerGroupRead.NativeRow((Long)id.invoke(c,0),(String)name.invoke(c,1),((Integer)exact.invoke(c,2))==1));
+                rows.add(new OwnerGroupRead.NativeRow((Long)id.invoke(c,0),(String)name.invoke(c,1),(byte[])exact.invoke(c,2)));
             }
             return rows;
         }finally{

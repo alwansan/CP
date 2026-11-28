@@ -60,7 +60,7 @@ public final class ExistingOwnerPageSource implements OwnerPageRead.Source {
             if(!Boolean.TRUE.equals(next.invoke(c)))return null;
             long nativeId=(Long)cursor.getMethod("getLong",int.class).invoke(c,0);
             String name=(String)cursor.getMethod("getString",int.class).invoke(c,1);
-            boolean exact=((Integer)cursor.getMethod("getInt",int.class).invoke(c,2))==1;
+            byte[] exact=(byte[])cursor.getMethod("getBlob",int.class).invoke(c,2);
             if(nativeId!=id||Boolean.TRUE.equals(next.invoke(c)))throw new IllegalStateException("group identity");
             return new OwnerGroupRead.NativeRow(nativeId,name,exact);
         }finally{
