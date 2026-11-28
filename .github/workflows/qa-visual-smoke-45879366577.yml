@@ -30,6 +30,113 @@ jobs:
       - name: Enable KVM
         run: |
           if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Prepare visual test script
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/cp-visual-smoke.py" <<'PY'
+          import json, pathlib, re, subprocess, time, xml.etree.ElementTree as ET
+          out = pathlib.Path("visual")
+          out.mkdir(exist_ok=True)
+          pkg = "com.cinemana.pro"
+          events = []
+          def adb(*args, timeout=35, check=True):
+              r = subprocess.run(["adb", *args], capture_output=True, timeout=timeout, check=check)
+              return r.stdout
+          def log(event, **data):
+              events.append(dict(event=event, **data))
+              (out/"events.json").write_text(json.dumps(events, ensure_ascii=False, indent=2))
+              print(event, data, flush=True)
+          def tree():
+              try:
+                  adb("shell", "uiautomator", "dump", "/sdcard/qa-window.xml", timeout=25)
+                  raw = adb("exec-out", "cat", "/sdcard/qa-window.xml")
+                  return raw, list(ET.fromstring(raw).iter("node"))
+              except Exception as e:
+                  log("hierarchy_unavailable", error=str(e))
+                  return b"", []
+          def snap(name, delay=2):
+              time.sleep(delay)
+              png = adb("exec-out", "screencap", "-p")
+              if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+                  raise RuntimeError("screencap did not return PNG")
+              (out/(name+".png")).write_bytes(png)
+              raw, nodes = tree()
+              (out/(name+".xml")).write_bytes(raw)
+              focus = adb("shell", "dumpsys", "window", check=False).decode(errors="replace")
+              lines = [l.strip() for l in focus.splitlines() if "mCurrentFocus" in l or "mFocusedApp" in l]
+              labels = sorted({n.get("text","") or n.get("content-desc","") for n in nodes if n.get("text") or n.get("content-desc")})
+              log("capture", name=name, focus=lines, labels=labels)
+              return nodes
+          def tap(nodes, words, ids=(), allowed_packages=(pkg,)):
+              for word in words:
+                  for n in nodes:
+                      if n.get("package") not in allowed_packages: continue
+                      if word not in (n.get("text","").strip(), n.get("content-desc","").strip()): continue
+                      m = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds",""))
+                      if m:
+                          x1,y1,x2,y2 = map(int,m.groups())
+                          if x2>x1 and y2>y1:
+                              adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
+                              log("tap", target=word, bounds=m.group(0))
+                              return True
+              for n in nodes:
+                  if n.get("package") not in allowed_packages: continue
+                  rid=n.get("resource-id","").split("/")[-1]
+                  if rid not in ids: continue
+                  m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",n.get("bounds",""))
+                  if m:
+                      x1,y1,x2,y2=map(int,m.groups())
+                      if x2>x1 and y2>y1:
+                          adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
+                          log("tap",target=rid,bounds=m.group(0))
+                          return True
+              log("target_not_found", words=words, ids=ids)
+              return False
+          def launch():
+              result=adb("shell","am","start","-W","-n",activity,timeout=90,check=False).decode(errors="replace")
+              log("launch", result=result)
+          try:
+              # Fresh emulator, no real accounts or live media requests.
+              adb("shell","svc","wifi","disable",check=False)
+              adb("shell","svc","data","disable",check=False)
+              adb("logcat","-c",check=False)
+              install=adb("install","-r",str(pathlib.Path("candidate/Cinemana-Pro-Native-Compose-Candidate.apk").resolve()),timeout=180)
+              log("install", result=install.decode(errors="replace"))
+              activity=adb("shell","cmd","package","resolve-activity","--brief",pkg).decode().strip().splitlines()[-1]
+              if not activity.startswith(pkg+"/"): raise RuntimeError("No launcher "+activity)
+              launch()
+              nodes=snap("01-launch",8)
+              for i in range(4):
+                  if not tap(nodes,["Don't allow","Don’t allow","عدم السماح","رفض","Cancel"],["permission_deny_button"],("com.google.android.permissioncontroller","com.android.permissioncontroller")):
+                      break
+                  nodes=snap("02-permission-"+str(i+1),3)
+              nodes=snap("03-home",5)
+              if tap(nodes,["التنزيلات","التحميلات","Downloads"]):
+                  down=snap("04-downloads-compose",5)
+                  if tap(down,["إغلاق","Close"]):
+                      nodes=snap("05-home-after-close",2)
+                  else:
+                      adb("shell","input","keyevent","4",check=False)
+                      nodes=snap("05-after-back",2)
+              for name,words,ids in [
+                  ("06-search",["البحث","بحث","Search"],["action_search","search"]),
+                  ("07-categories",["الأقسام","التصنيفات","Categories"],[]),
+                  ("08-account",["الحساب","حسابي","المزيد","Account","More"],[]),
+                  ("09-settings",["الإعدادات","الاعدادات","Settings"],[])
+              ]:
+                  _, nodes=tree()
+                  if tap(nodes,words,ids):
+                      snap(name,4)
+                      adb("shell","input","keyevent","4",check=False)
+                      launch()
+                      time.sleep(3)
+              snap("10-final",2)
+          finally:
+              (out/"crash.txt").write_bytes(adb("logcat","-d","-b","crash",check=False))
+              (out/"last-anr.txt").write_bytes(adb("shell","dumpsys","activity","lastanr",check=False))
+              (out/"activity.txt").write_bytes(adb("shell","dumpsys","activity","activities",check=False))
+              (out/"device.txt").write_bytes(adb("shell","wm","size",check=False)+adb("shell","wm","density",check=False))
+          PY
       - name: Install exact APK and capture actual Android screen pixels
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -40,111 +147,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            python3 - <<'PY'
-            import json, pathlib, re, subprocess, time, xml.etree.ElementTree as ET
-            out = pathlib.Path("visual")
-            out.mkdir(exist_ok=True)
-            pkg = "com.cinemana.pro"
-            events = []
-            def adb(*args, timeout=35, check=True):
-                r = subprocess.run(["adb", *args], capture_output=True, timeout=timeout, check=check)
-                return r.stdout
-            def log(event, **data):
-                events.append(dict(event=event, **data))
-                (out/"events.json").write_text(json.dumps(events, ensure_ascii=False, indent=2))
-                print(event, data, flush=True)
-            def tree():
-                try:
-                    adb("shell", "uiautomator", "dump", "/sdcard/qa-window.xml", timeout=25)
-                    raw = adb("exec-out", "cat", "/sdcard/qa-window.xml")
-                    return raw, list(ET.fromstring(raw).iter("node"))
-                except Exception as e:
-                    log("hierarchy_unavailable", error=str(e))
-                    return b"", []
-            def snap(name, delay=2):
-                time.sleep(delay)
-                png = adb("exec-out", "screencap", "-p")
-                if not png.startswith(b"\x89PNG\r\n\x1a\n"):
-                    raise RuntimeError("screencap did not return PNG")
-                (out/(name+".png")).write_bytes(png)
-                raw, nodes = tree()
-                (out/(name+".xml")).write_bytes(raw)
-                focus = adb("shell", "dumpsys", "window", check=False).decode(errors="replace")
-                lines = [l.strip() for l in focus.splitlines() if "mCurrentFocus" in l or "mFocusedApp" in l]
-                labels = sorted({n.get("text","") or n.get("content-desc","") for n in nodes if n.get("text") or n.get("content-desc")})
-                log("capture", name=name, focus=lines, labels=labels)
-                return nodes
-            def tap(nodes, words, ids=(), allowed_packages=(pkg,)):
-                for word in words:
-                    for n in nodes:
-                        if n.get("package") not in allowed_packages: continue
-                        if word not in (n.get("text","").strip(), n.get("content-desc","").strip()): continue
-                        m = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds",""))
-                        if m:
-                            x1,y1,x2,y2 = map(int,m.groups())
-                            if x2>x1 and y2>y1:
-                                adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
-                                log("tap", target=word, bounds=m.group(0))
-                                return True
-                for n in nodes:
-                    if n.get("package") not in allowed_packages: continue
-                    rid=n.get("resource-id","").split("/")[-1]
-                    if rid not in ids: continue
-                    m=re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",n.get("bounds",""))
-                    if m:
-                        x1,y1,x2,y2=map(int,m.groups())
-                        if x2>x1 and y2>y1:
-                            adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
-                            log("tap",target=rid,bounds=m.group(0))
-                            return True
-                log("target_not_found", words=words, ids=ids)
-                return False
-            def launch():
-                result=adb("shell","am","start","-W","-n",activity,timeout=90,check=False).decode(errors="replace")
-                log("launch", result=result)
-            try:
-                # Fresh emulator, no real accounts or live media requests.
-                adb("shell","svc","wifi","disable",check=False)
-                adb("shell","svc","data","disable",check=False)
-                adb("logcat","-c",check=False)
-                install=adb("install","-r",str(pathlib.Path("candidate/Cinemana-Pro-Native-Compose-Candidate.apk").resolve()),timeout=180)
-                log("install", result=install.decode(errors="replace"))
-                activity=adb("shell","cmd","package","resolve-activity","--brief",pkg).decode().strip().splitlines()[-1]
-                if not activity.startswith(pkg+"/"): raise RuntimeError("No launcher "+activity)
-                launch()
-                nodes=snap("01-launch",8)
-                for i in range(4):
-                    if not tap(nodes,["Don't allow","Don’t allow","عدم السماح","رفض","Cancel"],["permission_deny_button"],("com.google.android.permissioncontroller","com.android.permissioncontroller")):
-                        break
-                    nodes=snap("02-permission-"+str(i+1),3)
-                nodes=snap("03-home",5)
-                if tap(nodes,["التنزيلات","التحميلات","Downloads"]):
-                    down=snap("04-downloads-compose",5)
-                    if tap(down,["إغلاق","Close"]):
-                        nodes=snap("05-home-after-close",2)
-                    else:
-                        adb("shell","input","keyevent","4",check=False)
-                        nodes=snap("05-after-back",2)
-                for name,words,ids in [
-                    ("06-search",["البحث","بحث","Search"],["action_search","search"]),
-                    ("07-categories",["الأقسام","التصنيفات","Categories"],[]),
-                    ("08-account",["الحساب","حسابي","المزيد","Account","More"],[]),
-                    ("09-settings",["الإعدادات","الاعدادات","Settings"],[])
-                ]:
-                    _, nodes=tree()
-                    if tap(nodes,words,ids):
-                        snap(name,4)
-                        adb("shell","input","keyevent","4",check=False)
-                        launch()
-                        time.sleep(3)
-                snap("10-final",2)
-            finally:
-                (out/"crash.txt").write_bytes(adb("logcat","-d","-b","crash",check=False))
-                (out/"last-anr.txt").write_bytes(adb("shell","dumpsys","activity","lastanr",check=False))
-                (out/"activity.txt").write_bytes(adb("shell","dumpsys","activity","activities",check=False))
-                (out/"device.txt").write_bytes(adb("shell","wm","size",check=False)+adb("shell","wm","density",check=False))
-            PY
+          script: python3 "$RUNNER_TEMP/cp-visual-smoke.py"
       - name: Upload original screenshots and runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
