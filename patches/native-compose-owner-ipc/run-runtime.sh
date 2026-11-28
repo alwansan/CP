@@ -10,6 +10,7 @@ adb shell content call --uri content://com.cinemana.pro.cp-real-owner-ipc-probe 
 grep -Ei 'Permission Denial|not exported|SecurityException' "$OUT/report/external-provider.txt"
 timeout 150 adb shell am instrument -w -r cp.ipcprobe/.IpcProbe | tee "$OUT/report/instrumentation.txt"
 grep -F 'CP_REAL_OWNER_IPC_PASS owner=' "$OUT/report/instrumentation.txt"
+grep -F 'CP_REAL_OWNER_GROUP_IPC_PASS empty=verified refresh=verified nextBlocked=verified rawCursorRejected=verified staleGeneration=verified replayRejected=verified' "$OUT/report/instrumentation.txt"
 grep -E 'INSTRUMENTATION_CODE: -1' "$OUT/report/instrumentation.txt"
 if grep -Eq 'CP_REAL_OWNER_IPC_FAIL|INSTRUMENTATION_FAILED|Process crashed' "$OUT/report/instrumentation.txt"; then exit 1; fi
 adb logcat -d -b crash > "$OUT/report/crash.txt"
@@ -49,6 +50,7 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     timeout --kill-after=10s 540 adb shell am instrument -w -r -e renderer true -e owner_ui true -e populated_ui true -e pressure_ui true "${EXTRA[@]}" cp.nativegate.test/.GateInstrumentation | tee "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_TITLE_SYNC_MAPPING_PASS cases=8 exact_binding=verified blank=preserved nonblank=unchanged' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_DOWNLOADS_TEXT_CONTRAST_PASS title=status=empty=readable' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_DOWNLOADS_COMPOSE_PREVIEW_ENTRY_PASS open=toolbar close=legacy' "$OUT/report/compose-owner-ui.txt"

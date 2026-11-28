@@ -15,12 +15,17 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 @Immutable
 internal data class OwnerRow(val index: Int, val progress: Long, val total: Long, val transport: String, val observation: String, val title: String = "", val displayKey: String = "")
+@Immutable
+internal data class OwnerGroupRow(val title: String,val displayKey: String)
+private const val READ_GROUPS=7
+private const val GROUP_PAGE=8
 internal data class OwnerScreen(val state: String = "connecting", val pid: Int = 0, val page: Int = 0,
     val rows: List<OwnerRow> = emptyList(), val more: Boolean = false, val busy: Boolean = true,
-    val responseSerial: Int = 0)
-internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12000L, private val autoRefresh: Boolean = false) {
+    val responseSerial: Int = 0, val groupRows: List<OwnerGroupRow> = emptyList())
+internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12000L, private val autoRefresh: Boolean = false, private val groupMode: Boolean = false) {
     private val app = context.applicationContext
     private val realOwner = app.packageName == "com.cinemana.pro"
+    init { check(!groupMode || (realOwner && !autoRefresh)) { "groups are manual real-owner reads only" } }
     private val component = if(realOwner) ComponentName("com.cinemana.pro","cp.realowner.RealOwnerService")
         else ComponentName(app,LabOwnerService::class.java)
     private val ui = Handler(Looper.getMainLooper())
@@ -134,7 +139,8 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         publish(snapshot.copy(state=if(automatic && snapshot.state=="observed") "observed" else "reading",busy=true))
         if(automatic) android.util.Log.i("CPOwnerAuto","CP_OWNER_AUTO_BEGIN session="+autoTag+" serial="+q.serial)
         armDeadline()
-        if (!send(LabOwnerService.READ,q.serial,nav,fixtureDelayMs)) {
+        if(groupMode) android.util.Log.i("CPOwnerAuto","CP_OWNER_GROUP_READ_BEGIN session="+autoTag+" serial="+q.serial)
+        if (!send(if(groupMode) READ_GROUPS else LabOwnerService.READ,q.serial,nav,fixtureDelayMs)) {
             gate.sendFailed(q); terminal("unavailable")
         }
     }
@@ -147,7 +153,8 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         if(realOwner) {
             val expected=when(m.what) {
                 LabOwnerService.ATTACHED,LabOwnerService.REJECTED->setOf("generation","ownerPid")
-                LabOwnerService.PAGE->setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")
+                LabOwnerService.PAGE->if(groupMode) emptySet() else setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")
+                GROUP_PAGE->if(groupMode) setOf("generation","ownerPid","status","more","titles","displayKeys") else emptySet()
                 else->emptySet()
             }
             if(expected.isEmpty()||b.keySet()!=expected){ terminal("invalid");return }
@@ -176,8 +183,36 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             if(finish(OwnerClientEpoch.Outcome.REJECTED,false)) publish(snapshot.copy(state="busy",busy=false,responseSerial=q.serial))
             return
         }
-        if (m.what!=LabOwnerService.PAGE) { finish(OwnerClientEpoch.Outcome.INVALID,false); return }
+        if(m.what!=(if(groupMode) GROUP_PAGE else LabOwnerService.PAGE)) { finish(OwnerClientEpoch.Outcome.INVALID,false); return }
         val status=b.getString("status")
+        if(groupMode){
+            val titles=b.getStringArray("titles");val keys=b.getStringArray("displayKeys")
+            val n=titles?.size ?: -1;val more=b.getBoolean("more")
+            if(n !in 0..24||keys?.size!=n||(more&&n!=24)){
+                finish(OwnerClientEpoch.Outcome.INVALID,false);return
+            }
+            if(status=="CHANGED"||status=="UNAVAILABLE"){
+                if(n!=0||more){finish(OwnerClientEpoch.Outcome.INVALID,false);return}
+                val outcome=if(status=="CHANGED") OwnerClientEpoch.Outcome.CHANGED else OwnerClientEpoch.Outcome.UNAVAILABLE
+                if(finish(outcome,false)) publish(snapshot.copy(state=status.lowercase(),busy=false,responseSerial=q.serial,groupRows=emptyList(),more=false))
+                return
+            }
+            if(status!="OBSERVED"){finish(OwnerClientEpoch.Outcome.INVALID,false);return}
+            val rows=ArrayList<OwnerGroupRow>(n);val seen=HashSet<String>(n);val pattern=Regex("[0-9a-f]{64}")
+            for(i in 0 until n){
+                val title=titles!![i];val key=keys!![i]
+                if(title==null||title!=OwnerPageRead.safeTitle(title)||key==null||!pattern.matches(key)||!seen.add(key)){
+                    finish(OwnerClientEpoch.Outcome.INVALID,false);return
+                }
+                rows.add(OwnerGroupRow(title,key))
+            }
+            if(finish(OwnerClientEpoch.Outcome.OBSERVED,more)){
+                val page=gate.page()
+                val stable=if(snapshot.page==page&&snapshot.groupRows==rows)snapshot.groupRows else rows.toList()
+                publish(OwnerScreen("observed",pid,page,emptyList(),gate.more(),false,q.serial,stable))
+            }
+            return
+        }
         if(status=="CHANGED"||status=="UNAVAILABLE"){
             val outcome=if(status=="CHANGED") OwnerClientEpoch.Outcome.CHANGED else OwnerClientEpoch.Outcome.UNAVAILABLE
             if(finish(outcome,false)) publish(snapshot.copy(state=status.lowercase(),busy=false,responseSerial=q.serial))
@@ -220,6 +255,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         worker.post {
             gate.close();releaseTransport()
             if(realOwner && autoRefresh) android.util.Log.i("CPOwnerAuto","CP_OWNER_AUTO_CLOSED session="+autoTag)
+            if(groupMode) android.util.Log.i("CPOwnerAuto","CP_OWNER_GROUP_CLOSED session="+autoTag)
             thread.quitSafely()
         }
     }

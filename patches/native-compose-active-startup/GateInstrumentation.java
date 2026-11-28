@@ -857,6 +857,107 @@ public final class GateInstrumentation extends Instrumentation {
         require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"item and transfer data untouched");
         Log.i(TAG,"CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified");
     }
+    // Separate, disposable committed group metadata fixture for the actual IPC/Compose path.
+    // Original DAO adapter inserts, exact-key cleanup only. Never call a production mutation
+    // from the new UI; no media, network, or task admission.
+    private int groupFixtureCount(UiFixture f,boolean expectedRows)throws Exception{
+        Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,
+            "SELECT id,name,image FROM DownloadsCollectionItem ORDER BY id LIMIT 27",0);
+        android.database.Cursor c=null;
+        try{
+            c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.ar,q,false,null);
+            int n=0;
+            while(c.moveToNext()){
+                n++;
+                require(expectedRows&&n<=26&&c.getLong(0)==810000L+n&&("CP group UI "+n).equals(c.getString(1))&&"".equals(c.getString(2)),"foreign/changed collection fixture");
+            }
+            return n;
+        }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+    }
+    private void groupUi(Context ctx)throws Exception{
+        final String component="com.alwansan.cinemana.composelab.NativeUiProbeActivity";
+        UiFixture f=new UiFixture(ctx);
+        require(groupFixtureCount(f,false)==0,"refuse preexisting groups");
+        Pattern closedPattern=Pattern.compile("CP_OWNER_GROUP_CLOSED session=([a-f0-9]+)");
+        Set<String> previous=new HashSet<>();
+        java.util.regex.Matcher prior=closedPattern.matcher(shell("logcat -d -s CPOwnerAuto:I '*:S'"));
+        while(prior.find())previous.add(prior.group(1));
+        boolean seeded=false,launched=false;
+        try{
+            Intent present=new Intent().setClassName(PKG,component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("cp_real_owner",true).putExtra("cp_download_presentation",true);
+            ctx.startActivity(present);launched=true;
+            find("لا توجد تنزيلات",45000).recycle();requireFocused(component);
+            clickText("المجموعات");
+            find("لا توجد مجموعات",15000).recycle();
+            find("صفحة 1 · 0 مجموعة",15000).recycle();
+            requireLightTextOnDarkBackground("مجموعات التنزيلات");
+            requireFocused(component);
+            final Class<?> entity=f.type("gz0");
+            final Object adapter=f.at.getField("f").get(f.ad);
+            final java.lang.reflect.Method insert=f.type("x31").getMethod("g",Object.class);
+            f.transaction(f.ar,()->{
+                require(groupFixtureCount(f,false)==0,"groups changed before seed");
+                for(int i=1;i<=26;i++){
+                    Object e=entity.getConstructor().newInstance();
+                    entity.getField("r").setInt(e,810000+i);
+                    entity.getField("s").set(e,"CP group UI "+i);
+                    entity.getField("t").set(e,"");
+                    require(((Long)insert.invoke(adapter,e)).longValue()==810000L+i,"group UI seed identity");
+                }
+                require(groupFixtureCount(f,true)==26,"group UI seed count");
+                return null;
+            });
+            seeded=true;
+            clickEnabledText("تحديث");
+            find("صفحة 1 · 24 مجموعة",15000).recycle();
+            find("CP group UI 1",15000).recycle();
+            requireFocused(component);
+            clickEnabledText("التالي");
+            find("صفحة 2 · 2 مجموعة",15000).recycle();
+            find("CP group UI 25",15000).recycle();
+            find("CP group UI 26",15000).recycle();
+            requireFocused(component);
+            clickEnabledText("الأولى");
+            find("صفحة 1 · 24 مجموعة",15000).recycle();
+            find("CP group UI 1",15000).recycle();
+            clickText("العناصر");
+            find("لا توجد تنزيلات",15000).recycle();
+            find("صفحة 1 · 0 عنصر",15000).recycle();
+            clickText("المجموعات");
+            find("صفحة 1 · 24 مجموعة",15000).recycle();
+            find("CP group UI 1",15000).recycle();
+            requireFocused(component);
+            clickText("إغلاق");launched=false;
+            long deadline=SystemClock.elapsedRealtime()+10000;String session=null;
+            do{
+                String log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
+                java.util.regex.Matcher m=closedPattern.matcher(log);
+                // Last closed group inbox, after the return to group page.
+                while(m.find())if(!previous.contains(m.group(1))&&log.substring(0,m.start()).contains("CP_OWNER_GROUP_READ_BEGIN session="+m.group(1)+" serial="))session=m.group(1);
+                if(session!=null&&log.contains("CP_OWNER_GROUP_CLOSED session="+session))break;
+                SystemClock.sleep(100);
+            }while(SystemClock.elapsedRealtime()<deadline);
+            require(session!=null,"group client closure");
+            SystemClock.sleep(11500);
+            String log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
+            int stop=log.lastIndexOf("CP_OWNER_GROUP_CLOSED session="+session);
+            require(stop>=0&&!log.substring(stop).contains("CP_OWNER_GROUP_READ_BEGIN session="+session+" serial="),"group read after close");
+            require(groupFixtureCount(f,true)==26,"read-only group fixture changed");
+        }finally{
+            try{if(launched)clickText("إغلاق");}
+            finally{
+                if(seeded)f.transaction(f.ar,()->{
+                    require(groupFixtureCount(f,true)==26,"refuse nonfixture group cleanup");
+                    for(int i=1;i<=26;i++)f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",810000+i,"CP group UI "+i,"");
+                    require(groupFixtureCount(f,false)==0,"group cleanup");
+                    return null;
+                });
+                require(groupFixtureCount(f,false)==0&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"group fixture cleanup / item data");
+            }
+        }
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms");
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
@@ -915,6 +1016,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-read");
                 groupReadArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified\n";
+                setStage("real-owner-group-ui");
+                groupUi(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms\n";
                 setStage("real-owner-ui");
                 Intent real=new Intent().setClassName(PKG,"com.alwansan.cinemana.composelab.NativeUiProbeActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("cp_real_owner",true);

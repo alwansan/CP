@@ -15,7 +15,8 @@ public final class IpcProbe extends Instrumentation {
             Bundle r=app.getContentResolver().call(Uri.parse("content://com.cinemana.pro.cp-real-owner-ipc-probe"),"probe",null,null);
             require(r!=null&&r.getInt("ownerPid")==android.os.Process.myPid()&&r.getInt("uiPid")>0&&r.getInt("uiPid")!=android.os.Process.myPid(),"wrong PID evidence");
             require(r.getInt("first",-1)==0&&r.getInt("refresh",-1)==0&&r.getBoolean("nextBlocked")&&r.getBoolean("freshGeneration"),"missing read/session evidence");
-            out.putString("stream","CP_REAL_OWNER_IPC_PASS owner="+r.getInt("ownerPid")+" ui="+r.getInt("uiPid")+" rows=0 refresh=1 nextBlocked=1 freshGeneration=1\n");
+            require(r.getBoolean("groupsVerified"),"missing group IPC negative checks");
+            out.putString("stream","CP_REAL_OWNER_IPC_PASS owner="+r.getInt("ownerPid")+" ui="+r.getInt("uiPid")+" rows=0 refresh=1 nextBlocked=1 freshGeneration=1\nCP_REAL_OWNER_GROUP_IPC_PASS empty=verified refresh=verified nextBlocked=verified rawCursorRejected=verified staleGeneration=verified replayRejected=verified\n");
             finish(Activity.RESULT_OK,out);
         }catch(Throwable t){out.putString("stream","CP_REAL_OWNER_IPC_FAIL "+android.util.Log.getStackTraceString(t));finish(Activity.RESULT_CANCELED,out);}
     }

@@ -10,12 +10,13 @@ import java.util.*;
 public final class ExistingOwnerGroupSource implements OwnerGroupRead.Source {
     private final Object app;
     private Object database;
+    private volatile Thread validatedThread;
     private Class<?> room,query,cursor;
     private Method execute;
     private static final String SELECT="SELECT id,substr(name,1,160) FROM DownloadsCollectionItem";
     public ExistingOwnerGroupSource(Object applicationContext){app=Objects.requireNonNull(applicationContext);}
     @Override public void checkOwnerWorker() throws Exception {
-        database=null;
+        validatedThread=null;database=null;
         Class<?> context=Class.forName("android.content.Context");
         Class<?> application=Class.forName("android.app.Application");
         Class<?> looper=Class.forName("android.os.Looper");
@@ -36,10 +37,10 @@ public final class ExistingOwnerGroupSource implements OwnerGroupRead.Source {
         if(!room.isInstance(db))throw new IllegalStateException("Room unavailable");
         execute=Class.forName("com.shabakaty.downloader.lh0").getMethod("b",room,
             Class.forName("com.shabakaty.downloader.bi4"),boolean.class,Class.forName("android.os.CancellationSignal"));
-        database=db;
+        database=db;validatedThread=Thread.currentThread();
     }
     @Override public List<OwnerGroupRead.NativeRow> page(Integer after) throws Exception {
-        if(database==null)throw new IllegalStateException("worker validation required");
+        if(validatedThread!=Thread.currentThread()||database==null)throw new IllegalStateException("worker validation required");
         if(after!=null&&after<=0)throw new IllegalArgumentException("native group cursor");
         String sql=SELECT+(after==null?"":" WHERE id > ?")+" ORDER BY id LIMIT 25";
         Object q=query.getMethod("a",String.class,int.class).invoke(null,sql,after==null?0:1);

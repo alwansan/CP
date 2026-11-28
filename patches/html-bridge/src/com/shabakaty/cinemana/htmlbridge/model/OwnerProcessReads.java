@@ -25,7 +25,10 @@ public final class OwnerProcessReads {
     public enum Submission { ACCEPTED, REJECTED, EXECUTOR_UNAVAILABLE }
 
     public OwnerProcessReads(OwnerPageRead reader,Executor worker){
-        this.session=new OwnerPageSession(Objects.requireNonNull(reader));
+        this(reader,null,worker);
+    }
+    public OwnerProcessReads(OwnerPageRead reader,OwnerGroupRead groupReader,Executor worker){
+        this.session=new OwnerPageSession(Objects.requireNonNull(reader),groupReader);
         this.worker=Objects.requireNonNull(worker);
     }
     public synchronized Lease attach(){
@@ -44,11 +47,17 @@ public final class OwnerProcessReads {
         return true;
     }
     public Submission submit(Lease lease,long serial,OwnerPageSession.Move move,Consumer<OwnerPageSession.View> delivery){
+        return submit(lease,serial,move,delivery,false);
+    }
+    public Submission submitGroups(Lease lease,long serial,OwnerPageSession.Move move,Consumer<OwnerPageSession.View> delivery){
+        return submit(lease,serial,move,delivery,true);
+    }
+    private Submission submit(Lease lease,long serial,OwnerPageSession.Move move,Consumer<OwnerPageSession.View> delivery,boolean groups){
         Objects.requireNonNull(delivery);
         final OwnerPageSession.Ticket ticket;
         synchronized(this){
             if(!isCurrent(lease))return Submission.REJECTED;
-            ticket=session.begin(lease.generation,serial,move);
+            ticket=groups?session.beginGroups(lease.generation,serial,move):session.begin(lease.generation,serial,move);
             if(ticket==null)return Submission.REJECTED;
         }
         try{

@@ -43,6 +43,13 @@ public final class UiIpcProbeProvider extends ContentProvider {
             "unexpected owner page size");
         return ix.length;
     }
+    private static void checkEmptyGroups(Reply r,long generation,int owner){
+        Bundle b=r.data;
+        require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys"))),"unexpected group fields");
+        require(b.getLong("generation")==generation&&b.getInt("ownerPid")==owner&&"OBSERVED".equals(b.getString("status"))&&!b.getBoolean("more"),"group observation");
+        String[] titles=b.getStringArray("titles"),keys=b.getStringArray("displayKeys");
+        require(titles!=null&&keys!=null&&titles.length==0&&keys.length==0,"not empty groups");
+    }
     @Override public Bundle call(String method,String arg,Bundle extras){
         require(android.os.Binder.getCallingUid()==android.os.Process.myUid()&&("probe".equals(method)||"probe-key".equals(method))&&arg==null&&extras==null,"unauthorized probe");
         require(Looper.myLooper()!=Looper.getMainLooper(),"probe on UI thread");
@@ -93,14 +100,25 @@ public final class UiIpcProbeProvider extends ContentProvider {
             send(remote,me,2,2,3,g);int refresh=checkPage(take(q,5,2),g,owner,0);
             send(remote,me,2,3,2,g);Reply rejected=take(q,6,3);
             require(rejected.data.getLong("generation")==g&&rejected.data.getInt("ownerPid")==owner,"unexpected NEXT rejection");
+            send(remote,me,7,4,2,g);take(q,6,4); // no group cursor yet
+            send(remote,me,7,5,1,g);checkEmptyGroups(take(q,8,5),g,owner);
+            send(remote,me,7,6,3,g);checkEmptyGroups(take(q,8,6),g,owner);
+            send(remote,me,7,7,2,g);take(q,6,7); // no next page
+            Message injected=Message.obtain(null,7,8,1);injected.replyTo=me;
+            Bundle extra=new Bundle();extra.putLong("generation",g);extra.putInt("cursor",1);injected.setData(extra);
+            remote.send(injected);take(q,6,8); // raw cursor is not a supported request field
+            send(remote,me,7,6,1,g);take(q,6,6); // serial replay
             send(remote,me,3,0,0,g);
             send(remote,me,1,0,0,0);
             Reply a2=take(q,4,0);long g2=a2.data.getLong("generation");
             require(g2>g&&a2.data.getInt("ownerPid")==owner,"session generation did not advance");
+            send(remote,me,7,1,1,g); // stale generation must not reply
             send(remote,me,2,1,1,g2);checkPage(take(q,5,1),g2,owner,0);
+            send(remote,me,7,2,3,g2);take(q,6,2); // group cursor did not survive detach
+            send(remote,me,7,3,1,g2);checkEmptyGroups(take(q,8,3),g2,owner);
             send(remote,me,3,0,0,g2);
             Bundle b=new Bundle();b.putInt("ownerPid",owner);b.putInt("uiPid",android.os.Process.myPid());
-            b.putInt("first",first);b.putInt("refresh",refresh);b.putBoolean("nextBlocked",true);b.putBoolean("freshGeneration",true);return b;
+            b.putInt("first",first);b.putInt("refresh",refresh);b.putBoolean("nextBlocked",true);b.putBoolean("freshGeneration",true);b.putBoolean("groupsVerified",true);return b;
         }catch(Exception e){throw new IllegalStateException("real owner IPC probe",e);}
         finally{if(bound)app.unbindService(conn);thread.quitSafely();}
     }

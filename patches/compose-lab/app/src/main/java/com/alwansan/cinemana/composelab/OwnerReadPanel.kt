@@ -22,10 +22,28 @@ internal fun ownerListSlice(state:OwnerScreen,presentation:Boolean)=
 internal fun OwnerReadPanel(foreground: Boolean, onDrawState: ((OwnerScreen,Int,Int)->Unit)?=null, presentation: Boolean=false, close: () -> Unit) {
     val context = LocalContext.current
     val realOwner = context.packageName == "com.cinemana.pro"
+    var groups by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        if(realOwner && presentation) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected=!groups,onClick={groups=false},label={Text("العناصر")})
+            FilterChip(selected=groups,onClick={groups=true},label={Text("المجموعات")})
+        }
+        // Each route has a fresh inbox/lease; disposal rejects all old replies.
+        // The owner still admits only one read, even if a retired lease is running.
+        Box(Modifier.weight(1f)) {
+            key(groups) { OwnerReadSession(foreground,onDrawState,presentation,groups,close) }
+        }
+    }
+}
+
+@Composable
+private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,Int)->Unit)?,presentation:Boolean,groups:Boolean,close:()->Unit) {
+    val context=LocalContext.current
+    val realOwner=context.packageName=="com.cinemana.pro"
     var client by remember { mutableStateOf<LabOwnerClient?>(null) }
     var reconnect by remember { mutableIntStateOf(0) }
-    DisposableEffect(foreground, context, reconnect, presentation) {
-        val connection=if(foreground) LabOwnerClient(context,autoRefresh=realOwner && presentation) else null
+    DisposableEffect(foreground, context, reconnect, presentation, groups) {
+        val connection=if(foreground) LabOwnerClient(context,autoRefresh=realOwner && presentation && !groups,groupMode=groups) else null
         client=connection
         onDispose { connection?.close() }
     }
@@ -36,20 +54,21 @@ internal fun OwnerReadPanel(foreground: Boolean, onDrawState: ((OwnerScreen,Int,
         onDrawState.invoke(current?.screen ?: OwnerScreen(),size.width.toInt(),size.height.toInt())
     }
     Column(Modifier.fillMaxSize().then(drawObserver),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        OwnerReadHeader(current,realOwner,presentation,{reconnect++},close)
+        OwnerReadHeader(current,realOwner,presentation,groups,{reconnect++},close)
         val readSnapshot=remember(current) { { current?.screen ?: OwnerScreen() } }
-        OwnerReadRows(readSnapshot,realOwner,presentation,Modifier.weight(1f))
+        if(groups) OwnerGroupRows(readSnapshot,Modifier.weight(1f))
+        else OwnerReadRows(readSnapshot,realOwner,presentation,Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,reconnect:()->Unit,close:()->Unit) {
+private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
     val state=current?.screen ?: OwnerScreen()
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(presentation) {
-            Text("التنزيلات",style=MaterialTheme.typography.headlineMedium)
+            Text(if(groups) "مجموعات التنزيلات" else "التنزيلات",style=MaterialTheme.typography.headlineMedium)
             Text(when(state.state) {
-                "observed" -> "تحديث تلقائي · آخر قراءة من محرك التنزيل"
+                "observed" -> if(groups) "قراءة من المجموعات الأصلية · للعرض فقط" else "تحديث تلقائي · آخر قراءة من محرك التنزيل"
                 "connecting","reading" -> "جارٍ تحديث البيانات"
                 "changed" -> "تغيرت القائمة، حدّث البيانات"
                 else -> "تعذر تحديث البيانات"
@@ -62,14 +81,38 @@ private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentati
             Text("Reply: ${state.responseSerial}",Modifier.testTag("owner-serial"))
         }
         if (!state.busy && state.pid==0) TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
-        Text("صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
+        Text(if(groups) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
         Row {
             TextButton(onClick={current?.request(1)},enabled=!state.busy && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
             TextButton(onClick={current?.request(2)},enabled=!state.busy&&state.more,modifier=Modifier.testTag("owner-next")){Text("التالي")}
             TextButton(onClick={current?.request(3)},enabled=!state.busy&&state.page>0,modifier=Modifier.testTag("owner-refresh")){Text("تحديث")}
             TextButton(onClick=close,modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
         }
-        if(presentation && state.state=="observed" && state.rows.isEmpty()) Text("لا توجد تنزيلات")
+        if(presentation && state.state=="observed") {
+            if(groups && state.groupRows.isEmpty()) Text("لا توجد مجموعات")
+            if(!groups && state.rows.isEmpty()) Text("لا توجد تنزيلات")
+        }
+    }
+}
+
+/** Only a successful group reply renders names. No progress, playback or action
+ * semantics are inferred. A stale/failed reply hides the previous group list.
+ */
+@Composable
+private fun OwnerGroupRows(readSnapshot:()->OwnerScreen,modifier:Modifier) {
+    val rows by remember(readSnapshot) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            val s=readSnapshot()
+            if(s.state=="observed") s.groupRows else emptyList()
+        }
+    }
+    LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        items(rows,key={it.displayKey},contentType={"group"}) { row ->
+            Card(Modifier.fillMaxWidth()) {
+                Text(row.title.ifEmpty { "مجموعة دون اسم" },Modifier.fillMaxWidth().padding(16.dp),
+                    style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 

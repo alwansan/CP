@@ -11,7 +11,7 @@ import java.util.concurrent.*;
 
 /** Private read-only bridge over the existing main-process DAO. No queue or mutation commands. */
 public final class RealOwnerService extends Service {
-    public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6;
+    public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8;
     private HandlerThread controlThread;
     private Handler control;
     private Messenger endpoint, client;
@@ -27,7 +27,7 @@ public final class RealOwnerService extends Service {
             !app.getPackageName().equals(Application.getProcessName())||
             !"com.shabakaty.cinemana.CinemanaApplication".equals(app.getClass().getName()))
             throw new IllegalStateException("real owner process required");
-        if(processReads==null)processReads=new OwnerProcessReads(new OwnerPageRead(new ExistingOwnerPageSource(app)),READER);
+        if(processReads==null)processReads=new OwnerProcessReads(new OwnerPageRead(new ExistingOwnerPageSource(app)),new OwnerGroupRead(new ExistingOwnerGroupSource(app)),READER);
         return processReads;
     }
     @Override public void onCreate(){
@@ -67,24 +67,32 @@ public final class RealOwnerService extends Service {
         if(accepted==null||!reads.isCurrent(accepted)||request==null||request.getLong("generation",-1)!=accepted.generation)return true;
         final long g=accepted.generation;
         if(m.what==DETACH){if(m.arg1==0&&m.arg2==0&&request.keySet().equals(Collections.singleton("generation")))detach();return true;}
-        if(m.what!=READ||m.arg1<=0)return true;
+        if((m.what!=READ&&m.what!=READ_GROUPS)||m.arg1<=0)return true;
+        final boolean groups=m.what==READ_GROUPS;
         final int serial=m.arg1;
         OwnerPageSession.Move move=m.arg2==1?OwnerPageSession.Move.FIRST:m.arg2==2?OwnerPageSession.Move.NEXT:m.arg2==3?OwnerPageSession.Move.REFRESH:null;
         // No arbitrary cursor, test delay, or command payload is accepted.
         if(!request.keySet().equals(Collections.singleton("generation"))){
             send(to,REJECTED,serial,meta(g));return true;
         }
-        OwnerProcessReads.Submission submission;
-            submission=reads.submit(accepted,serial,move,result->control.post(()->{
+        java.util.function.Consumer<OwnerPageSession.View> delivery=result->control.post(()->{
                     if(destroyed||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted))return;
                     if(result==null){send(to,REJECTED,serial,meta(g));return;}
-                    if(!reads.canDeliver(accepted,result))return;
+                    if(!reads.canDeliver(accepted,result)||result.groups!=groups)return;
                     Bundle out=meta(g);out.putString("status",result.status.name());out.putBoolean("more",result.hasMore);
+                    if(groups){
+                        int n=result.groupRows.size();
+                        String[] titles=new String[n],keys=new String[n];
+                        for(int i=0;i<n;i++){OwnerGroupRead.Row row=result.groupRows.get(i);titles[i]=row.title;keys[i]=row.displayKey;}
+                        out.putStringArray("titles",titles);out.putStringArray("displayKeys",keys);
+                        send(to,GROUP_PAGE,serial,out);return;
+                    }
                     int n=result.rows.size();int[] indices=new int[n];long[] progress=new long[n],total=new long[n];String[] states=new String[n],observations=new String[n],titles=new String[n],keys=new String[n];
                     for(int i=0;i<n;i++){OwnerPageRead.Row row=result.rows.get(i);indices[i]=row.index;progress[i]=row.progressBytes;total[i]=row.totalBytes;states[i]=row.transport.name();observations[i]=row.result.name();titles[i]=row.displayTitle;keys[i]=row.displayKey;}
                     out.putIntArray("indices",indices);out.putLongArray("progress",progress);out.putLongArray("total",total);out.putStringArray("states",states);out.putStringArray("observations",observations);out.putStringArray("titles",titles);out.putStringArray("displayKeys",keys);
                     send(to,PAGE,serial,out);
-            }));
+            });
+        OwnerProcessReads.Submission submission=groups?reads.submitGroups(accepted,serial,move,delivery):reads.submit(accepted,serial,move,delivery);
         if(submission!=OwnerProcessReads.Submission.ACCEPTED)send(to,REJECTED,serial,meta(g));
         return true;
     }
