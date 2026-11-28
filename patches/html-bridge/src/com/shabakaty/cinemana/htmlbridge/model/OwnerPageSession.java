@@ -30,6 +30,19 @@ public final class OwnerPageSession {
             this.generation=generation;this.serial=serial;this.status=status;
         }
     }
+    public static final class MutationView {
+        public final long generation,serial;
+        public final OwnerGroupMutation.Status status;
+        public final OwnerGroupMutation.Action action;
+        public final String token,title,newName;
+        public final int memberCount;
+        private MutationView(long g,long s,OwnerGroupMutation.Status status,OwnerGroupMutation.Prepared p){
+            generation=g;serial=s;this.status=status;
+            action=p==null?null:p.action;token=p==null?null:p.token;
+            title=p==null?null:p.snapshot.group.name;newName=p==null?null:p.newName;
+            memberCount=p==null?0:p.snapshot.members.size();
+        }
+    }
     public static final class Ticket {
         private final OwnerPageSession owner;
         private final long generation,serial;
@@ -39,6 +52,11 @@ public final class OwnerPageSession {
         private final String createName;
         private final OwnerGroupRead.NativeRow member;
         private boolean started;
+        private OwnerGroupRead.NativeRow mutationTarget;
+        private OwnerGroupMutation.Action mutationAction;
+        private String mutationName;
+        private OwnerGroupMutation.Prepared confirmation;
+        private boolean mutation(){return mutationTarget!=null||confirmation!=null;}
         private Ticket(OwnerPageSession o,long g,long s,String c,Integer gc,boolean groups){
             this(o,g,s,c,gc,groups,null);
         }
@@ -52,6 +70,8 @@ public final class OwnerPageSession {
     private final OwnerPageRead read;
     private final OwnerGroupRead groupRead;
     private final OwnerGroupCreate groupCreate;
+    private final OwnerGroupMutation groupMutation;
+    private OwnerGroupMutation.Prepared pendingMutation;
     private long generation,lastSerial;
     private boolean attached,loaded,hasMore,groupLoaded,groupMore;
     // An ambiguous transaction release may leave this worker inside an outer
@@ -72,7 +92,10 @@ public final class OwnerPageSession {
         this(read,groupRead,null);
     }
     public OwnerPageSession(OwnerPageRead read,OwnerGroupRead groupRead,OwnerGroupCreate groupCreate){
-        this.read=Objects.requireNonNull(read);this.groupRead=groupRead;this.groupCreate=groupCreate;
+        this(read,groupRead,groupCreate,null);
+    }
+    public OwnerPageSession(OwnerPageRead read,OwnerGroupRead groupRead,OwnerGroupCreate groupCreate,OwnerGroupMutation groupMutation){
+        this.read=Objects.requireNonNull(read);this.groupRead=groupRead;this.groupCreate=groupCreate;this.groupMutation=groupMutation;
     }
     public synchronized boolean attach(long g){
         if(g<=generation||g<=0)return false;
@@ -87,7 +110,7 @@ public final class OwnerPageSession {
         clearMember();
     }
     private void clearMember(){
-        selections=Collections.emptyMap();member=null;
+        selections=Collections.emptyMap();member=null;pendingMutation=null;
         memberCurrent=null;memberNext=null;memberLoaded=false;memberMore=false;
     }
     public synchronized boolean leaveMembers(long g){
@@ -156,6 +179,58 @@ public final class OwnerPageSession {
     public synchronized boolean isCurrentCreate(CreateView v){
         return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial;
     }
+    // Prepare is a read-only native observation tied to the latest group page.
+    // The selection is consumed even if the worker rejects the operation.
+    public synchronized Ticket beginMutation(long g,long serial,String handle,OwnerGroupMutation.Action action,String name){
+        if(writeUncertain||groupMutation==null||!groupLoaded||member!=null||!attached||g!=generation||
+            serial<=lastSerial||serial<=0||active!=null||!OwnerGroupMutation.valid(action,name)||
+            handle==null||!handle.matches("m:[0-9a-f]{64}"))return null;
+        OwnerGroupRead.NativeRow target=selections.get(handle);
+        if(target==null||!target.selectable)return null;
+        clearMember();lastSerial=serial;
+        active=new Ticket(this,g,serial,null,null,true);
+        active.mutationTarget=target;active.mutationAction=action;active.mutationName=name;
+        return active;
+    }
+    public synchronized Ticket beginConfirmMutation(long g,long serial,String token){
+        if(writeUncertain||groupMutation==null||!attached||g!=generation||serial<=lastSerial||serial<=0||
+            active!=null||pendingMutation==null||!OwnerGroupMutation.tokenShape(token)||!pendingMutation.token.equals(token))return null;
+        OwnerGroupMutation.Prepared p=pendingMutation;
+        clearMember();lastSerial=serial;
+        groupLoaded=false;groupMore=false;groupCurrent=null;groupNext=null;
+        active=new Ticket(this,g,serial,null,null,true);active.confirmation=p;
+        return active;
+    }
+    public synchronized boolean cancelMutation(long g,long serial,String token){
+        if(writeUncertain||!attached||g!=generation||serial<=lastSerial||serial<=0||active!=null||
+            pendingMutation==null||!OwnerGroupMutation.tokenShape(token)||!pendingMutation.token.equals(token))return false;
+        clearMember();lastSerial=serial;return true;
+    }
+    public MutationView executeMutation(Ticket t){
+        synchronized(this){
+            if(t==null||t.owner!=this||t!=active||t.started||!t.mutation())return null;
+            if(!attached||t.generation!=generation){active=null;return null;}
+            t.started=true;
+        }
+        try{
+            OwnerGroupMutation.Preparation observation=t.confirmation==null?
+                groupMutation.prepare(t.mutationTarget,t.mutationAction,t.mutationName):null;
+            OwnerGroupMutation.Status status=observation==null?groupMutation.commit(t.confirmation):observation.status;
+            synchronized(this){
+                if(status==OwnerGroupMutation.Status.UNKNOWN)writeUncertain=true;
+                if(!attached||t.generation!=generation)return null;
+                if(observation!=null)pendingMutation=observation.prepared;
+                return new MutationView(t.generation,t.serial,status,pendingMutation);
+            }
+        }catch(RuntimeException|Error e){
+            synchronized(this){writeUncertain=true;}
+            throw e;
+        }finally{synchronized(this){if(active==t)active=null;}}
+    }
+    public synchronized boolean isCurrentMutation(MutationView v){
+        return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial&&
+            (v.status!=OwnerGroupMutation.Status.PREPARED||(pendingMutation!=null&&pendingMutation.token.equals(v.token)));
+    }
     // Only abandon a ticket that never reached the worker.
     public synchronized boolean abandon(Ticket t){
         if(t==null||t!=active||t.started)return false;
@@ -164,7 +239,7 @@ public final class OwnerPageSession {
     }
     public View execute(Ticket t)throws Exception{
         synchronized(this){
-            if(t==null||t.owner!=this||t!=active||t.started||t.createName!=null)return null;
+            if(t==null||t.owner!=this||t!=active||t.started||t.createName!=null||t.mutation())return null;
             if(!attached||t.generation!=generation||(t.member!=null&&member!=t.member)){active=null;return null;}
             t.started=true;
         }

@@ -31,7 +31,10 @@ public final class OwnerProcessReads {
         this(reader,groupReader,null,worker);
     }
     public OwnerProcessReads(OwnerPageRead reader,OwnerGroupRead groupReader,OwnerGroupCreate creator,Executor worker){
-        this.session=new OwnerPageSession(Objects.requireNonNull(reader),groupReader,creator);
+        this(reader,groupReader,creator,null,worker);
+    }
+    public OwnerProcessReads(OwnerPageRead reader,OwnerGroupRead groupReader,OwnerGroupCreate creator,OwnerGroupMutation mutation,Executor worker){
+        this.session=new OwnerPageSession(Objects.requireNonNull(reader),groupReader,creator,mutation);
         this.worker=Objects.requireNonNull(worker);
     }
     public synchronized Lease attach(){
@@ -121,6 +124,40 @@ public final class OwnerProcessReads {
         }catch(RejectedExecutionException e){
             session.abandon(ticket);return Submission.EXECUTOR_UNAVAILABLE;
         }
+    }
+    public Submission submitMutation(Lease lease,long serial,String handle,OwnerGroupMutation.Action action,String name,Consumer<OwnerPageSession.MutationView> delivery){
+        Objects.requireNonNull(delivery);
+        final OwnerPageSession.Ticket ticket;
+        synchronized(this){
+            if(!isCurrent(lease))return Submission.REJECTED;
+            ticket=session.beginMutation(lease.generation,serial,handle,action,name);
+            if(ticket==null)return Submission.REJECTED;
+        }
+        return scheduleMutation(ticket,delivery);
+    }
+    public Submission submitConfirmMutation(Lease lease,long serial,String token,Consumer<OwnerPageSession.MutationView> delivery){
+        Objects.requireNonNull(delivery);
+        final OwnerPageSession.Ticket ticket;
+        synchronized(this){
+            if(!isCurrent(lease))return Submission.REJECTED;
+            ticket=session.beginConfirmMutation(lease.generation,serial,token);
+            if(ticket==null)return Submission.REJECTED;
+        }
+        return scheduleMutation(ticket,delivery);
+    }
+    public synchronized boolean cancelMutation(Lease lease,long serial,String token){
+        return isCurrent(lease)&&session.cancelMutation(lease.generation,serial,token);
+    }
+    private Submission scheduleMutation(OwnerPageSession.Ticket ticket,Consumer<OwnerPageSession.MutationView> delivery){
+        try{
+            worker.execute(()->delivery.accept(session.executeMutation(ticket)));
+            return Submission.ACCEPTED;
+        }catch(RejectedExecutionException e){
+            session.abandon(ticket);return Submission.EXECUTOR_UNAVAILABLE;
+        }
+    }
+    public synchronized boolean canDeliverMutation(Lease lease,OwnerPageSession.MutationView view){
+        return isCurrent(lease)&&session.isCurrentMutation(view);
     }
     public synchronized boolean canDeliverCreate(Lease lease,OwnerPageSession.CreateView view){
         return isCurrent(lease)&&session.isCurrentCreate(view);
