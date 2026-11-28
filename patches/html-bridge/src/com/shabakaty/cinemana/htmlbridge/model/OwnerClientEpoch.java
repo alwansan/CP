@@ -8,18 +8,25 @@ package com.shabakaty.cinemana.htmlbridge.model;
  * This gate does not cancel or release the owner's active read.
  */
 public final class OwnerClientEpoch {
-    public enum Phase { IDLE, CONNECTING, READY, READING, CREATING, LEAVING_MEMBERS, LOST, CLOSED }
+    public enum Phase { IDLE, CONNECTING, READY, READING, CREATING, LEAVING_MEMBERS, PREPARING_MUTATION, CONFIRMATION_READY, CONFIRMING_MUTATION, CANCELING_MUTATION, LOST, CLOSED }
     public enum Move { FIRST, NEXT, REFRESH }
     public enum Outcome { OBSERVED, REJECTED, CHANGED, UNAVAILABLE, INVALID }
     public enum CreateOutcome { COMMITTED, INVALID, UNAVAILABLE, ROLLED_BACK, UNKNOWN, REJECTED, MALFORMED }
+    public enum MutationStep { PREPARE, CONFIRM, CANCEL }
+    public enum MutationOutcome { PREPARED, COMMITTED, INVALID, STALE, UNSUPPORTED, UNAVAILABLE, ROLLED_BACK, UNKNOWN, CANCELED, REJECTED, MALFORMED }
     public static final class Request {
         public final long epoch,generation;
         public final int pid,serial;
         public final Move move;
         public final boolean create,members,leaving;
+        public final MutationStep mutation;
         private Request(long e,long g,int p,int s,Move m){this(e,g,p,s,m,false,false);}
         private Request(long e,long g,int p,int s,Move m,boolean members,boolean leaving){
-            epoch=e;generation=g;pid=p;serial=s;move=m;create=m==null&&!leaving;this.members=members;this.leaving=leaving;
+            this(e,g,p,s,m,members,leaving,null);
+        }
+        private Request(long e,long g,int p,int s,Move m,boolean members,boolean leaving,MutationStep mutation){
+            epoch=e;generation=g;pid=p;serial=s;move=m;
+            create=m==null&&!leaving&&mutation==null;this.members=members;this.leaving=leaving;this.mutation=mutation;
         }
     }
     private final long timeoutMs;
@@ -29,6 +36,7 @@ public final class OwnerClientEpoch {
     private boolean more,groupMore,memberMode;
     private Phase phase=Phase.IDLE;
     private Request active;
+    private String confirmationToken;
     public OwnerClientEpoch(int localPid,long timeoutMs){
         if(localPid<=0||timeoutMs<1||timeoutMs>120000)throw new IllegalArgumentException("limits");
         this.localPid=localPid;this.timeoutMs=timeoutMs;
@@ -37,9 +45,10 @@ public final class OwnerClientEpoch {
         if(now<0||now<lastTime)throw new IllegalArgumentException("monotonic time");
         lastTime=now;
     }
-    private void clear(){generation=0;pid=0;serial=0;page=0;more=false;active=null;groupPage=0;groupMore=false;memberMode=false;}
+    private void clear(){generation=0;pid=0;serial=0;page=0;more=false;active=null;groupPage=0;groupMore=false;memberMode=false;confirmationToken=null;}
     private void lose(){clear();phase=Phase.LOST;}
-    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING||phase==Phase.CREATING||phase==Phase.LEAVING_MEMBERS)&&now-started>=timeoutMs;}
+    private boolean mutationInFlight(){return phase==Phase.PREPARING_MUTATION||phase==Phase.CONFIRMING_MUTATION||phase==Phase.CANCELING_MUTATION;}
+    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING||phase==Phase.CREATING||phase==Phase.LEAVING_MEMBERS||mutationInFlight())&&now-started>=timeoutMs;}
     public Phase phase(){return phase;}
     public long epoch(){return epoch;}
     public int page(){return page;}
@@ -117,6 +126,52 @@ public final class OwnerClientEpoch {
         if(outcome!=CreateOutcome.REJECTED){page=0;more=false;}
         active=null;phase=Phase.READY;return true;
     }
+    /** Only the real group client calls this after validating a selected
+     * row from its current observed page. The owner resolves the identity. */
+    public Request beginMutationPrepare(long now){
+        time(now);
+        if(memberMode||phase!=Phase.READY||page==0||serial==Integer.MAX_VALUE)return null;
+        confirmationToken=null;
+        active=new Request(epoch,generation,pid,++serial,null,false,false,MutationStep.PREPARE);
+        started=now;phase=Phase.PREPARING_MUTATION;return active;
+    }
+    /** No second command can reuse this confirmation, even if send fails. */
+    public Request beginMutationDecision(String token,boolean confirm,long now){
+        time(now);
+        if(phase!=Phase.CONFIRMATION_READY||serial==Integer.MAX_VALUE||confirmationToken==null||
+            !confirmationToken.equals(token))return null;
+        confirmationToken=null;
+        active=new Request(epoch,generation,pid,++serial,null,false,false,confirm?MutationStep.CONFIRM:MutationStep.CANCEL);
+        started=now;phase=confirm?Phase.CONFIRMING_MUTATION:Phase.CANCELING_MUTATION;return active;
+    }
+    private static boolean allowed(MutationStep step,MutationOutcome outcome){
+        if(outcome==null||outcome==MutationOutcome.MALFORMED)return false;
+        switch(step){
+            case PREPARE:return outcome==MutationOutcome.PREPARED||outcome==MutationOutcome.INVALID||
+                outcome==MutationOutcome.STALE||outcome==MutationOutcome.UNSUPPORTED||outcome==MutationOutcome.UNAVAILABLE||
+                outcome==MutationOutcome.UNKNOWN||outcome==MutationOutcome.REJECTED;
+            case CONFIRM:return outcome!=MutationOutcome.PREPARED&&outcome!=MutationOutcome.CANCELED;
+            case CANCEL:return outcome==MutationOutcome.CANCELED||outcome==MutationOutcome.REJECTED;
+            default:return false;
+        }
+    }
+    /** Caller already validated exact action/title/name/count and envelope.
+     * Confirmation-ready is idle for timers, but blocks all other reads and
+     * writes. Only a decision or detach may retire that confirmation. */
+    public boolean finishMutation(long e,long g,int ownerPid,int s,MutationOutcome outcome,String token,long now){
+        time(now);
+        if(active==null||active.mutation==null||!mutationInFlight()||e!=epoch||g!=generation||ownerPid!=pid||s!=active.serial)return false;
+        if(due(now)||!allowed(active.mutation,outcome)||
+            (outcome==MutationOutcome.PREPARED?!OwnerGroupMutation.tokenShape(token):token!=null)){
+            lose();return false;
+        }
+        if(outcome==MutationOutcome.UNKNOWN){lose();return true;}
+        active=null;
+        if(outcome==MutationOutcome.PREPARED){confirmationToken=token;phase=Phase.CONFIRMATION_READY;return true;}
+        // Even rejection may have consumed the selection/token on the owner.
+        // Require FIRST, never retry a write or use an earlier cursor.
+        confirmationToken=null;page=0;more=false;phase=Phase.READY;return true;
+    }
     /** Call only after envelope & payload validation on serialized delivery worker.
      * INVALID poisons the session, since remote cursor advancement is unknowable.
      * REJECTED/CHANGED/UNAVAILABLE must be explicit owner outcomes known not to advance.
@@ -136,7 +191,7 @@ public final class OwnerClientEpoch {
     }
     /** Send failure is ambiguous; do not assume no dispatch. */
     public boolean sendFailed(Request r){
-        if(r==null||r!=active||(phase!=Phase.READING&&phase!=Phase.CREATING&&phase!=Phase.LEAVING_MEMBERS))return false;
+        if(r==null||r!=active||(phase!=Phase.READING&&phase!=Phase.CREATING&&phase!=Phase.LEAVING_MEMBERS&&!mutationInFlight()))return false;
         lose();return true;
     }
     public boolean expire(long now){

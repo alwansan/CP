@@ -9,10 +9,11 @@ import com.shabakaty.cinemana.htmlbridge.model.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Private same-UID owner bridge: bounded item/group/member reads and explicit group creation only. */
+/** Private same-UID owner bridge: bounded reads, create, and two-phase group mutation. */
 public final class RealOwnerService extends Service {
     public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8, CREATE_GROUP=9, CREATE_RESULT=10,
-        OPEN_MEMBERS=11, READ_MEMBERS=12, MEMBER_PAGE=13, LEAVE_MEMBERS=14, MEMBERS_LEFT=15;
+        OPEN_MEMBERS=11, READ_MEMBERS=12, MEMBER_PAGE=13, LEAVE_MEMBERS=14, MEMBERS_LEFT=15,
+        PREPARE_MUTATION=16, MUTATION_PREPARED=17, CONFIRM_MUTATION=18, MUTATION_RESULT=19, CANCEL_MUTATION=20, MUTATION_CANCELED=21;
     private HandlerThread controlThread;
     private Handler control;
     private Messenger endpoint, client;
@@ -23,6 +24,7 @@ public final class RealOwnerService extends Service {
     private OwnerProcessReads reads;
     private OwnerProcessReads.Lease lease;
     private int lastAdmittedCreate,lastAdmittedMember,lastMemberBack,pendingMember,pendingBack;
+    private int lastMutationSerial,pendingMutationSerial;
     private volatile boolean destroyed;
     private static synchronized OwnerProcessReads getReads(Context app){
         if(Build.VERSION.SDK_INT<28||!"com.cinemana.pro".equals(app.getPackageName())||
@@ -45,7 +47,7 @@ public final class RealOwnerService extends Service {
     private void detach(){
         if(client!=null&&death!=null)client.getBinder().unlinkToDeath(death,0);
         if(lease!=null)reads.detach(lease);
-        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;pendingMember=0;pendingBack=0;
+        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;pendingMember=0;pendingBack=0;lastMutationSerial=0;pendingMutationSerial=0;
     }
     private void send(Messenger to,int what,int serial,Bundle data){
         if(destroyed||to==null)return;
@@ -53,6 +55,71 @@ public final class RealOwnerService extends Service {
         try{to.send(m);}catch(RemoteException e){if(same(to,client))detach();}
     }
     private Bundle meta(long g){Bundle b=new Bundle();b.putLong("generation",g);b.putInt("ownerPid",android.os.Process.myPid());return b;}
+    // Admission and reply delivery are serialized on the existing control
+    // thread. Keep a mutation reply in flight until delivered, even if the
+    // owner worker has already released its ticket. Never send a false
+    // rejection for the same admitted serial or replay a confirmation.
+    private boolean handleMutation(Message m,Bundle request,Messenger to,OwnerProcessReads.Lease accepted){
+        final long g=accepted.generation;final int serial=m.arg1;
+        if(serial<=0||serial<=lastMutationSerial)return true;
+        final boolean preparing=m.what==PREPARE_MUTATION,canceling=m.what==CANCEL_MUTATION;
+        final OwnerGroupMutation.Action action;
+        final String handle,name,token;
+        try{
+            if(m.arg2!=0)throw new IllegalArgumentException("mutation navigation");
+            if(preparing){
+                if(!(request.get("action") instanceof String)||!(request.get("selectionHandle") instanceof String))
+                    throw new IllegalArgumentException("mutation prepare types");
+                action=OwnerGroupMutation.Action.valueOf((String)request.get("action"));
+                handle=(String)request.get("selectionHandle");
+                if(!handle.matches("m:[0-9a-f]{64}"))throw new IllegalArgumentException("page selection");
+                Set<String> fields=new HashSet<>(Arrays.asList("generation","action","selectionHandle"));
+                if(action==OwnerGroupMutation.Action.RENAME){
+                    fields.add("name");
+                    if(!(request.get("name") instanceof String)||!OwnerGroupCreate.validName((String)request.get("name")))
+                        throw new IllegalArgumentException("rename name");
+                    name=(String)request.get("name");
+                }else name=null;
+                if(!request.keySet().equals(fields))throw new IllegalArgumentException("mutation prepare fields");
+                token=null;
+            }else{
+                if(!request.keySet().equals(new HashSet<>(Arrays.asList("generation","token")))||
+                    !(request.get("token") instanceof String)||!OwnerGroupMutation.tokenShape((String)request.get("token")))
+                    throw new IllegalArgumentException("confirmation token");
+                token=(String)request.get("token");action=null;handle=null;name=null;
+            }
+        }catch(RuntimeException invalid){send(to,REJECTED,serial,meta(g));return true;}
+        if(canceling){
+            if(reads.cancelMutation(accepted,serial,token)){
+                lastMutationSerial=serial;send(to,MUTATION_CANCELED,serial,meta(g));
+            }else send(to,REJECTED,serial,meta(g));
+            return true;
+        }
+        java.util.function.Consumer<OwnerPageSession.MutationView> delivery=result->control.post(()->{
+            if(destroyed||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted)||pendingMutationSerial!=serial)return;
+            pendingMutationSerial=0;
+            Bundle out=meta(g);
+            if(result==null||!reads.canDeliverMutation(accepted,result)){
+                out.putString("status","UNKNOWN");send(to,preparing?MUTATION_PREPARED:MUTATION_RESULT,serial,out);return;
+            }
+            out.putString("status",result.status.name());
+            if(preparing&&result.status==OwnerGroupMutation.Status.PREPARED){
+                out.putString("token",result.token);out.putString("action",result.action.name());
+                out.putString("title",result.title);out.putInt("memberCount",result.memberCount);
+                if(result.action==OwnerGroupMutation.Action.RENAME)out.putString("name",result.newName);
+            }
+            // Result contains status only after confirm; no native identity,
+            // image, membership keys, raw path, cursor, or reusable token.
+            send(to,preparing?MUTATION_PREPARED:MUTATION_RESULT,serial,out);
+        });
+        OwnerProcessReads.Submission submission=preparing?
+            reads.submitMutation(accepted,serial,handle,action,name,delivery):
+            reads.submitConfirmMutation(accepted,serial,token,delivery);
+        if(submission==OwnerProcessReads.Submission.ACCEPTED){
+            lastMutationSerial=serial;pendingMutationSerial=serial;
+        }else send(to,REJECTED,serial,meta(g));
+        return true;
+    }
     private boolean handle(Message m){
         if(destroyed||m.sendingUid!=android.os.Process.myUid()||m.replyTo==null)return true;
         final Messenger to=m.replyTo;
@@ -71,12 +138,19 @@ public final class RealOwnerService extends Service {
         catch(RuntimeException invalid){return true;}
         final long g=accepted.generation;
         if(m.what==DETACH){if(m.arg1==0&&m.arg2==0&&request.keySet().equals(Collections.singleton("generation")))detach();return true;}
+        final boolean mutation=m.what==PREPARE_MUTATION||m.what==CONFIRM_MUTATION||m.what==CANCEL_MUTATION;
+        if(mutation&&m.arg1<=lastMutationSerial)return true;
+        if(pendingMutationSerial!=0){
+            if(m.arg1>pendingMutationSerial)send(to,REJECTED,m.arg1,meta(g));
+            return true;
+        }
         // Do not admit a new operation until the retired member worker has
         // actually returned; Back ACK is the client's safe refresh boundary.
         if(pendingBack!=0){
             if(m.arg1>0&&m.arg1!=lastMemberBack&&m.arg1!=lastAdmittedMember)send(to,REJECTED,m.arg1,meta(g));
             return true;
         }
+        if(mutation)return handleMutation(m,request,to,accepted);
         if(m.what==CREATE_GROUP){
             final int serial=m.arg1;
             if(serial<=0)return true;

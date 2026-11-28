@@ -76,7 +76,7 @@ public final class OwnerGroupMutation {
     static boolean valid(Action action,String name){
         return action==Action.RENAME?OwnerGroupCreate.validName(name):action==Action.DELETE&&name==null;
     }
-    static boolean tokenShape(String token){return token!=null&&token.matches("g:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");}
+    public static boolean tokenShape(String token){return token!=null&&token.matches("g:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");}
     private static Preparation result(Status s){return new Preparation(s,null);}
     private static void checkInterrupted()throws InterruptedException{
         if(Thread.currentThread().isInterrupted())throw new InterruptedException();

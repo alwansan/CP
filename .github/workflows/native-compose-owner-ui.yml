@@ -14,6 +14,8 @@ on:
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerGroupRead.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerGroupCreate.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/ExistingOwnerGroupCreateSource.java'
+      - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerGroupMutation.java'
+      - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/ExistingOwnerGroupMutationSource.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerPageSession.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerClientEpoch.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerProcessReads.java'
