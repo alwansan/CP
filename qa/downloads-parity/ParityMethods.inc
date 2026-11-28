@@ -6,6 +6,10 @@
 
     private void openParity(Context ctx,String activity)throws Exception{
         ctx.startActivity(new Intent().setClassName(PKG,activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        // The pinned find() calls recoverLauncher() before matching accessibility.
+        // Only the exact system launcher ANR dialog can be dismissed by that guard.
+        if(HOME.equals(activity))find("التنزيلات",45000).recycle();
+        else if(LEGACY.equals(activity))find("معاينة التنزيلات",45000).recycle();
         requireFocused(activity);
     }
 
@@ -68,11 +72,10 @@
     }
     private Set<Integer> captureParity(String label)throws Exception{
         require(label.matches("[a-z0-9-]+"),"fixed evidence name");
+        SystemClock.sleep(1200);
         String focus=shell("dumpsys window displays");
         for(String line:focus.split("\n"))if(line.contains("mCurrentFocus=")||line.contains("mFocusedApp="))
             Log.i(TAG,"CP_PARITY_FOCUS "+label+" "+line.trim());
-        // Focus and accessibility can precede presentation of the first frame; allow compositor to settle.
-        SystemClock.sleep(1200);
         Set<Integer> titles=new TreeSet<>();
         AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
         if(root!=null)try{collectParity(root,label,titles,0,new int[]{1024});}finally{root.recycle();}
@@ -139,9 +142,9 @@
             Context ctx=getTargetContext();
             require(PKG.equals(ctx.getPackageName()),"wrong package");
             require("com.shabakaty.cinemana.CinemanaApplication".equals(ctx.getApplicationContext().getClass().getName()),"wrong owner Application");
+            guardSelfTest();
             setStage("parity-home");
             openParity(ctx,HOME);
-            find("التنزيلات",45000).recycle();
             fixture=new UiFixture(ctx);
             try{
                 fixture.seed();
@@ -157,6 +160,7 @@
                 clickText("معاينة التنزيلات");
                 requireFocused(COMPOSE);
                 find("صفحة 1 · 4 عنصر",15000).recycle();
+                dataset(fixture,"compose25-entry");
                 boolean exact25=checkProgress("25%");
                 find("تعارض بيانات النقل",15000).recycle();
                 find("حالة النقل غير متاحة",15000).recycle();
@@ -169,6 +173,7 @@
                 fixture.advance();
                 String advanced=dataset(fixture,"advanced75");
                 boolean exact75=checkProgress("75%");
+                dataset(fixture,"compose75-entry");
                 Set<Integer> new75=captureList("compose75");
                 String newData75=dataset(fixture,"compose75");
                 requireFocused(COMPOSE);
