@@ -28,8 +28,8 @@ def assemble(a):
     require(dump(a.aapt2,a.base)==dump(a.aapt2,a.manifestapk),"resources changed")
     common,_=lab_classes(a.base,None)
     d=a.dex.read_bytes();new=dex_classes(d,set())
-    require({"Lcp/realowner/RealOwnerService;","Lcp/realowner/UiIpcProbeProvider;","Lcom/shabakaty/cinemana/htmlbridge/model/ExistingOwnerPageSource;"}<=new,"required class missing")
-    stems=("DownloadModel","BoundedDownloadRead","OwnerPageRead","ExistingDaoSource","ExistingOwnerPageSource","OwnerPageSession","OwnerProcessReads")
+    require({"Lcp/realowner/RealOwnerService;","Lcp/realowner/UiIpcProbeProvider;","Lcom/shabakaty/cinemana/htmlbridge/model/ExistingOwnerPageSource;","Lcom/shabakaty/cinemana/htmlbridge/model/OwnerGroupRead;","Lcom/shabakaty/cinemana/htmlbridge/model/ExistingOwnerGroupSource;"}<=new,"required class missing")
+    stems=("DownloadModel","BoundedDownloadRead","OwnerPageRead","ExistingDaoSource","ExistingOwnerPageSource","OwnerPageSession","OwnerProcessReads","OwnerGroupRead","ExistingOwnerGroupSource")
     require(all(n.startswith("Lcp/realowner/") or any(n=="Lcom/shabakaty/cinemana/htmlbridge/model/"+s+";" or n.startswith("Lcom/shabakaty/cinemana/htmlbridge/model/"+s+"$") for s in stems) for n in new),"unexpected class")
     require(not set(common)&new,"IPC class collision")
     with zipfile.ZipFile(a.base) as src,zipfile.ZipFile(a.manifestapk) as man,zipfile.ZipFile(a.output,"w") as out:

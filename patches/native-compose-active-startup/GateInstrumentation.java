@@ -804,6 +804,59 @@ public final class GateInstrumentation extends Instrumentation {
         require(known.equals(mapSyncTitle(id,task,"",id,task,known,"2")),"series title lost after mapping");
         Log.i(TAG,"CP_TITLE_SYNC_MAPPING_PASS cases=8 exact_binding=verified blank=preserved nonblank=unchanged");
     }
+    // Test APK only: prove group source on the original DAO in an outer rollback.
+    // No committed group, file, media, transfer or production command.
+    private void groupReadArt(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx); // disposable offline API35, owner worker, empty item/transfer DBs
+        final String model="com.shabakaty.cinemana.htmlbridge.model.";
+        Class<?> sourceType=Class.forName(model+"ExistingOwnerGroupSource");
+        Object source=sourceType.getConstructor(Object.class).newInstance(ctx.getApplicationContext());
+        Class<?> readType=Class.forName(model+"OwnerGroupRead");
+        Object reader=readType.getConstructor(Class.forName(model+"OwnerGroupRead$Source")).newInstance(source);
+        java.lang.reflect.Method read=readType.getMethod("read",Integer.class);
+        Class<?> pageType=Class.forName(model+"OwnerGroupRead$Page");
+        java.lang.reflect.Field rows=pageType.getField("rows"), status=pageType.getField("status"), more=pageType.getField("hasMore");
+        java.lang.reflect.Field cursor=pageType.getDeclaredField("nextNativeCursor");cursor.setAccessible(true);
+        Object empty=read.invoke(reader,(Object)null);
+        require("OBSERVED".equals(status.get(empty).toString())&&((List<?>)rows.get(empty)).isEmpty()&&!more.getBoolean(empty),"refuse preexisting collections");
+        Class<?> entity=f.type("gz0");
+        Object adapter=f.at.getField("f").get(f.ad);
+        java.lang.reflect.Method insert=f.type("x31").getMethod("g",Object.class);
+        f.rt.getMethod("i").invoke(f.ar);
+        try{
+            for(int i=1;i<=26;i++){
+                Object e=entity.getConstructor().newInstance();
+                entity.getField("r").setInt(e,800000+i);
+                entity.getField("s").set(e,i<=2?"CP group duplicate":"CP group "+i);
+                entity.getField("t").set(e,"");
+                require(((Long)insert.invoke(adapter,e)).longValue()==800000L+i,"synthetic group insert identity");
+            }
+            Object first=read.invoke(reader,(Object)null), repeat=read.invoke(reader,(Object)null);
+            require("OBSERVED".equals(status.get(first).toString())&&"OBSERVED".equals(status.get(repeat).toString()),"group observed");
+            List<?> firstRows=(List<?>)rows.get(first), again=(List<?>)rows.get(repeat);
+            require(firstRows.size()==24&&again.size()==24&&more.getBoolean(first)&&Integer.valueOf(800024).equals(cursor.get(first)),"group keyset page");
+            Class<?> rowType=Class.forName(model+"OwnerGroupRead$Row");
+            java.lang.reflect.Field title=rowType.getField("title"),key=rowType.getField("displayKey");
+            Set<String> keys=new HashSet<>();
+            for(int i=0;i<24;i++){
+                String expected=i<2?"CP group duplicate":"CP group "+(i+1);
+                String k=(String)key.get(firstRows.get(i));
+                require(expected.equals(title.get(firstRows.get(i)))&&k.matches("[0-9a-f]{64}")&&keys.add(k)&&k.equals(key.get(again.get(i))),"group name/key");
+            }
+            Object tail=read.invoke(reader,cursor.get(first));List<?> rest=(List<?>)rows.get(tail);
+            require("OBSERVED".equals(status.get(tail).toString())&&rest.size()==2&&!more.getBoolean(tail)&&cursor.get(tail)==null,"group tail");
+            require("CP group 25".equals(title.get(rest.get(0)))&&"CP group 26".equals(title.get(rest.get(1))),"tail titles");
+            for(Object row:rest){String k=(String)key.get(row);require(k.matches("[0-9a-f]{64}")&&keys.add(k),"tail distinct key");}
+            require(keys.size()==26,"group identity count");
+        }finally{
+            // Never call setTransactionSuccessful; the original DAO insert is rolled back.
+            f.rt.getMethod("j").invoke(f.ar);
+        }
+        Object after=read.invoke(reader,(Object)null);
+        require("OBSERVED".equals(status.get(after).toString())&&((List<?>)rows.get(after)).isEmpty()&&!more.getBoolean(after),"group rollback");
+        require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"item and transfer data untouched");
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified");
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
@@ -859,6 +912,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("title-sync-mapping");
                 titleSyncMapping();
                 markerResult+="CP_TITLE_SYNC_MAPPING_PASS cases=8 exact_binding=verified blank=preserved nonblank=unchanged\n";
+                setStage("real-owner-group-read");
+                groupReadArt(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified\n";
                 setStage("real-owner-ui");
                 Intent real=new Intent().setClassName(PKG,"com.alwansan.cinemana.composelab.NativeUiProbeActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("cp_real_owner",true);
