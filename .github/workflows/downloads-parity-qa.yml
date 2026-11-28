@@ -1,0 +1,83 @@
+name: CP exact APK populated downloads parity
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths:
+      - 'qa/downloads-parity/**'
+      - '.github/workflows/downloads-parity-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-populated-downloads-parity-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  parity:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/downloads-parity
+            qa/android-visual
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6d6511c22b6e80be6c26e6a05d6cef265d5cbcff
+          path: pinned
+          sparse-checkout: |
+            patches/native-compose-active-startup
+            signing
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: actions/download-artifact@v4
+        with:
+          name: CP-Native-Compose-Phone-Candidate
+          run-id: 45879366577
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify exact original APK and syntax
+        run: |
+          python3 qa/android-visual/runner.py verify --out evidence
+          python3 -m py_compile qa/downloads-parity/derive_probe.py
+          bash -n qa/downloads-parity/build-probe.sh qa/downloads-parity/run.sh
+      - name: Build separate same-signed fixture instrumentation
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: bash qa/downloads-parity/build-probe.sh
+      - name: Enable KVM
+        run: |
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Compare legacy and Compose on the same synthetic dataset
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash qa/downloads-parity/run.sh
+      - name: Publish comparison report
+        if: always()
+        run: |
+          if [[ -f evidence/REPORT.md ]]; then cat evidence/REPORT.md >> "$GITHUB_STEP_SUMMARY"; else echo 'No runtime report; inspect failed setup/identity/build step.' >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-populated-downloads-api35
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
