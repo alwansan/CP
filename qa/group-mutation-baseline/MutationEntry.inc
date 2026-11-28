@@ -250,6 +250,27 @@
             recycleMutationNodes(titles);recycleMutationNodes(menus);recycleMutationNodes(grids);recycleMutationNodes(counts);root.recycle();
         }
     }
+    private Rect duplicateTarget(List<Rect> all)throws Exception{
+        // The first viewport order is not an identity. Select the unique
+        // visible exact same-name title whose original count is "عنصرين".
+        // Opening its actual members remains mandatory before any write.
+        requireFocused(LEGACY);
+        List<Rect> candidates=memberCards(MEMBER_NAME,2),matched=new ArrayList<>();
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        require(root!=null,"root for duplicate count");
+        List<AccessibilityNodeInfo> counts=new ArrayList<>();
+        try{
+            require(PKG.equals(str(root.getPackageName())),"original duplicate root");
+            counts=mutationNodes(root,"collection_count");
+            for(Rect target:candidates)for(AccessibilityNodeInfo c:counts){
+                Rect b=mutationBounds(c);
+                if("عنصرين".equals(str(c.getText()))&&b.top>=target.bottom-2&&b.top<=target.bottom+target.height()/2&&
+                    b.left>=target.left&&b.right<=target.right+2)matched.add(target);
+            }
+            require(matched.size()==1&&all.contains(matched.get(0)),"unique duplicate selected by exact count");
+            return new Rect(matched.get(0));
+        }finally{recycleMutationNodes(counts);root.recycle();}
+    }
     private void clickMemberCard(String name,Rect target,List<Rect> others,String expectedCount)throws Exception{
         try(MutationCard a=mutationCard(name,target,others,expectedCount)){
             SystemClock.sleep(300);
@@ -500,7 +521,7 @@
             openParity(ctx,LEGACY);find("CP disposable UI 4",15000).recycle();
             require(captureParity("mutation-items-before").equals(new TreeSet<>(Arrays.asList(1,2,3,4))),"all root items");
             clickText("المجموعات");List<Rect> all=originalGroups(false,false,false);
-            Rect target=memberCards(MEMBER_NAME,2).get(0);
+            Rect target=duplicateTarget(all);
             mutationCapture("groups-before");
             // Prove selected same-name card is group A before any mutation.
             clickMemberCard(MEMBER_NAME,target,all,"عنصرين");
@@ -508,10 +529,13 @@
             shell("input keyevent 4");originalGroups(false,false,false);
             if(!memberCreateVisible())clickText("المجموعات");
             find("انشاء",15000).recycle();require(memberCreateVisible(),"Groups restored");
-            require(all.equals(originalGroups(false,false,false))&&target.equals(memberCards(MEMBER_NAME,2).get(0)),"exact target card restored");
+            List<Rect> restored=originalGroups(false,false,false);
+            require(new HashSet<>(all).equals(new HashSet<>(restored))&&target.equals(duplicateTarget(restored)),"exact target card restored");
+            all=restored;
             setStage("mutation-rename-cancel");mutationMenu(MEMBER_NAME,target,all);mutationCapture("rename-menu");
             renameDialog(MEMBER_NAME,RENAMED);mutationCapture("rename-cancel-dialog");clickText("إلغاء");
-            originalGroups(false,false,false);mutationWitness(f,file,groups,original,seed,"rename-cancel");mutationCapture("rename-canceled");
+            all=originalGroups(false,false,false);mutationWitness(f,file,groups,original,seed,"rename-cancel");mutationCapture("rename-canceled");
+            target=duplicateTarget(all);
             setStage("mutation-rename-confirm");mutationMenu(MEMBER_NAME,target,all);renameDialog(MEMBER_NAME,RENAMED);
             mutationCapture("rename-confirm-dialog");clickText("موافق");
             groups.put(MEMBER_A,RENAMED);
