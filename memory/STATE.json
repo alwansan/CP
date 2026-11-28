@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_exact_title_candidate_qa_running",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-exact-title-candidate-qa-104.md",
+  "status": "native_compose_title_read_parity_pass_management_surface_running",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-title-parity-management-surface-105.md",
   "verified_at": "2026-11-28",
   "app_code_changed": false,
   "new_build_triggered": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Title-sync APK verified locally (ZIP/APK/source, JAR v1/certificate/ABI) and by build apksigner v1/v2/v3; exact QA pinned and running; renderer attempt 1 failure system ANR overlay, retry running. No production code change in session 104.",
-  "next": "عند Continue افحص أولاً 46163976068 (QA populated parity) و46163976023 (visual/performance) و46162585713 attempt 2 (renderer) قبل أي تكرار. نزّل artifacts الفعلية وتحقق ZIP/identity/QA SHA ومصدر APK وبصمته؛ راجع اللقطات الأربع والفيديو وLogcat والحقول لكل صف في seed25/legacy25/compose25/advanced75/compose75/legacy75. اشترط العناوين الأربع في كل نقطة، ثبات بصمة الحقول لكل قيمة، 25→75 تلقائياً، conflict وmissing وtransport-only غير جاهز، إغلاق populated بلا polling 11500ms وتنظيف. لا تغلق renderer إلا بظهور النص الإلزامي ونتيجة نجاح فعلية؛ إذا عاد system ANR اجمع دليل نافذة النظام وبيئة المحاكي، لا توسع حارس launcher لإخفاء app/system ANR ولا تخفف البوابة. إذا فشلت مقارنة العناوين تتبع الحقل والكاتب على المرشح الجديد لا 6d6511. بعد اجتياز البوابات، نفذ تكافؤ أفعال التنزيلات/المجموعات بأوامر المالك الأصلي، ثم مصفوفة المسارات التسعة وRTL ودock خمس وجهات بحث وسطاً، قياس استهلاك التحديثات ومسار رجوع قبل تعطيل القديم. ARM64 والهاتف مفتوحان؛ لا اختبار مالك الآن.",
+  "build_note": "Existing signed title-sync candidate verified on populated exact APK read parity; standalone renderer retry passed; visual/performance collection passed but jank elevated; new independent read-only management UI baseline running. No production APK build or changes.",
+  "next": "عند Continue افحص أولاً [46164908255](https://github.com/alwansan/CP/actions/runs/46164908255) على QA ae9cb19fc38c3ab4008b33845ce208529cb62db4. نزّل artifact وراجع ZIP/identity/QA SHA وصور العناصر/الفرز/المجموعات/حوار الإنشاء/العودة والفيديو وLogcat وCP_LEGACY_MANAGEMENT_SURFACE_PASS والتنظيف وثبات measured digest. لا تكرر المقارنة الناجحة 46163976068 ولا renderer الناجح attempt 2. إن غاب selector راجع اللقطة والكود الفعلي لا تستبدل البوابة بتخمين. هذه تجربة فتح/إلغاء وليست تنفيذ فعل محرك. ثم تتبع exact original handlers/DAO/owner thread لأفعال pause/resume/delete/open، group create/rename/move/delete/selection/sort؛ افصل read-only group page bounded عن mutation، وثّق شروط الهوية/epoch/نتيجة المالك وسلامة الملف قبل أي أمر. RealOwnerService الحالي READ/ATTACH/DETACH فقط؛ displayKey للعرض لا يصلح أمرًا؛ ExistingControlSource hints ليست سلطة سلبية. نفذ مسارًا واحدًا أصليًا مع اختبار نجاح/فشل/تكرار/هوية stale/إغلاق على fixture disposable، دون صف/طابور/Room إضافي أو نقل IO للـUI أو تغيير 3 MKV slots. بعد تكافؤ الإدارة أكمل مصفوفة التسعة والـRTL dock خمس وجهات والبحث وسطاً والحركات والقياس المتكافئ ومسار الرجوع. لا تعطّل القديم ولا تطلب اختبار المالك؛ ARM64 والهاتف والأداء المقارن مفتوحة.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "b78e116e6baa029dd48a02891b2b10868396a47b",
+  "last_verified_head": "5b4c94a91493246ef0d2a9ff97aad88bd78da1bd",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -2633,6 +2633,116 @@
       "artifact_reviewed": false
     },
     "session": "memory/sessions/2026-11-28_cp-dl-exact-title-candidate-qa-104.md",
-    "next": "عند Continue افحص أولاً 46163976068 (QA populated parity) و46163976023 (visual/performance) و46162585713 attempt 2 (renderer) قبل أي تكرار. نزّل artifacts الفعلية وتحقق ZIP/identity/QA SHA ومصدر APK وبصمته؛ راجع اللقطات الأربع والفيديو وLogcat والحقول لكل صف في seed25/legacy25/compose25/advanced75/compose75/legacy75. اشترط العناوين الأربع في كل نقطة، ثبات بصمة الحقول لكل قيمة، 25→75 تلقائياً، conflict وmissing وtransport-only غير جاهز، إغلاق populated بلا polling 11500ms وتنظيف. لا تغلق renderer إلا بظهور النص الإلزامي ونتيجة نجاح فعلية؛ إذا عاد system ANR اجمع دليل نافذة النظام وبيئة المحاكي، لا توسع حارس launcher لإخفاء app/system ANR ولا تخفف البوابة. إذا فشلت مقارنة العناوين تتبع الحقل والكاتب على المرشح الجديد لا 6d6511. بعد اجتياز البوابات، نفذ تكافؤ أفعال التنزيلات/المجموعات بأوامر المالك الأصلي، ثم مصفوفة المسارات التسعة وRTL ودock خمس وجهات بحث وسطاً، قياس استهلاك التحديثات ومسار رجوع قبل تعطيل القديم. ARM64 والهاتف مفتوحان؛ لا اختبار مالك الآن."
+    "next": "عند Continue افحص أولاً 46163976068 (QA populated parity) و46163976023 (visual/performance) و46162585713 attempt 2 (renderer) قبل أي تكرار. نزّل artifacts الفعلية وتحقق ZIP/identity/QA SHA ومصدر APK وبصمته؛ راجع اللقطات الأربع والفيديو وLogcat والحقول لكل صف في seed25/legacy25/compose25/advanced75/compose75/legacy75. اشترط العناوين الأربع في كل نقطة، ثبات بصمة الحقول لكل قيمة، 25→75 تلقائياً، conflict وmissing وtransport-only غير جاهز، إغلاق populated بلا polling 11500ms وتنظيف. لا تغلق renderer إلا بظهور النص الإلزامي ونتيجة نجاح فعلية؛ إذا عاد system ANR اجمع دليل نافذة النظام وبيئة المحاكي، لا توسع حارس launcher لإخفاء app/system ANR ولا تخفف البوابة. إذا فشلت مقارنة العناوين تتبع الحقل والكاتب على المرشح الجديد لا 6d6511. بعد اجتياز البوابات، نفذ تكافؤ أفعال التنزيلات/المجموعات بأوامر المالك الأصلي، ثم مصفوفة المسارات التسعة وRTL ودock خمس وجهات بحث وسطاً، قياس استهلاك التحديثات ومسار رجوع قبل تعطيل القديم. ARM64 والهاتف مفتوحان؛ لا اختبار مالك الآن.",
+    "superseded_by": "native_compose_ui_rollout_105"
+  },
+  "native_compose_ui_rollout_105": {
+    "entry_head": "5b4c94a91493246ef0d2a9ff97aad88bd78da1bd",
+    "last_observed_main_head_before_checkpoint": "5b4c94a91493246ef0d2a9ff97aad88bd78da1bd",
+    "source_sha": "04f8388357c68863c5206c20d902e04117c8b19c",
+    "source_build_run": 46162585748,
+    "source_apk_artifact": 15269549462,
+    "source_apk_sha256": "1ab52a4086b39f120f8ce257775172b32e31f8491862c8b6b1bcb09e79d9c829",
+    "source_zip_sha256": "ed72b13e0aed949402f28b8146ff71d2ec39b98c471ce7bd061d149444ce768f",
+    "parity": {
+      "qa_commit": "a3a137bfaface818f7a00a2f40254ca04e2e0fbb",
+      "run": 46163976068,
+      "job": 141037294963,
+      "conclusion": "success",
+      "artifact": 15270343997,
+      "zip_sha256": "4ccb3d1b9546fa26e6b2c885b6e761c76bedf3f8caf13c8c609cc4f966e3f792",
+      "reviewed": true,
+      "identity_verified": true,
+      "exact_titles": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "titles_all_four_checkpoints": true,
+      "digest25": "0bbef0947aa50f7fa4065d3b2727c736707165a04211e1b3ae8c9602b0e5edb5",
+      "digest75": "3c220928e45694477803fe1e655bf34037c5494aa2332fc71913121807992275",
+      "measured_only_change": "transport row 1 progress_bytes 250 -> 750",
+      "progress": [
+        25,
+        75
+      ],
+      "conflict": true,
+      "missing": true,
+      "transport_only_not_ready": true,
+      "no_poll_after_close_ms": 11500,
+      "cleanup": true,
+      "video_duration_s": 50.189056,
+      "launcher_recoveries": 1,
+      "crash_empty": true,
+      "legacy_action_semantics": "open"
+    },
+    "renderer": {
+      "run": 46162585713,
+      "attempt": 2,
+      "job": 141037321588,
+      "conclusion": "success",
+      "artifact": 15271366067,
+      "zip_sha256": "56d8d7430ff7ae5aedaf67a1b3b8bd0c116e9d4a5365160daf49786c7afd591b",
+      "reviewed": true,
+      "required_ready_text_visible": true,
+      "clicks": 2,
+      "rows": 48,
+      "launcher_recoveries": 1,
+      "crash_empty": true,
+      "attempt_1_failure_preserved": true
+    },
+    "visual_performance": {
+      "run": 46163976023,
+      "conclusion": "success",
+      "visual_artifact": 15271620123,
+      "visual_zip_sha256": "58ffad947a1faefe00587f59665fbb2f6cadc9a42b4df23495c07124142dc59f",
+      "perf_artifact": 15270653735,
+      "perf_zip_sha256": "e2dba3c3498ed341b52a9e053d17295e2bfa094f5cd23ba4a28a11a0aa2ffc47",
+      "identity_verified": true,
+      "screenshots_reviewed_contact_sheet": 35,
+      "video_metadata_seconds": [
+        15.595667,
+        12.192111
+      ],
+      "performance_scope": "software GPU offline empty dataset first main-process gfxinfo; no phone or cross-surface benchmark",
+      "cold_start_ms": [
+        3326,
+        3584,
+        3095
+      ],
+      "median_cold_start_ms": 3326,
+      "frames": 212,
+      "janky": 198,
+      "janky_percent": 93.4,
+      "p50_ms": 57,
+      "p95_ms": 150,
+      "p99_ms": 300,
+      "phone_gate": "open",
+      "profile_edit": "not demonstrated",
+      "landscape": "portrait images, rotation not proven"
+    },
+    "management_surface": {
+      "qa_branch": "qa/visual-smoke-45879366577",
+      "qa_commit": "ae9cb19fc38c3ab4008b33845ce208529cb62db4",
+      "run": 46164908255,
+      "job": 141040167772,
+      "status": "in_progress",
+      "artifact_reviewed": false,
+      "identity_syntax": "pass",
+      "scope": "open/cancel legacy sort/group dialog, return, measured data stability and cleanup; no actual mutation"
+    },
+    "gates": {
+      "read_title_parity": "pass_synthetic_fixture",
+      "renderer": "pass_attempt_2",
+      "legacy_actions": "open",
+      "groups_mutations": "open",
+      "old_ui_disabled": false,
+      "rtl": "open",
+      "original_arm64_remux": "open",
+      "physical_device_performance": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-title-parity-management-surface-105.md",
+    "next": "عند Continue افحص أولاً [46164908255](https://github.com/alwansan/CP/actions/runs/46164908255) على QA ae9cb19fc38c3ab4008b33845ce208529cb62db4. نزّل artifact وراجع ZIP/identity/QA SHA وصور العناصر/الفرز/المجموعات/حوار الإنشاء/العودة والفيديو وLogcat وCP_LEGACY_MANAGEMENT_SURFACE_PASS والتنظيف وثبات measured digest. لا تكرر المقارنة الناجحة 46163976068 ولا renderer الناجح attempt 2. إن غاب selector راجع اللقطة والكود الفعلي لا تستبدل البوابة بتخمين. هذه تجربة فتح/إلغاء وليست تنفيذ فعل محرك. ثم تتبع exact original handlers/DAO/owner thread لأفعال pause/resume/delete/open، group create/rename/move/delete/selection/sort؛ افصل read-only group page bounded عن mutation، وثّق شروط الهوية/epoch/نتيجة المالك وسلامة الملف قبل أي أمر. RealOwnerService الحالي READ/ATTACH/DETACH فقط؛ displayKey للعرض لا يصلح أمرًا؛ ExistingControlSource hints ليست سلطة سلبية. نفذ مسارًا واحدًا أصليًا مع اختبار نجاح/فشل/تكرار/هوية stale/إغلاق على fixture disposable، دون صف/طابور/Room إضافي أو نقل IO للـUI أو تغيير 3 MKV slots. بعد تكافؤ الإدارة أكمل مصفوفة التسعة والـRTL dock خمس وجهات والبحث وسطاً والحركات والقياس المتكافئ ومسار الرجوع. لا تعطّل القديم ولا تطلب اختبار المالك؛ ARM64 والهاتف والأداء المقارن مفتوحة."
   }
 }
