@@ -32,7 +32,61 @@ public final class OwnerPageReadTest {
             return result;
         }
     }
+    /** Regression for the populated legacy/Compose comparison. Title metadata
+     * belongs to the app row, not to the transport status or transfer identity. */
+    static void titleAcrossTransferStates()throws Exception{
+        class Titles extends Fixture{
+            long progress=250;
+            boolean transferUnavailable;
+            Titles(){
+                all.clear();
+                for(int i=1;i<=4;i++)all.add(new BoundedDownloadRead.AppRow(
+                    String.format(Locale.ROOT,"ep%04d",i),i,0,"fixture","","CP disposable UI "+i));
+            }
+            @Override public Map<Integer,BoundedDownloadRead.TransferRow> transferPage(List<Integer> tasks){
+                if(transferUnavailable)throw new IllegalStateException("synthetic transport unavailable");
+                Map<Integer,BoundedDownloadRead.TransferRow> result=new HashMap<>();
+                result.put(1,new BoundedDownloadRead.TransferRow("ep0001",1,progress,1000,DownloadModel.Transport.PROGRESS));
+                result.put(2,new BoundedDownloadRead.TransferRow("ep0002",2,1000,1000,DownloadModel.Transport.COMPLETED));
+                result.put(3,new BoundedDownloadRead.TransferRow("wrong-identity",3,900,1000,DownloadModel.Transport.PROGRESS));
+                return result; // row 4 has no transport
+            }
+        }
+        Titles f=new Titles();
+        OwnerPageRead reader=new OwnerPageRead(f);
+        OwnerPageRead.Page first=reader.read(null);
+        ok(first.status==OwnerPageRead.Status.OBSERVED&&first.rows.size()==4);
+        ok(first.rows.get(0).progressBytes==250&&first.rows.get(0).totalBytes==1000);
+        ok(first.rows.get(1).transport==DownloadModel.Transport.COMPLETED);
+        ok(first.rows.get(2).result==BoundedDownloadRead.Result.CONFLICT&&first.rows.get(2).progressBytes==-1);
+        ok(first.rows.get(3).result==BoundedDownloadRead.Result.NO_TRANSPORT_ROW);
+        f.progress=750;
+        OwnerPageRead.Page second=reader.read(null);
+        ok(second.status==OwnerPageRead.Status.OBSERVED&&second.rows.size()==4);
+        ok(second.rows.get(0).progressBytes==750&&first.rows.get(0).progressBytes==250);
+        f.transferUnavailable=true;
+        OwnerPageRead.Page unavailable=reader.read(null);
+        ok(unavailable.status==OwnerPageRead.Status.OBSERVED&&unavailable.rows.size()==4);
+        Set<String> keys=new HashSet<>();
+        for(int i=0;i<4;i++){
+            String expected="CP disposable UI "+(i+1);
+            OwnerPageRead.Row a=first.rows.get(i),b=second.rows.get(i),c=unavailable.rows.get(i);
+            ok(a.displayTitle.equals(expected)&&b.displayTitle.equals(expected)&&c.displayTitle.equals(expected));
+            ok(keys.add(a.displayKey)&&a.displayKey.equals(b.displayKey)&&a.displayKey.equals(c.displayKey));
+            ok(c.result==BoundedDownloadRead.Result.UNAVAILABLE&&c.progressBytes==-1);
+        }
+        // No per-position title cache may invent metadata when the owner
+        // really reports a blank title. The same opaque identity survives.
+        f.all.set(0,new BoundedDownloadRead.AppRow("ep0001",1,0,"fixture","",""));
+        OwnerPageRead.Page blank=reader.read(null);
+        ok(blank.status==OwnerPageRead.Status.OBSERVED&&blank.rows.size()==4);
+        ok(blank.rows.get(0).displayTitle.isEmpty()&&blank.rows.get(0).displayKey.equals(first.rows.get(0).displayKey));
+        ok(blank.rows.get(1).displayTitle.equals("CP disposable UI 2"));
+        ok(f.transfers==0);
+        System.out.println("CP_OWNER_TITLE_TRANSPORT_INDEPENDENCE_PASS rows=4 progress=250,750 conflict=verified missing=verified unavailable=verified noInventedTitle=verified");
+    }
     public static void main(String[] args)throws Exception{
+        titleAcrossTransferStates();
         Fixture f=new Fixture();OwnerPageRead reader=new OwnerPageRead(f);
         int count=0,pages=0;String cursor=null;
         do{
