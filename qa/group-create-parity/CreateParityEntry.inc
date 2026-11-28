@@ -23,7 +23,7 @@
                 "SELECT path FROM CinemanaDownloadItem WHERE id = ? AND downloadTaskId = ? LIMIT 2",2);
             android.database.Cursor c=null;
             try{
-                f.qt.getMethod("l0",int.class,String.class).invoke(q,1,f.id(2));
+                f.qt.getMethod("I",int.class,String.class).invoke(q,1,f.id(2));
                 f.qt.getMethod("h0",int.class,long.class).invoke(q,2,(long)f.task(2));
                 c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.ar,q,false,null);
                 require(c.getCount()==1&&c.moveToFirst()&&file.getAbsolutePath().equals(c.getString(0)),"exact synthetic file binding");
