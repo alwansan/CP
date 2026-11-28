@@ -1,5 +1,6 @@
 package com.alwansan.cinemana.composelab
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
@@ -24,21 +25,15 @@ internal fun OwnerReadPanel(foreground: Boolean, onDrawState: ((OwnerScreen,Int,
     val context = LocalContext.current
     val realOwner = context.packageName == "com.cinemana.pro"
     var groups by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize()) {
-        if(realOwner && presentation) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected=!groups,onClick={groups=false},label={Text("العناصر")})
-            FilterChip(selected=groups,onClick={groups=true},label={Text("المجموعات")})
-        }
-        // Each route has a fresh inbox/lease; disposal rejects all old replies.
-        // The owner still admits only one read, even if a retired lease is running.
-        Box(Modifier.weight(1f)) {
-            key(groups) { OwnerReadSession(foreground,onDrawState,presentation,groups,close) }
-        }
+    // The same group binding survives member navigation; changing root tabs
+    // disposes the old binding and can never resurrect its capabilities.
+    key(groups) {
+        OwnerReadSession(foreground,onDrawState,presentation,groups,{groups=it},close)
     }
 }
 
 @Composable
-private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,Int)->Unit)?,presentation:Boolean,groups:Boolean,close:()->Unit) {
+private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,Int)->Unit)?,presentation:Boolean,groups:Boolean,switchGroups:(Boolean)->Unit,close:()->Unit) {
     val context=LocalContext.current
     val realOwner=context.packageName=="com.cinemana.pro"
     var client by remember { mutableStateOf<LabOwnerClient?>(null) }
@@ -54,10 +49,19 @@ private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,In
         // The optional diagnostic observer reads only in the draw phase.
         onDrawState.invoke(current?.screen ?: OwnerScreen(),size.width.toInt(),size.height.toInt())
     }
+    val screen=current?.screen ?: OwnerScreen()
+    val memberTransition=screen.memberRoute||screen.memberOpening||screen.memberReturning
+    BackHandler(enabled=groups&&memberTransition) {
+        if(!screen.memberReturning)current?.leaveMembers()
+    }
     Column(Modifier.fillMaxSize().then(drawObserver),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        if(realOwner&&presentation&&!screen.memberRoute) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected=!groups,onClick={switchGroups(false)},enabled=!memberTransition,label={Text("العناصر")})
+            FilterChip(selected=groups,onClick={switchGroups(true)},enabled=!memberTransition,label={Text("المجموعات")})
+        }
         OwnerReadHeader(current,realOwner,presentation,groups,{reconnect++},close)
         val readSnapshot=remember(current) { { current?.screen ?: OwnerScreen() } }
-        if(groups) OwnerGroupRows(readSnapshot,Modifier.weight(1f))
+        if(groups&&!screen.memberRoute) OwnerGroupRows(readSnapshot,Modifier.weight(1f)){current?.openMembers(it)}
         else OwnerReadRows(readSnapshot,realOwner,presentation,Modifier.weight(1f))
     }
 }
@@ -65,15 +69,24 @@ private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,In
 @Composable
 private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
     val state=current?.screen ?: OwnerScreen()
+    val groupRoot=groups&&!state.memberRoute
+    val memberTransition=state.memberOpening||state.memberReturning
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(presentation) {
-            Text(if(groups) "مجموعات التنزيلات" else "التنزيلات",style=MaterialTheme.typography.headlineMedium)
-            Text(when(state.state) {
+            Text(if(state.memberRoute) state.memberTitle.ifBlank{"مجموعة دون اسم"} else if(groups) "مجموعات التنزيلات" else "التنزيلات",
+                style=MaterialTheme.typography.headlineMedium,modifier=Modifier.testTag(if(state.memberRoute)"member-title" else "owner-title"),
+                maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(when {
+                state.memberOpening -> "جارٍ قراءة أعضاء المجموعة"
+                state.memberReturning -> "جارٍ الرجوع إلى المجموعات"
+                state.state=="observed"&&state.memberRoute -> "أعضاء المجموعة · قراءة محدودة"
+                else -> when(state.state) {
                 "observed" -> if(groups) "مجموعات التنزيلات الأصلية" else "تحديث تلقائي · آخر قراءة من محرك التنزيل"
                 "creating" -> "جارٍ إنشاء المجموعة"
                 "connecting","reading" -> "جارٍ تحديث البيانات"
                 "changed" -> "تغيرت القائمة، حدّث البيانات"
                 else -> "تعذر تحديث البيانات"
+                }
             },Modifier.testTag("owner-status"))
         } else {
             Text(if(realOwner) "تنزيلات Cinemana · قراءة فقط" else "قراءة IPC مستقلة · بيانات اختبار فقط")
@@ -83,17 +96,20 @@ private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentati
             Text("Reply: ${state.responseSerial}",Modifier.testTag("owner-serial"))
         }
         if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
-        Text(if(groups) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
+        Text(if(groupRoot) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
         Row {
-            TextButton(onClick={current?.request(1)},enabled=!state.busy && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
+            if(!state.memberRoute)TextButton(onClick={current?.request(1)},enabled=!state.busy && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
             TextButton(onClick={current?.request(2)},enabled=!state.busy&&state.more,modifier=Modifier.testTag("owner-next")){Text("التالي")}
             TextButton(onClick={current?.request(3)},enabled=!state.busy&&state.page>0,modifier=Modifier.testTag("owner-refresh")){Text("تحديث")}
-            TextButton(onClick=close,modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
+            if(state.memberRoute||state.memberOpening||state.memberReturning)
+                TextButton(onClick={current?.leaveMembers()},enabled=!state.memberReturning,modifier=Modifier.testTag("member-back")){Text("رجوع")}
+            else TextButton(onClick=close,modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
         }
-        if(realOwner && presentation && groups && current!=null) GroupCreateControls(current,state)
+        if(realOwner && presentation && groupRoot && !memberTransition && current!=null) GroupCreateControls(current,state)
+        if(groupRoot&&state.memberNotice=="unavailable"&&!state.busy)Text("تعذر قراءة أعضاء المجموعة، اخترها من جديد")
         if(presentation && state.state=="observed") {
-            if(groups && state.groupRows.isEmpty()) Text("لا توجد مجموعات")
-            if(!groups && state.rows.isEmpty()) Text("لا توجد تنزيلات")
+            if(groupRoot && state.groupRows.isEmpty()) Text("لا توجد مجموعات")
+            if(!groupRoot && state.rows.isEmpty()) Text(if(groups)"لا توجد عناصر في هذه الصفحة" else "لا توجد تنزيلات")
         }
     }
 }
@@ -134,18 +150,17 @@ private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
  * semantics are inferred. A stale/failed reply hides the previous group list.
  */
 @Composable
-private fun OwnerGroupRows(readSnapshot:()->OwnerScreen,modifier:Modifier) {
-    val rows by remember(readSnapshot) {
-        derivedStateOf(structuralEqualityPolicy()) {
-            val s=readSnapshot()
-            if(s.state=="observed") s.groupRows else emptyList()
-        }
-    }
+private fun OwnerGroupRows(readSnapshot:()->OwnerScreen,modifier:Modifier,open:(OwnerGroupRow)->Unit) {
+    val state=readSnapshot()
+    val rows=if(state.state=="observed"||state.memberOpening||state.memberReturning)state.groupRows else emptyList()
     LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         items(rows,key={it.displayKey},contentType={"group"}) { row ->
-            Card(Modifier.fillMaxWidth()) {
-                Text(row.title.ifEmpty { "مجموعة دون اسم" },Modifier.fillMaxWidth().padding(16.dp),
-                    style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
+            val enabled=!state.busy&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
+            Card(onClick={open(row)},enabled=enabled,modifier=Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Text(row.title.ifEmpty { "مجموعة دون اسم" },style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    if(row.selectionHandle.isEmpty()&&!state.busy)Text("الاسم طويل، افتح المجموعة من الواجهة القديمة",style=MaterialTheme.typography.bodySmall)
+                }
             }
         }
     }
