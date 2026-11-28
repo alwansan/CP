@@ -19,3 +19,6 @@
 
 ## تحديث 103
 التنزيلات: [QA 46162084888](https://github.com/alwansan/CP/actions/runs/46162084888) أثبت التقدم والتعارض وإغلاق polling 11.5s والتنظيف على المرشح السابق، لكنه فشل حفظ العناوين؛ فقدانها في Room قبل Compose. [إصلاح mapper](https://github.com/alwansan/CP/commit/04f8388357c68863c5206c20d902e04117c8b19c) بانتظار [بناء المرشح](https://github.com/alwansan/CP/actions/runs/46162585748) وQA المطابق. لا تغيير في حالة المسارات الأخرى أو تعطيل القديم.
+
+## تحديث 104
+المرشح الجديد المثبت `04f8388357c68863c5206c20d902e04117c8b19c` / SHA256 APK `1ab52a4086b39f120f8ce257775172b32e31f8491862c8b6b1bcb09e79d9c829`، [البناء 46162585748](https://github.com/alwansan/CP/actions/runs/46162585748) success وART mapper 8 حالات ناجحة؛ renderer [46162585713](https://github.com/alwansan/CP/actions/runs/46162585713) attempt 1 فشل بسبب نافذة system ANR، attempt 2 in_progress. [مقارنة القائمتين 46163976068](https://github.com/alwansan/CP/actions/runs/46163976068) و[visual 46163976023](https://github.com/alwansan/CP/actions/runs/46163976023) على QA `a3a137bfaface818f7a00a2f40254ca04e2e0fbb` in_progress. لا ترقية حالة التنزيلات أو المسارات التسعة ولا تعطيل القديم؛ نتائج المقارنة الفعلية والوظائف والRTL وARM64 والهاتف مفتوحة. راجع [جلسة 104](../memory/sessions/2026-11-28_cp-dl-exact-title-candidate-qa-104.md).

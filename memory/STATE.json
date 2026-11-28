@@ -12,10 +12,10 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_title_sync_fix_build_pending",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-title-sync-reconciliation-103.md",
+  "status": "native_compose_exact_title_candidate_qa_running",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-exact-title-candidate-qa-104.md",
   "verified_at": "2026-11-28",
-  "app_code_changed": true,
+  "app_code_changed": false,
   "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Title sync mapper fix committed; original signed candidate 6d6511... tested; new candidate build pending.",
-  "next": "تحقق أولاً من البناء 46162585748 (source SHA 04f8388357c68863c5206c20d902e04117c8b19c) والبوابات المرافقة 46162585713/46162585720/46162585721، واقرأ سجل CP_TITLE_SYNC_MAPPING_PASS cases=8 ثم بوابات ART/Room/IPC/remux والتوقيع وartifact المرشح. لا تعِد بناء جارياً. إذا فشل، أصلح السبب المحدد من السجل دون إضعاف البوابات. إذا نجح، نزّل مرشحه وتحقق ZIP وSHA256 وSOURCE_COMMIT وABI والتوقيع؛ اضبط QA الموجود على source SHA والبناء وSHA256 الجديدة (qa/android-visual/config.json وcheckout pinned وrun.sh/build-probe.sh/workflow) في فرع QA فقط؛ أعد مقارنة القائمتين على نفس البيانات من المرشح الجديد، لا 6d6511 مرة أخرى. اشترط كل العناوين الأربعة، ثبات بصمة كل زوج، 25→75، conflict، close 11.5s، cleanup، الصور والفيديو والسجل. أفعال التنزيلات/المجموعات والRTL الفعلي بعدها؛ لا تعطّل القديم قبل التكافؤ. ARM64 والهاتف مفتوحان.",
+  "build_note": "Title-sync APK verified locally (ZIP/APK/source, JAR v1/certificate/ABI) and by build apksigner v1/v2/v3; exact QA pinned and running; renderer attempt 1 failure system ANR overlay, retry running. No production code change in session 104.",
+  "next": "عند Continue افحص أولاً 46163976068 (QA populated parity) و46163976023 (visual/performance) و46162585713 attempt 2 (renderer) قبل أي تكرار. نزّل artifacts الفعلية وتحقق ZIP/identity/QA SHA ومصدر APK وبصمته؛ راجع اللقطات الأربع والفيديو وLogcat والحقول لكل صف في seed25/legacy25/compose25/advanced75/compose75/legacy75. اشترط العناوين الأربع في كل نقطة، ثبات بصمة الحقول لكل قيمة، 25→75 تلقائياً، conflict وmissing وtransport-only غير جاهز، إغلاق populated بلا polling 11500ms وتنظيف. لا تغلق renderer إلا بظهور النص الإلزامي ونتيجة نجاح فعلية؛ إذا عاد system ANR اجمع دليل نافذة النظام وبيئة المحاكي، لا توسع حارس launcher لإخفاء app/system ANR ولا تخفف البوابة. إذا فشلت مقارنة العناوين تتبع الحقل والكاتب على المرشح الجديد لا 6d6511. بعد اجتياز البوابات، نفذ تكافؤ أفعال التنزيلات/المجموعات بأوامر المالك الأصلي، ثم مصفوفة المسارات التسعة وRTL ودock خمس وجهات بحث وسطاً، قياس استهلاك التحديثات ومسار رجوع قبل تعطيل القديم. ARM64 والهاتف مفتوحان؛ لا اختبار مالك الآن.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "04f8388357c68863c5206c20d902e04117c8b19c",
+  "last_verified_head": "b78e116e6baa029dd48a02891b2b10868396a47b",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -2554,6 +2554,85 @@
       "physical_device_performance": "open"
     },
     "session": "memory/sessions/2026-11-28_cp-dl-title-sync-reconciliation-103.md",
-    "next": "تحقق أولاً من البناء 46162585748 (source SHA 04f8388357c68863c5206c20d902e04117c8b19c) والبوابات المرافقة 46162585713/46162585720/46162585721، واقرأ سجل CP_TITLE_SYNC_MAPPING_PASS cases=8 ثم بوابات ART/Room/IPC/remux والتوقيع وartifact المرشح. لا تعِد بناء جارياً. إذا فشل، أصلح السبب المحدد من السجل دون إضعاف البوابات. إذا نجح، نزّل مرشحه وتحقق ZIP وSHA256 وSOURCE_COMMIT وABI والتوقيع؛ اضبط QA الموجود على source SHA والبناء وSHA256 الجديدة (qa/android-visual/config.json وcheckout pinned وrun.sh/build-probe.sh/workflow) في فرع QA فقط؛ أعد مقارنة القائمتين على نفس البيانات من المرشح الجديد، لا 6d6511 مرة أخرى. اشترط كل العناوين الأربعة، ثبات بصمة كل زوج، 25→75، conflict، close 11.5s، cleanup، الصور والفيديو والسجل. أفعال التنزيلات/المجموعات والRTL الفعلي بعدها؛ لا تعطّل القديم قبل التكافؤ. ARM64 والهاتف مفتوحان."
+    "next": "تحقق أولاً من البناء 46162585748 (source SHA 04f8388357c68863c5206c20d902e04117c8b19c) والبوابات المرافقة 46162585713/46162585720/46162585721، واقرأ سجل CP_TITLE_SYNC_MAPPING_PASS cases=8 ثم بوابات ART/Room/IPC/remux والتوقيع وartifact المرشح. لا تعِد بناء جارياً. إذا فشل، أصلح السبب المحدد من السجل دون إضعاف البوابات. إذا نجح، نزّل مرشحه وتحقق ZIP وSHA256 وSOURCE_COMMIT وABI والتوقيع؛ اضبط QA الموجود على source SHA والبناء وSHA256 الجديدة (qa/android-visual/config.json وcheckout pinned وrun.sh/build-probe.sh/workflow) في فرع QA فقط؛ أعد مقارنة القائمتين على نفس البيانات من المرشح الجديد، لا 6d6511 مرة أخرى. اشترط كل العناوين الأربعة، ثبات بصمة كل زوج، 25→75، conflict، close 11.5s، cleanup، الصور والفيديو والسجل. أفعال التنزيلات/المجموعات والRTL الفعلي بعدها؛ لا تعطّل القديم قبل التكافؤ. ARM64 والهاتف مفتوحان.",
+    "superseded_by": "native_compose_ui_rollout_104"
+  },
+  "native_compose_ui_rollout_104": {
+    "entry_head": "b78e116e6baa029dd48a02891b2b10868396a47b",
+    "last_observed_main_head_before_checkpoint": "b78e116e6baa029dd48a02891b2b10868396a47b",
+    "source_sha": "04f8388357c68863c5206c20d902e04117c8b19c",
+    "source_build_run": 46162585748,
+    "source_build_job": 141033001873,
+    "source_build_conclusion": "success",
+    "source_apk_artifact": 15269549462,
+    "source_zip_sha256": "ed72b13e0aed949402f28b8146ff71d2ec39b98c471ce7bd061d149444ce768f",
+    "source_apk_sha256": "1ab52a4086b39f120f8ce257775172b32e31f8491862c8b6b1bcb09e79d9c829",
+    "source_apk_bytes": 58202693,
+    "source_commit_file_verified": true,
+    "artifact_verified": true,
+    "abi": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "signing": {
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "local_jarsigner_v1": "verified",
+      "ci_apksigner_schemes": {
+        "v1": true,
+        "v2": true,
+        "v3": true
+      },
+      "local_apksigner": "unavailable; QA verifies exact APK"
+    },
+    "gates": {
+      "title_mapper_ART_cases": 8,
+      "owner_ipc_room_compose": "pass_in_build",
+      "owner_pressure_452": "pass_in_build",
+      "auto_refresh_close_11500ms": "pass_in_build",
+      "x86_remux_three_workers": "pass_in_build",
+      "private_ipc_run": {
+        "id": 46162585720,
+        "conclusion": "success"
+      },
+      "private_startup_run": {
+        "id": 46162585721,
+        "conclusion": "success"
+      },
+      "renderer": {
+        "run": 46162585713,
+        "attempt_1_job": 141033001682,
+        "attempt_1_conclusion": "failure",
+        "failure_stage": "diagnostic-activity",
+        "artifact": 15269748895,
+        "artifact_zip_sha256": "629a90bdad7aecd47c407cbf79019d9829994dae9199b5581e1058f5690ee7b8",
+        "artifact_reviewed": true,
+        "recoveries": 0,
+        "direct_observed_cause": "system ANR alert obscured target; ImmersiveModeConfirmation input focus timeout; no app crash logged; root cause of system stall not established",
+        "attempt_2_status": "in_progress"
+      },
+      "exact_populated_parity": "pending",
+      "legacy_actions": "open",
+      "old_ui_disabled": false,
+      "rtl": "open",
+      "original_arm64_remux": "open",
+      "physical_device_performance": "open"
+    },
+    "qa": {
+      "branch": "qa/visual-smoke-45879366577",
+      "commit": "a3a137bfaface818f7a00a2f40254ca04e2e0fbb",
+      "previous_head": "2bc86ffed0104b0016db42a4fd145e918699adf0",
+      "parity_run": 46163976068,
+      "parity_status": "in_progress",
+      "visual_run": 46163976023,
+      "visual_status": "in_progress",
+      "source_pinned": true,
+      "fixture_methods_unchanged": true,
+      "production_provider": false,
+      "artifact_reviewed": false
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-exact-title-candidate-qa-104.md",
+    "next": "عند Continue افحص أولاً 46163976068 (QA populated parity) و46163976023 (visual/performance) و46162585713 attempt 2 (renderer) قبل أي تكرار. نزّل artifacts الفعلية وتحقق ZIP/identity/QA SHA ومصدر APK وبصمته؛ راجع اللقطات الأربع والفيديو وLogcat والحقول لكل صف في seed25/legacy25/compose25/advanced75/compose75/legacy75. اشترط العناوين الأربع في كل نقطة، ثبات بصمة الحقول لكل قيمة، 25→75 تلقائياً، conflict وmissing وtransport-only غير جاهز، إغلاق populated بلا polling 11500ms وتنظيف. لا تغلق renderer إلا بظهور النص الإلزامي ونتيجة نجاح فعلية؛ إذا عاد system ANR اجمع دليل نافذة النظام وبيئة المحاكي، لا توسع حارس launcher لإخفاء app/system ANR ولا تخفف البوابة. إذا فشلت مقارنة العناوين تتبع الحقل والكاتب على المرشح الجديد لا 6d6511. بعد اجتياز البوابات، نفذ تكافؤ أفعال التنزيلات/المجموعات بأوامر المالك الأصلي، ثم مصفوفة المسارات التسعة وRTL ودock خمس وجهات بحث وسطاً، قياس استهلاك التحديثات ومسار رجوع قبل تعطيل القديم. ARM64 والهاتف مفتوحان؛ لا اختبار مالك الآن."
   }
 }
