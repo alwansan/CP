@@ -63,6 +63,32 @@ public final class OwnerProcessReads {
             ticket=groups?session.beginGroups(lease.generation,serial,move):session.begin(lease.generation,serial,move);
             if(ticket==null)return Submission.REJECTED;
         }
+        return scheduleRead(ticket,delivery);
+    }
+    public Submission submitMembers(Lease lease,long serial,String handle,Consumer<OwnerPageSession.View> delivery){
+        Objects.requireNonNull(delivery);
+        final OwnerPageSession.Ticket ticket;
+        synchronized(this){
+            if(!isCurrent(lease))return Submission.REJECTED;
+            ticket=session.beginMembers(lease.generation,serial,handle);
+            if(ticket==null)return Submission.REJECTED;
+        }
+        return scheduleRead(ticket,delivery);
+    }
+    public Submission submitMemberPage(Lease lease,long serial,OwnerPageSession.Move move,Consumer<OwnerPageSession.View> delivery){
+        Objects.requireNonNull(delivery);
+        final OwnerPageSession.Ticket ticket;
+        synchronized(this){
+            if(!isCurrent(lease))return Submission.REJECTED;
+            ticket=session.beginMemberPage(lease.generation,serial,move);
+            if(ticket==null)return Submission.REJECTED;
+        }
+        return scheduleRead(ticket,delivery);
+    }
+    public synchronized boolean leaveMembers(Lease lease){
+        return isCurrent(lease)&&session.leaveMembers(lease.generation);
+    }
+    private Submission scheduleRead(OwnerPageSession.Ticket ticket,Consumer<OwnerPageSession.View> delivery){
         try{
             worker.execute(()->{
                 OwnerPageSession.View result=null;

@@ -15,6 +15,9 @@ public final class OwnerPageRead {
     public interface Source {
         void checkOwnerWorker() throws Exception;
         List<BoundedDownloadRead.AppRow> page(String after) throws Exception;
+        // No fallback to the unfiltered list: an old fixture/source fails closed.
+        default OwnerGroupRead.NativeRow group(int id)throws Exception{throw new UnsupportedOperationException("member source");}
+        default List<BoundedDownloadRead.AppRow> members(int collection,String after)throws Exception{throw new UnsupportedOperationException("member source");}
         BoundedDownloadRead.TransferRow transfer(int taskId) throws Exception;
         // Null explicitly means a legacy fixture without batch support. Real owner never falls back on failure.
         default Map<Integer,BoundedDownloadRead.TransferRow> transferPage(List<Integer> tasks)throws Exception{return null;}
@@ -91,25 +94,37 @@ public final class OwnerPageRead {
         return out.toString().trim();
     }
     private static boolean valid(String id){return id!=null&&id.matches("[A-Za-z0-9_.:-]{1,128}");}
-    private static List<BoundedDownloadRead.AppRow> checked(List<BoundedDownloadRead.AppRow> raw,String after){
+    private static List<BoundedDownloadRead.AppRow> checked(List<BoundedDownloadRead.AppRow> raw,String after,OwnerGroupRead.NativeRow group){
         if(raw==null||raw.size()>LOOKAHEAD)throw new IllegalArgumentException("bounded page");
         List<BoundedDownloadRead.AppRow> copy=new ArrayList<>(raw);
         if(copy.size()>LOOKAHEAD)throw new IllegalArgumentException("bounded page");
         String previous=after;
         for(BoundedDownloadRead.AppRow row:copy){
             // ASCII restricted cursor gives exact Java vs SQLite BINARY order.
-            if(row==null||!valid(row.id)||(previous!=null&&row.id.compareTo(previous)<=0))
+            if(row==null||!valid(row.id)||(previous!=null&&row.id.compareTo(previous)<=0)||(group!=null&&row.collection!=group.id))
                 throw new IllegalArgumentException("invalid native page");
             previous=row.id;
         }
         return copy;
     }
-    public Page read(String nativeCursor)throws Exception{
+    public Page read(String nativeCursor)throws Exception{return readInternal(nativeCursor,null);}
+    // Package-private: only an owner session resolves a page-scoped selection
+    // into a native group identity. Never accept a raw ID or cursor from UI.
+    Page readMembers(OwnerGroupRead.NativeRow group,String nativeCursor)throws Exception{
+        if(group==null||group.id<=0||group.id>Integer.MAX_VALUE||!group.selectable||group.name==null||group.name.length()>320)
+            throw new IllegalArgumentException("native group selection");
+        return readInternal(nativeCursor,group);
+    }
+    private List<BoundedDownloadRead.AppRow> fetchPage(String cursor,OwnerGroupRead.NativeRow group)throws Exception{
+        return checked(group==null?source.page(cursor):source.members((int)group.id,cursor),cursor,group);
+    }
+    private Page readInternal(String nativeCursor,OwnerGroupRead.NativeRow group)throws Exception{
         if(nativeCursor!=null&&!valid(nativeCursor))throw new IllegalArgumentException("native cursor");
         source.checkOwnerWorker(); // reject wrong process/thread before touching DAO
         if(Thread.currentThread().isInterrupted())throw new InterruptedException();
         try{
-            List<BoundedDownloadRead.AppRow> first=checked(source.page(nativeCursor),nativeCursor);
+            if(group!=null&&!group.same(source.group((int)group.id)))return empty(Status.CHANGED);
+            List<BoundedDownloadRead.AppRow> first=fetchPage(nativeCursor,group);
             List<Row> rows=new ArrayList<>();
             int n=Math.min(PAGE,first.size());
             // One keyed Mac for at most 24 page rows, and none for empty pages.
@@ -141,7 +156,8 @@ public final class OwnerPageRead {
                 }catch(InterruptedException e){throw e;}catch(Exception e){rows.add(unknown(i,BoundedDownloadRead.Result.UNAVAILABLE,a.title,key));}
             }
             if(Thread.currentThread().isInterrupted())throw new InterruptedException();
-            List<BoundedDownloadRead.AppRow> second=checked(source.page(nativeCursor),nativeCursor);
+            List<BoundedDownloadRead.AppRow> second=fetchPage(nativeCursor,group);
+            if(group!=null&&!group.same(source.group((int)group.id)))return empty(Status.CHANGED);
             if(first.size()!=second.size())return empty(Status.CHANGED);
             for(int i=0;i<first.size();i++)if(!first.get(i).same(second.get(i)))return empty(Status.CHANGED);
             boolean more=first.size()>PAGE;

@@ -10,16 +10,17 @@ public final class OwnerPageSession {
     public static final class View {
         public final long generation, serial;
         public final OwnerPageRead.Status status;
-        public final boolean hasMore, groups;
+        public final boolean hasMore, groups, members;
         public final List<OwnerPageRead.Row> rows;
         public final List<OwnerGroupRead.Row> groupRows;
-        private View(long g,long s,OwnerPageRead.Page p){
-            generation=g;serial=s;status=p.status;hasMore=p.hasMore;groups=false;
+        private View(long g,long s,OwnerPageRead.Page p){this(g,s,p,false);}
+        private View(long g,long s,OwnerPageRead.Page p,boolean members){
+            generation=g;serial=s;status=p.status;hasMore=p.hasMore;groups=false;this.members=members;
             rows=p.rows;groupRows=Collections.emptyList();
         }
         private View(long g,long s,OwnerGroupRead.Page p){
             generation=g;serial=s;status=OwnerPageRead.Status.valueOf(p.status.name());
-            hasMore=p.hasMore;groups=true;rows=Collections.emptyList();groupRows=p.rows;
+            hasMore=p.hasMore;groups=true;members=false;rows=Collections.emptyList();groupRows=p.rows;
         }
     }
     public static final class CreateView {
@@ -36,12 +37,16 @@ public final class OwnerPageSession {
         private final Integer groupCursor;
         private final boolean groups;
         private final String createName;
+        private final OwnerGroupRead.NativeRow member;
         private boolean started;
         private Ticket(OwnerPageSession o,long g,long s,String c,Integer gc,boolean groups){
             this(o,g,s,c,gc,groups,null);
         }
         private Ticket(OwnerPageSession o,long g,long s,String c,Integer gc,boolean groups,String name){
-            owner=o;generation=g;serial=s;cursor=c;groupCursor=gc;this.groups=groups;createName=name;
+            this(o,g,s,c,gc,groups,name,null);
+        }
+        private Ticket(OwnerPageSession o,long g,long s,String c,Integer gc,boolean groups,String name,OwnerGroupRead.NativeRow member){
+            owner=o;generation=g;serial=s;cursor=c;groupCursor=gc;this.groups=groups;createName=name;this.member=member;
         }
     }
     private final OwnerPageRead read;
@@ -55,6 +60,12 @@ public final class OwnerPageSession {
     private boolean writeUncertain;
     private String current,next;
     private Integer groupCurrent,groupNext;
+    // Only the latest observed group page in this generation owns selection
+    // capabilities. No caller-supplied native group or cursor is accepted.
+    private Map<String,OwnerGroupRead.NativeRow> selections=Collections.emptyMap();
+    private OwnerGroupRead.NativeRow member;
+    private String memberCurrent,memberNext;
+    private boolean memberLoaded,memberMore;
     private Ticket active;
     public OwnerPageSession(OwnerPageRead read){this(read,null);}
     public OwnerPageSession(OwnerPageRead read,OwnerGroupRead groupRead){
@@ -73,6 +84,30 @@ public final class OwnerPageSession {
     private void reset(){
         loaded=false;hasMore=false;current=null;next=null;
         groupLoaded=false;groupMore=false;groupCurrent=null;groupNext=null;
+        clearMember();
+    }
+    private void clearMember(){
+        selections=Collections.emptyMap();member=null;
+        memberCurrent=null;memberNext=null;memberLoaded=false;memberMore=false;
+    }
+    public synchronized boolean leaveMembers(long g){
+        if(!attached||g!=generation||member==null)return false;
+        // Invalidate the route, but do not release a queued/running owner ticket.
+        clearMember();return true;
+    }
+    public synchronized Ticket beginMembers(long g,long serial,String handle){
+        if(writeUncertain||!attached||g!=generation||serial<=lastSerial||serial<=0||active!=null||member!=null||
+            handle==null||!handle.matches("m:[0-9a-f]{64}"))return null;
+        OwnerGroupRead.NativeRow selected=selections.get(handle);
+        if(selected==null||!selected.selectable)return null;
+        clearMember();member=selected;lastSerial=serial;
+        active=new Ticket(this,g,serial,null,null,false,null,selected);return active;
+    }
+    public synchronized Ticket beginMemberPage(long g,long serial,Move move){
+        if(writeUncertain||!attached||g!=generation||serial<=lastSerial||serial<=0||active!=null||member==null||
+            !memberLoaded||move==null||move==Move.FIRST||(move==Move.NEXT&&!memberMore))return null;
+        lastSerial=serial;
+        active=new Ticket(this,g,serial,move==Move.NEXT?memberNext:memberCurrent,null,false,null,member);return active;
     }
     public synchronized Ticket begin(long g,long serial,Move move){return begin(g,serial,move,false);}
     public synchronized Ticket beginGroups(long g,long serial,Move move){return begin(g,serial,move,true);}
@@ -84,14 +119,14 @@ public final class OwnerPageSession {
         if(move==Move.REFRESH&&!ready)return null;
         String cursor=groups||move==Move.FIRST?null:move==Move.NEXT?next:current;
         Integer groupCursor=!groups||move==Move.FIRST?null:move==Move.NEXT?groupNext:groupCurrent;
-        lastSerial=serial;
+        clearMember();lastSerial=serial;
         active=new Ticket(this,g,serial,cursor,groupCursor,groups);return active;
     }
     // One create reserves the same slot and serial sequence as both readers.
     public synchronized Ticket beginCreate(long g,long serial,String name){
-        if(writeUncertain||groupCreate==null||!groupLoaded||!attached||g!=generation||serial<=lastSerial||
+        if(writeUncertain||groupCreate==null||!groupLoaded||member!=null||!attached||g!=generation||serial<=lastSerial||
             serial<=0||active!=null||!OwnerGroupCreate.validName(name))return null;
-        lastSerial=serial;
+        clearMember();lastSerial=serial;
         active=new Ticket(this,g,serial,null,null,true,name);return active;
     }
     public CreateView executeCreate(Ticket t){
@@ -118,21 +153,34 @@ public final class OwnerPageSession {
     // Only abandon a ticket that never reached the worker.
     public synchronized boolean abandon(Ticket t){
         if(t==null||t!=active||t.started)return false;
+        if(t.member!=null)clearMember();
         active=null;return true;
     }
     public View execute(Ticket t)throws Exception{
         synchronized(this){
             if(t==null||t.owner!=this||t!=active||t.started||t.createName!=null)return null;
-            if(!attached||t.generation!=generation){active=null;return null;}
+            if(!attached||t.generation!=generation||(t.member!=null&&member!=t.member)){active=null;return null;}
             t.started=true;
         }
         try{
+            if(t.member!=null){
+                OwnerPageRead.Page result=read.readMembers(t.member,t.cursor);
+                synchronized(this){
+                    if(!attached||t.generation!=generation||member!=t.member)return null;
+                    memberLoaded=result.status==OwnerPageRead.Status.OBSERVED;
+                    memberMore=memberLoaded&&result.hasMore;
+                    memberCurrent=memberLoaded?t.cursor:null;
+                    memberNext=memberLoaded?result.nextNativeCursor:null;
+                    return new View(t.generation,t.serial,result,true);
+                }
+            }
             if(t.groups){
                 OwnerGroupRead.Page result=groupRead.read(t.groupCursor);
                 synchronized(this){
                     if(!attached||t.generation!=generation)return null;
                     if(result.status==OwnerGroupRead.Status.OBSERVED){
                         groupCurrent=t.groupCursor;groupNext=result.nextNativeCursor;groupMore=result.hasMore;groupLoaded=true;
+                        selections=result.selections;
                     }
                     return new View(t.generation,t.serial,result);
                 }
@@ -150,6 +198,6 @@ public final class OwnerPageSession {
         }
     }
     public synchronized boolean isCurrent(View v){
-        return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial;
+        return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial&&(!v.members||member!=null);
     }
 }
