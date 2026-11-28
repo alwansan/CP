@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_contrast_and_icon_candidate_verified_phone_pending",
-  "last_session": "memory/sessions/2026-11-26_cp-dl-compose-phone-contrast-101.md",
-  "verified_at": "2026-11-21",
+  "status": "native_compose_populated_downloads_parity_qa_started_unverified",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-populated-downloads-qa-102.md",
+  "verified_at": "2026-11-28",
   "app_code_changed": false,
-  "new_build_triggered": true,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "B1b2 signed release verified; no new build in restoration session",
-  "next": "Validate original ARM64 exporter on the signed phone candidate and migrate remaining real routes while retaining legacy functional parity.",
+  "build_note": "Exact signed candidate from 45879366577 reused; no new production build; separate QA instrumentation built.",
+  "next": "افحص التشغيل 46160436779 نفسه ومخرجاته عند اكتماله قبل أي إعادة تشغيل؛ تحقق من لقطات القديم والجديد عند 25 و75 ومطابقة بصمة بيانات الصفوف في كل زوج، عزل التعارض، الرجوع من قائمة ممتلئة وعدم polling والتنظيف، وراجع الفشل إذا وجد. ثم أكمل تكافؤ أفعال التنزيلات ومجموعاتها بأوامر المالك الأصلي واختبارات نجاح/فشل وعدم التكرار، ثم شريط RTL الفعلي بخمس وجهات. لا تعطّل القديم قبل البوابات.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "7c64036f0f57ccdffd4f8bdf6a3c9e7bd63d5ee3",
+  "last_verified_head": "b6c7415b98231fad15c7b0492c200d6cd958633d",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -2360,5 +2360,73 @@
     "downloads_preview_phone_candidate_apk_sha256": "d95363796bc987883e12650dfff95a5c7a87c33e46df7f4dc2b0ce72e80bcb77",
     "downloads_preview_entry_code_sha": "7e8693e1919df66b0b9cdaa11cc97e93ea34b1bf",
     "phone_arm64_performance_verified": false
+  },
+  "native_compose_ui_rollout_102": {
+    "entry_head": "44d3c614ba014bb64a4b9f591c497b2e806b9b65",
+    "last_observed_main_head_before_checkpoint": "b6c7415b98231fad15c7b0492c200d6cd958633d",
+    "source_sha": "6d6511c22b6e80be6c26e6a05d6cef265d5cbcff",
+    "build_run_id": 45879366577,
+    "apk_artifact_id": 15148690813,
+    "apk_sha256": "b394e9c21892f647616de2ebce81853df9c0a8d5d3bff21c7317c79bd70ca275",
+    "historical_qa_run_id": 46155351614,
+    "historical_visual_artifact_id": 15266689405,
+    "historical_performance_artifact_id": 15267730991,
+    "qa_branch": "qa/visual-smoke-45879366577",
+    "qa_commit": "bcd0be21ad182ca83312edca3c0103c3fa58db6a",
+    "qa_run_id": 46160436779,
+    "qa_job_id": 141026326200,
+    "qa_status_at_checkpoint": "completed",
+    "qa_conclusion_at_checkpoint": "failure",
+    "qa_artifacts_reviewed": false,
+    "qa_steps": [
+      {
+        "name": "Run actions/download-artifact@v4",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Verify exact original APK and syntax",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Build separate same-signed fixture instrumentation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Enable KVM",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Compare legacy and Compose on the same synthetic dataset",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "name": "Publish comparison report",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "gates": {
+      "exact_candidate": "verified",
+      "historical_compose_populated_identity_progress_close": "pass_historical",
+      "same_dataset_legacy_compose": "open_unreviewed",
+      "legacy_actions": "open",
+      "old_ui_disabled": false,
+      "arm64_original_remux": "open",
+      "physical_device_performance": "open",
+      "remaining_routes": "open"
+    },
+    "matrix": "docs/NATIVE_COMPOSE_ROUTE_MATRIX_AR.md",
+    "session": "memory/sessions/2026-11-28_cp-dl-populated-downloads-qa-102.md",
+    "next": "افحص التشغيل 46160436779 نفسه ومخرجاته عند اكتماله قبل أي إعادة تشغيل؛ تحقق من لقطات القديم والجديد عند 25 و75 ومطابقة بصمة بيانات الصفوف في كل زوج، عزل التعارض، الرجوع من قائمة ممتلئة وعدم polling والتنظيف، وراجع الفشل إذا وجد. ثم أكمل تكافؤ أفعال التنزيلات ومجموعاتها بأوامر المالك الأصلي واختبارات نجاح/فشل وعدم التكرار، ثم شريط RTL الفعلي بخمس وجهات. لا تعطّل القديم قبل البوابات."
   }
 }
