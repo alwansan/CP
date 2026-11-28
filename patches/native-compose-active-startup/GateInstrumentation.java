@@ -752,6 +752,58 @@ public final class GateInstrumentation extends Instrumentation {
         }while(SystemClock.elapsedRealtime()<deadline);
         throw new AssertionError("presentation enabled click timed out "+text);
     }
+    // Real original mapper, in memory only. Never mutate Room or admit a task.
+    // Exercise the recovered APK's actual he0.u() rather than a duplicate model.
+    private String mapSyncTitle(String external,int task,String transportTitle,
+                                String oldId,int oldTask,String oldTitle,String kind)throws Exception{
+        Class<?> item=Class.forName("com.shabakaty.cinemana.data.db.downloads.CinemanaDownloadItem");
+        Class<?> combined=Class.forName("com.shabakaty.cinemana.data.db.downloads.CombinedDownloadItem");
+        Class<?> transfer=Class.forName("com.shabakaty.downloader.pw0");
+        Object row=transfer.getConstructor().newInstance();
+        transfer.getField("r").setInt(row,task);
+        transfer.getField("s").set(row,external);
+        transfer.getField("t").setLong(row,250);
+        transfer.getField("y").setLong(row,1000);
+        transfer.getField("u").set(row,transportTitle);
+        for(String field:new String[]{"v","w","x","B"})transfer.getField(field).set(row,"");
+        Object old=null, join=null;
+        if(oldId!=null){
+            old=item.getConstructor().newInstance();
+            item.getField("id").set(old,oldId);
+            item.getField("downloadTaskId").setInt(old,oldTask);
+            item.getField("title").set(old,oldTitle);
+            item.getField("kind").set(old,kind);
+            item.getField("qualityName").set(old,"fixture");
+            item.getField("collectionID").setInt(old,7);
+            join=combined.getConstructor(item,List.class,List.class)
+                .newInstance(old,Collections.emptyList(),Collections.emptyList());
+        }
+        Object mapped=Class.forName("com.shabakaty.downloader.he0")
+            .getMethod("u",transfer,combined).invoke(null,row,join);
+        require(external.equals(item.getField("id").get(mapped))&&
+            item.getField("downloadTaskId").getInt(mapped)==task,"sync mapper changed binding");
+        require(transfer.getField("t").getLong(row)==250&&transfer.getField("y").getLong(row)==1000,
+            "sync mapper modified transfer");
+        if(old!=null){
+            require(oldTitle.equals(item.getField("title").get(old)),"sync mapper mutated source title");
+            require("fixture".equals(item.getField("qualityName").get(mapped))&&
+                item.getField("collectionID").getInt(mapped)==7,"sync mapper changed existing metadata");
+        }
+        return (String)item.getField("title").get(mapped);
+    }
+    private void titleSyncMapping()throws Exception{
+        String id="cp-title-mapping-fixture", known="CP known title";
+        int task=720001;
+        require(known.equals(mapSyncTitle(id,task,"",id,task,known,"")),"blank transfer lost title");
+        require(known.equals(mapSyncTitle(id,task,"   ",id,task,known,"")),"whitespace transfer lost title");
+        require("CP refreshed title".equals(mapSyncTitle(id,task,"CP refreshed title",id,task,known,"")),"nonblank transfer title changed");
+        require("".equals(mapSyncTitle(id,task,"","other-fixture",task,known,"")),"borrowed title across external ids");
+        require("".equals(mapSyncTitle(id,task,"",id,task+1,known,"")),"borrowed title across task bindings");
+        require("".equals(mapSyncTitle(id,task,"",null,0,"","")),"invented title without app row");
+        require("".equals(mapSyncTitle(id,task,"",id,task,"","")),"invented unknown title");
+        require(known.equals(mapSyncTitle(id,task,"",id,task,known,"2")),"series title lost after mapping");
+        Log.i(TAG,"CP_TITLE_SYNC_MAPPING_PASS cases=8 exact_binding=verified blank=preserved nonblank=unchanged");
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
@@ -804,6 +856,9 @@ public final class GateInstrumentation extends Instrumentation {
             }
             if(ownerUi){
                 require(renderer,"owner UI requires baseline renderer test");
+                setStage("title-sync-mapping");
+                titleSyncMapping();
+                markerResult+="CP_TITLE_SYNC_MAPPING_PASS cases=8 exact_binding=verified blank=preserved nonblank=unchanged\n";
                 setStage("real-owner-ui");
                 Intent real=new Intent().setClassName(PKG,"com.alwansan.cinemana.composelab.NativeUiProbeActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("cp_real_owner",true);

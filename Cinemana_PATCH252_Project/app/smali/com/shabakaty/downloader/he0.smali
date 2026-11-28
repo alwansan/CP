@@ -1316,6 +1316,57 @@
     iget-object v6, v0, Lcom/shabakaty/downloader/pw0;->u:Ljava/lang/String;
 
     :goto_1
+    # CP-DL: transfer metadata may be absent during startup reconciliation.
+    # Retain a known title only for the same external id AND task binding.
+    # Do not replace a nonblank mapped transfer title or borrow another row.
+    if-eqz v6, :cp_sync_title_missing
+
+    invoke-virtual {v6}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v9}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v9
+
+    if-eqz v9, :cp_sync_title_ready
+
+    :cp_sync_title_missing
+    if-eqz v1, :cp_sync_title_ready
+
+    iget-object v9, v1, Lcom/shabakaty/cinemana/data/db/downloads/CombinedDownloadItem;->cinemanaDownloadItem:Lcom/shabakaty/cinemana/data/db/downloads/CinemanaDownloadItem;
+
+    if-eqz v9, :cp_sync_title_ready
+
+    iget-object v10, v9, Lcom/shabakaty/cinemana/data/db/downloads/CinemanaDownloadItem;->id:Ljava/lang/String;
+
+    invoke-static {v4, v10}, Lcom/shabakaty/downloader/j32;->a(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    move-result v10
+
+    if-eqz v10, :cp_sync_title_ready
+
+    iget v10, v9, Lcom/shabakaty/cinemana/data/db/downloads/CinemanaDownloadItem;->downloadTaskId:I
+
+    if-ne v5, v10, :cp_sync_title_ready
+
+    iget-object v10, v9, Lcom/shabakaty/cinemana/data/db/downloads/CinemanaDownloadItem;->title:Ljava/lang/String;
+
+    if-eqz v10, :cp_sync_title_ready
+
+    invoke-virtual {v10}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object v11
+
+    invoke-virtual {v11}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v11
+
+    if-nez v11, :cp_sync_title_ready
+
+    move-object v6, v10
+
+    :cp_sync_title_ready
     const-string v9, ""
 
     if-nez v1, :cond_2
