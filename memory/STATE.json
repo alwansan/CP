@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_populated_downloads_parity_failed_title_drift_diagnostic_running",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-populated-downloads-qa-102.md",
+  "status": "native_compose_title_sync_fix_build_pending",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-title-sync-reconciliation-103.md",
   "verified_at": "2026-11-28",
-  "app_code_changed": false,
-  "new_build_triggered": false,
+  "app_code_changed": true,
+  "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact signed candidate from 45879366577 reused; no new production build; separate QA instrumentation built.",
-  "next": "راجع التشغيل التشخيصي 46160937819 على QA commit c1e63f2ed49fc74448c1f44590bbdb7552d6a04e قبل أي إعادة تشغيل. قارن CP_PARITY_FIELD لكل صف بين seed25/legacy25/compose25/advanced75/compose75/legacy75 لتحديد الحقل والمرحلة، وتحقق من فيديو/صور مستقرة وLogcat وCP_PARITY_CLOSE_PASS والتنظيف؛ لا تُحسب مراقبة progress بعنوان عام نجاح هوية. إن ثبت تغير title في Room تتبع كاتب الحقل في المسار القديم/المحرك وميّز نقص fixture عن عيب بيانات حقيقي؛ إن بقي title صحيحاً تتبع ExistingOwnerPageSource ثم OwnerPageRead/IPC/OwnerReadPanel. إصلاح أصغر نطاق ممكن مع اختبار عدم فقد عنوان معروف وعدم تكرار تنزيل. ثم أفعال التنزيلات والمجموعات وRTL الفعلي. لا تعطّل القديم قبل تكافؤ الوظائف وإيقاف الرسم والتحديث.",
+  "build_note": "Title sync mapper fix committed; original signed candidate 6d6511... tested; new candidate build pending.",
+  "next": "تحقق أولاً من البناء 46162585748 (source SHA 04f8388357c68863c5206c20d902e04117c8b19c) والبوابات المرافقة 46162585713/46162585720/46162585721، واقرأ سجل CP_TITLE_SYNC_MAPPING_PASS cases=8 ثم بوابات ART/Room/IPC/remux والتوقيع وartifact المرشح. لا تعِد بناء جارياً. إذا فشل، أصلح السبب المحدد من السجل دون إضعاف البوابات. إذا نجح، نزّل مرشحه وتحقق ZIP وSHA256 وSOURCE_COMMIT وABI والتوقيع؛ اضبط QA الموجود على source SHA والبناء وSHA256 الجديدة (qa/android-visual/config.json وcheckout pinned وrun.sh/build-probe.sh/workflow) في فرع QA فقط؛ أعد مقارنة القائمتين على نفس البيانات من المرشح الجديد، لا 6d6511 مرة أخرى. اشترط كل العناوين الأربعة، ثبات بصمة كل زوج، 25→75، conflict، close 11.5s، cleanup، الصور والفيديو والسجل. أفعال التنزيلات/المجموعات والRTL الفعلي بعدها؛ لا تعطّل القديم قبل التكافؤ. ARM64 والهاتف مفتوحان.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "a8ff16ec5290d0da7b788ae7652f062b3931976e",
+  "last_verified_head": "04f8388357c68863c5206c20d902e04117c8b19c",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -2452,8 +2452,108 @@
     "legacy_video_evidence_seconds": 16,
     "diagnostic_qa_commit": "c1e63f2ed49fc74448c1f44590bbdb7552d6a04e",
     "diagnostic_qa_run_id": 46160937819,
-    "diagnostic_qa_status_at_checkpoint": "in_progress",
-    "diagnostic_qa_conclusion_at_checkpoint": null,
-    "diagnostic_artifacts_reviewed": false
+    "diagnostic_qa_status_at_checkpoint": "completed",
+    "diagnostic_qa_conclusion_at_checkpoint": "failure",
+    "diagnostic_artifacts_reviewed": true,
+    "diagnostic_artifact_id": 15270420058,
+    "diagnostic_failure": "launcher ANR before fixture",
+    "superseded_by": "native_compose_ui_rollout_103"
+  },
+  "native_compose_ui_rollout_103": {
+    "entry_head": "45accda9f8a235accbc7f4c1ac93a64a554e92a8",
+    "last_observed_main_head_before_checkpoint": "04f8388357c68863c5206c20d902e04117c8b19c",
+    "source_sha": "6d6511c22b6e80be6c26e6a05d6cef265d5cbcff",
+    "source_build_run": 45879366577,
+    "source_apk_artifact": 15148690813,
+    "source_apk_sha256": "b394e9c21892f647616de2ebce81853df9c0a8d5d3bff21c7317c79bd70ca275",
+    "blocked_diagnostic": {
+      "run": 46160937819,
+      "artifact": 15270420058,
+      "conclusion": "failure_launcher_anr_before_fixture",
+      "sha256": "f44c24fe0899c70526ad38a16a9d0447c8fe7e9b78b7be954d64bfabbb981d09"
+    },
+    "completed_qa": {
+      "sha": "2bc86ffed0104b0016db42a4fd145e918699adf0",
+      "run": 46162084888,
+      "job": 141031414952,
+      "artifact": 15270541499,
+      "artifact_sha256": "ddab532e0a609bf9ba9869e03b98f5d47a67a4e784b4777475fc768ba9e8ce18",
+      "conclusion": "failure_title_gate",
+      "reviewed": true,
+      "launcher_recovered": 1,
+      "progress": [
+        25,
+        75
+      ],
+      "conflict": "observed",
+      "close_no_poll_ms": 11500,
+      "cleanup": "pass",
+      "app_titles_lost": [
+        1,
+        2,
+        3
+      ],
+      "app_title_row4": "preserved",
+      "measured_fields_drift": "title_only",
+      "same_75_digest": true,
+      "legacy_screenshot_verified": true,
+      "video_seconds": 88.945833
+    },
+    "model_test": {
+      "sha": "4fe5676895f383e57c5543e9cc3178361afd26fd",
+      "run": 46162280838,
+      "job": 141032027333,
+      "conclusion": "success",
+      "assertions": 1506
+    },
+    "mapper_fix": {
+      "sha": "04f8388357c68863c5206c20d902e04117c8b19c",
+      "scope": "he0.u mapped title fallback on blank with exact id/task; no change to other fields",
+      "run": 46162585748,
+      "job": 141033001873,
+      "status": "in_progress",
+      "conclusion": null,
+      "other_runs": [
+        {
+          "id": 46162585748,
+          "status": "in_progress",
+          "conclusion": null,
+          "name": "CP Native Compose real owner UI data binding gate"
+        },
+        {
+          "id": 46162585713,
+          "status": "in_progress",
+          "conclusion": null,
+          "name": "CP Native Compose actual same-package renderer gate"
+        },
+        {
+          "id": 46162585720,
+          "status": "in_progress",
+          "conclusion": null,
+          "name": "CP Native Compose private real owner IPC gate"
+        },
+        {
+          "id": 46162585721,
+          "status": "in_progress",
+          "conclusion": null,
+          "name": "CP Native Compose same-package private startup gate"
+        }
+      ],
+      "artifact_verified": false,
+      "art_mapping_cases": 8
+    },
+    "gates": {
+      "source_candidate": "historically_verified",
+      "source_populated_progress_conflict_close_cleanup": "verified",
+      "source_title_parity": "failed",
+      "new_mapper": "pending_ART_and_new_candidate",
+      "legacy_actions": "open",
+      "old_ui_disabled": false,
+      "rtl": "open",
+      "original_arm64_remux": "open",
+      "physical_device_performance": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-title-sync-reconciliation-103.md",
+    "next": "تحقق أولاً من البناء 46162585748 (source SHA 04f8388357c68863c5206c20d902e04117c8b19c) والبوابات المرافقة 46162585713/46162585720/46162585721، واقرأ سجل CP_TITLE_SYNC_MAPPING_PASS cases=8 ثم بوابات ART/Room/IPC/remux والتوقيع وartifact المرشح. لا تعِد بناء جارياً. إذا فشل، أصلح السبب المحدد من السجل دون إضعاف البوابات. إذا نجح، نزّل مرشحه وتحقق ZIP وSHA256 وSOURCE_COMMIT وABI والتوقيع؛ اضبط QA الموجود على source SHA والبناء وSHA256 الجديدة (qa/android-visual/config.json وcheckout pinned وrun.sh/build-probe.sh/workflow) في فرع QA فقط؛ أعد مقارنة القائمتين على نفس البيانات من المرشح الجديد، لا 6d6511 مرة أخرى. اشترط كل العناوين الأربعة، ثبات بصمة كل زوج، 25→75، conflict، close 11.5s، cleanup، الصور والفيديو والسجل. أفعال التنزيلات/المجموعات والRTL الفعلي بعدها؛ لا تعطّل القديم قبل التكافؤ. ARM64 والهاتف مفتوحان."
   }
 }
