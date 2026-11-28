@@ -31,7 +31,7 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     fi
     # Save an independent live log before instrumentation; terminal output can
     # remain empty if the host timeout kills am instrument. Preserve failure.
-    adb logcat -v threadtime -T 1 -s CPNativeGate:I CPNativeUi:I AndroidRuntime:E ActivityManager:I ActivityTaskManager:I > "$OUT/report/live-owner-ui.txt" 2>&1 &
+    adb logcat -v threadtime -T 1 -s CPNativeGate:I CPOwnerAuto:I CPNativeUi:I AndroidRuntime:E ActivityManager:I ActivityTaskManager:I > "$OUT/report/live-owner-ui.txt" 2>&1 &
     UI_LOG_PID=$!
     capture_ui_exit() {
         local rc=$?
@@ -50,6 +50,8 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     timeout --kill-after=10s 540 adb shell am instrument -w -r -e renderer true -e owner_ui true -e populated_ui true -e pressure_ui true "${EXTRA[@]}" cp.nativegate.test/.GateInstrumentation | tee "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_TITLE_SYNC_MAPPING_PASS cases=8 exact_binding=verified blank=preserved nonblank=unchanged' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_DOWNLOADS_TEXT_CONTRAST_PASS title=status=empty=readable' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home' "$OUT/report/compose-owner-ui.txt"

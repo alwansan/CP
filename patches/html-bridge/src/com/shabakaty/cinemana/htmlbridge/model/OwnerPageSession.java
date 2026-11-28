@@ -22,19 +22,31 @@ public final class OwnerPageSession {
             hasMore=p.hasMore;groups=true;rows=Collections.emptyList();groupRows=p.rows;
         }
     }
+    public static final class CreateView {
+        public final long generation,serial;
+        public final OwnerGroupCreate.Status status;
+        private CreateView(long generation,long serial,OwnerGroupCreate.Status status){
+            this.generation=generation;this.serial=serial;this.status=status;
+        }
+    }
     public static final class Ticket {
         private final OwnerPageSession owner;
         private final long generation,serial;
         private final String cursor;
         private final Integer groupCursor;
         private final boolean groups;
+        private final String createName;
         private boolean started;
         private Ticket(OwnerPageSession o,long g,long s,String c,Integer gc,boolean groups){
-            owner=o;generation=g;serial=s;cursor=c;groupCursor=gc;this.groups=groups;
+            this(o,g,s,c,gc,groups,null);
+        }
+        private Ticket(OwnerPageSession o,long g,long s,String c,Integer gc,boolean groups,String name){
+            owner=o;generation=g;serial=s;cursor=c;groupCursor=gc;this.groups=groups;createName=name;
         }
     }
     private final OwnerPageRead read;
     private final OwnerGroupRead groupRead;
+    private final OwnerGroupCreate groupCreate;
     private long generation,lastSerial;
     private boolean attached,loaded,hasMore,groupLoaded,groupMore;
     private String current,next;
@@ -42,7 +54,10 @@ public final class OwnerPageSession {
     private Ticket active;
     public OwnerPageSession(OwnerPageRead read){this(read,null);}
     public OwnerPageSession(OwnerPageRead read,OwnerGroupRead groupRead){
-        this.read=Objects.requireNonNull(read);this.groupRead=groupRead;
+        this(read,groupRead,null);
+    }
+    public OwnerPageSession(OwnerPageRead read,OwnerGroupRead groupRead,OwnerGroupCreate groupCreate){
+        this.read=Objects.requireNonNull(read);this.groupRead=groupRead;this.groupCreate=groupCreate;
     }
     public synchronized boolean attach(long g){
         if(g<=generation||g<=0)return false;
@@ -68,6 +83,33 @@ public final class OwnerPageSession {
         lastSerial=serial;
         active=new Ticket(this,g,serial,cursor,groupCursor,groups);return active;
     }
+    // One create reserves the same slot and serial sequence as both readers.
+    public synchronized Ticket beginCreate(long g,long serial,String name){
+        if(groupCreate==null||!groupLoaded||!attached||g!=generation||serial<=lastSerial||
+            serial<=0||active!=null||!OwnerGroupCreate.validName(name))return null;
+        lastSerial=serial;
+        active=new Ticket(this,g,serial,null,null,true,name);return active;
+    }
+    public CreateView executeCreate(Ticket t){
+        synchronized(this){
+            if(t==null||t.owner!=this||t!=active||t.started||t.createName==null)return null;
+            if(!attached||t.generation!=generation){active=null;return null;}
+            t.started=true;
+        }
+        try{
+            OwnerGroupCreate.Status status=groupCreate.create(t.createName);
+            synchronized(this){
+                if(!attached||t.generation!=generation)return null;
+                // Any attempted create may have changed the group set. Force a
+                // fresh FIRST; never reuse cursors or auto-retry an unknown write.
+                groupLoaded=false;groupMore=false;groupCurrent=null;groupNext=null;
+                return new CreateView(t.generation,t.serial,status);
+            }
+        }finally{synchronized(this){if(active==t)active=null;}}
+    }
+    public synchronized boolean isCurrentCreate(CreateView v){
+        return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial;
+    }
     // Only abandon a ticket that never reached the worker.
     public synchronized boolean abandon(Ticket t){
         if(t==null||t!=active||t.started)return false;
@@ -75,7 +117,7 @@ public final class OwnerPageSession {
     }
     public View execute(Ticket t)throws Exception{
         synchronized(this){
-            if(t==null||t.owner!=this||t!=active||t.started)return null;
+            if(t==null||t.owner!=this||t!=active||t.started||t.createName!=null)return null;
             if(!attached||t.generation!=generation){active=null;return null;}
             t.started=true;
         }

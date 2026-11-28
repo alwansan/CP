@@ -28,7 +28,10 @@ public final class OwnerProcessReads {
         this(reader,null,worker);
     }
     public OwnerProcessReads(OwnerPageRead reader,OwnerGroupRead groupReader,Executor worker){
-        this.session=new OwnerPageSession(Objects.requireNonNull(reader),groupReader);
+        this(reader,groupReader,null,worker);
+    }
+    public OwnerProcessReads(OwnerPageRead reader,OwnerGroupRead groupReader,OwnerGroupCreate creator,Executor worker){
+        this.session=new OwnerPageSession(Objects.requireNonNull(reader),groupReader,creator);
         this.worker=Objects.requireNonNull(worker);
     }
     public synchronized Lease attach(){
@@ -74,6 +77,24 @@ public final class OwnerProcessReads {
             session.abandon(ticket);
             return Submission.EXECUTOR_UNAVAILABLE;
         }
+    }
+    public Submission submitCreate(Lease lease,long serial,String name,Consumer<OwnerPageSession.CreateView> delivery){
+        Objects.requireNonNull(delivery);
+        final OwnerPageSession.Ticket ticket;
+        synchronized(this){
+            if(!isCurrent(lease))return Submission.REJECTED;
+            ticket=session.beginCreate(lease.generation,serial,name);
+            if(ticket==null)return Submission.REJECTED;
+        }
+        try{
+            worker.execute(()->delivery.accept(session.executeCreate(ticket)));
+            return Submission.ACCEPTED;
+        }catch(RejectedExecutionException e){
+            session.abandon(ticket);return Submission.EXECUTOR_UNAVAILABLE;
+        }
+    }
+    public synchronized boolean canDeliverCreate(Lease lease,OwnerPageSession.CreateView view){
+        return isCurrent(lease)&&session.isCurrentCreate(view);
     }
     public synchronized boolean canDeliver(Lease lease,OwnerPageSession.View view){
         return isCurrent(lease)&&session.isCurrent(view);

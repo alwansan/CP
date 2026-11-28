@@ -857,6 +857,54 @@ public final class GateInstrumentation extends Instrumentation {
         require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"item and transfer data untouched");
         Log.i(TAG,"CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified");
     }
+    private List<Long> createCoreRows(UiFixture f,String name)throws Exception{
+        Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,
+            "SELECT id,name,image FROM DownloadsCollectionItem ORDER BY id LIMIT 3",0);
+        android.database.Cursor c=null;
+        try{
+            c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.ar,q,false,null);
+            List<Long> ids=new ArrayList<>();long prior=0;
+            while(c.moveToNext()){
+                long id=c.getLong(0);
+                require(ids.size()<2&&id>prior&&id<=Integer.MAX_VALUE&&name.equals(c.getString(1))&&"".equals(c.getString(2)),"unexpected create-core group");
+                ids.add(id);prior=id;
+            }
+            return ids;
+        }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+    }
+    private void groupCreateArt(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);
+        final String name="CP create core fixture",model="com.shabakaty.cinemana.htmlbridge.model.";
+        require(createCoreRows(f,name).isEmpty(),"refuse preexisting create groups");
+        Object source=Class.forName(model+"ExistingOwnerGroupCreateSource").getConstructor(Object.class).newInstance(ctx.getApplicationContext());
+        Class<?> creator=Class.forName(model+"OwnerGroupCreate");
+        Object core=creator.getConstructor(Class.forName(model+"OwnerGroupCreate$Source")).newInstance(source);
+        java.lang.reflect.Method create=creator.getMethod("create",String.class);
+        try{
+            require("INVALID".equals(create.invoke(core,"   ").toString())&&createCoreRows(f,name).isEmpty(),"blank must not write");
+            require("INVALID".equals(create.invoke(core," "+name).toString()),"no silent trim");
+            // A caller-owned outer transaction must not be borrowed/committed.
+            f.rt.getMethod("i").invoke(f.ar);
+            try{
+                require("UNAVAILABLE".equals(create.invoke(core,name).toString())&&createCoreRows(f,name).isEmpty(),"refuse borrowed transaction");
+                require(Boolean.TRUE.equals(f.rt.getMethod("h").invoke(f.ar)),"borrowed transaction released");
+            }finally{f.rt.getMethod("j").invoke(f.ar);}
+            require("COMMITTED".equals(create.invoke(core,name).toString()),"first original create");
+            List<Long> first=createCoreRows(f,name);
+            require(first.size()==1,"first committed row");
+            require("COMMITTED".equals(create.invoke(core,name).toString()),"deliberate duplicate-name create");
+            List<Long> both=createCoreRows(f,name);
+            require(both.size()==2&&first.get(0).equals(both.get(0))&&both.get(1)>both.get(0),"distinct generated IDs");
+            require(Boolean.FALSE.equals(f.rt.getMethod("h").invoke(f.ar)),"outer transaction leaked");
+        }finally{
+            f.transaction(f.ar,()->{
+                for(long id:createCoreRows(f,name))f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",id,name,"");
+                require(createCoreRows(f,name).isEmpty(),"create-core cleanup");return null;
+            });
+            require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"create-core item/transfer data");
+        }
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified");
+    }
     // Separate, disposable committed group metadata fixture for the actual IPC/Compose path.
     // Original DAO adapter inserts, exact-key cleanup only. Never call a production mutation
     // from the new UI; no media, network, or task admission.
@@ -878,10 +926,7 @@ public final class GateInstrumentation extends Instrumentation {
         final String component="com.alwansan.cinemana.composelab.NativeUiProbeActivity";
         UiFixture f=new UiFixture(ctx);
         require(groupFixtureCount(f,false)==0,"refuse preexisting groups");
-        Pattern closedPattern=Pattern.compile("CP_OWNER_GROUP_CLOSED session=([a-f0-9]+)");
-        Set<String> previous=new HashSet<>();
-        java.util.regex.Matcher prior=closedPattern.matcher(shell("logcat -d -s CPOwnerAuto:I '*:S'"));
-        while(prior.find())previous.add(prior.group(1));
+        Pattern beginPattern=Pattern.compile("CP_OWNER_GROUP_READ_BEGIN session=([a-f0-9]+) serial=[0-9]+");
         boolean seeded=false,launched=false;
         try{
             Intent present=new Intent().setClassName(PKG,component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -928,21 +973,26 @@ public final class GateInstrumentation extends Instrumentation {
             find("صفحة 1 · 24 مجموعة",15000).recycle();
             find("CP group UI 1",15000).recycle();
             requireFocused(component);
+            String priorLog=shell("logcat -d -s CPOwnerAuto:I '*:S'");
+            java.util.regex.Matcher active=beginPattern.matcher(priorLog);
+            String session=null;while(active.find())session=active.group(1);
+            require(session!=null,"active group session before close");
+            Pattern closePattern=Pattern.compile("CP_OWNER_GROUP_CLOSED session="+Pattern.quote(session)+"(?=\\s|$)");
+            require(!closePattern.matcher(priorLog).find(),"latest group session already closed");
             clickText("إغلاق");launched=false;
-            long deadline=SystemClock.elapsedRealtime()+10000;String session=null;
+            long deadline=SystemClock.elapsedRealtime()+10000;boolean observed=false;
             do{
-                String log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
-                java.util.regex.Matcher m=closedPattern.matcher(log);
-                // Last closed group inbox, after the return to group page.
-                while(m.find())if(!previous.contains(m.group(1))&&log.substring(0,m.start()).contains("CP_OWNER_GROUP_READ_BEGIN session="+m.group(1)+" serial="))session=m.group(1);
-                if(session!=null&&log.contains("CP_OWNER_GROUP_CLOSED session="+session))break;
+                if(closePattern.matcher(shell("logcat -d -s CPOwnerAuto:I '*:S'")).find()){observed=true;break;}
                 SystemClock.sleep(100);
             }while(SystemClock.elapsedRealtime()<deadline);
-            require(session!=null,"group client closure");
+            require(observed,"matching group client closure");
+            long observedAt=SystemClock.elapsedRealtime();
             SystemClock.sleep(11500);
             String log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
-            int stop=log.lastIndexOf("CP_OWNER_GROUP_CLOSED session="+session);
-            require(stop>=0&&!log.substring(stop).contains("CP_OWNER_GROUP_READ_BEGIN session="+session+" serial="),"group read after close");
+            java.util.regex.Matcher closed=closePattern.matcher(log);int at=-1;while(closed.find())at=closed.start();
+            require(at>=0&&!log.substring(at).contains("CP_OWNER_GROUP_READ_BEGIN session="+session+" serial=")&&
+                SystemClock.elapsedRealtime()-observedAt>=11500,"group read after close or short observation");
+            Log.i(TAG,"CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS session="+session+" observedMs="+(SystemClock.elapsedRealtime()-observedAt));
             require(groupFixtureCount(f,true)==26,"read-only group fixture changed");
         }finally{
             try{if(launched)clickText("إغلاق");}
@@ -1016,6 +1066,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-read");
                 groupReadArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified\n";
+                setStage("real-owner-group-create-core");
+                groupCreateArt(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified\n";
                 setStage("real-owner-group-ui");
                 groupUi(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms\n";

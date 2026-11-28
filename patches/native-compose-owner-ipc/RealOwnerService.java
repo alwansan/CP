@@ -9,7 +9,8 @@ import com.shabakaty.cinemana.htmlbridge.model.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Private read-only bridge over the existing main-process DAO. No queue or mutation commands. */
+/** Private read-only IPC bridge. The tested create core shares its owner worker,
+ * but no mutation command is exposed by this service in this stage. */
 public final class RealOwnerService extends Service {
     public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8;
     private HandlerThread controlThread;
@@ -27,7 +28,7 @@ public final class RealOwnerService extends Service {
             !app.getPackageName().equals(Application.getProcessName())||
             !"com.shabakaty.cinemana.CinemanaApplication".equals(app.getClass().getName()))
             throw new IllegalStateException("real owner process required");
-        if(processReads==null)processReads=new OwnerProcessReads(new OwnerPageRead(new ExistingOwnerPageSource(app)),new OwnerGroupRead(new ExistingOwnerGroupSource(app)),READER);
+        if(processReads==null)processReads=new OwnerProcessReads(new OwnerPageRead(new ExistingOwnerPageSource(app)),new OwnerGroupRead(new ExistingOwnerGroupSource(app)),new OwnerGroupCreate(new ExistingOwnerGroupCreateSource(app)),READER);
         return processReads;
     }
     @Override public void onCreate(){

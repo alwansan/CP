@@ -12,6 +12,8 @@ on:
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/LabOwnerClient.kt'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerPageRead.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerGroupRead.java'
+      - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerGroupCreate.java'
+      - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/ExistingOwnerGroupCreateSource.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerPageSession.java'
       - 'patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerProcessReads.java'
       - 'patches/native-compose-owner-ipc/RealOwnerService.java'
