@@ -16,6 +16,21 @@ for s in (source,parity,legacy,entry):
 if surface.count(surface_marker)!=1: raise ValueError("pinned surface helpers changed")
 for helper in ("private void setCreateName(", "private void requireCreateDisabled(", "private List<Long> createCoreRows(", "CP_OWNER_GROUP_CREATE_BEGIN"):
     if helper not in source: raise ValueError("missing exact signed source helper: "+helper)
+# Seed the exact witness in both original owners before the UI is opened.
+# The original he0.u mapper derives the app path from pw0.x; a one-sided
+# SQL UPDATE is inconsistent and will be overwritten by ordinary reconciliation.
+def replace_once(text, old, new):
+    if text.count(old)!=1: raise ValueError("pinned fixture binding anchor: "+old)
+    return text.replace(old,new)
+source=replace_once(source,"        boolean armed;","        boolean armed;\n        String createParityWitnessPath;")
+anchor='            for(String f:new String[]{"u","v","w","x","B"})row.getField(f).set(e,"");'
+source=replace_once(source,anchor,anchor+'\n            if(n==2&&id(2).equals(external)&&createParityWitnessPath!=null)row.getField("x").set(e,createParityWitnessPath);')
+start=source.index("        void seed()throws Exception{")
+end=source.index("        void addEarlier()throws Exception{",start)
+seed=source[start:end]
+anchor='item.getField("path").set(e,"");item.getField("qualityName").set(e,"fixture");'
+seed=replace_once(seed,anchor,'item.getField("path").set(e,n==2&&createParityWitnessPath!=null?createParityWitnessPath:"");item.getField("qualityName").set(e,"fixture");')
+source=source[:start]+seed+source[end:]
 # Add a test-only mode argument, never change the application's own manifest or service.
 anchor="private boolean renderer;"
 if source.count(anchor)!=1: raise ValueError("mode field anchor")

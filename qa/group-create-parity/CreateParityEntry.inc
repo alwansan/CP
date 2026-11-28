@@ -11,23 +11,37 @@
             expected=hexDigest(java.security.MessageDigest.getInstance("SHA-256").digest(payload));
             modified=file.lastModified();
             require(modified>0&&expected.equals(observe()),"file witness initial bytes");
-            // Only the synthetic completed-transport row gets a test-local
-            // non-media file path; never invoke playback, remux or file deletion.
-            f.transaction(f.ar,()->{
-                f.delete(f.ar,"UPDATE CinemanaDownloadItem SET path = ? WHERE id = ? AND downloadTaskId = ? AND path = ?",file.getAbsolutePath(),f.id(2),f.task(2),"");
-                requireBinding(f);return null;
-            });
+            // Bind only synthetic row 2 in the two ORIGINAL fixture inserts.
+            // No UPDATE or rebind after seeding. he0.u uses substringAfter
+            // "/downloads/" on transport pw0.x; this private file path must
+            // map unchanged. Exercise the exact pinned APK helper.
+            String path=file.getAbsolutePath();
+            require(f.createParityWitnessPath==null&&!path.contains("/downloads/"),"unambiguous private witness path");
+            require(path.equals(f.type("re4").getMethod("h0",String.class,String.class,String.class,int.class)
+                .invoke(null,path,"/downloads/",null,2)),"original path normalization");
+            f.createParityWitnessPath=path;
         }
-        void requireBinding(UiFixture f)throws Exception{
-            Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,
-                "SELECT path FROM CinemanaDownloadItem WHERE id = ? AND downloadTaskId = ? LIMIT 2",2);
+        String pathHash(String path)throws Exception{
+            return hexDigest(java.security.MessageDigest.getInstance("SHA-256").digest(path.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        }
+        void requireExactPath(UiFixture f,Object db,String sql,String stage,String owner)throws Exception{
+            Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,sql,2);
             android.database.Cursor c=null;
             try{
                 f.qt.getMethod("I",int.class,String.class).invoke(q,1,f.id(2));
                 f.qt.getMethod("h0",int.class,long.class).invoke(q,2,(long)f.task(2));
-                c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.ar,q,false,null);
-                require(c.getCount()==1&&c.moveToFirst()&&file.getAbsolutePath().equals(c.getString(0)),"exact synthetic file binding");
+                c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,db,q,false,null);
+                int count=c.getCount();
+                String observed=count==1&&c.moveToFirst()?c.getString(0):null;
+                boolean exact=count==1&&file.getAbsolutePath().equals(observed);
+                if(!exact)Log.e(TAG,"CP_CREATE_PARITY_BINDING_FAIL stage="+stage+" owner="+owner+" count="+count+
+                    " expected="+pathHash(file.getAbsolutePath())+" observed="+(observed==null?"null":pathHash(observed)));
+                require(exact,"exact synthetic file binding "+owner+" "+stage);
             }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+        }
+        void requireBinding(UiFixture f,String stage)throws Exception{
+            requireExactPath(f,f.ar,"SELECT path FROM CinemanaDownloadItem WHERE id = ? AND downloadTaskId = ? LIMIT 2",stage,"app");
+            requireExactPath(f,f.tr,"SELECT path FROM Downloads WHERE external_id = ? AND task_id = ? LIMIT 2",stage,"transport");
         }
         String observe()throws Exception{
             require(file.equals(file.getCanonicalFile())&&file.isFile()&&file.length()==4096&&file.lastModified()==modified,"file witness changed/missing");
@@ -46,8 +60,11 @@
     }
     private String stateWitness(UiFixture f,FileWitness file,String stage,int rows,String seed)throws Exception{
         require(creationRows(f).size()==rows,"unexpected exact group count "+stage);
-        file.requireBinding(f);
-        String digest=dataset(f,createParityMode+"-"+stage),bytes=file.observe();
+        String digest=dataset(f,createParityMode+"-"+stage);
+        file.requireBinding(f,stage);
+        String bytes=file.observe();
+        Log.i(TAG,"CP_CREATE_PARITY_BINDING_PASS mode="+createParityMode+" stage="+stage+
+            " path="+file.pathHash(file.file.getAbsolutePath())+" mtime="+file.modified+" app=verified transport=verified");
         if(seed!=null)require(seed.equals(digest),"measured app/transport data changed "+stage);
         Log.i(TAG,"CP_CREATE_PARITY_STAGE mode="+createParityMode+" stage="+stage+" rows="+rows+" data="+digest+" file="+bytes+" length=4096");
         return digest;
@@ -145,7 +162,7 @@
             require(PKG.equals(ctx.getPackageName())&&"com.shabakaty.cinemana.CinemanaApplication".equals(ctx.getApplicationContext().getClass().getName()),"original application");
             guardSelfTest();setStage("create-parity-start");openSurfaceHome(ctx);
             UiFixture f=new UiFixture(ctx);require(creationRows(f).isEmpty(),"refuse preexisting groups");
-            f.seed();FileWitness file=new FileWitness(ctx,f);
+            FileWitness file=new FileWitness(ctx,f);f.seed();
             String seed=stateWitness(f,file,"seed",0,null);
             openParity(ctx,LEGACY);find("CP disposable UI 1",15000).recycle();
             if("compose".equals(createParityMode)){

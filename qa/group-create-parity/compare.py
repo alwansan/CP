@@ -23,6 +23,10 @@ for mode in ("legacy","compose"):
     rows=re.findall(r"CP_CREATE_PARITY_STAGE mode="+mode+r" stage=([a-z]+) rows=([0-9]+) data=([0-9a-f]{64}) file=([0-9a-f]{64}) length=4096",logs)
     assert len(rows)==len(STAGES) and {stage:int(count) for stage,count,_,_ in rows}==STAGES,"stages "+mode
     assert len({d for _,_,d,_ in rows})==1 and len({f for _,_,_,f in rows})==1,"drift "+mode
+    binding=re.findall(r"CP_CREATE_PARITY_BINDING_PASS mode="+mode+r" stage=([a-z]+) path=([0-9a-f]{64}) mtime=([0-9]+) app=verified transport=verified",logs)
+    assert len(binding)==len(STAGES) and {stage for stage,_,_ in binding}==set(STAGES),"exact dual binding stages "+mode
+    assert len({path for _,path,_ in binding})==1 and len({mtime for _,_,mtime in binding})==1 and int(binding[0][2])>0,"path/mtime drift "+mode
+    assert "CP_CREATE_PARITY_BINDING_FAIL" not in logs
     assert "CP_CREATE_PARITY_DISTINCT_IDS mode="+mode+" rows=2 preserved=true" in logs
     assert "CP_CREATE_PARITY_CLEANUP_PASS mode="+mode+" groups=0 items=0 transfers=0 file=removed" in logs
     for count in (1,2): assert "CP_CREATE_PARITY_DRAWN mode="+mode+" count="+str(count) in logs
@@ -40,8 +44,8 @@ for mode in ("legacy","compose"):
     for label in ("items-before","empty","cancel-dialog","canceled","invalid-dialog","invalid","submit-dialog","first","duplicate","return-items"):
         assert (p/"screens"/("cp-parity-"+label+".png")).stat().st_size>1024
     assert any((p/"video").glob("*.mp4"))
-    results[mode]={"stages":{stage:{"rows":int(count),"data":d,"file":f} for stage,count,d,f in rows},"identity":identity}
+    results[mode]={"stages":{stage:{"rows":int(count),"data":d,"file":f} for stage,count,d,f in rows},"identity":identity,"bound_path_sha256":binding[0][1]}
 assert results["legacy"]==results["compose"],"cross-emulator parity mismatch"
-out={"scope":"synthetic measured fields and bound non-media witness; visual review still required","source_commit":c["source_commit"],"apk_sha256":c["apk_sha256"],"stages":results["legacy"]["stages"]}
+out={"scope":"synthetic measured fields and bound non-media witness; visual review still required","source_commit":c["source_commit"],"apk_sha256":c["apk_sha256"],"stages":results["legacy"]["stages"],"bound_path_sha256":results["legacy"]["bound_path_sha256"]}
 Path("create-parity-result.json").write_text(json.dumps(out,indent=2)+"\n")
 print("CP_GROUP_CREATE_PARITY_PASS independentEmulators=2 stages=6 identicalData=true identicalFile=true distinctIds=true exactClose=true cleanup=true")
