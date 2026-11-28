@@ -12,7 +12,7 @@ adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable
 adb shell svc data disable
 test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
-printf '%s  %s\n' b394e9c21892f647616de2ebce81853df9c0a8d5d3bff21c7317c79bd70ca275 "$APK" | sha256sum --check
+printf '%s  %s\n' 1ab52a4086b39f120f8ce257775172b32e31f8491862c8b6b1bcb09e79d9c829 "$APK" | sha256sum --check
 adb install "$APK"
 adb install "$OUT/probe.apk"
 adb shell getprop ro.product.cpu.abi > evidence/logs/abi.txt

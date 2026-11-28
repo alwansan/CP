@@ -6,7 +6,7 @@ BT="$ANDROID_HOME/build-tools/35.0.0"
 SDK="$ANDROID_HOME/platforms/android-35/android.jar"
 ORIG=pinned/patches/native-compose-active-startup
 APK=candidate/Cinemana-Pro-Native-Compose-Candidate.apk
-test "$(git -C pinned rev-parse HEAD)" = 6d6511c22b6e80be6c26e6a05d6cef265d5cbcff
+test "$(git -C pinned rev-parse HEAD)" = 04f8388357c68863c5206c20d902e04117c8b19c
 mkdir -p "$OUT"/{src,classes,dex,manifest,assets} evidence
 python3 "$P/derive_probe.py" "$ORIG/GateInstrumentation.java" "$P/ParityMethods.inc" "$OUT/src/GateInstrumentation.java"
 javac -encoding UTF-8 -source 8 -target 8 -cp "$SDK" -d "$OUT/classes" "$OUT/src/GateInstrumentation.java"
@@ -24,9 +24,12 @@ cp "$ORIG/test-manifest.xml" "$OUT/manifest/AndroidManifest.xml"
 grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' evidence/candidate-signature.txt > "$OUT/candidate-certs.txt"
 grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' evidence/probe-signature.txt > "$OUT/probe-certs.txt"
 cmp "$OUT/candidate-certs.txt" "$OUT/probe-certs.txt"
+grep -Fx 'Signer #1 certificate SHA-256 digest: e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee' "$OUT/candidate-certs.txt"
 "$BT/aapt2" dump badging "$APK" > evidence/candidate-badging.txt
 grep -E "^package: name='com\.cinemana\.pro' " evidence/candidate-badging.txt
-grep -E "^native-code: .*'arm64-v8a'" evidence/candidate-badging.txt
+for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+  grep -E "^native-code: .*'$abi'" evidence/candidate-badging.txt
+done
 "$BT/zipalign" -c -p 4 "$APK"
 printf '%s\n' "$GITHUB_SHA" > evidence/qa-commit.txt
 sha256sum "$OUT/src/GateInstrumentation.java" "$OUT/probe.apk" > evidence/probe-sha256.txt

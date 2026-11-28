@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 6d6511c22b6e80be6c26e6a05d6cef265d5cbcff
+          ref: 04f8388357c68863c5206c20d902e04117c8b19c
           path: pinned
           sparse-checkout: |
             patches/native-compose-active-startup
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: CP-Native-Compose-Phone-Candidate
-          run-id: 45879366577
+          run-id: 46162585748
           github-token: ${{ github.token }}
           path: candidate
       - name: Verify exact original APK and syntax
