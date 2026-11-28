@@ -10,6 +10,10 @@ import java.util.Objects;
 public final class OwnerGroupCreate {
     public enum Status { COMMITTED, INVALID, UNAVAILABLE, ROLLED_BACK, UNKNOWN }
     public interface Source { Transaction begin() throws Exception; }
+    /** The source could not establish whether an attempted transaction was released. */
+    public static final class UncertainTransactionException extends Exception {
+        public UncertainTransactionException(Throwable cause){super("original transaction release uncertain",cause);}
+    }
     public interface Transaction {
         long insert(String name) throws Exception;
         boolean matches(long generatedId,String name) throws Exception;
@@ -29,6 +33,7 @@ public final class OwnerGroupCreate {
         final Transaction tx;
         try{tx=Objects.requireNonNull(source.begin());}
         catch(InterruptedException e){Thread.currentThread().interrupt();return Status.UNAVAILABLE;}
+        catch(UncertainTransactionException e){return Status.UNKNOWN;}
         catch(Exception e){return Status.UNAVAILABLE;} // no insert attempted
         boolean markAttempted=false,marked=false,ended=false;
         try{

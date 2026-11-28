@@ -8,14 +8,16 @@ package com.shabakaty.cinemana.htmlbridge.model;
  * This gate does not cancel or release the owner's active read.
  */
 public final class OwnerClientEpoch {
-    public enum Phase { IDLE, CONNECTING, READY, READING, LOST, CLOSED }
+    public enum Phase { IDLE, CONNECTING, READY, READING, CREATING, LOST, CLOSED }
     public enum Move { FIRST, NEXT, REFRESH }
     public enum Outcome { OBSERVED, REJECTED, CHANGED, UNAVAILABLE, INVALID }
+    public enum CreateOutcome { COMMITTED, INVALID, UNAVAILABLE, ROLLED_BACK, UNKNOWN, REJECTED, MALFORMED }
     public static final class Request {
         public final long epoch,generation;
         public final int pid,serial;
         public final Move move;
-        private Request(long e,long g,int p,int s,Move m){epoch=e;generation=g;pid=p;serial=s;move=m;}
+        public final boolean create;
+        private Request(long e,long g,int p,int s,Move m){epoch=e;generation=g;pid=p;serial=s;move=m;create=m==null;}
     }
     private final long timeoutMs;
     private final int localPid;
@@ -34,7 +36,7 @@ public final class OwnerClientEpoch {
     }
     private void clear(){generation=0;pid=0;serial=0;page=0;more=false;active=null;}
     private void lose(){clear();phase=Phase.LOST;}
-    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING)&&now-started>=timeoutMs;}
+    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING||phase==Phase.CREATING)&&now-started>=timeoutMs;}
     public Phase phase(){return phase;}
     public long epoch(){return epoch;}
     public int page(){return page;}
@@ -61,6 +63,24 @@ public final class OwnerClientEpoch {
         active=new Request(epoch,generation,pid,++serial,move);started=now;phase=Phase.READING;
         return active;
     }
+    /** Explicit user-confirmed create, never an automatic read or retry. */
+    public Request beginCreate(long now){
+        time(now);
+        if(phase!=Phase.READY||page==0||serial==Integer.MAX_VALUE)return null;
+        active=new Request(epoch,generation,pid,++serial,null);started=now;phase=Phase.CREATING;
+        return active;
+    }
+    public boolean finishCreate(long e,long g,int ownerPid,int s,CreateOutcome outcome,long now){
+        time(now);
+        if(active==null||phase!=Phase.CREATING||!active.create||e!=epoch||g!=generation||ownerPid!=pid||s!=active.serial)return false;
+        if(due(now)){lose();return false;}
+        if(outcome==null||outcome==CreateOutcome.MALFORMED){lose();return false;}
+        if(outcome==CreateOutcome.UNKNOWN){lose();return true;}
+        // A known admitted result invalidates native group cursors. REJECTED
+        // means not admitted; the caller can explicitly read again.
+        if(outcome!=CreateOutcome.REJECTED){page=0;more=false;}
+        active=null;phase=Phase.READY;return true;
+    }
     /** Call only after envelope & payload validation on serialized delivery worker.
      * INVALID poisons the session, since remote cursor advancement is unknowable.
      * REJECTED/CHANGED/UNAVAILABLE must be explicit owner outcomes known not to advance.
@@ -79,7 +99,7 @@ public final class OwnerClientEpoch {
     }
     /** Send failure is ambiguous; do not assume no dispatch. */
     public boolean sendFailed(Request r){
-        if(r==null||r!=active||phase!=Phase.READING)return false;
+        if(r==null||r!=active||(phase!=Phase.READING&&phase!=Phase.CREATING))return false;
         lose();return true;
     }
     public boolean expire(long now){

@@ -35,7 +35,7 @@ public final class ExistingOwnerGroupCreateSource implements OwnerGroupCreate.So
             // No insertion has been attempted. If begin partially succeeded,
             // release only the original transaction started on this thread.
             try{if(Boolean.TRUE.equals(room.getMethod("h").invoke(db)))tx.end();}
-            catch(Exception cleanup){e.addSuppressed(cleanup);}
+            catch(Exception cleanup){e.addSuppressed(cleanup);throw new OwnerGroupCreate.UncertainTransactionException(e);}
             throw e;
         }
     }
@@ -47,6 +47,8 @@ public final class ExistingOwnerGroupCreateSource implements OwnerGroupCreate.So
         private final java.lang.reflect.Constructor<?> makeEntity,makeCall;
         private final Method execute,mark,end,inTransaction;
         private boolean inserted,verified,markAttempted,ended;
+        private long generatedId;
+        private String insertedName;
         Tx(Object dao,Object db,Class<?> daoType,Class<?> room)throws Exception{
             this.dao=dao;this.db=db;entity=type("gz0");query=type("yt3");cursor=Class.forName("android.database.Cursor");
             makeEntity=entity.getConstructor(int.class,String.class,String.class,java.util.List.class);
@@ -64,10 +66,10 @@ public final class ExistingOwnerGroupCreateSource implements OwnerGroupCreate.So
             Object e=makeEntity.newInstance(0,name,"",Collections.emptyList());
             Object result=((Callable<?>)makeCall.newInstance(dao,e)).call();
             if(!(result instanceof Long))throw new IllegalStateException("generated identity type");
-            return (Long)result;
+            generatedId=(Long)result;insertedName=name;return generatedId;
         }
         @Override public boolean matches(long id,String name)throws Exception{
-            check();if(!inserted||verified||id<=0||id>Integer.MAX_VALUE||!OwnerGroupCreate.validName(name))return false;
+            check();if(!inserted||verified||id<=0||id>Integer.MAX_VALUE||id!=generatedId||!Objects.equals(name,insertedName)||!OwnerGroupCreate.validName(name))return false;
             Object q=query.getMethod("a",String.class,int.class).invoke(null,
                 "SELECT id,name,image FROM DownloadsCollectionItem WHERE id = ? LIMIT 2",1);
             Object c=null;

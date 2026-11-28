@@ -49,6 +49,10 @@ public final class OwnerPageSession {
     private final OwnerGroupCreate groupCreate;
     private long generation,lastSerial;
     private boolean attached,loaded,hasMore,groupLoaded,groupMore;
+    // An ambiguous transaction release may leave this worker inside an outer
+    // transaction. Never render uncommitted rows or admit another write from it.
+    // Only a fresh owner process can recover this fail-closed condition.
+    private boolean writeUncertain;
     private String current,next;
     private Integer groupCurrent,groupNext;
     private Ticket active;
@@ -73,7 +77,7 @@ public final class OwnerPageSession {
     public synchronized Ticket begin(long g,long serial,Move move){return begin(g,serial,move,false);}
     public synchronized Ticket beginGroups(long g,long serial,Move move){return begin(g,serial,move,true);}
     private Ticket begin(long g,long serial,Move move,boolean groups){
-        if(!attached||g!=generation||serial<=lastSerial||serial<=0||active!=null||move==null)return null;
+        if(writeUncertain||!attached||g!=generation||serial<=lastSerial||serial<=0||active!=null||move==null)return null;
         if(groups&&groupRead==null)return null;
         boolean ready=groups?groupLoaded:loaded,more=groups?groupMore:hasMore;
         if(move==Move.NEXT&&(!ready||!more))return null;
@@ -85,7 +89,7 @@ public final class OwnerPageSession {
     }
     // One create reserves the same slot and serial sequence as both readers.
     public synchronized Ticket beginCreate(long g,long serial,String name){
-        if(groupCreate==null||!groupLoaded||!attached||g!=generation||serial<=lastSerial||
+        if(writeUncertain||groupCreate==null||!groupLoaded||!attached||g!=generation||serial<=lastSerial||
             serial<=0||active!=null||!OwnerGroupCreate.validName(name))return null;
         lastSerial=serial;
         active=new Ticket(this,g,serial,null,null,true,name);return active;
@@ -99,6 +103,7 @@ public final class OwnerPageSession {
         try{
             OwnerGroupCreate.Status status=groupCreate.create(t.createName);
             synchronized(this){
+                if(status==OwnerGroupCreate.Status.UNKNOWN)writeUncertain=true;
                 if(!attached||t.generation!=generation)return null;
                 // Any attempted create may have changed the group set. Force a
                 // fresh FIRST; never reuse cursors or auto-retry an unknown write.

@@ -53,6 +53,23 @@ public final class OwnerClientEpochTest {
             ok(x.phase()==(dt<100?Phase.READY:Phase.LOST));
         }
         try{g.expire(420);throw new AssertionError("non-monotonic accepted");}catch(IllegalArgumentException expected){checks++;}
+        OwnerClientEpoch x=new OwnerClientEpoch(1,100);
+        ok(x.open(1,0));ok(x.attach(1,7,2,1));ok(x.beginCreate(2)==null);
+        Request q=begin(x,Move.FIRST,3);ok(finish(x,q,Outcome.OBSERVED,true,4));
+        q=x.beginCreate(5);ok(q!=null&&q.create&&q.serial==2&&x.phase()==Phase.CREATING);
+        ok(x.beginCreate(6)==null&&x.begin(Move.NEXT,7)==null);
+        ok(!finish(x,q,Outcome.OBSERVED,false,8));
+        ok(!x.finishCreate(1,8,2,q.serial,CreateOutcome.COMMITTED,9));
+        ok(x.finishCreate(1,7,2,q.serial,CreateOutcome.COMMITTED,10)&&x.page()==0&&!x.more());
+        ok(x.beginCreate(11)==null&&x.begin(Move.REFRESH,12)==null);
+        q=begin(x,Move.FIRST,13);ok(q.serial==3&&finish(x,q,Outcome.OBSERVED,false,14));
+        q=x.beginCreate(15);ok(q.serial==4&&x.finishCreate(1,7,2,4,CreateOutcome.REJECTED,16)&&x.page()==1);
+        q=x.beginCreate(17);ok(q.serial==5&&!x.expire(116)&&x.expire(117));
+        ok(!x.finishCreate(1,7,2,5,CreateOutcome.COMMITTED,118)&&x.phase()==Phase.LOST);
+        ok(x.open(2,119)&&x.attach(2,8,2,120));
+        q=begin(x,Move.FIRST,121);ok(finish(x,q,Outcome.OBSERVED,false,122));
+        q=x.beginCreate(123);ok(x.finishCreate(2,8,2,q.serial,CreateOutcome.UNKNOWN,124)&&x.phase()==Phase.LOST);
+        System.out.println("CP_OWNER_CLIENT_CREATE_EPOCH_PASS sharedSerial=verified stale=verified deadline=verified noAutoReplay=verified");
         System.out.println("CP_OWNER_CLIENT_EPOCH_PASS assertions="+checks);
     }
 }

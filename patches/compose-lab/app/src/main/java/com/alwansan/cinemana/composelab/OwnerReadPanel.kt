@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
+import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupCreate
 
 // Rows are a bounded projection, not a second source of truth. A transport
 // response serial or busy flag alone does not invalidate the diagnostic list.
@@ -68,7 +69,8 @@ private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentati
         if(presentation) {
             Text(if(groups) "مجموعات التنزيلات" else "التنزيلات",style=MaterialTheme.typography.headlineMedium)
             Text(when(state.state) {
-                "observed" -> if(groups) "قراءة من المجموعات الأصلية · للعرض فقط" else "تحديث تلقائي · آخر قراءة من محرك التنزيل"
+                "observed" -> if(groups) "مجموعات التنزيلات الأصلية" else "تحديث تلقائي · آخر قراءة من محرك التنزيل"
+                "creating" -> "جارٍ إنشاء المجموعة"
                 "connecting","reading" -> "جارٍ تحديث البيانات"
                 "changed" -> "تغيرت القائمة، حدّث البيانات"
                 else -> "تعذر تحديث البيانات"
@@ -80,7 +82,7 @@ private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentati
             Text("PID: ${state.pid}",Modifier.testTag("owner-pid"))
             Text("Reply: ${state.responseSerial}",Modifier.testTag("owner-serial"))
         }
-        if (!state.busy && state.pid==0) TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
+        if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
         Text(if(groups) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
         Row {
             TextButton(onClick={current?.request(1)},enabled=!state.busy && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
@@ -88,10 +90,43 @@ private fun OwnerReadHeader(current:LabOwnerClient?,realOwner:Boolean,presentati
             TextButton(onClick={current?.request(3)},enabled=!state.busy&&state.page>0,modifier=Modifier.testTag("owner-refresh")){Text("تحديث")}
             TextButton(onClick=close,modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
         }
+        if(realOwner && presentation && groups && current!=null) GroupCreateControls(current,state)
         if(presentation && state.state=="observed") {
             if(groups && state.groupRows.isEmpty()) Text("لا توجد مجموعات")
             if(!groups && state.rows.isEmpty()) Text("لا توجد تنزيلات")
         }
+    }
+}
+
+@Composable
+private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
+    var dialog by remember(current) { mutableStateOf(false) }
+    var name by remember(current) { mutableStateOf("") }
+    val canCreate=!state.busy && state.pid>0 && state.page>0 && state.state=="observed" && state.createStatus!="UNKNOWN"
+    val message=when(state.createStatus){
+        "COMMITTED" -> "تم إنشاء المجموعة"
+        "ROLLED_BACK" -> "لم تُحفظ المجموعة"
+        "INVALID" -> "اسم المجموعة غير صالح"
+        "UNAVAILABLE","REJECTED" -> "تعذر إنشاء المجموعة · حدّث القائمة قبل المحاولة"
+        "UNKNOWN" -> "تعذر تأكيد الإنشاء. أغلق التطبيق وافتحه وراجع المجموعات قبل أي محاولة جديدة."
+        else -> ""
+    }
+    if(message.isNotEmpty())Text(message,Modifier.testTag("group-create-result"),style=MaterialTheme.typography.bodySmall)
+    TextButton(onClick={name="";dialog=true},enabled=canCreate,modifier=Modifier.testTag("group-create-open")){Text("مجموعة جديدة")}
+    if(dialog){
+        val valid=OwnerGroupCreate.validName(name)
+        AlertDialog(
+            onDismissRequest={dialog=false},
+            title={Text("إنشاء مجموعة")},
+            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                OutlinedTextField(value=name,onValueChange={name=it},label={Text("اسم المجموعة")},singleLine=true,
+                    isError=name.isNotEmpty()&&!valid,modifier=Modifier.fillMaxWidth().testTag("group-create-name"),
+                    supportingText={Text(if(name.isNotEmpty()&&!valid)"اسم غير صالح (حتى 160 حرفًا، دون محارف تحكم أو مسافات طرفية)" else "حتى 160 حرفًا")})
+                Text("إذا غادرت قبل ظهور النتيجة، راجع القائمة قبل إعادة الإنشاء.",style=MaterialTheme.typography.bodySmall)
+            }},
+            confirmButton={TextButton(onClick={dialog=false;current.createGroup(name)},enabled=valid&&canCreate,modifier=Modifier.testTag("group-create-confirm")){Text("إنشاء")}},
+            dismissButton={TextButton(onClick={dialog=false}){Text("إلغاء")}}
+        )
     }
 }
 

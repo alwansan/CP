@@ -9,10 +9,9 @@ import com.shabakaty.cinemana.htmlbridge.model.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Private read-only IPC bridge. The tested create core shares its owner worker,
- * but no mutation command is exposed by this service in this stage. */
+/** Private same-UID owner bridge: bounded reads and explicit group creation only. */
 public final class RealOwnerService extends Service {
-    public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8;
+    public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8, CREATE_GROUP=9, CREATE_RESULT=10;
     private HandlerThread controlThread;
     private Handler control;
     private Messenger endpoint, client;
@@ -22,6 +21,7 @@ public final class RealOwnerService extends Service {
     private static OwnerProcessReads processReads;
     private OwnerProcessReads reads;
     private OwnerProcessReads.Lease lease;
+    private int lastAdmittedCreate;
     private volatile boolean destroyed;
     private static synchronized OwnerProcessReads getReads(Context app){
         if(Build.VERSION.SDK_INT<28||!"com.cinemana.pro".equals(app.getPackageName())||
@@ -44,7 +44,7 @@ public final class RealOwnerService extends Service {
     private void detach(){
         if(client!=null&&death!=null)client.getBinder().unlinkToDeath(death,0);
         if(lease!=null)reads.detach(lease);
-        lease=null;client=null;death=null;
+        lease=null;client=null;death=null;lastAdmittedCreate=0;
     }
     private void send(Messenger to,int what,int serial,Bundle data){
         if(destroyed||to==null)return;
@@ -65,9 +65,35 @@ public final class RealOwnerService extends Service {
         if(!same(client,to))return true;
         Bundle request=m.peekData();
         final OwnerProcessReads.Lease accepted=lease;
-        if(accepted==null||!reads.isCurrent(accepted)||request==null||request.getLong("generation",-1)!=accepted.generation)return true;
+        if(accepted==null||!reads.isCurrent(accepted)||request==null)return true;
+        try{Object generation=request.get("generation");if(!(generation instanceof Long)||((Long)generation).longValue()!=accepted.generation)return true;}
+        catch(RuntimeException invalid){return true;}
         final long g=accepted.generation;
         if(m.what==DETACH){if(m.arg1==0&&m.arg2==0&&request.keySet().equals(Collections.singleton("generation")))detach();return true;}
+        if(m.what==CREATE_GROUP){
+            final int serial=m.arg1;
+            if(serial<=0)return true;
+            // A replay of an admitted serial must not emit a false rejection
+            // while the original result is in flight. Ignore it, never re-run.
+            if(serial==lastAdmittedCreate)return true;
+            final String name;
+            try{
+                if(m.arg2!=0||!request.keySet().equals(new HashSet<>(Arrays.asList("generation","name")))||
+                    !(request.get("name") instanceof String)||!OwnerGroupCreate.validName((String)request.get("name"))){
+                    send(to,REJECTED,serial,meta(g));return true;
+                }
+                name=(String)request.get("name");
+            }catch(RuntimeException invalid){send(to,REJECTED,serial,meta(g));return true;}
+            OwnerProcessReads.Submission submission=reads.submitCreate(accepted,serial,name,result->control.post(()->{
+                if(destroyed||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted))return;
+                if(result==null){Bundle out=meta(g);out.putString("status","UNKNOWN");send(to,CREATE_RESULT,serial,out);return;}
+                if(!reads.canDeliverCreate(accepted,result))return;
+                Bundle out=meta(g);out.putString("status",result.status.name());send(to,CREATE_RESULT,serial,out);
+            }));
+            if(submission==OwnerProcessReads.Submission.ACCEPTED)lastAdmittedCreate=serial;
+            else send(to,REJECTED,serial,meta(g));
+            return true;
+        }
         if((m.what!=READ&&m.what!=READ_GROUPS)||m.arg1<=0)return true;
         final boolean groups=m.what==READ_GROUPS;
         final int serial=m.arg1;

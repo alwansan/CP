@@ -84,6 +84,15 @@ public final class OwnerGroupCreateTest {
             f.entered=null;f.release=null;CompletableFuture<OwnerPageSession.View> now=new CompletableFuture<>();
             ok(live.submitGroups(b,1,FIRST,now::complete)==ACCEPTED);ok(now.get(5,TimeUnit.SECONDS)!=null);
         }finally{if(f.release!=null)f.release.countDown();worker.shutdownNow();}
+        OwnerProcessReads poisoned=new OwnerProcessReads(new OwnerPageRead(f),new OwnerGroupRead(f),core,Runnable::run);
+        OwnerProcessReads.Lease z=poisoned.attach();
+        ok(poisoned.submitGroups(z,1,FIRST,v->ok(v!=null))==ACCEPTED);
+        f.failEnd=true;
+        ok(poisoned.submitCreate(z,2,"valid",v->ok(v.status==UNKNOWN))==ACCEPTED);
+        f.failEnd=false;
+        ok(poisoned.submitGroups(z,3,FIRST,v->{})==REJECTED&&poisoned.submit(z,3,FIRST,v->{})==REJECTED);
+        ok(poisoned.detach(z));z=poisoned.attach();
+        ok(poisoned.submitGroups(z,1,FIRST,v->{})==REJECTED&&poisoned.submitCreate(z,1,"valid",v->{})==REJECTED);
         System.out.println("CP_OWNER_GROUP_CREATE_CORE_PASS assertions="+checks+" sharedTicket=verified rollback=verified unknown=verified");
     }
 }

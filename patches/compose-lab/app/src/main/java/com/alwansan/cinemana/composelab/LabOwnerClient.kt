@@ -7,6 +7,7 @@ import com.shabakaty.cinemana.htmlbridge.model.BoundedDownloadRead
 import com.shabakaty.cinemana.htmlbridge.model.DownloadModel
 import com.shabakaty.cinemana.htmlbridge.model.OwnerClientEpoch
 import com.shabakaty.cinemana.htmlbridge.model.OwnerPageRead
+import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupCreate
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** One inbox per binding. Timeout/disconnect/invalid reply poisons the session;
@@ -19,9 +20,11 @@ internal data class OwnerRow(val index: Int, val progress: Long, val total: Long
 internal data class OwnerGroupRow(val title: String,val displayKey: String)
 private const val READ_GROUPS=7
 private const val GROUP_PAGE=8
+private const val CREATE_GROUP=9
+private const val CREATE_RESULT=10
 internal data class OwnerScreen(val state: String = "connecting", val pid: Int = 0, val page: Int = 0,
     val rows: List<OwnerRow> = emptyList(), val more: Boolean = false, val busy: Boolean = true,
-    val responseSerial: Int = 0, val groupRows: List<OwnerGroupRow> = emptyList())
+    val responseSerial: Int = 0, val groupRows: List<OwnerGroupRow> = emptyList(), val createStatus: String = "")
 internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12000L, private val autoRefresh: Boolean = false, private val groupMode: Boolean = false) {
     private val app = context.applicationContext
     private val realOwner = app.packageName == "com.cinemana.pro"
@@ -98,13 +101,15 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         ui.post { if (!closed) screen=next }
         scheduleAuto()
     }
-    private fun send(what: Int,s: Int,nav: Int,fixtureDelayMs: Int=0): Boolean {
+    private fun send(what: Int,s: Int,nav: Int,fixtureDelayMs: Int=0,createName: String?=null): Boolean {
         val target=remote ?: return false
         val m=Message.obtain(null,what,s,nav)
         m.replyTo=inbox
         if(realOwner && fixtureDelayMs!=0) return false
+        if(what==CREATE_GROUP && (!realOwner||!groupMode||!OwnerGroupCreate.validName(createName))) return false
+        if(what!=CREATE_GROUP && createName!=null) return false
         if(!realOwner || what!=LabOwnerService.ATTACH) {
-            m.data=Bundle().apply { putLong("generation",transportGeneration); if(fixtureDelayMs!=0)putInt("fixtureDelayMs",fixtureDelayMs) }
+            m.data=Bundle().apply { putLong("generation",transportGeneration); if(fixtureDelayMs!=0)putInt("fixtureDelayMs",fixtureDelayMs); if(createName!=null)putString("name",createName) }
         }
         return try { target.send(m); true } catch (_: Exception) { false }
     }
@@ -120,12 +125,30 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         if (gate.phase()==OwnerClientEpoch.Phase.CLOSED) return
         // Preserve original terminal cause against stale ServiceConnection callbacks.
         if (snapshot.state in setOf("timeout","invalid","disconnected","unavailable-terminal")) return
+        val outcome=if(pending?.create==true) "UNKNOWN" else snapshot.createStatus
         gate.disconnect(epoch); releaseTransport()
-        publish(OwnerScreen(if(reason=="unavailable") "unavailable-terminal" else reason,busy=false))
+        publish(OwnerScreen(if(reason=="unavailable") "unavailable-terminal" else reason,busy=false,createStatus=outcome))
     }
     fun request(nav: Int, fixtureDelayMs: Int=0) {
         if (closed || !queued.compareAndSet(false,true)) return
         if (!worker.post { queued.set(false); startRead(nav,fixtureDelayMs) }) queued.set(false)
+    }
+    // One explicit confirmation only. Never queue a second write, retry a
+    // timeout, or use a display key/name as the identity of a prior request.
+    fun createGroup(name: String) {
+        if(closed||!realOwner||!groupMode||!OwnerGroupCreate.validName(name)||!queued.compareAndSet(false,true))return
+        if(!worker.post {
+            queued.set(false)
+            if(closed||snapshot.state!="observed"||snapshot.busy||snapshot.createStatus=="UNKNOWN")return@post
+            val q=gate.beginCreate(SystemClock.elapsedRealtime()) ?: return@post
+            pending=q
+            publish(snapshot.copy(state="creating",busy=true,createStatus=""))
+            android.util.Log.i("CPOwnerAuto","CP_OWNER_GROUP_CREATE_BEGIN session="+autoTag+" serial="+q.serial)
+            armDeadline()
+            if(!send(CREATE_GROUP,q.serial,0,createName=name)){
+                gate.sendFailed(q);terminal("unavailable")
+            }
+        })queued.set(false)
     }
     private fun startRead(nav: Int, fixtureDelayMs: Int=0, automatic: Boolean=false) {
         if (closed) return
@@ -155,6 +178,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
                 LabOwnerService.ATTACHED,LabOwnerService.REJECTED->setOf("generation","ownerPid")
                 LabOwnerService.PAGE->if(groupMode) emptySet() else setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")
                 GROUP_PAGE->if(groupMode) setOf("generation","ownerPid","status","more","titles","displayKeys") else emptySet()
+                CREATE_RESULT->if(groupMode) setOf("generation","ownerPid","status") else emptySet()
                 else->emptySet()
             }
             if(expected.isEmpty()||b.keySet()!=expected){ terminal("invalid");return }
@@ -171,6 +195,36 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         }
         val q=pending ?: return
         if (g!=q.generation || pid!=q.pid || m.arg1!=q.serial) return
+        if(q.create){
+            val outcome=when(m.what){
+                LabOwnerService.REJECTED->OwnerClientEpoch.CreateOutcome.REJECTED
+                CREATE_RESULT->when(b.getString("status")){
+                    "COMMITTED"->OwnerClientEpoch.CreateOutcome.COMMITTED
+                    "INVALID"->OwnerClientEpoch.CreateOutcome.INVALID
+                    "UNAVAILABLE"->OwnerClientEpoch.CreateOutcome.UNAVAILABLE
+                    "ROLLED_BACK"->OwnerClientEpoch.CreateOutcome.ROLLED_BACK
+                    "UNKNOWN"->OwnerClientEpoch.CreateOutcome.UNKNOWN
+                    else->OwnerClientEpoch.CreateOutcome.MALFORMED
+                }
+                else->OwnerClientEpoch.CreateOutcome.MALFORMED
+            }
+            if(!gate.finishCreate(epoch,g,pid,q.serial,outcome,SystemClock.elapsedRealtime())){
+                if(gate.phase()==OwnerClientEpoch.Phase.LOST)terminal("invalid")
+                return
+            }
+            pending=null;worker.removeCallbacks(deadline)
+            android.util.Log.i("CPOwnerAuto","CP_OWNER_GROUP_CREATE_RESULT session="+autoTag+" serial="+q.serial+" status="+outcome.name)
+            if(outcome==OwnerClientEpoch.CreateOutcome.UNKNOWN){
+                releaseTransport()
+                publish(OwnerScreen("unavailable-terminal",busy=false,createStatus="UNKNOWN"));return
+            }
+            if(outcome==OwnerClientEpoch.CreateOutcome.REJECTED){
+                publish(snapshot.copy(state="busy",busy=false,responseSerial=q.serial,createStatus="REJECTED"));return
+            }
+            // Explicit result, then exactly one FIRST read. No write retry.
+            publish(OwnerScreen("reading",pid,busy=false,responseSerial=q.serial,createStatus=outcome.name))
+            startRead(1);return
+        }
         fun finish(outcome: OwnerClientEpoch.Outcome,more: Boolean): Boolean {
             val accepted=gate.finish(epoch,g,pid,q.serial,outcome,more,SystemClock.elapsedRealtime())
             if (!accepted) {
@@ -209,7 +263,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             if(finish(OwnerClientEpoch.Outcome.OBSERVED,more)){
                 val page=gate.page()
                 val stable=if(snapshot.page==page&&snapshot.groupRows==rows)snapshot.groupRows else rows.toList()
-                publish(OwnerScreen("observed",pid,page,emptyList(),gate.more(),false,q.serial,stable))
+                publish(OwnerScreen("observed",pid,page,emptyList(),gate.more(),false,q.serial,stable,snapshot.createStatus))
             }
             return
         }
