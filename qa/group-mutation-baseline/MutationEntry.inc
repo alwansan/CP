@@ -115,7 +115,7 @@
     }
     private void memberTitleBounds(AccessibilityNodeInfo n,String name,Set<Rect> out,int depth,int[] budget){
         if(n==null||depth>24||budget[0]--<=0)return;
-        if(matches(n,name)){
+        if(isMutationTitle(n,name)){
             Rect r=new Rect();n.getBoundsInScreen(r);if(!r.isEmpty())out.add(r);
         }
         for(int i=0;i<n.getChildCount()&&budget[0]>0;i++){
@@ -140,7 +140,7 @@
     }
     private AccessibilityNodeInfo memberCardNode(AccessibilityNodeInfo n,String name,Rect target,int depth,int[] budget){
         if(n==null||depth>24||budget[0]--<=0)return null;
-        if(matches(n,name)){
+        if(isMutationTitle(n,name)){
             Rect r=new Rect();n.getBoundsInScreen(r);
             if(target.equals(r))return AccessibilityNodeInfo.obtain(n);
         }
@@ -153,29 +153,115 @@
         }
         return null;
     }
-    private void clickMemberCard(String name,Rect target,List<Rect> others){
-        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
-        require(root!=null,"group root");
-        AccessibilityNodeInfo n=null;
-        try{
-            require(PKG.equals(str(root.getPackageName())),"exact package group root");
-            n=memberCardNode(root,name,target,0,new int[]{2048});
-        }finally{root.recycle();}
-        for(int depth=0;depth<5&&n!=null;depth++){
-            Rect b=new Rect();n.getBoundsInScreen(b);
-            boolean isolated=b.contains(target);
-            for(Rect other:others)if(!other.equals(target)&&Rect.intersects(b,other))isolated=false;
-            if(isolated&&PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&n.isClickable()){
-                boolean clicked=n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                n.recycle();n=null;
-                require(clicked,"selected exact group card click rejected");
-                Log.i(TAG,"CP_MEMBER_PARITY_CARD_CLICK mode="+membershipParityMode+" name="+name+" target="+target+" clickable="+b);
-                return;
-            }
-            AccessibilityNodeInfo parent=n.getParent();n.recycle();n=parent;
+    private boolean isMutationTitle(AccessibilityNodeInfo n,String name){
+        return PKG.equals(str(n.getPackageName()))&&(PKG+":id/collection_title").equals(str(n.getViewIdResourceName()))&&
+            n.isVisibleToUser()&&n.isEnabled()&&name.equals(str(n.getText()));
+    }
+    private Rect mutationBounds(AccessibilityNodeInfo n){Rect r=new Rect();n.getBoundsInScreen(r);return r;}
+    private List<AccessibilityNodeInfo> mutationNodes(AccessibilityNodeInfo root,String id){
+        List<AccessibilityNodeInfo> all=root.findAccessibilityNodeInfosByViewId(PKG+":id/"+id),out=new ArrayList<>();
+        for(AccessibilityNodeInfo n:all){
+            if(PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&!mutationBounds(n).isEmpty())out.add(n);
+            else n.recycle();
         }
-        if(n!=null)n.recycle();
-        throw new AssertionError("no isolated clickable card for "+target);
+        return out;
+    }
+    private void recycleMutationNodes(List<AccessibilityNodeInfo> nodes){for(AccessibilityNodeInfo n:nodes)n.recycle();}
+    // The original RTL layout binds collection_title immediately to the right of imageView10,
+    // and cardView (aspect ratio 1:1) directly above title. Accessibility intentionally
+    // hides the preview descendants. Derive the hit point only from a fresh exact tree,
+    // never a stale screen coordinate or a guessed row ordinal.
+    private final class MutationCard implements AutoCloseable{
+        final Rect title,menu,grid,preview;final String name,count;
+        final AccessibilityNodeInfo overflow;
+        MutationCard(Rect t,Rect m,Rect g,Rect p,String n,String c,AccessibilityNodeInfo o){
+            title=new Rect(t);menu=new Rect(m);grid=new Rect(g);preview=new Rect(p);name=n;count=c;overflow=AccessibilityNodeInfo.obtain(o);
+        }
+        boolean same(MutationCard b){
+            return title.equals(b.title)&&menu.equals(b.menu)&&grid.equals(b.grid)&&preview.equals(b.preview)&&name.equals(b.name)&&count.equals(b.count);
+        }
+        @Override public void close(){overflow.recycle();}
+    }
+    private MutationCard mutationCard(String title,Rect target,List<Rect> others,String expectedCount)throws Exception{
+        requireFocused(LEGACY);
+        require(others.contains(target),"selected title belongs to observed group set");
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        require(root!=null,"original group root");
+        List<AccessibilityNodeInfo> titles=new ArrayList<>(),menus=new ArrayList<>(),grids=new ArrayList<>(),counts=new ArrayList<>();
+        try{
+            require(PKG.equals(str(root.getPackageName())),"original package group root");
+            titles=mutationNodes(root,"collection_title");menus=mutationNodes(root,"imageView10");
+            grids=mutationNodes(root,"collections_recycler");counts=mutationNodes(root,"collection_count");
+            require(grids.size()==1,"one original collection grid");
+            Rect grid=mutationBounds(grids.get(0));
+            require(titles.size()==others.size()&&menus.size()==others.size(),"exact visible group titles and overflow count");
+            Set<Rect> current=new HashSet<>();AccessibilityNodeInfo selected=null,overflow=null;Rect menu=null;
+            for(AccessibilityNodeInfo t:titles){
+                Rect b=mutationBounds(t);require(grid.contains(b)&&current.add(b),"unique current grid title");
+                if(b.equals(target)&&isMutationTitle(t,title)){require(selected==null,"duplicate target title");selected=t;}
+            }
+            require(current.equals(new HashSet<>(others))&&selected!=null,"fresh exact title set, identity and bounds");
+            for(AccessibilityNodeInfo o:menus){
+                Rect b=mutationBounds(o);
+                // Original RTL resource places the overflow to the LEFT of this title.
+                // Both occupy the same text row. No other menu may match it.
+                int edge=Math.abs(target.left-b.right);
+                if(edge<=Math.max(2,target.height()/4)&&Math.abs(b.centerY()-target.centerY())<=target.height()&&b.left<target.left){
+                    require(overflow==null,"ambiguous selected overflow");overflow=o;menu=b;
+                }
+            }
+            require(overflow!=null&&grid.contains(menu)&&overflow.isClickable()&&"المزيد".equals(str(overflow.getContentDescription())),"exact adjacent original overflow");
+            String count="";int found=0;
+            for(AccessibilityNodeInfo c:counts){
+                Rect b=mutationBounds(c);String value=str(c.getText());
+                if(!value.isEmpty()&&b.top>=target.bottom-2&&b.top<=target.bottom+target.height()/2&&
+                    b.left>=target.left&&b.right<=target.right+2){
+                    require(++found==1,"ambiguous selected count");count=value;
+                }
+            }
+            require(expectedCount.equals(count),"selected card count expected="+expectedCount+" actual="+count);
+            // Preview source is a square above title, with small horizontal inset.
+            // Use a central interior region strictly inside its horizontal title span,
+            // separated from title/menu and every other card row.
+            int width=target.width(),x=target.centerX(),y=target.top-width/2;
+            require(width>=2*target.height(),"unexpected clipped title geometry");
+            Rect preview=new Rect(x-width/8,y-width/8,x+width/8,y+width/8);
+            require(!preview.isEmpty()&&grid.contains(preview)&&preview.bottom<target.top,"bounded preview interior");
+            for(Rect b:others){
+                require(!Rect.intersects(preview,b),"preview overlaps title");
+                if(!b.equals(target)){
+                    // A different title in this column must be separated by a full row.
+                    if(b.left<target.right&&b.right>target.left&&b.top<target.top)
+                        require(b.bottom<preview.top,"preview overlaps preceding card row");
+                }
+            }
+            for(AccessibilityNodeInfo o:menus)require(!Rect.intersects(preview,mutationBounds(o)),"preview overlaps overflow");
+            for(AccessibilityNodeInfo c:counts)require(!Rect.intersects(preview,mutationBounds(c)),"preview overlaps count");
+            AccessibilityNodeInfo n=AccessibilityNodeInfo.obtain(selected);
+            for(int depth=0;depth<6&&n!=null;depth++){
+                Rect b=mutationBounds(n);
+                Log.i(TAG,"CP_LEGACY_MUTATION_ANCESTOR depth="+depth+" id="+str(n.getViewIdResourceName())+" class="+str(n.getClassName())+
+                    " bounds="+b+" visible="+n.isVisibleToUser()+" enabled="+n.isEnabled()+" clickable="+n.isClickable());
+                AccessibilityNodeInfo parent=n.getParent();n.recycle();n=parent;
+            }
+            if(n!=null)n.recycle();
+            return new MutationCard(target,menu,grid,preview,title,count,overflow);
+        }finally{
+            recycleMutationNodes(titles);recycleMutationNodes(menus);recycleMutationNodes(grids);recycleMutationNodes(counts);root.recycle();
+        }
+    }
+    private void clickMemberCard(String name,Rect target,List<Rect> others,String expectedCount)throws Exception{
+        try(MutationCard a=mutationCard(name,target,others,expectedCount)){
+            SystemClock.sleep(300);
+            try(MutationCard c=mutationCard(name,target,others,expectedCount)){
+                require(a.same(c),"card changed during selection");
+                // A single physical touch on the verified preview, which the pinned
+                // q42 binding routes to ew0.w1. No fallback after an attempted click.
+                Log.i(TAG,"CP_LEGACY_MUTATION_CARD_TOUCH title="+name+" count="+c.count+" titleBounds="+c.title+" menu="+c.menu+" preview="+c.preview+
+                    " x="+c.preview.centerX()+" y="+c.preview.centerY());
+                shell("input tap "+c.preview.centerX()+" "+c.preview.centerY());
+            }
+        }
     }
     private Set<Integer> currentMemberTitles(){
         Set<Integer> result=new TreeSet<>();
@@ -265,35 +351,15 @@
     // Actual original view ID from item_downloads_collection.xml. Require a
     // unique enabled clickable overflow inside the selected card's ancestor.
     private void mutationMenu(String title,Rect target,List<Rect> others)throws Exception{
-        requireFocused(LEGACY);
-        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow(),node=null;
-        require(root!=null,"group menu root");
-        try{
-            require(PKG.equals(str(root.getPackageName())),"original group menu root");
-            node=memberCardNode(root,title,target,0,new int[]{2048});
-        }finally{root.recycle();}
-        boolean clicked=false;
-        for(int depth=0;depth<6&&node!=null;depth++){
-            Rect parentBounds=new Rect();node.getBoundsInScreen(parentBounds);
-            boolean isolated=parentBounds.contains(target);
-            for(Rect other:others)if(!other.equals(target)&&Rect.intersects(parentBounds,other))isolated=false;
-            if(isolated){
-                List<AccessibilityNodeInfo> menus=node.findAccessibilityNodeInfosByViewId(PKG+":id/imageView10");
-                try{
-                    if(menus.size()==1){
-                        AccessibilityNodeInfo menu=menus.get(0);Rect b=new Rect();menu.getBoundsInScreen(b);
-                        if(PKG.equals(str(menu.getPackageName()))&&menu.isVisibleToUser()&&menu.isEnabled()&&menu.isClickable()&&!b.isEmpty()&&parentBounds.contains(b)){
-                            require(menu.performAction(AccessibilityNodeInfo.ACTION_CLICK),"original selected overflow click");
-                            Log.i(TAG,"CP_LEGACY_MUTATION_MENU target="+target+" menu="+b+" title="+title);
-                            clicked=true;node.recycle();node=null;break;
-                        }
-                    }
-                }finally{for(AccessibilityNodeInfo n:menus)n.recycle();}
+        String count=MEMBER_EMPTY_NAME.equals(title)?"":"عنصرين";
+        try(MutationCard a=mutationCard(title,target,others,count)){
+            SystemClock.sleep(300);
+            try(MutationCard c=mutationCard(title,target,others,count)){
+                require(a.same(c),"overflow target changed before click");
+                require(c.overflow.performAction(AccessibilityNodeInfo.ACTION_CLICK),"exact original adjacent overflow click");
+                Log.i(TAG,"CP_LEGACY_MUTATION_MENU target="+target+" menu="+c.menu+" title="+title+" count="+c.count);
             }
-            AccessibilityNodeInfo parent=node.getParent();node.recycle();node=parent;
         }
-        if(node!=null)node.recycle();
-        require(clicked,"no isolated original overflow");
         find("تغيير الاسم",10000).recycle();find("حذف",10000).recycle();
         requireFocused(LEGACY);
     }
@@ -437,7 +503,7 @@
             Rect target=memberCards(MEMBER_NAME,2).get(0);
             mutationCapture("groups-before");
             // Prove selected same-name card is group A before any mutation.
-            clickMemberCard(MEMBER_NAME,target,all);
+            clickMemberCard(MEMBER_NAME,target,all,"عنصرين");
             require(observeMemberRoute("mutation-target-members")==MEMBER_A,"target must be group A");
             shell("input keyevent 4");originalGroups(false,false,false);
             if(!memberCreateVisible())clickText("المجموعات");
@@ -451,7 +517,7 @@
             groups.put(MEMBER_A,RENAMED);
             mutationWitness(f,file,groups,original,seed,"rename-commit");
             all=originalGroups(true,false,false);target=memberCards(RENAMED,1).get(0);mutationCapture("renamed");
-            clickMemberCard(RENAMED,target,all);require(observeMemberRoute("mutation-renamed-members")==MEMBER_A,"rename must preserve actual members");
+            clickMemberCard(RENAMED,target,all,"عنصرين");require(observeMemberRoute("mutation-renamed-members")==MEMBER_A,"rename must preserve actual members");
             shell("input keyevent 4");originalGroups(true,false,false);
             if(!memberCreateVisible())clickText("المجموعات");
             find("انشاء",15000).recycle();require(memberCreateVisible(),"Groups restored after renamed member route");
@@ -465,7 +531,7 @@
             all=originalGroups(true,true,false);mutationCapture("deleted-populated");
             // Surviving duplicate has its own exact member; no foreign row was removed.
             Rect survivor=memberCards(MEMBER_NAME,1).get(0);
-            clickMemberCard(MEMBER_NAME,survivor,all);require(observeMemberRoute("mutation-survivor-members")==MEMBER_B,"survivor exact members");
+            clickMemberCard(MEMBER_NAME,survivor,all,"عنصر واحد");require(observeMemberRoute("mutation-survivor-members")==MEMBER_B,"survivor exact members");
             shell("input keyevent 4");originalGroups(true,true,false);
             if(!memberCreateVisible())clickText("المجموعات");
             find("انشاء",15000).recycle();all=originalGroups(true,true,false);
