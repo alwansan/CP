@@ -26,7 +26,7 @@ collect() {
     timeout 20 adb logcat -d -b crash > evidence/logs/crash.txt
     timeout 20 adb shell dumpsys -t 8 activity lastanr > evidence/logs/last-anr.txt
     if [[ "$rc" = 0 ]]; then
-        for gate in CP_GROUP_CREATE_CALLABLE_ROLLBACK_PASS CP_GROUP_CREATE_CALLABLE_OVERFLOW_ROLLBACK_PASS CP_GROUP_CREATE_CALLABLE_COMMIT_PASS CP_GROUP_CREATE_CALLABLE_CLEANUP_PASS; do
+        for gate in CP_GROUP_CREATE_CALLABLE_ORIGINAL_STARTUP_PASS CP_GROUP_CREATE_CALLABLE_ROLLBACK_PASS CP_GROUP_CREATE_CALLABLE_OVERFLOW_ROLLBACK_PASS CP_GROUP_CREATE_CALLABLE_COMMIT_PASS CP_GROUP_CREATE_CALLABLE_CLEANUP_PASS; do
             if ! grep -Fq "$gate" evidence/logs/logcat.txt; then rc=1; fi
         done
         if grep -q 'com.cinemana.pro' evidence/logs/crash.txt; then rc=1; fi

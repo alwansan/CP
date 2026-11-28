@@ -81,6 +81,10 @@ record_pid=$!
 timeout --kill-after=10s 360 adb shell am instrument -w -r cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
 grep -F 'CP_GROUP_PARITY_PASS groups=26 pages=24,2 items=4 progress=25,75 same_data=verified exactCloseSessions=2 cleanup=verified' evidence/instrumentation.txt
 grep -F 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
-# Gate the newly required real header restoration, not just a PNG filename.
-adb logcat -d -s CPNativeGate:I '*:S' | grep -F 'CP_GROUP_PARITY_LEGACY_TABS_RESTORED' > evidence/legacy-tabs-restored.txt
+# Independently require actual stable viewport and full traversal/close markers.
+adb logcat -d -s CPNativeGate:I CPOwnerAuto:I '*:S' > evidence/group-gates.txt
+for gate in 'CP_GROUP_PARITY_LEGACY_TABS_RESTORED' 'CP_GROUP_PARITY_SETTLED' 'CP_GROUP_PARITY_NAMES group-legacy' 'CP_GROUP_PARITY_NAMES group-compose-p1' 'CP_GROUP_PARITY_NAMES group-compose-p2' 'CP_GROUP_PARITY_CLOSE_PASS reason=tab-switch' 'CP_GROUP_PARITY_CLOSE_PASS reason=screen-close' 'CP_GROUP_PARITY_CLEANUP_PASS'; do
+    grep -F "$gate" evidence/group-gates.txt
+done
+grep -F 'CP_GROUP_PARITY_LEGACY_TABS_RESTORED' evidence/group-gates.txt > evidence/legacy-tabs-restored.txt
 if grep -Eq 'CP_GROUP_PARITY_FAIL|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi

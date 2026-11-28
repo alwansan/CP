@@ -29,43 +29,108 @@
         for(int i=first;i<=last;i++)result.add(i);
         return result;
     }
-    private void groupNodes(AccessibilityNodeInfo n,Set<Integer> out,int depth,int[] budget){
+    private void groupNodes(AccessibilityNodeInfo n,Map<Integer,Rect> out,int depth,int[] budget){
         if(n==null||depth>32||budget[0]--<=0)return;
-        for(int i=1;i<=26;i++)if(matches(n,"CP group UI "+i))out.add(i);
+        for(int i=1;i<=26;i++)if(matches(n,"CP group UI "+i)){
+            Rect b=new Rect();n.getBoundsInScreen(b);
+            Rect previous=out.put(i,b);
+            // An exact fixture title has a unique drawn identity. Do not hide
+            // duplicate virtual nodes with disagreeing geometry.
+            require(previous==null||previous.equals(b),"ambiguous group geometry "+i);
+        }
         for(int i=0;i<n.getChildCount()&&budget[0]>0;i++){
             AccessibilityNodeInfo child=n.getChild(i);
             if(child!=null)try{groupNodes(child,out,depth+1,budget);}finally{child.recycle();}
         }
     }
-    private Set<Integer> groupViewport(){
-        Set<Integer> out=new TreeSet<>();
+    private Map<Integer,Rect> groupGeometry(){
+        Map<Integer,Rect> out=new TreeMap<>();
         AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
-        if(root!=null)try{groupNodes(root,out,0,new int[]{2048});}finally{root.recycle();}
+        if(root!=null)try{
+            if(PKG.equals(str(root.getPackageName())))groupNodes(root,out,0,new int[]{2048});
+        }finally{root.recycle();}
         return out;
+    }
+    private Set<Integer> groupViewport(){
+        return new TreeSet<>(groupGeometry().keySet());
+    }
+    // A 700ms sleep followed by a single equality assertion failed on
+    // Compose's still-animating accessibility scroll. Require a stable
+    // identity AND screen rectangle over a bounded observation interval.
+    private Map<Integer,Rect> settledGroupViewport(String component)throws Exception{
+        long deadline=SystemClock.elapsedRealtime()+10000;
+        Map<Integer,Rect> last=Collections.emptyMap();long stableSince=-1;int samples=0,changes=0;
+        do{
+            Map<Integer,Rect> current=groupGeometry();
+            long now=SystemClock.elapsedRealtime();
+            if(!current.isEmpty()&&current.equals(last)){
+                samples++;
+                if(samples>=4&&now-stableSince>=1000){
+                    requireFocused(component);
+                    if(current.equals(groupGeometry())){
+                        Log.i(TAG,"CP_GROUP_PARITY_SETTLED samples="+samples+" stableMs="+(now-stableSince)+" changes="+changes+" bounds="+current);
+                        return current;
+                    }
+                }
+            }else{
+                changes++;samples=current.isEmpty()?0:1;stableSince=now;last=current;
+            }
+            SystemClock.sleep(250);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("group viewport never settled within 10000ms "+last);
+    }
+    private Set<Integer> fullyObservedGroups(Map<Integer,Rect> geometry,String component){
+        Set<Integer> ids=new TreeSet<>(geometry.keySet());
+        if(COMPOSE.equals(component)){
+            // All synthetic names use identical one-line typography. Do not
+            // count a sliver of clipped text at the lazy-list edge as a full
+            // observation; overlapping gestures expose it on the next capture.
+            int fullHeight=0;for(Rect b:geometry.values())fullHeight=Math.max(fullHeight,b.height());
+            require(fullHeight>24,"no full-height Compose group title");
+            final int height=fullHeight;
+            ids.removeIf(id->geometry.get(id).height()!=height);
+        }
+        require(!ids.isEmpty(),"no fully observed group names");
+        return ids;
     }
     private Set<Integer> captureGroupViewport(String label,String component)throws Exception{
         requireFocused(component);
-        Set<Integer> before=groupViewport();
-        require(!before.isEmpty(),"no visible group names");
-        // Let accessibility and rendering settle; verify the same viewport on both
-        // sides of capture. Pixel correctness is still independently reviewed.
-        SystemClock.sleep(700);
-        require(before.equals(groupViewport()),"unstable group viewport before capture");
-        captureParity(label);
-        requireFocused(component);
-        require(before.equals(groupViewport()),"unstable group viewport after capture");
-        Log.i(TAG,"CP_GROUP_PARITY_VIEWPORT "+label+" ids="+before);
-        return before;
+        require(label.matches("[a-z0-9-]+"),"fixed capture name");
+        for(int attempt=1;attempt<=3;attempt++){
+            Map<Integer,Rect> before=settledGroupViewport(component);
+            captureParity(label);
+            requireFocused(component);
+            Map<Integer,Rect> after=groupGeometry();
+            if(before.equals(after)){
+                Set<Integer> visible=fullyObservedGroups(before,component);
+                Log.i(TAG,"CP_GROUP_PARITY_VIEWPORT "+label+" ids="+visible+" geometry="+before+" attempt="+attempt);
+                return visible;
+            }
+            Log.w(TAG,"CP_GROUP_PARITY_CAPTURE_RETRY "+label+" attempt="+attempt+" before="+before+" after="+after);
+            // Retain rejected frames separately; never count their identities.
+            shell("mv /data/local/tmp/cp-parity-"+label+".png /data/local/tmp/cp-parity-"+label+"-unstable"+attempt+".png");
+        }
+        throw new AssertionError("group viewport changed during all three capture attempts "+label);
     }
-    private void scrollGroupList(int ordinal,boolean forward){
+    private void scrollGroupList(int ordinal,boolean forward,String component)throws Exception{
+        requireFocused(component);
         AccessibilityNodeInfo n=find("CP group UI "+ordinal,5000);
         int action=forward?AccessibilityNodeInfo.ACTION_SCROLL_FORWARD:AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
         for(int depth=0;depth<12&&n!=null;depth++){
             Rect r=new Rect();n.getBoundsInScreen(r);
             if(PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&n.isScrollable()&&!r.isEmpty()){
-                boolean ok=n.performAction(action);n.recycle();
-                require(ok,"group list scroll rejected");
-                SystemClock.sleep(700);
+                if(COMPOSE.equals(component)){
+                    // Real slow, overlapping swipes avoid a full viewport jump
+                    // whose first/last partially visible names might be skipped.
+                    n.recycle();
+                    require(r.height()>240&&r.width()>240,"bounded Compose list");
+                    int x=r.centerX(),upper=r.top+r.height()*3/10,lower=r.top+r.height()*8/10;
+                    Log.i(TAG,"CP_GROUP_PARITY_COMPOSE_SCROLL list="+r+" forward="+forward);
+                    shell("input swipe "+x+" "+(forward?lower:upper)+" "+x+" "+(forward?upper:lower)+" 700");
+                }else{
+                    boolean ok=n.performAction(action);n.recycle();
+                    require(ok,"group list scroll rejected");
+                }
                 return;
             }
             AccessibilityNodeInfo parent=n.getParent();n.recycle();n=parent;
@@ -74,17 +139,17 @@
         throw new AssertionError("no scrollable group list ancestor");
     }
     private Set<Integer> collectGroups(String label,String component,Set<Integer> expected)throws Exception{
-        Set<Integer> seen=new TreeSet<>();
+        Set<Integer> seen=new TreeSet<>();int stalled=0;
         for(int i=1;i<=20;i++){
             Set<Integer> viewport=captureGroupViewport(label+"-v"+String.format(Locale.ROOT,"%02d",i),component);
             require(expected.containsAll(viewport),"wrong group page");
-            seen.addAll(viewport);
+            if(seen.addAll(viewport))stalled=0;else stalled++;
             if(seen.equals(expected)){
                 Log.i(TAG,"CP_GROUP_PARITY_NAMES "+label+" ids="+seen);
                 return seen;
             }
-            // Only the scrollable ancestor of a known synthetic group is used.
-            scrollGroupList(viewport.iterator().next(),true);
+            require(stalled<3,"group traversal stalled before all expected names "+seen);
+            scrollGroupList(viewport.iterator().next(),true,component);
         }
         throw new AssertionError("incomplete group visibility "+label+" "+seen);
     }
@@ -131,9 +196,9 @@
             Set<Integer> visible=groupViewport();
             require(!visible.isEmpty(),"lost original collection viewport before return");
             if(legacyItemsTabVisible()){
-                captureGroupViewport("group-legacy-tabs-restored",LEGACY);
+                Set<Integer> restored=captureGroupViewport("group-legacy-tabs-restored",LEGACY);
                 find("العناصر",5000).recycle();
-                Log.i(TAG,"CP_GROUP_PARITY_LEGACY_TABS_RESTORED swipes="+i+" viewport="+visible);
+                Log.i(TAG,"CP_GROUP_PARITY_LEGACY_TABS_RESTORED swipes="+i+" viewport="+restored);
                 return;
             }
             if(i==16)break;
@@ -151,28 +216,32 @@
         String log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
         java.util.regex.Matcher m=Pattern.compile("CP_OWNER_GROUP_READ_BEGIN session=([a-f0-9]+) serial=[0-9]+").matcher(log);
         String session=null;while(m.find())session=m.group(1);
-        require(session!=null&&!log.contains("CP_OWNER_GROUP_CLOSED session="+session),"latest group inbox not open");
+        require(session!=null&&groupCloseIndex(log,session)<0,"latest group inbox not open");
         return session;
+    }
+    private int groupCloseIndex(String log,String session){
+        java.util.regex.Matcher m=Pattern.compile("CP_OWNER_GROUP_CLOSED session="+Pattern.quote(session)+"(?=\\s|$)").matcher(log);
+        int index=-1;while(m.find())index=m.start();
+        return index;
     }
     private void proveGroupClosed(String session,String reason)throws Exception{
         require(session!=null&&session.matches("[a-f0-9]+"),"exact group session");
-        String close="CP_OWNER_GROUP_CLOSED session="+session;
         String begin="CP_OWNER_GROUP_READ_BEGIN session="+session+" serial=";
         long deadline=SystemClock.elapsedRealtime()+10000;
         String log;
         do{
             log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
-            if(log.contains(close))break;
+            if(groupCloseIndex(log,session)>=0)break;
             SystemClock.sleep(100);
         }while(SystemClock.elapsedRealtime()<deadline);
-        require(log.contains(close),"missing close for exact group inbox");
+        require(groupCloseIndex(log,session)>=0,"missing close for exact group inbox");
         long observedAt=SystemClock.elapsedRealtime();
         SystemClock.sleep(11500);
         log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
-        int at=log.lastIndexOf(close);
+        int at=groupCloseIndex(log,session);
         require(at>=0&&!log.substring(at).contains(begin),"group read after close");
         require(SystemClock.elapsedRealtime()-observedAt>=11500,"short close observation");
-        Log.i(TAG,"CP_GROUP_PARITY_CLOSE_PASS reason="+reason+" session="+session+" noPollAfterClose=11500ms");
+        Log.i(TAG,"CP_GROUP_PARITY_CLOSE_PASS reason="+reason+" session="+session+" noPollAfterClose=11500ms observedMs="+(SystemClock.elapsedRealtime()-observedAt));
     }
     private void itemView(String label,String component)throws Exception{
         find("CP disposable UI 1",15000).recycle();requireFocused(component);

@@ -96,6 +96,15 @@
         try{
             Context ctx=getTargetContext();
             require(PKG.equals(ctx.getPackageName())&&"com.shabakaty.cinemana.CinemanaApplication".equals(ctx.getApplicationContext().getClass().getName()),"original owner application");
+            // Original Application's downloadDao is initialized by its real
+            // startup flow, not by test instrumentation creation. Reuse the
+            // already verified guarded Home launch (offline fixture only).
+            android.accessibilityservice.AccessibilityServiceInfo info=getUiAutomation().getServiceInfo();
+            info.flags|=android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+            getUiAutomation().setServiceInfo(info);
+            guardSelfTest();setStage("create-contract-original-startup");
+            openSurfaceHome(ctx);requireFocused(HOME);
+            Log.i(TAG,"CP_GROUP_CREATE_CALLABLE_ORIGINAL_STARTUP_PASS");
             testContract(ctx);
             result.putString("stream","CP_GROUP_CREATE_CALLABLE_PASS nestedRollback=verified overflowRollback=verified generatedIds=verified readBack=verified same_data=verified cleanup=verified\n");
             finish(Activity.RESULT_OK,result);
