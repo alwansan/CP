@@ -88,6 +88,65 @@
         }
         throw new AssertionError("incomplete group visibility "+label+" "+seen);
     }
+    // Legacy DownloadsActivity collapses the item/group tab header during
+    // collection scrolling. The first actual run saw all 26 titles, but the
+    // final tab nodes were visible=false with inverted screen bounds. Restore
+    // real nested scrolling; do not click a hidden node or guess a tab point.
+    private boolean legacyItemsTabVisible(){
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        if(root==null)return false;
+        try{
+            require(PKG.equals(str(root.getPackageName())),"legacy tab root package");
+            AccessibilityNodeInfo item=walk(root,"العناصر",0,new int[]{1024});
+            if(item==null)return false;
+            try{
+                require(PKG.equals(str(item.getPackageName()))&&matches(item,"العناصر"),"visible original item tab");
+                return true;
+            }finally{item.recycle();}
+        }finally{root.recycle();}
+    }
+    private Rect originalGroupListBounds(){
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        require(root!=null,"legacy group root");
+        try{
+            require(PKG.equals(str(root.getPackageName())),"legacy recycler root package");
+            List<AccessibilityNodeInfo> nodes=root.findAccessibilityNodeInfosByViewId(PKG+":id/collections_recycler");
+            Rect found=null;int count=0;
+            try{
+                for(AccessibilityNodeInfo n:nodes){
+                    Rect b=new Rect();n.getBoundsInScreen(b);
+                    if(PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&
+                        "المجموعات".equals(str(n.getContentDescription()))&&!b.isEmpty()&&b.height()>240&&b.width()>240){
+                        count++;found=new Rect(b);
+                    }
+                }
+                require(count==1,"unique visible original collection recycler");
+                return found;
+            }finally{for(AccessibilityNodeInfo n:nodes)n.recycle();}
+        }finally{root.recycle();}
+    }
+    private void revealLegacyTabs()throws Exception{
+        for(int i=0;i<=16;i++){
+            requireFocused(LEGACY);
+            Set<Integer> visible=groupViewport();
+            require(!visible.isEmpty(),"lost original collection viewport before return");
+            if(legacyItemsTabVisible()){
+                captureGroupViewport("group-legacy-tabs-restored",LEGACY);
+                find("العناصر",5000).recycle();
+                Log.i(TAG,"CP_GROUP_PARITY_LEGACY_TABS_RESTORED swipes="+i+" viewport="+visible);
+                return;
+            }
+            if(i==16)break;
+            Rect b=originalGroupListBounds();
+            // Swipe down only inside the exact list, well away from the edge
+            // fast-scroll handle. This propagates real nested-scroll events.
+            int x=b.centerX(),y0=b.top+b.height()/4,y1=b.top+3*b.height()/4;
+            require(y1-y0>120,"insufficient collection scroll bounds");
+            shell("input swipe "+x+" "+y0+" "+x+" "+y1+" 450");
+            SystemClock.sleep(650);
+        }
+        throw new AssertionError("original collection header did not reappear after bounded reverse scroll");
+    }
     private String lastOpenGroupSession()throws Exception{
         String log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
         java.util.regex.Matcher m=Pattern.compile("CP_OWNER_GROUP_READ_BEGIN session=([a-f0-9]+) serial=[0-9]+").matcher(log);
@@ -147,7 +206,11 @@
                 while(groupViewport().isEmpty()&&SystemClock.elapsedRealtime()<visibleDeadline)SystemClock.sleep(250);
                 Set<Integer> old=collectGroups("group-legacy",LEGACY,groupRange(1,26));
                 require(groupFixtureCount(fixture,true)==26&&seed.equals(dataset(fixture,"group-legacy25")),"legacy group read changed data");
+                setStage("group-parity-legacy-restore-tabs");
+                revealLegacyTabs();
+                require(groupFixtureCount(fixture,true)==26&&seed.equals(dataset(fixture,"group-legacy-restored25")),"return scroll changed measured data");
                 clickText("العناصر");find("CP disposable UI 1",15000).recycle();
+                requireFocused(LEGACY);
                 clickText("معاينة التنزيلات");requireFocused(COMPOSE);
                 find("صفحة 1 · 4 عنصر",15000).recycle();
                 require(checkProgress("25%"),"exact progress/title before group tab");
@@ -185,6 +248,12 @@
                 proveGroupClosed(lastSession,"screen-close");
                 require(advanced.equals(dataset(fixture,"group-legacy75"))&&groupFixtureCount(fixture,true)==26,"return changed data");
                 Log.i(TAG,"CP_GROUP_PARITY_GATE_SUMMARY legacy="+old+" compose="+combined+" pages=24,2 progress=25,75 exactCloseSessions=2");
+            }catch(Throwable failure){
+                // Preserve the actual failed UI BEFORE exact fixture cleanup;
+                // the historical post-cleanup image showed empty groups.
+                try{captureParity("group-precleanup-failure");diagnose();}
+                catch(Throwable evidenceFailure){Log.w(TAG,"precleanup evidence unavailable",evidenceFailure);}
+                throw failure;
             }finally{
                 try{if(groupsSeeded)clearGroupFixture(fixture);}
                 finally{fixture.cleanup();}

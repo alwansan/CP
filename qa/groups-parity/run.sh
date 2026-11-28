@@ -45,7 +45,7 @@ collect() {
     if [[ "$rc" = 0 ]]; then
         python3 - <<'PY'
 from pathlib import Path
-for label in ("group-legacy-items25", "group-legacy-v01", "group-compose-items25", "group-compose-p1-v01", "group-compose-p2-v01", "group-compose-items75", "group-compose-return", "group-legacy-items75"):
+for label in ("group-legacy-items25", "group-legacy-v01", "group-legacy-tabs-restored", "group-compose-items25", "group-compose-p1-v01", "group-compose-p2-v01", "group-compose-items75", "group-compose-return", "group-legacy-items75"):
     f = Path("evidence/screens/cp-parity-"+label+".png")
     assert f.stat().st_size > 1024 and f.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", label
 videos=list(Path("evidence/video").glob("cp-group-video-*.mp4"))
@@ -81,4 +81,6 @@ record_pid=$!
 timeout --kill-after=10s 360 adb shell am instrument -w -r cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
 grep -F 'CP_GROUP_PARITY_PASS groups=26 pages=24,2 items=4 progress=25,75 same_data=verified exactCloseSessions=2 cleanup=verified' evidence/instrumentation.txt
 grep -F 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
+# Gate the newly required real header restoration, not just a PNG filename.
+adb logcat -d -s CPNativeGate:I '*:S' | grep -F 'CP_GROUP_PARITY_LEGACY_TABS_RESTORED' > evidence/legacy-tabs-restored.txt
 if grep -Eq 'CP_GROUP_PARITY_FAIL|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi
