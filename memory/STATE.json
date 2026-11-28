@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_create_overflow_lab_pass_dual_file_binding_parity_running",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-dual-file-binding-overflow-115.md",
+  "status": "native_compose_create_parity_verified_legacy_membership_baseline_running",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-create-parity-closed-membership-116.md",
   "verified_at": "2026-11-28",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "No new app build; exact signed candidate unchanged. One corrected QA run triggered by QA-only fast-forward. Actual overflow/lab verified; parity open.",
-  "next": "عند Continue تحقق HEAD live و[corrected parity 46179068570](https://github.com/alwansan/CP/actions/runs/46179068570) QA 2db4acbaa14ba0fef83a32a23c427a81cc0f9927؛ لا duplicate. راجع actual archives SHA/CRC/identity/ABI/signature/screens/video/logcat/ANR/crash. CP_CREATE_PARITY_MODE_PASS both + CP_GROUP_CREATE_PARITY_PASS independentEmulators=2 stages=6 identicalData=true identicalFile=true distinctIds=true exactClose=true cleanup=true، dual exact app/transport id/task path+hash+4096+mtime in every stage; actual four titles، cancel/invalid0 first1/duplicate2 distinct IDs and drawn titles؛ Compose writes2/4 committed reads1/3/5 exact CLOSED >=11500ms no later IO؛ scoped cleanup. If fail inspect exact evidence, do not weaken. Overflow and lab verified; do not rerun. After parity closed actual legacy membership baseline two distinct equal-name groups with separate members + empty group; exact card, members, back, data/cleanup; then bounded owner read using ephemeral owner-issued selection handle tied to current group page/native ID/generation, bound collectionID keyset, original worker/ticket, group recheck fail closed, back invalidates/no polling; see memory/sessions/2026-11-28_cp-dl-dual-file-binding-overflow-115.md. Actual ambiguous timeout/detach, other mutations, nine RTL routes and performance ARM64/phone open. No old UI disable or owner APK. CL/Html/feature/download-stability read-only; no force/bypass/secrets.",
+  "build_note": "Exact signed candidate unchanged, corrected creation parity closed with actual two-emulator archives; legacy membership QA-only new run in progress.",
+  "next": "عند Continue تحقق HEAD live و[legacy membership baseline 46179769008](https://github.com/alwansan/CP/actions/runs/46179769008) QA 3f67857423c256eced22adeb69b6492faa3b5e69؛ no duplicate. Require CP_LEGACY_MEMBERSHIP_STATIC_PASS and CP_LEGACY_GROUP_MEMBERSHIP_PASS sameNameDistinct=verified exactMembers=verified emptyToast=verified back=verified same_data=verified cleanup=verified; actual artifact SHA/CRC/identity/signature/ABI/screens/video/logcat; groups 810001/810002 same name, exact member sets {1,2}/{3}, empty810003 toast, item4 unassigned, Back restores same card positions and root list, exact cleanup. Inspect failure not weaken. Creation parity/overflow/lab already verified; no rerun. After actual legacy baseline pass implement bounded owner member read on original worker/ticket with ephemeral owner-issued handle tied to loaded group page/native ID/generation, no raw ID/cursor/displayKey authority, bound collectionID keyset and revalidate group/membership before/after, fail closed/back invalidates/no polling. Then other actual actions and nine RTL routes; actual ambiguous timeout/detach, ARM64/phone/performance remain open. No old UI disable/owner APK; read-only CL/Html/feature/download-stability, no force/bypass/secrets.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "faa0cdcfaa9d8b5029495b040cf5f88724f2969d",
+  "last_verified_head": "4ec7e132ff79bf2242671d7e31d3c6c70383f8b9",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -4189,5 +4189,271 @@
     },
     "session": "memory/sessions/2026-11-28_cp-dl-dual-file-binding-overflow-115.md",
     "next": "عند Continue تحقق HEAD live و[corrected parity 46179068570](https://github.com/alwansan/CP/actions/runs/46179068570) QA 2db4acbaa14ba0fef83a32a23c427a81cc0f9927؛ لا duplicate. راجع actual archives SHA/CRC/identity/ABI/signature/screens/video/logcat/ANR/crash. CP_CREATE_PARITY_MODE_PASS both + CP_GROUP_CREATE_PARITY_PASS independentEmulators=2 stages=6 identicalData=true identicalFile=true distinctIds=true exactClose=true cleanup=true، dual exact app/transport id/task path+hash+4096+mtime in every stage; actual four titles، cancel/invalid0 first1/duplicate2 distinct IDs and drawn titles؛ Compose writes2/4 committed reads1/3/5 exact CLOSED >=11500ms no later IO؛ scoped cleanup. If fail inspect exact evidence, do not weaken. Overflow and lab verified; do not rerun. After parity closed actual legacy membership baseline two distinct equal-name groups with separate members + empty group; exact card, members, back, data/cleanup; then bounded owner read using ephemeral owner-issued selection handle tied to current group page/native ID/generation, bound collectionID keyset, original worker/ticket, group recheck fail closed, back invalidates/no polling; see memory/sessions/2026-11-28_cp-dl-dual-file-binding-overflow-115.md. Actual ambiguous timeout/detach, other mutations, nine RTL routes and performance ARM64/phone open. No old UI disable or owner APK. CL/Html/feature/download-stability read-only; no force/bypass/secrets."
+  },
+  "native_compose_ui_rollout_116": {
+    "entry_head": "4ec7e132ff79bf2242671d7e31d3c6c70383f8b9",
+    "last_observed_main_head_before_checkpoint": "4ec7e132ff79bf2242671d7e31d3c6c70383f8b9",
+    "app_source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+    "qa_entry_head": "2db4acbaa14ba0fef83a32a23c427a81cc0f9927",
+    "qa_head": "3f67857423c256eced22adeb69b6492faa3b5e69",
+    "verified_candidate": {
+      "source_sha": "68466d6e494ec6a872543eba8c541498a077aa1c",
+      "run": 46175842828,
+      "attempt": 1,
+      "job": 141074179587,
+      "artifact": 15275569835,
+      "zip_sha256": "770d539089b3faf8584c8fbc7a56b606ea235def8b730f0831e61bc87dff3048",
+      "apk_sha256": "3ec00f2f384fd2b227977a47c663f64a18a65e5e18e44aec9d10ed30026d65f6",
+      "bytes": 58239557,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "jarsigner_v1_local": true,
+      "ci_apksigner_v1_v2_v3": true,
+      "scope": "actual group create IPC/UI and prior owner gates; not final phone candidate"
+    },
+    "actual_android": {
+      "owner": {
+        "run": 46175842828,
+        "job": 141074179587,
+        "artifact": 15276550384,
+        "zip_sha256": "c0bbfec79fad47553dcfe3dec6b73b05178c7081cac41e84312b83a18674aec8",
+        "conclusion": "success"
+      },
+      "companions": [
+        {
+          "run": 46175842774,
+          "job": 141074179840,
+          "artifact": 15276305574,
+          "zip_sha256": "d1d4ef94a44a8bc58102780c581dd53ddd5e3473e9a16b3780612bd27570f425",
+          "conclusion": "success"
+        },
+        {
+          "run": 46175842780,
+          "job": 141074179387,
+          "artifact": 15275264647,
+          "zip_sha256": "740d900893b6ebb6f09f589ea6bfbd53822aa55a5b11b670037fe093c3bbe5c6",
+          "conclusion": "success",
+          "anr": "launcher no focused window 18:33:24"
+        },
+        {
+          "run": 46175842830,
+          "job": 141074179483,
+          "artifact": 15275434218,
+          "zip_sha256": "0165412f7b1789b295cbb08566d70533678a7f2956b47ea7a47f18832fc9d6ed",
+          "conclusion": "success"
+        }
+      ],
+      "downloaded_verified": true,
+      "actual_create_ipc_ui": true,
+      "digest": "0bbef0947aa50f7fa4065d3b2727c736707165a04211e1b3ae8c9602b0e5edb5",
+      "read_close": {
+        "session": "7bd6548",
+        "observed_ms": 11532
+      },
+      "create_close": {
+        "session": "a28a039",
+        "create_serials": [
+          2,
+          4
+        ],
+        "results": [
+          "COMMITTED",
+          "COMMITTED"
+        ],
+        "read_serials": [
+          1,
+          3,
+          5
+        ],
+        "closed": "18:38:11.884",
+        "observed_ms": 11538,
+        "no_later_read_write": true
+      },
+      "screenshots": 7,
+      "visual_review": true,
+      "all_owner_crash_buffers_empty": true,
+      "old_gates_pass": true
+    },
+    "standalone_lab": {
+      "run": 46175842812,
+      "attempt1_job": 141074179715,
+      "artifact": 15275224321,
+      "zip_sha256": "e5af22763fbb0846d36df412aa91490aecec4e13f01180f57db152bf5a847cf6",
+      "conclusion": "failure",
+      "failure": "remote window focused; actual Pixel Launcher isn't responding overlay; resumed and drawn page1 rows24 serial1; lastanr launcher no focused window",
+      "retry": {
+        "run": 46175842812,
+        "attempt": 2,
+        "source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+        "kind": "standalone-lab",
+        "status": "completed",
+        "job": 141081555880,
+        "active": "Android 15 Compose smoke and synthetic pressure",
+        "conclusion": "success",
+        "tests": 3,
+        "artifact": 15276975281,
+        "zip_sha256": "e2bdd5225f78a5d87fbc898b8f1ccd061ed98a7af224611c5b8bc8d607c2eb5a",
+        "artifact_verified": true
+      }
+    },
+    "actual_overflow": {
+      "qa_commit": "0e90c63d699ffa004164669740ec1098c6d84e70",
+      "observed": {
+        "run": 46178406638,
+        "attempt": 1,
+        "source": "0e90c63d699ffa004164669740ec1098c6d84e70",
+        "kind": "group-create-overflow",
+        "status": "completed",
+        "prepare": {
+          "job": 141082237620,
+          "conclusion": "success"
+        },
+        "job": 141082344752,
+        "active": "Build separate same-signed instrumentation",
+        "conclusion": "success"
+      },
+      "scope": "actual original source Long overflow + real Compose ROLLED_BACK, original sentinel/sequence and measured fields, no retry/close/cleanup",
+      "runtime_validated": true,
+      "artifact": 15277015312,
+      "zip_sha256": "7db68dd102bd5e605707579d3d79d913d332cc3abb1f68b2c63230201e1690a9",
+      "artifact_verified": true,
+      "generated": 2147483648,
+      "session": "921e08",
+      "writes": [
+        2
+      ],
+      "result": "ROLLED_BACK",
+      "reads": [
+        1,
+        3
+      ],
+      "close_ms": 11960,
+      "no_retry": true,
+      "sequence_unchanged": true,
+      "same_data": true,
+      "cleanup": true,
+      "unknown_or_detach_proof": false
+    },
+    "create_parity": {
+      "failed_run": 46178319112,
+      "failed_artifacts": [
+        {
+          "job": 141082064146,
+          "artifact": 15276533300,
+          "zip_sha256": "1d1a99762da4a7f555bc91cf0491a5fcf75627574dfad46b0b8e3c7645246ba7"
+        },
+        {
+          "job": 141082064200,
+          "artifact": 15275879007,
+          "zip_sha256": "34db27bd7cfc2654a8aa02cc4124551a42fb827be924bb992f71575b0ab5591f"
+        }
+      ],
+      "artifact_verified": true,
+      "failed_stage": "after cancel; seed success both; exact synthetic file binding",
+      "diagnosis": "one-sided app path seed; original he0.u maps transport pw0.x; observed post-cancel path unavailable",
+      "qa_commit": "2db4acbaa14ba0fef83a32a23c427a81cc0f9927",
+      "corrected_run": 46179068570,
+      "status": "completed",
+      "scope": "dual exact app/transport binding seeded once; six unchanged stages; strengthened evidence; same signed APK",
+      "runtime_validated": true,
+      "conclusion": "success",
+      "run": 46179068570,
+      "prepare": 141084288451,
+      "legacy": {
+        "job": 141084367658,
+        "artifact": 15276793426,
+        "zip_sha256": "ba4cc33723691bae6f28d34d1b0e371287105ec1dc87908a9fb545a465a04222",
+        "mtime": 1795892718160,
+        "launcher_anr": "recovered early 19:04:49"
+      },
+      "compose": {
+        "job": 141084367699,
+        "artifact": 15276519743,
+        "zip_sha256": "2bf3a44d1e22d2114081c92a02c8afb6f262d8906b98c721a43d3b2ba52437d7",
+        "mtime": 1795892721256,
+        "session": "97c65d4",
+        "writes": [
+          2,
+          4
+        ],
+        "reads": [
+          1,
+          3,
+          5
+        ],
+        "results": [
+          "COMMITTED",
+          "COMMITTED"
+        ],
+        "close_ms": 11542,
+        "no_later_io": true
+      },
+      "compare": {
+        "job": 141085280393,
+        "artifact": 15276244076,
+        "zip_sha256": "fa7b242ed348db1dfa73cf6c3b93ce8ecb4c97cef1a57f2f50e66bc9e16880d3",
+        "marker": "CP_GROUP_CREATE_PARITY_PASS independentEmulators=2 stages=6 identicalData=true identicalFile=true distinctIds=true exactClose=true cleanup=true"
+      },
+      "verified_archives": true,
+      "stages": [
+        "seed",
+        "cancel",
+        "invalid",
+        "first",
+        "duplicate",
+        "return"
+      ],
+      "rows": [
+        0,
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "digest": "8915d839e941aa4b97ba66e4f136853d42ab598bf65a4a33946493444abe4b96",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_length": 4096,
+      "bound_path_sha256": "be5fe906368a6baf813825c7b3b2fab6e6bc6f0be401d9cd977beb49d1333b87",
+      "dual_binding_passes": 12,
+      "distinct_ids": true,
+      "cleanup": true,
+      "screenshots_reviewed": 20,
+      "video_review": "sampled frames both",
+      "all_crash_buffers_empty": true
+    },
+    "legacy_membership": {
+      "qa_commit": "3f67857423c256eced22adeb69b6492faa3b5e69",
+      "run": 46179769008,
+      "prepare_job": 141086457707,
+      "status": "in_progress",
+      "scope": "exact original group card navigation distinct equal-name IDs and exact members, empty toast/back unchanged data cleanup",
+      "runtime_validated": false
+    },
+    "gates": {
+      "legacy_create_baseline": "pass",
+      "populated_group_parity": "pass_prior_locked",
+      "original_callable_contract": "pass",
+      "create_core_art": "pass",
+      "create_ipc_ui_android": "pass",
+      "signed_apk_verified": true,
+      "standalone_lab": "pass_attempt2_preserve_failure1",
+      "create_ui_parity": "pass_closed",
+      "file_witness": "dual_exact_pass_closed",
+      "actual_overflow": "pass_known_rollback",
+      "actual_unknown_detach_android": "open",
+      "group_membership": "legacy_actual_baseline_running_bounded_owner_read_open",
+      "other_mutations": "open",
+      "old_ui_disabled": false,
+      "rtl_routes": "open",
+      "arm64_phone": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-create-parity-closed-membership-116.md",
+    "next": "عند Continue تحقق HEAD live و[legacy membership baseline 46179769008](https://github.com/alwansan/CP/actions/runs/46179769008) QA 3f67857423c256eced22adeb69b6492faa3b5e69؛ no duplicate. Require CP_LEGACY_MEMBERSHIP_STATIC_PASS and CP_LEGACY_GROUP_MEMBERSHIP_PASS sameNameDistinct=verified exactMembers=verified emptyToast=verified back=verified same_data=verified cleanup=verified; actual artifact SHA/CRC/identity/signature/ABI/screens/video/logcat; groups 810001/810002 same name, exact member sets {1,2}/{3}, empty810003 toast, item4 unassigned, Back restores same card positions and root list, exact cleanup. Inspect failure not weaken. Creation parity/overflow/lab already verified; no rerun. After actual legacy baseline pass implement bounded owner member read on original worker/ticket with ephemeral owner-issued handle tied to loaded group page/native ID/generation, no raw ID/cursor/displayKey authority, bound collectionID keyset and revalidate group/membership before/after, fail closed/back invalidates/no polling. Then other actual actions and nine RTL routes; actual ambiguous timeout/detach, ARM64/phone/performance remain open. No old UI disable/owner APK; read-only CL/Html/feature/download-stability, no force/bypass/secrets."
   }
 }
