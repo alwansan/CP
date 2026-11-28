@@ -43,3 +43,6 @@ IPC group Android pass على 25337cd4c10ae94d4292f54a4af420c0d3b2d134؛ rendere
 
 ## تحديث 111
 [46171898210](https://github.com/alwansan/CP/actions/runs/46171898210) verified 26 legacy names, restored header and exact four Compose items25 with stable measured data; failure on second Compose viewport settling. [46172008406](https://github.com/alwansan/CP/actions/runs/46172008406) failed before transaction because original downloadDao not initialized. [corrected parity](https://github.com/alwansan/CP/actions/runs/46172764007) / [corrected contract](https://github.com/alwansan/CP/actions/runs/46172763976) running same exact candidate. No production mutation or member navigation or old UI disable. [جلسة 111](../memory/sessions/2026-11-28_cp-dl-group-settle-startup-111.md).
+
+## تحديث 112
+[Read parity](https://github.com/alwansan/CP/actions/runs/46172764007) pass 26 names/24+2/4 items/25→75/stable digests/two exact close sessions; [callable](https://github.com/alwansan/CP/actions/runs/46172763976) pass nested rollback/overflow/commit. Create core 7cff68d9bc418291aa34d5ceb028c5453d05d54d JVM81 pass; Android pending. No create IPC/UI, membership, other mutations, old UI disable or phone proof. [جلسة 112](../memory/sessions/2026-11-28_cp-dl-group-create-core-112.md).
