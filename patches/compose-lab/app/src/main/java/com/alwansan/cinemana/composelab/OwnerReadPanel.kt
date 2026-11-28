@@ -22,8 +22,6 @@ internal fun ownerListSlice(state:OwnerScreen,presentation:Boolean)=
 
 @Composable
 internal fun OwnerReadPanel(foreground: Boolean, onDrawState: ((OwnerScreen,Int,Int)->Unit)?=null, presentation: Boolean=false, close: () -> Unit) {
-    val context = LocalContext.current
-    val realOwner = context.packageName == "com.cinemana.pro"
     var groups by remember { mutableStateOf(false) }
     // The same group binding survives member navigation; changing root tabs
     // disposes the old binding and can never resurrect its capabilities.
@@ -49,19 +47,23 @@ private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,In
         // The optional diagnostic observer reads only in the draw phase.
         onDrawState.invoke(current?.screen ?: OwnerScreen(),size.width.toInt(),size.height.toInt())
     }
-    val screen=current?.screen ?: OwnerScreen()
-    val memberTransition=screen.memberRoute||screen.memberOpening||screen.memberReturning
-    BackHandler(enabled=groups&&memberTransition) {
-        if(!screen.memberReturning)current?.leaveMembers()
-    }
+    // Only route flags, not each transport tick or serial, invalidate the
+    // parent. Preserve the group list scroll state across a member route.
+    val memberRoute by remember(current){derivedStateOf{current?.screen?.memberRoute==true}}
+    val memberTransition by remember(current){derivedStateOf{
+        val s=current?.screen
+        s!=null&&(s.memberRoute||s.memberOpening||s.memberReturning)
+    }}
+    val groupScroll=rememberLazyListState()
+    BackHandler(enabled=groups&&memberTransition) { current?.leaveMembers() }
     Column(Modifier.fillMaxSize().then(drawObserver),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        if(realOwner&&presentation&&!screen.memberRoute) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        if(realOwner&&presentation&&!memberRoute) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             FilterChip(selected=!groups,onClick={switchGroups(false)},enabled=!memberTransition,label={Text("العناصر")})
             FilterChip(selected=groups,onClick={switchGroups(true)},enabled=!memberTransition,label={Text("المجموعات")})
         }
         OwnerReadHeader(current,realOwner,presentation,groups,{reconnect++},close)
         val readSnapshot=remember(current) { { current?.screen ?: OwnerScreen() } }
-        if(groups&&!screen.memberRoute) OwnerGroupRows(readSnapshot,Modifier.weight(1f)){current?.openMembers(it)}
+        if(groups&&!memberRoute) OwnerGroupRows(readSnapshot,Modifier.weight(1f),groupScroll){current?.openMembers(it)}
         else OwnerReadRows(readSnapshot,realOwner,presentation,Modifier.weight(1f))
     }
 }
@@ -150,10 +152,10 @@ private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
  * semantics are inferred. A stale/failed reply hides the previous group list.
  */
 @Composable
-private fun OwnerGroupRows(readSnapshot:()->OwnerScreen,modifier:Modifier,open:(OwnerGroupRow)->Unit) {
+private fun OwnerGroupRows(readSnapshot:()->OwnerScreen,modifier:Modifier,scroll:LazyListState,open:(OwnerGroupRow)->Unit) {
     val state=readSnapshot()
     val rows=if(state.state=="observed"||state.memberOpening||state.memberReturning)state.groupRows else emptyList()
-    LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    LazyColumn(modifier,state=scroll,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         items(rows,key={it.displayKey},contentType={"group"}) { row ->
             val enabled=!state.busy&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
             Card(onClick={open(row)},enabled=enabled,modifier=Modifier.fillMaxWidth()) {

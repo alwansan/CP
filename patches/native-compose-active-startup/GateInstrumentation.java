@@ -1283,6 +1283,217 @@ public final class GateInstrumentation extends Instrumentation {
         require(settled&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"member IPC cleanup");
         Log.i(TAG,"CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified");
     }
+    // Actual :nativeui Compose member route, independent of the core and
+    // same-process Messenger gates. Exact disposable fixture (2,1,0 members).
+    private static final String MEMBER_UI_DUP="CP UI member duplicate",MEMBER_UI_EMPTY="CP UI member empty",MEMBER_UI_ITEM="CP member UI ";
+    private int memberUiCollection(int i){return i<=2?830001:i==3?830002:0;}
+    private String memberUiData(UiFixture f,boolean seeded,String label)throws Exception{
+        java.security.MessageDigest md=java.security.MessageDigest.getInstance("SHA-256");
+        for(String sql:new String[]{"SELECT id,name,image FROM DownloadsCollectionItem ORDER BY id LIMIT 4",
+            "SELECT id,downloadTaskId,collectionID,qualityName,path,title FROM CinemanaDownloadItem ORDER BY id LIMIT 5"}){
+            boolean groups=sql.contains("DownloadsCollectionItem");
+            Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,sql,0);
+            android.database.Cursor c=null;
+            try{
+                c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.ar,q,false,null);
+                require(c.getCount()==(seeded?(groups?3:4):0),"member UI exact fixture count");
+                int n=0;
+                while(c.moveToNext()){
+                    n++;
+                    if(groups)require(c.getInt(0)==830000+n&&(n==3?MEMBER_UI_EMPTY:MEMBER_UI_DUP).equals(c.getString(1))&&"".equals(c.getString(2)),"foreign member UI group");
+                    else require(f.id(n).equals(c.getString(0))&&c.getInt(1)==0&&c.getInt(2)==memberUiCollection(n)&&
+                        "fixture".equals(c.getString(3))&&"".equals(c.getString(4))&&(MEMBER_UI_ITEM+n).equals(c.getString(5)),"foreign member UI binding");
+                    for(int i=0;i<c.getColumnCount();i++){
+                        require(!c.isNull(i),"null UI fixture binding");
+                        byte[] bytes=c.getString(i).getBytes("UTF-8");
+                        md.update(java.nio.ByteBuffer.allocate(4).putInt(bytes.length).array());md.update(bytes);
+                    }
+                }
+            }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+        }
+        require(f.count(f.tr,"Downloads")==0,"member UI no transfer rows");
+        StringBuilder hex=new StringBuilder();for(byte v:md.digest())hex.append(String.format(Locale.ROOT,"%02x",v&255));
+        String digest=hex.toString();Log.i(TAG,"CP_REAL_OWNER_MEMBER_UI_DATA "+label+" sha256="+digest);
+        return digest;
+    }
+    private void memberUiNodes(AccessibilityNodeInfo node,String text,Map<Rect,AccessibilityNodeInfo> found,int depth,int[] budget){
+        if(node==null||depth>32||budget[0]--<=0)return;
+        if(matches(node,text)){
+            AccessibilityNodeInfo n=AccessibilityNodeInfo.obtain(node);
+            for(int d=0;d<6&&n!=null;d++){
+                Rect bounds=new Rect();n.getBoundsInScreen(bounds);
+                if(PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&n.isClickable()&&!bounds.isEmpty()){
+                    if(!found.containsKey(bounds))found.put(new Rect(bounds),AccessibilityNodeInfo.obtain(n));
+                    n.recycle();n=null;break;
+                }
+                AccessibilityNodeInfo parent=n.getParent();n.recycle();n=parent;
+            }
+            if(n!=null)n.recycle();
+        }
+        for(int i=0;i<node.getChildCount()&&budget[0]>0;i++){
+            AccessibilityNodeInfo child=node.getChild(i);
+            if(child!=null){try{memberUiNodes(child,text,found,depth+1,budget);}finally{child.recycle();}}
+        }
+    }
+    private List<Rect> memberUiCards(String title,int count)throws Exception{
+        long end=SystemClock.elapsedRealtime()+15000;
+        do{
+            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+            Map<Rect,AccessibilityNodeInfo> found=new HashMap<>();
+            if(root!=null){try{memberUiNodes(root,title,found,0,new int[]{1024});}finally{root.recycle();}}
+            try{
+                if(found.size()==count){
+                    List<Rect> out=new ArrayList<>(found.keySet());
+                    out.sort(Comparator.comparingInt((Rect q)->q.top).thenComparingInt(q->q.left));
+                    for(int i=0;i<out.size();i++)for(int j=i+1;j<out.size();j++)require(!Rect.intersects(out.get(i),out.get(j)),"overlapping member UI cards");
+                    return out;
+                }
+            }finally{for(AccessibilityNodeInfo n:found.values())n.recycle();}
+            SystemClock.sleep(100);
+        }while(SystemClock.elapsedRealtime()<end);
+        throw new AssertionError("expected "+count+" exact clickable member UI cards: "+title);
+    }
+    private void memberUiClick(String title,Rect target,int count){
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        Map<Rect,AccessibilityNodeInfo> found=new HashMap<>();
+        try{
+            require(root!=null,"member click root");
+            memberUiNodes(root,title,found,0,new int[]{1024});
+            require(found.size()==count&&found.containsKey(target),"member card moved before click");
+            require(found.get(target).performAction(AccessibilityNodeInfo.ACTION_CLICK),"member card accessibility click");
+            Log.i(TAG,"CP_REAL_OWNER_MEMBER_UI_CLICK "+title+" bounds="+target);
+        }finally{if(root!=null)root.recycle();for(AccessibilityNodeInfo n:found.values())n.recycle();}
+    }
+    private void memberUiTitles(AccessibilityNodeInfo node,Set<String> found,int depth,int[] budget){
+        if(node==null||depth>32||budget[0]--<=0)return;
+        String value=str(node.getText());
+        if(value.isEmpty())value=str(node.getContentDescription());
+        Rect bounds=new Rect();node.getBoundsInScreen(bounds);
+        if(PKG.equals(str(node.getPackageName()))&&node.isVisibleToUser()&&!bounds.isEmpty()&&value.startsWith(MEMBER_UI_ITEM))found.add(value);
+        for(int i=0;i<node.getChildCount()&&budget[0]>0;i++){
+            AccessibilityNodeInfo child=node.getChild(i);
+            if(child!=null){try{memberUiTitles(child,found,depth+1,budget);}finally{child.recycle();}}
+        }
+    }
+    private void memberUiExact(String label,int... expected)throws Exception{
+        Set<String> wanted=new TreeSet<>();for(int n:expected){String title=MEMBER_UI_ITEM+n;find(title,15000).recycle();wanted.add(title);}
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();Set<String> actual=new TreeSet<>();
+        require(root!=null,"member exact root");
+        try{memberUiTitles(root,actual,0,new int[]{1024});}finally{root.recycle();}
+        require(wanted.equals(actual),"member UI exact titles expected="+wanted+" actual="+actual);
+        shell("screencap -p /data/local/tmp/cp-owner-member-"+label+".png");
+        Log.i(TAG,"CP_REAL_OWNER_MEMBER_UI_CAPTURE "+label+" titles="+actual);
+    }
+    private List<String> memberUiEvents(String session)throws Exception{
+        List<String> out=new ArrayList<>();
+        for(String line:shell("logcat -d -s CPOwnerAuto:I '*:S'").split("\n"))
+            if(line.contains("session="+session+" ")&&(line.contains("CP_OWNER_MEMBER_")||line.contains("CP_OWNER_GROUP_READ_BEGIN")||line.contains("CP_OWNER_GROUP_CREATE_BEGIN")))out.add(line);
+        return out;
+    }
+    private void groupMembersUi(Context ctx)throws Exception{
+        final String component="com.alwansan.cinemana.composelab.NativeUiProbeActivity";
+        UiFixture f=new UiFixture(ctx);memberUiData(f,false,"before");
+        boolean settled=false;
+        try{
+            f.transaction(f.ar,()->{
+                memberUiData(f,false,"before-insert");
+                Class<?> entity=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+                java.lang.reflect.Method insert=f.type("x31").getMethod("g",Object.class);
+                for(int i=1;i<=3;i++){
+                    Object e=entity.getConstructor().newInstance();entity.getField("r").setInt(e,830000+i);
+                    entity.getField("s").set(e,i==3?MEMBER_UI_EMPTY:MEMBER_UI_DUP);entity.getField("t").set(e,"");
+                    require(((Long)insert.invoke(adapter,e)).longValue()==830000L+i,"member UI original group insert");
+                }
+                for(int n=1;n<=4;n++){
+                    Object e=f.item.getConstructor().newInstance();f.item.getField("id").set(e,f.id(n));
+                    f.item.getField("title").set(e,MEMBER_UI_ITEM+n);f.item.getField("downloadTaskId").setInt(e,0);
+                    f.item.getField("collectionID").setInt(e,memberUiCollection(n));f.item.getField("path").set(e,"");
+                    f.item.getField("qualityName").set(e,"fixture");((java.util.concurrent.Callable<?>)f.insert.newInstance(f.ad,e)).call();
+                }
+                memberUiData(f,true,"inserted");return null;
+            });
+            String seed=memberUiData(f,true,"seed");
+            ctx.startActivity(new Intent().setClassName(PKG,component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("cp_real_owner",true).putExtra("cp_download_presentation",true));
+            find("صفحة 1 · 4 عنصر",45000).recycle();requireFocused(component);memberUiExact("items-before",1,2,3,4);
+            clickText("المجموعات");find("صفحة 1 · 3 مجموعة",15000).recycle();requireFocused(component);
+            List<Rect> cards=memberUiCards(MEMBER_UI_DUP,2);Rect empty=memberUiCards(MEMBER_UI_EMPTY,1).get(0);
+            require(!Rect.intersects(cards.get(0),empty)&&!Rect.intersects(cards.get(1),empty),"isolated empty card");
+            memberUiExact("groups");require(seed.equals(memberUiData(f,true,"groups")),"groups changed data");
+            String log=shell("logcat -d -s CPOwnerAuto:I '*:S'");
+            java.util.regex.Matcher matcher=Pattern.compile("CP_OWNER_GROUP_READ_BEGIN session=([a-f0-9]+) serial=1(?=\\s|$)").matcher(log);
+            String session=null;while(matcher.find())session=matcher.group(1);
+            require(session!=null,"exact member UI session");
+            memberUiClick(MEMBER_UI_DUP,cards.get(0),2);
+            find("أعضاء المجموعة · قراءة محدودة",15000).recycle();find("صفحة 1 · 2 عنصر",15000).recycle();
+            requireFocused(component);memberUiExact("members-1",1,2);
+            require(seed.equals(memberUiData(f,true,"member-1")),"first group changed data");
+            clickEnabledText("تحديث");find("أعضاء المجموعة · قراءة محدودة",15000).recycle();memberUiExact("members-refresh",1,2);
+            // Real Android Back, not a direct client method or synthetic state.
+            shell("input keyevent 4");
+            find("صفحة 1 · 3 مجموعة",15000).recycle();requireFocused(component);
+            require(cards.equals(memberUiCards(MEMBER_UI_DUP,2))&&empty.equals(memberUiCards(MEMBER_UI_EMPTY,1).get(0)),"first Back exact cards");
+            memberUiExact("back-1");require(seed.equals(memberUiData(f,true,"back-1")),"Back changed data");
+            List<String> backEvents=memberUiEvents(session);long at=SystemClock.elapsedRealtime();
+            SystemClock.sleep(11500);
+            require(SystemClock.elapsedRealtime()-at>=11500&&backEvents.equals(memberUiEvents(session)),"member or group polling after Back");
+            memberUiExact("back-idle");
+            Log.i(TAG,"CP_REAL_OWNER_MEMBER_UI_NO_POLL_PASS session="+session+" observedMs="+(SystemClock.elapsedRealtime()-at));
+            memberUiClick(MEMBER_UI_DUP,cards.get(1),2);
+            find("صفحة 1 · 1 عنصر",15000).recycle();requireFocused(component);
+            memberUiExact("members-2",3);require(seed.equals(memberUiData(f,true,"member-2")),"second group changed data");
+            clickEnabledText("رجوع");
+            find("صفحة 1 · 3 مجموعة",15000).recycle();requireFocused(component);
+            require(cards.equals(memberUiCards(MEMBER_UI_DUP,2))&&empty.equals(memberUiCards(MEMBER_UI_EMPTY,1).get(0)),"second Back exact cards");
+            memberUiExact("back-2");require(seed.equals(memberUiData(f,true,"back-2")),"second Back changed data");
+            android.view.accessibility.AccessibilityEvent toast=getUiAutomation().executeAndWaitForEvent(
+                ()->memberUiClick(MEMBER_UI_EMPTY,empty,1),
+                event->{
+                    if(event.getEventType()!=android.view.accessibility.AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED||!PKG.equals(str(event.getPackageName())))return false;
+                    for(CharSequence msg:event.getText())if("المجموعة فارغة!".equals(str(msg)))return true;
+                    return false;
+                },10000);
+            try{
+                require(toast!=null,"member UI exact empty toast");
+                shell("screencap -p /data/local/tmp/cp-owner-member-empty-event.png");
+                SystemClock.sleep(250);
+                shell("screencap -p /data/local/tmp/cp-owner-member-empty-toast.png");
+                Log.i(TAG,"CP_REAL_OWNER_MEMBER_UI_EMPTY_TOAST_PASS text=المجموعة فارغة!");
+            }finally{if(toast!=null)toast.recycle();}
+            find("مجموعات التنزيلات",15000).recycle();find("صفحة 1 · 3 مجموعة",15000).recycle();requireFocused(component);
+            require(cards.equals(memberUiCards(MEMBER_UI_DUP,2))&&empty.equals(memberUiCards(MEMBER_UI_EMPTY,1).get(0)),"empty group left route");
+            memberUiExact("empty-stay");require(seed.equals(memberUiData(f,true,"empty")),"empty group changed data");
+            List<String> events=memberUiEvents(session);
+            int opens=0,refreshes=0,backs=0,acks=0,groupReads=0,observed=0;
+            for(String line:events){
+                if(line.contains("CP_OWNER_MEMBER_BEGIN")&&line.endsWith("move=OPEN"))opens++;
+                if(line.contains("CP_OWNER_MEMBER_BEGIN")&&line.endsWith("move=REFRESH"))refreshes++;
+                if(line.contains("CP_OWNER_MEMBER_BACK_BEGIN"))backs++;
+                if(line.contains("CP_OWNER_MEMBER_BACK_ACK"))acks++;
+                if(line.contains("CP_OWNER_GROUP_READ_BEGIN"))groupReads++;
+                if(line.contains("CP_OWNER_MEMBER_OBSERVED"))observed++;
+                require(!line.contains("CP_OWNER_GROUP_CREATE_BEGIN"),"unexpected member route write");
+            }
+            require(opens==3&&refreshes==1&&backs==3&&acks==3&&groupReads==4&&observed==4,
+                "exact member UI commands opens="+opens+" refreshes="+refreshes+" backs="+backs+" acks="+acks+" groupReads="+groupReads+" observed="+observed);
+            clickText("العناصر");find("صفحة 1 · 4 عنصر",15000).recycle();requireFocused(component);
+            memberUiExact("items-after",1,2,3,4);
+            require(seed.equals(memberUiData(f,true,"return")),"root return changed data");
+            clickText("إغلاق");settled=true;
+        }catch(Throwable failure){
+            try{shell("screencap -p /data/local/tmp/cp-owner-member-failure.png");diagnose();}catch(Throwable ignored){}
+            throw failure;
+        }finally{
+            if(settled)f.transaction(f.ar,()->{
+                memberUiData(f,true,"cleanup-before");
+                for(int i=1;i<=4;i++)f.delete(f.ar,"DELETE FROM CinemanaDownloadItem WHERE id = ? AND downloadTaskId = ? AND collectionID = ?",f.id(i),0,memberUiCollection(i));
+                for(int i=1;i<=3;i++)f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",830000+i,i==3?MEMBER_UI_EMPTY:MEMBER_UI_DUP,"");
+                memberUiData(f,false,"cleanup");return null;
+            });
+        }
+        require(settled&&f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0,"member UI cleanup");
+        Log.i(TAG,"CP_REAL_OWNER_GROUP_MEMBERS_UI_PASS duplicate=verified exactMembers=verified emptyToast=verified back=verified noPollAfterBack=11500ms same_data=verified cleanup=verified");
+    }
     private void createDigestRows(UiFixture f,Object db,String sql,java.security.MessageDigest md,boolean appRows)throws Exception{
         Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,sql,0);
         android.database.Cursor c=null;
@@ -1613,6 +1824,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-members-ipc");
                 groupMembersIpc(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified\n";
+                setStage("real-owner-group-members-ui");
+                groupMembersUi(ctx);
+                markerResult+="CP_REAL_OWNER_GROUP_MEMBERS_UI_PASS duplicate=verified exactMembers=verified emptyToast=verified back=verified noPollAfterBack=11500ms same_data=verified cleanup=verified\n";
                 setStage("real-owner-group-create-ipc");
                 groupCreateIpc(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified\n";

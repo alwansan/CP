@@ -45,9 +45,16 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
         for f in $(adb shell 'ls /data/local/tmp/cp-owner-create-*.png' 2>/dev/null | tr -d '\r'); do
             timeout 20 adb pull "$f" "$OUT/report/group-create-screens/$(basename "$f")" >/dev/null || true
         done
+        mkdir -p "$OUT/report/group-member-screens"
+        for f in $(adb shell 'ls /data/local/tmp/cp-owner-member-*.png' 2>/dev/null | tr -d '\r'); do
+            timeout 20 adb pull "$f" "$OUT/report/group-member-screens/$(basename "$f")" >/dev/null || true
+        done
         if [[ "$rc" == 0 ]]; then
             for label in empty invalid cancel-dialog submit-dialog first duplicate return-items; do
                 if [[ ! -s "$OUT/report/group-create-screens/cp-owner-create-$label.png" ]]; then rc=1; fi
+            done
+            for label in items-before groups members-1 members-refresh back-1 back-idle members-2 back-2 empty-event empty-toast empty-stay items-after; do
+                if [[ ! -s "$OUT/report/group-member-screens/cp-owner-member-$label.png" ]]; then rc=1; fi
             done
         fi
         if [[ "$rc" != 0 ]]; then
@@ -63,6 +70,9 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MEMBERS_IPC_PASS pages=24,2 duplicate=verified empty=verified exactPayload=verified replay=verified stale=verified back=verified same_data=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_GROUP_MEMBERS_UI_PASS duplicate=verified exactMembers=verified emptyToast=verified back=verified noPollAfterBack=11500ms same_data=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_MEMBER_UI_NO_POLL_PASS' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_MEMBER_UI_EMPTY_TOAST_PASS' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
