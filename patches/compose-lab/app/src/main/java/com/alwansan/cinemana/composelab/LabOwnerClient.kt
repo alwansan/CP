@@ -8,6 +8,7 @@ import com.shabakaty.cinemana.htmlbridge.model.DownloadModel
 import com.shabakaty.cinemana.htmlbridge.model.OwnerClientEpoch
 import com.shabakaty.cinemana.htmlbridge.model.OwnerPageRead
 import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupCreate
+import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupMutation
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import android.widget.Toast
@@ -29,11 +30,22 @@ private const val READ_MEMBERS=12
 private const val MEMBER_PAGE=13
 private const val LEAVE_MEMBERS=14
 private const val MEMBERS_LEFT=15
+private const val PREPARE_MUTATION=16
+private const val MUTATION_PREPARED=17
+private const val CONFIRM_MUTATION=18
+private const val MUTATION_RESULT=19
+private const val CANCEL_MUTATION=20
+private const val MUTATION_CANCELED=21
+@Immutable
+internal data class OwnerMutationPrompt(val token:String,val action:OwnerGroupMutation.Action,val title:String,
+    val name:String?,val memberCount:Int)
+private data class MutationExpectation(val action:OwnerGroupMutation.Action,val title:String,val name:String?)
 internal data class OwnerScreen(val state: String = "connecting", val pid: Int = 0, val page: Int = 0,
     val rows: List<OwnerRow> = emptyList(), val more: Boolean = false, val busy: Boolean = true,
     val responseSerial: Int = 0, val groupRows: List<OwnerGroupRow> = emptyList(), val createStatus: String = "",
     val memberRoute: Boolean = false, val memberOpening: Boolean = false, val memberReturning: Boolean = false,
-    val memberTitle: String = "", val memberNotice: String = "")
+    val memberTitle: String = "", val memberNotice: String = "",
+    val mutationPrompt: OwnerMutationPrompt? = null, val mutationStatus: String = "")
 internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12000L, private val autoRefresh: Boolean = false, private val groupMode: Boolean = false) {
     private val app = context.applicationContext
     private val realOwner = app.packageName == "com.cinemana.pro"
@@ -49,6 +61,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
     private var remote: Messenger? = null
     private var transportGeneration = 0L
     private var pending: OwnerClientEpoch.Request? = null
+    private var mutationExpectation: MutationExpectation? = null
     private var snapshot = OwnerScreen()
     private val queued = AtomicBoolean()
     // The UI Back invalidates already queued render callbacks immediately;
@@ -117,18 +130,37 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             ui.post { if (!closed&&renderRevision.get()==revision&&(!backRequested.get()||(!next.memberRoute&&!next.memberOpening))) screen=next }
         scheduleAuto()
     }
-    private fun send(what: Int,s: Int,nav: Int,fixtureDelayMs: Int=0,createName: String?=null,selectionHandle: String?=null): Boolean {
+    private fun send(what: Int,s: Int,nav: Int,fixtureDelayMs: Int=0,createName: String?=null,
+        selectionHandle: String?=null,mutationAction:OwnerGroupMutation.Action?=null,confirmationToken:String?=null): Boolean {
         val target=remote ?: return false
         val m=Message.obtain(null,what,s,nav)
         m.replyTo=inbox
         if(realOwner && fixtureDelayMs!=0) return false
-        if(what==CREATE_GROUP && (!realOwner||!groupMode||!OwnerGroupCreate.validName(createName))) return false
-        if(what!=CREATE_GROUP && createName!=null) return false
-        if(what==OPEN_MEMBERS && (!realOwner||!groupMode||selectionHandle==null||!Regex("m:[0-9a-f]{64}").matches(selectionHandle))) return false
-        if(what!=OPEN_MEMBERS && selectionHandle!=null) return false
+        if(what in PREPARE_MUTATION..MUTATION_CANCELED && (!realOwner||!groupMode||nav!=0))return false
+        if(what==PREPARE_MUTATION){
+            if(mutationAction==null||confirmationToken!=null||selectionHandle==null||
+                !Regex("m:[0-9a-f]{64}").matches(selectionHandle)||
+                (if(mutationAction==OwnerGroupMutation.Action.RENAME)!OwnerGroupCreate.validName(createName) else createName!=null))return false
+        }else{
+            if(mutationAction!=null)return false
+            if(what==CONFIRM_MUTATION||what==CANCEL_MUTATION){
+                if(!OwnerGroupMutation.tokenShape(confirmationToken))return false
+            }else if(confirmationToken!=null)return false
+            if(what==CREATE_GROUP && (!realOwner||!groupMode||!OwnerGroupCreate.validName(createName))) return false
+            if(what!=CREATE_GROUP && createName!=null) return false
+            if(what==OPEN_MEMBERS && (!realOwner||!groupMode||selectionHandle==null||!Regex("m:[0-9a-f]{64}").matches(selectionHandle))) return false
+            if(what!=OPEN_MEMBERS && selectionHandle!=null) return false
+        }
         if(what in READ_MEMBERS..MEMBERS_LEFT && (!realOwner||!groupMode)) return false
         if(!realOwner || what!=LabOwnerService.ATTACH) {
-            m.data=Bundle().apply { putLong("generation",transportGeneration); if(fixtureDelayMs!=0)putInt("fixtureDelayMs",fixtureDelayMs); if(createName!=null)putString("name",createName); if(selectionHandle!=null)putString("selectionHandle",selectionHandle) }
+            m.data=Bundle().apply {
+                putLong("generation",transportGeneration)
+                if(fixtureDelayMs!=0)putInt("fixtureDelayMs",fixtureDelayMs)
+                if(createName!=null)putString("name",createName)
+                if(selectionHandle!=null)putString("selectionHandle",selectionHandle)
+                if(mutationAction!=null)putString("action",mutationAction.name)
+                if(confirmationToken!=null)putString("token",confirmationToken)
+            }
         }
         return try { target.send(m); true } catch (_: Exception) { false }
     }
@@ -136,7 +168,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         worker.removeCallbacks(deadline)
         worker.removeCallbacks(autoTick)
         if (transportGeneration>0) send(LabOwnerService.DETACH,0,0)
-        transportGeneration=0L; pending=null; remote=null
+        transportGeneration=0L; pending=null; mutationExpectation=null; remote=null
         if (bound) { try { app.unbindService(connection) } catch (_: IllegalArgumentException) {} }
         bound=false
     }
@@ -145,9 +177,14 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         // Preserve original terminal cause against stale ServiceConnection callbacks.
         if (snapshot.state in setOf("timeout","invalid","disconnected","unavailable-terminal")) return
         val outcome=if(pending?.create==true) "UNKNOWN" else snapshot.createStatus
+        val mutationOutcome=when(pending?.mutation){
+            OwnerClientEpoch.MutationStep.CONFIRM->"UNKNOWN"
+            OwnerClientEpoch.MutationStep.PREPARE,OwnerClientEpoch.MutationStep.CANCEL->"UNAVAILABLE"
+            else->snapshot.mutationStatus
+        }
         gate.disconnect(epoch); releaseTransport()
         renderRevision.incrementAndGet();backRequested.set(false)
-        publish(OwnerScreen(if(reason=="unavailable") "unavailable-terminal" else reason,busy=false,createStatus=outcome))
+        publish(OwnerScreen(if(reason=="unavailable") "unavailable-terminal" else reason,busy=false,createStatus=outcome,mutationStatus=mutationOutcome))
     }
     fun request(nav: Int, fixtureDelayMs: Int=0) {
         if (closed || !queued.compareAndSet(false,true)) return
@@ -207,6 +244,44 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             }
         })queued.set(false)
     }
+    // Dormant presentation-facing methods. No automatic confirmation, no
+    // raw ID, no write retry; the next UI gate must call them explicitly.
+    fun prepareGroupMutation(row:OwnerGroupRow,action:OwnerGroupMutation.Action,name:String?=null){
+        if(closed||!realOwner||!groupMode||row.selectionHandle.isEmpty()||
+            (if(action==OwnerGroupMutation.Action.RENAME)!OwnerGroupCreate.validName(name) else name!=null)||
+            !queued.compareAndSet(false,true))return
+        if(!worker.post {
+            queued.set(false)
+            if(closed||snapshot.busy||snapshot.state!="observed"||gate.memberMode()||backRequested.get()||
+                snapshot.mutationStatus=="UNKNOWN"||!snapshot.groupRows.contains(row))return@post
+            val q=gate.beginMutationPrepare(SystemClock.elapsedRealtime()) ?: return@post
+            mutationExpectation=MutationExpectation(action,row.title,name)
+            pending=q
+            publish(snapshot.copy(state="mutation-preparing",busy=true,more=false,mutationPrompt=null,mutationStatus="",
+                groupRows=snapshot.groupRows.map{it.copy(selectionHandle="")}))
+            armDeadline()
+            if(!send(PREPARE_MUTATION,q.serial,0,createName=name,selectionHandle=row.selectionHandle,mutationAction=action)){
+                gate.sendFailed(q);terminal("unavailable")
+            }
+        })queued.set(false)
+    }
+    fun confirmGroupMutation(prompt:OwnerMutationPrompt)=decideGroupMutation(prompt,true)
+    fun cancelGroupMutation(prompt:OwnerMutationPrompt)=decideGroupMutation(prompt,false)
+    private fun decideGroupMutation(prompt:OwnerMutationPrompt,confirm:Boolean){
+        if(closed||!realOwner||!groupMode||!queued.compareAndSet(false,true))return
+        if(!worker.post {
+            queued.set(false)
+            if(closed||snapshot.busy||snapshot.mutationPrompt!=prompt||snapshot.state!="mutation-confirmation")return@post
+            val q=gate.beginMutationDecision(prompt.token,confirm,SystemClock.elapsedRealtime()) ?: return@post
+            pending=q;mutationExpectation=null
+            renderRevision.incrementAndGet()
+            publish(snapshot.copy(state=if(confirm)"mutation-committing" else "mutation-canceling",busy=true,mutationPrompt=null))
+            armDeadline()
+            if(!send(if(confirm)CONFIRM_MUTATION else CANCEL_MUTATION,q.serial,0,confirmationToken=prompt.token)){
+                gate.sendFailed(q);terminal("unavailable")
+            }
+        })queued.set(false)
+    }
     private fun startRead(nav: Int, fixtureDelayMs: Int=0, automatic: Boolean=false) {
         if (closed||backRequested.get()) return
         val move=when(nav){1->OwnerClientEpoch.Move.FIRST;2->OwnerClientEpoch.Move.NEXT;3->OwnerClientEpoch.Move.REFRESH;else->return}
@@ -227,6 +302,53 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             gate.sendFailed(q); terminal("unavailable")
         }
     }
+    private fun receiveMutation(m:Message,q:OwnerClientEpoch.Request,g:Long,pid:Int){
+        val b=m.data
+        val outcome=when{
+            m.what==LabOwnerService.REJECTED->OwnerClientEpoch.MutationOutcome.REJECTED
+            m.what==MUTATION_CANCELED&&q.mutation==OwnerClientEpoch.MutationStep.CANCEL->OwnerClientEpoch.MutationOutcome.CANCELED
+            (m.what==MUTATION_PREPARED&&q.mutation==OwnerClientEpoch.MutationStep.PREPARE)||
+                (m.what==MUTATION_RESULT&&q.mutation==OwnerClientEpoch.MutationStep.CONFIRM)->
+                OwnerClientEpoch.MutationOutcome.values().firstOrNull{it.name==b.get("status")} ?: OwnerClientEpoch.MutationOutcome.MALFORMED
+            else->OwnerClientEpoch.MutationOutcome.MALFORMED
+        }
+        var prompt:OwnerMutationPrompt?=null
+        if(outcome==OwnerClientEpoch.MutationOutcome.PREPARED){
+            val expected=mutationExpectation
+            val token=b.get("token");val title=b.get("title");val count=b.get("memberCount")
+            if(expected==null||token !is String||!OwnerGroupMutation.tokenShape(token)||
+                title !is String||!OwnerGroupCreate.validName(title)||title!=expected.title||
+                count !is Int||count !in 0..OwnerGroupMutation.MAX_MEMBERS||b.get("action")!=expected.action.name||
+                (if(expected.action==OwnerGroupMutation.Action.RENAME)b.get("name") !is String||b.get("name")!=expected.name else b.containsKey("name"))){
+                terminal("invalid");return
+            }
+            prompt=OwnerMutationPrompt(token,expected.action,title,expected.name,count)
+        }
+        // Status strings CANCELED/REJECTED are valid only as the corresponding
+        // ACK or rejection opcode, not smuggled in a status payload.
+        if((outcome==OwnerClientEpoch.MutationOutcome.CANCELED&&m.what!=MUTATION_CANCELED)||
+            (outcome==OwnerClientEpoch.MutationOutcome.REJECTED&&m.what!=LabOwnerService.REJECTED)){
+            terminal("invalid");return
+        }
+        if(!gate.finishMutation(epoch,g,pid,q.serial,outcome,prompt?.token,SystemClock.elapsedRealtime())){
+            if(gate.phase()==OwnerClientEpoch.Phase.LOST)terminal("invalid")
+            return
+        }
+        pending=null;mutationExpectation=null;worker.removeCallbacks(deadline)
+        android.util.Log.i("CPOwnerAuto","CP_OWNER_GROUP_MUTATION_RESULT session="+autoTag+" serial="+q.serial+" step="+q.mutation?.name+" status="+outcome.name)
+        if(outcome==OwnerClientEpoch.MutationOutcome.UNKNOWN){
+            releaseTransport();renderRevision.incrementAndGet()
+            publish(OwnerScreen("unavailable-terminal",busy=false,mutationStatus="UNKNOWN"));return
+        }
+        if(prompt!=null){
+            publish(snapshot.copy(state="mutation-confirmation",busy=false,responseSerial=q.serial,mutationPrompt=prompt,mutationStatus="PREPARED"))
+            return
+        }
+        // Every known result retires the current page, even a rejection that
+        // may have consumed the selection. Exactly one FIRST; never re-send.
+        publish(OwnerScreen("reading",pid,busy=false,responseSerial=q.serial,mutationStatus=outcome.name))
+        startRead(1)
+    }
     private fun receive(m: Message) {
         if (closed || m.sendingUid!=android.os.Process.myUid()) return
         try { receiveChecked(m) } catch (_: RuntimeException) { terminal("invalid") }
@@ -234,6 +356,14 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
     private fun receiveChecked(m: Message) {
         val b=m.data
         if(realOwner) {
+            // A retired mutation response cannot invalidate a newer request
+            // or reopen a confirmation. Validate the current identity first.
+            if(m.what==MUTATION_PREPARED||m.what==MUTATION_RESULT||m.what==MUTATION_CANCELED){
+                val q=pending ?: return
+                if(q.mutation==null||m.arg1!=q.serial)return
+                if(b.get("generation") !is Long||b.get("ownerPid") !is Int||m.arg2!=0){terminal("invalid");return}
+                if(b.getLong("generation")!=q.generation||b.getInt("ownerPid")!=q.pid)return
+            }
             val expected=when(m.what) {
                 LabOwnerService.ATTACHED,LabOwnerService.REJECTED->setOf("generation","ownerPid")
                 MEMBERS_LEFT->if(groupMode)setOf("generation","ownerPid")else emptySet()
@@ -241,6 +371,14 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
                 LabOwnerService.PAGE->if(groupMode) emptySet() else setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")
                 GROUP_PAGE->if(groupMode) setOf("generation","ownerPid","status","more","titles","displayKeys","selectionHandles") else emptySet()
                 CREATE_RESULT->if(groupMode) setOf("generation","ownerPid","status") else emptySet()
+                MUTATION_PREPARED->if(groupMode){
+                    if(b.get("status")=="PREPARED"){
+                        val fields=setOf("generation","ownerPid","status","token","action","title","memberCount")
+                        if(b.get("action")=="RENAME")fields+"name" else fields
+                    }else setOf("generation","ownerPid","status")
+                }else emptySet()
+                MUTATION_RESULT->if(groupMode)setOf("generation","ownerPid","status")else emptySet()
+                MUTATION_CANCELED->if(groupMode)setOf("generation","ownerPid")else emptySet()
                 else->emptySet()
             }
             if(expected.isEmpty()||b.keySet()!=expected||b.get("generation") !is Long||b.get("ownerPid") !is Int||m.arg2!=0){
@@ -259,6 +397,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         }
         val q=pending ?: return
         if (g!=q.generation || pid!=q.pid || m.arg1!=q.serial) return
+        if(q.mutation!=null){receiveMutation(m,q,g,pid);return}
         if(q.leaving){
             if(!gate.finishMemberBack(epoch,g,pid,q.serial,m.what==MEMBERS_LEFT,SystemClock.elapsedRealtime())){
                 if(gate.phase()==OwnerClientEpoch.Phase.LOST)terminal("unavailable")
@@ -351,7 +490,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             if(finish(OwnerClientEpoch.Outcome.OBSERVED,more)){
                 val page=gate.page()
                 val stable=if(snapshot.page==page&&snapshot.groupRows==rows)snapshot.groupRows else rows.toList()
-                publish(OwnerScreen("observed",pid,page,emptyList(),gate.more(),false,q.serial,stable,snapshot.createStatus,memberNotice=snapshot.memberNotice))
+                publish(OwnerScreen("observed",pid,page,emptyList(),gate.more(),false,q.serial,stable,snapshot.createStatus,memberNotice=snapshot.memberNotice,mutationStatus=snapshot.mutationStatus))
             }
             return
         }

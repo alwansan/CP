@@ -5,6 +5,74 @@ public final class OwnerClientEpochTest {
     static void ok(boolean b){checks++;if(!b)throw new AssertionError("assert "+checks);}
     static Request begin(OwnerClientEpoch g,Move m,long t){Request r=g.begin(m,t);ok(r!=null);return r;}
     static boolean finish(OwnerClientEpoch g,Request r,Outcome o,boolean more,long now){return g.finish(r.epoch,r.generation,r.pid,r.serial,o,more,now);}
+    private static void mutationEpoch(){
+        final String token="g:12345678-1234-1234-1234-123456789abc",other="g:aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+        OwnerClientEpoch g=new OwnerClientEpoch(1,100);
+        ok(g.open(1,0)&&g.attach(1,5,2,1)&&g.beginMutationPrepare(2)==null);
+        Request p=begin(g,Move.FIRST,3);ok(finish(g,p,Outcome.OBSERVED,true,4));
+        p=g.beginMutationPrepare(5);
+        ok(p!=null&&p.mutation==MutationStep.PREPARE&&!p.create&&!p.members&&p.serial==2);
+        ok(g.begin(Move.FIRST,6)==null&&g.beginCreate(7)==null&&g.beginMemberOpen(8)==null&&g.beginMutationDecision(token,true,9)==null);
+        ok(!g.finishMutation(1,6,2,2,MutationOutcome.PREPARED,token,10));
+        ok(!g.finishMutation(2,5,2,2,MutationOutcome.PREPARED,token,11));
+        ok(!g.finishMutation(1,5,3,2,MutationOutcome.PREPARED,token,12));
+        ok(!g.finishMutation(1,5,2,1,MutationOutcome.PREPARED,token,13));
+        ok(g.finishMutation(1,5,2,2,MutationOutcome.PREPARED,token,14)&&g.phase()==Phase.CONFIRMATION_READY);
+        ok(!g.expire(10000)&&g.begin(Move.FIRST,10001)==null&&g.beginCreate(10002)==null&&g.beginMemberOpen(10003)==null);
+        ok(g.beginMutationDecision(other,true,10004)==null);
+        Request cancel=g.beginMutationDecision(token,false,10005);
+        ok(cancel!=null&&cancel.mutation==MutationStep.CANCEL&&cancel.serial==3&&!cancel.create);
+        ok(g.beginMutationDecision(token,true,10006)==null);
+        ok(!g.finishMutation(1,5,2,2,MutationOutcome.PREPARED,token,10007));
+        ok(g.finishMutation(1,5,2,3,MutationOutcome.CANCELED,null,10008)&&g.phase()==Phase.READY&&g.page()==0);
+        ok(g.beginMutationPrepare(10009)==null&&g.begin(Move.REFRESH,10010)==null);
+        p=begin(g,Move.FIRST,10011);ok(finish(g,p,Outcome.OBSERVED,false,10012));
+        p=g.beginMutationPrepare(10013);ok(g.finishMutation(1,5,2,p.serial,MutationOutcome.PREPARED,other,10014));
+        Request confirm=g.beginMutationDecision(other,true,10015);
+        ok(confirm!=null&&confirm.mutation==MutationStep.CONFIRM&&!confirm.create&&g.beginMutationDecision(other,true,10016)==null);
+        ok(g.begin(Move.FIRST,10017)==null&&g.beginCreate(10018)==null);
+        ok(g.finishMutation(1,5,2,confirm.serial,MutationOutcome.COMMITTED,null,10019)&&g.page()==0);
+        p=begin(g,Move.FIRST,10020);ok(finish(g,p,Outcome.OBSERVED,false,10021));
+        p=g.beginMutationPrepare(10022);ok(g.finishMutation(1,5,2,p.serial,MutationOutcome.STALE,null,10023)&&g.page()==0);
+        p=begin(g,Move.FIRST,10024);ok(finish(g,p,Outcome.OBSERVED,false,10025));
+        p=g.beginMutationPrepare(10026);ok(g.finishMutation(1,5,2,p.serial,MutationOutcome.PREPARED,token,10027));
+        confirm=g.beginMutationDecision(token,true,10028);
+        ok(g.finishMutation(1,5,2,confirm.serial,MutationOutcome.UNKNOWN,null,10029)&&g.phase()==Phase.LOST);
+        ok(g.beginMutationDecision(token,true,10030)==null&&g.begin(Move.FIRST,10031)==null);
+        // All three in-flight phases obey exact monotonic deadline and retire
+        // the token on timeout or send failure. No automatic confirmation.
+        for(MutationStep step:MutationStep.values()){
+            for(int dt:new int[]{99,100,101}){
+                OwnerClientEpoch x=new OwnerClientEpoch(1,100);ok(x.open(1,0)&&x.attach(1,8,2,1));
+                Request q=begin(x,Move.FIRST,2);ok(finish(x,q,Outcome.OBSERVED,false,3));
+                q=x.beginMutationPrepare(4);int started=4;
+                MutationOutcome outcome=MutationOutcome.PREPARED;String replyToken=token;
+                if(step!=MutationStep.PREPARE){
+                    ok(x.finishMutation(1,8,2,q.serial,MutationOutcome.PREPARED,token,5));
+                    q=x.beginMutationDecision(token,step==MutationStep.CONFIRM,6);started=6;replyToken=null;
+                    outcome=step==MutationStep.CONFIRM?MutationOutcome.COMMITTED:MutationOutcome.CANCELED;
+                }
+                ok(x.finishMutation(1,8,2,q.serial,outcome,replyToken,started+dt)==(dt<100));
+                ok(x.phase()==(dt>=100?Phase.LOST:step==MutationStep.PREPARE?Phase.CONFIRMATION_READY:Phase.READY));
+                if(dt>=100)ok(x.beginMutationDecision(token,true,started+dt+1)==null);
+            }
+        }
+        for(int which=0;which<6;which++){
+            OwnerClientEpoch x=new OwnerClientEpoch(1,100);ok(x.open(1,0)&&x.attach(1,8,2,1));
+            Request q=begin(x,Move.FIRST,2);ok(finish(x,q,Outcome.OBSERVED,false,3));q=x.beginMutationPrepare(4);
+            if(which==0)ok(!x.finishMutation(1,8,2,q.serial,MutationOutcome.PREPARED,"bad",5)&&x.phase()==Phase.LOST);
+            if(which==1)ok(!x.finishMutation(1,8,2,q.serial,MutationOutcome.COMMITTED,null,5)&&x.phase()==Phase.LOST);
+            if(which>=2){
+                ok(x.finishMutation(1,8,2,q.serial,MutationOutcome.PREPARED,token,5));
+                if(which==2){ok(x.disconnect(1)&&x.phase()==Phase.LOST&&x.beginMutationDecision(token,true,6)==null);continue;}
+                q=x.beginMutationDecision(token,which!=5,6);
+                if(which==3)ok(x.sendFailed(q)&&x.phase()==Phase.LOST);
+                if(which==4)ok(!x.finishMutation(1,8,2,q.serial,MutationOutcome.PREPARED,token,7)&&x.phase()==Phase.LOST);
+                if(which==5)ok(!x.finishMutation(1,8,2,q.serial,MutationOutcome.COMMITTED,null,7)&&x.phase()==Phase.LOST);
+            }
+        }
+        System.out.println("CP_OWNER_CLIENT_MUTATION_EPOCH_PASS confirmation=verified cancel=verified sharedSerial=verified deadline=verified unknown=verified noAutoReplay=verified");
+    }
     public static void main(String[] args){
         OwnerClientEpoch g=new OwnerClientEpoch(11,100);
         ok(g.phase()==Phase.IDLE);ok(!g.open(0,0));ok(g.open(1,0));
@@ -100,6 +168,7 @@ public final class OwnerClientEpochTest {
         q=m.beginMemberOpen(247);ok(q!=null&&!finish(m,q,Outcome.REJECTED,false,248)&&m.phase()==Phase.LOST);
         ok(m.open(5,249)&&m.attach(5,13,2,250));q=begin(m,Move.FIRST,251);ok(finish(m,q,Outcome.OBSERVED,false,252));
         q=m.beginMemberOpen(253);back=m.beginMemberBack(254);ok(back!=null&&m.sendFailed(back)&&m.phase()==Phase.LOST);
+        mutationEpoch();
         System.out.println("CP_OWNER_CLIENT_MEMBER_EPOCH_PASS sharedSerial=verified pendingBack=verified stale=verified deadline=verified groupPage=verified");
         System.out.println("CP_OWNER_CLIENT_CREATE_EPOCH_PASS sharedSerial=verified stale=verified deadline=verified noAutoReplay=verified");
         System.out.println("CP_OWNER_CLIENT_EPOCH_PASS assertions="+checks);
