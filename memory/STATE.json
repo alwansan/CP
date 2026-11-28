@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_group_read_model_pass_art_and_legacy_surface_running",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-owner-group-read-106.md",
+  "status": "native_compose_group_ipc_model_pass_android_running",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-group-ipc-compose-107.md",
   "verified_at": "2026-11-28",
   "app_code_changed": true,
   "new_build_triggered": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Bounded original owner collection metadata reader implemented (not wired to IPC or Compose), JVM 88 assertions pass, ART build in progress; legacy surface corrected from observed optional update and exact sort labels, third run in progress. Last verified signed APK remains 04f8388.",
-  "next": "عند Continue افحص [QA 46165930730](https://github.com/alwansan/CP/actions/runs/46165930730) على 2b56df7104b4ccfe046ae497b873a329961a63b9، و[بناء 46165819893](https://github.com/alwansan/CP/actions/runs/46165819893) على ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142 ومرافقيه 46165819891/46165819844/46165819845. لا تعِد تشغيل جارياً. نزّل وراجع artifacts فعلياً؛ QA القديم pinned 04f8388 فقط، لا تخلط APK الجديد معه. تحقق من CP_LEGACY_MANAGEMENT_SURFACE_PASS أو سبب الفشل من شجرة/صور/فيديو/Logcat؛ عند نجاحه فتح وإلغاء فقط لا mutation parity. البناء الجديد يشترط CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified مع جميع ART/IPC/Room/render/452/x86 remux gates. إذا فشل، أصلح السبب المحدد ولا تضعف البوابة أو تعطل القديم. إذا نجح نزّل المخرج الجديد وتحقق ZIP وAPK SHA256 وSOURCE_COMMIT والتوقيع وABI، ثم اربط قراءة المجموعات في IPC/Compose مع نفس OwnerProcessReads worker، lease/generation/serial، إغلاق بلا polling، لا worker أو Room آخر، ولا تمرير raw IDs/cursors/action handles؛ تحقق أن `page` لا تُستعمل خارج read owner guard. اختبر empty/populated/keyset/stale/close/negative IPC وتكافؤ الصورة، ثم group create/rename/move/delete وأفعال pause/retry/open/delete الأصلية بشروط هوية وepoch ونتيجة مثبتة وعدم تكرار. لا تستدع ey0.l مباشرة ولا تعتمد على displayKey كأمر. بعدها RTL والمسارات التسعة. لا تعِد اختبارات العناوين السابقة على 04f8388 بلا سبب؛ إعادة إثبات على المرشح الجديد بحسب البوابة. لا اختبار مالك/ARM64 غير مثبت.",
+  "build_note": "Prior legacy surface open/cancel and original group ART passed; exact signed ce08d3f candidate downloaded and verified. Group IPC/Compose source connected, JVM 225+88 pass, Android jobs running. Last group close must be independently checked in live logs; no mutations or old UI removal.",
+  "next": "عند Continue افحص [46167551989](https://github.com/alwansan/CP/actions/runs/46167551989) و[46167552025](https://github.com/alwansan/CP/actions/runs/46167552025) و[46167552041](https://github.com/alwansan/CP/actions/runs/46167552041) و[46167552039](https://github.com/alwansan/CP/actions/runs/46167552039) و[46167551969](https://github.com/alwansan/CP/actions/runs/46167551969) على 25337cd4c10ae94d4292f54a4af420c0d3b2d134، ولا تعِد تشغيل جارياً. JVM [46167552050](https://github.com/alwansan/CP/actions/runs/46167552050) نجح؛ لا تعِده. افحص CP_REAL_OWNER_GROUP_IPC_PASS وCP_REAL_OWNER_GROUP_UI_PASS وCP_REAL_OWNER_GROUP_READ_PASS وكل بوابات ART/Room/IPC/title/452/x86 remux/renderer السابقة. في groupUi هناك ثغرة في دقة إثبات الإغلاق: البحث عن closed marker قد يختار session المجموعة الأولى التي أغلقت عند الانتقال إلى العناصر قبل المجموعة الثانية؛ لا تعتمد marker العام وحده. من live-owner-ui.txt طابق آخر CP_OWNER_GROUP_READ_BEGIN session بعد العودة للمجموعات مع CP_OWNER_GROUP_CLOSED لنفسه، وتحقق 11500ms كاملة من آخر close وعدم read بعده؛ شدد الاختبار القادم بتسجيل session الأخير قبل click إغلاق وانتظار إغلاقه تحديداً. لا تكرر build الحالي لمجرد هذه الملاحظة؛ راجع السجل واصلح مع الدفعة التالية أو QA مستقل عند الحاجة. لا تعتبر group UI متحققاً قبل result + evidence. إن نجح البناء نزّل artifact الجديد وتحقق ZIP وAPK SHA256 وSOURCE_COMMIT والتوقيع و4 ABI؛ هذا آخر مصدر pending وليس ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142. ثبّت QA على المرشح الجديد الدقيق، مقارنة قائمة المجموعة old/new مع بيانات 26 مجموعة و4 عناصر اصطناعية، الصفحات/الأسماء والهوية/عودة العناصر وstale/close/negative IPC، screenshots مستقرة بعد الرسم وفيديو/Logcat؛ لا تعد QA القديم 46165930730 بلا سبب. اختبر فصل worker تحت switch/ضغط ومعدل التحديث. ثم نفذ مسار mutation واحد (group create/rename/move/delete أو pause/retry/open/delete بحسب المصدر الأصلي) مع authoritative identity/epoch والنتيجة والتكرار والفشل والتنظيف وبيانات الملف، لا raw HMAC action ولا استدعاء ey0.l مباشرة ولا worker/DB/queue جديد. أكمل 9 routes وRTL dock 5/search وسط وحركة وقياس ومسار رجوع قبل تعطيل القديم. ARM64/phone/performance النهائي مفتوح؛ لا اختبار مالك الآن.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142",
+  "last_verified_head": "25337cd4c10ae94d4292f54a4af420c0d3b2d134",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -2863,6 +2863,173 @@
       "physical_device_performance": "open"
     },
     "session": "memory/sessions/2026-11-28_cp-dl-owner-group-read-106.md",
-    "next": "عند Continue افحص [QA 46165930730](https://github.com/alwansan/CP/actions/runs/46165930730) على 2b56df7104b4ccfe046ae497b873a329961a63b9، و[بناء 46165819893](https://github.com/alwansan/CP/actions/runs/46165819893) على ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142 ومرافقيه 46165819891/46165819844/46165819845. لا تعِد تشغيل جارياً. نزّل وراجع artifacts فعلياً؛ QA القديم pinned 04f8388 فقط، لا تخلط APK الجديد معه. تحقق من CP_LEGACY_MANAGEMENT_SURFACE_PASS أو سبب الفشل من شجرة/صور/فيديو/Logcat؛ عند نجاحه فتح وإلغاء فقط لا mutation parity. البناء الجديد يشترط CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified مع جميع ART/IPC/Room/render/452/x86 remux gates. إذا فشل، أصلح السبب المحدد ولا تضعف البوابة أو تعطل القديم. إذا نجح نزّل المخرج الجديد وتحقق ZIP وAPK SHA256 وSOURCE_COMMIT والتوقيع وABI، ثم اربط قراءة المجموعات في IPC/Compose مع نفس OwnerProcessReads worker، lease/generation/serial، إغلاق بلا polling، لا worker أو Room آخر، ولا تمرير raw IDs/cursors/action handles؛ تحقق أن `page` لا تُستعمل خارج read owner guard. اختبر empty/populated/keyset/stale/close/negative IPC وتكافؤ الصورة، ثم group create/rename/move/delete وأفعال pause/retry/open/delete الأصلية بشروط هوية وepoch ونتيجة مثبتة وعدم تكرار. لا تستدع ey0.l مباشرة ولا تعتمد على displayKey كأمر. بعدها RTL والمسارات التسعة. لا تعِد اختبارات العناوين السابقة على 04f8388 بلا سبب؛ إعادة إثبات على المرشح الجديد بحسب البوابة. لا اختبار مالك/ARM64 غير مثبت."
+    "next": "عند Continue افحص [QA 46165930730](https://github.com/alwansan/CP/actions/runs/46165930730) على 2b56df7104b4ccfe046ae497b873a329961a63b9، و[بناء 46165819893](https://github.com/alwansan/CP/actions/runs/46165819893) على ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142 ومرافقيه 46165819891/46165819844/46165819845. لا تعِد تشغيل جارياً. نزّل وراجع artifacts فعلياً؛ QA القديم pinned 04f8388 فقط، لا تخلط APK الجديد معه. تحقق من CP_LEGACY_MANAGEMENT_SURFACE_PASS أو سبب الفشل من شجرة/صور/فيديو/Logcat؛ عند نجاحه فتح وإلغاء فقط لا mutation parity. البناء الجديد يشترط CP_REAL_OWNER_GROUP_READ_PASS rows=26 pages=24,2 repeated_keys=verified rollback=verified مع جميع ART/IPC/Room/render/452/x86 remux gates. إذا فشل، أصلح السبب المحدد ولا تضعف البوابة أو تعطل القديم. إذا نجح نزّل المخرج الجديد وتحقق ZIP وAPK SHA256 وSOURCE_COMMIT والتوقيع وABI، ثم اربط قراءة المجموعات في IPC/Compose مع نفس OwnerProcessReads worker، lease/generation/serial، إغلاق بلا polling، لا worker أو Room آخر، ولا تمرير raw IDs/cursors/action handles؛ تحقق أن `page` لا تُستعمل خارج read owner guard. اختبر empty/populated/keyset/stale/close/negative IPC وتكافؤ الصورة، ثم group create/rename/move/delete وأفعال pause/retry/open/delete الأصلية بشروط هوية وepoch ونتيجة مثبتة وعدم تكرار. لا تستدع ey0.l مباشرة ولا تعتمد على displayKey كأمر. بعدها RTL والمسارات التسعة. لا تعِد اختبارات العناوين السابقة على 04f8388 بلا سبب؛ إعادة إثبات على المرشح الجديد بحسب البوابة. لا اختبار مالك/ARM64 غير مثبت.",
+    "superseded_by": "native_compose_ui_rollout_107"
+  },
+  "native_compose_ui_rollout_107": {
+    "entry_head": "b12af4ca76354dea41e2758990eaa23270cc993a",
+    "last_observed_main_head_before_checkpoint": "25337cd4c10ae94d4292f54a4af420c0d3b2d134",
+    "qa_head": "2b56df7104b4ccfe046ae497b873a329961a63b9",
+    "verified_candidate": {
+      "source_sha": "ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142",
+      "run": 46165819893,
+      "artifact": 15271498197,
+      "zip_sha256": "97c82b45bb04ba120cc841cc437127626a8a189e703a1b1a6a7cb01efbb66973",
+      "apk_sha256": "f060a2fbe72b965c177c5db4eff940270b4c4248e2aca84b5d7a248f3b83d839",
+      "bytes": 58210885,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "jarsigner_v1_local": true,
+      "ci_apksigner_v1_v2_v3": true,
+      "scope": "bounded original Room group metadata dormant; not group UI"
+    },
+    "prior_artifacts": [
+      {
+        "run": 46165930730,
+        "job": 141043329795,
+        "artifact": 15271314265,
+        "zip_sha256": "4b7c2c50cf989ec42f6418569dace095320d9f781adcd71115ce61662a07d6a9",
+        "downloaded_verified": true,
+        "conclusion": "success"
+      },
+      {
+        "run": 46165819893,
+        "job": 141042983920,
+        "artifact": 15271797641,
+        "zip_sha256": "229108f941ba3a37f89498a788d440ee00d75374185c32c7923789975a2e67b9",
+        "downloaded_verified": true,
+        "conclusion": "success"
+      },
+      {
+        "run": 46165819891,
+        "job": 141042983766,
+        "artifact": 15271617702,
+        "zip_sha256": "c5918f25b422fa4174c061b4d1790ed955f5b9e9428070dc4dae660c17ba6fbb",
+        "downloaded_verified": true,
+        "conclusion": "success"
+      },
+      {
+        "run": 46165819844,
+        "job": 141042983827,
+        "artifact": 15272011591,
+        "zip_sha256": "bf49f21e5d3026ffd3133a59c9fa89357d1cc82673ed911a4057ff7a5057adf5",
+        "downloaded_verified": true,
+        "conclusion": "success"
+      },
+      {
+        "run": 46165819845,
+        "job": 141042983795,
+        "artifact": 15272126278,
+        "zip_sha256": "5bd28f7d75ddbf2fb3e05a2674c30afe4c76ccac714ffc3bf46c7d000a5d2be8",
+        "downloaded_verified": true,
+        "conclusion": "success"
+      }
+    ],
+    "legacy_surface": {
+      "source_sha": "04f8388357c68863c5206c20d902e04117c8b19c",
+      "run": 46165930730,
+      "qa_commit": "2b56df7104b4ccfe046ae497b873a329961a63b9",
+      "conclusion": "success_open_cancel_only",
+      "digest": "0bbef0947aa50f7fa4065d3b2727c736707165a04211e1b3ae8c9602b0e5edb5",
+      "titles": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "cleanup": true,
+      "video_seconds": 29.395211,
+      "stale_screenshots": [
+        "items",
+        "sort"
+      ],
+      "video_tree_verified": true,
+      "launcher_recoveries": 1,
+      "update_guard_exercised": false,
+      "mutations": false
+    },
+    "prior_group_art": {
+      "run": 46165819893,
+      "rows": 26,
+      "pages": [
+        24,
+        2
+      ],
+      "rollback": true,
+      "stable_keys": true,
+      "other_gates_pass": true
+    },
+    "new_group_ipc_compose": {
+      "source_sha": "25337cd4c10ae94d4292f54a4af420c0d3b2d134",
+      "scope": "read-only group list, same serialized owner worker, shared active ticket, fresh lease per route, no group polling",
+      "model": {
+        "run": 46167552050,
+        "job": 141048340935,
+        "conclusion": "success",
+        "assertions": 225,
+        "reader_assertions": 88
+      },
+      "android": [
+        {
+          "run": 46167551989,
+          "job": 141048340698,
+          "name": "owner UI/ART",
+          "status": "in_progress"
+        },
+        {
+          "run": 46167552025,
+          "job": 141048340882,
+          "name": "IPC",
+          "status": "in_progress"
+        },
+        {
+          "run": 46167552041,
+          "job": 141048340697,
+          "name": "renderer",
+          "status": "in_progress"
+        },
+        {
+          "run": 46167552039,
+          "job": 141048340907,
+          "name": "startup",
+          "status": "in_progress"
+        },
+        {
+          "run": 46167551969,
+          "job": 141048341029,
+          "name": "standalone lab",
+          "status": "in_progress"
+        }
+      ],
+      "artifact_verified": false,
+      "required_markers": [
+        "CP_REAL_OWNER_GROUP_IPC_PASS",
+        "CP_REAL_OWNER_GROUP_UI_PASS",
+        "CP_REAL_OWNER_GROUP_READ_PASS"
+      ],
+      "close_evidence_limitation": "groupUi closed-marker search may match earlier group inbox; must independently match final group READ_BEGIN and CLOSED and 11500ms no-read, then tighten test",
+      "group_member_navigation": "not implemented",
+      "mutations": "not implemented"
+    },
+    "gates": {
+      "legacy_read_surface": "pass_open_cancel_only",
+      "original_group_reader_art": "pass",
+      "group_ipc_session_model": "pass",
+      "group_ipc_android": "pending",
+      "group_compose_android": "pending",
+      "group_final_close": "pending_independent_log",
+      "legacy_actions": "open",
+      "old_ui_disabled": false,
+      "rtl_full_dock": "open",
+      "original_arm64_remux": "open",
+      "physical_device_performance": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-group-ipc-compose-107.md",
+    "next": "عند Continue افحص [46167551989](https://github.com/alwansan/CP/actions/runs/46167551989) و[46167552025](https://github.com/alwansan/CP/actions/runs/46167552025) و[46167552041](https://github.com/alwansan/CP/actions/runs/46167552041) و[46167552039](https://github.com/alwansan/CP/actions/runs/46167552039) و[46167551969](https://github.com/alwansan/CP/actions/runs/46167551969) على 25337cd4c10ae94d4292f54a4af420c0d3b2d134، ولا تعِد تشغيل جارياً. JVM [46167552050](https://github.com/alwansan/CP/actions/runs/46167552050) نجح؛ لا تعِده. افحص CP_REAL_OWNER_GROUP_IPC_PASS وCP_REAL_OWNER_GROUP_UI_PASS وCP_REAL_OWNER_GROUP_READ_PASS وكل بوابات ART/Room/IPC/title/452/x86 remux/renderer السابقة. في groupUi هناك ثغرة في دقة إثبات الإغلاق: البحث عن closed marker قد يختار session المجموعة الأولى التي أغلقت عند الانتقال إلى العناصر قبل المجموعة الثانية؛ لا تعتمد marker العام وحده. من live-owner-ui.txt طابق آخر CP_OWNER_GROUP_READ_BEGIN session بعد العودة للمجموعات مع CP_OWNER_GROUP_CLOSED لنفسه، وتحقق 11500ms كاملة من آخر close وعدم read بعده؛ شدد الاختبار القادم بتسجيل session الأخير قبل click إغلاق وانتظار إغلاقه تحديداً. لا تكرر build الحالي لمجرد هذه الملاحظة؛ راجع السجل واصلح مع الدفعة التالية أو QA مستقل عند الحاجة. لا تعتبر group UI متحققاً قبل result + evidence. إن نجح البناء نزّل artifact الجديد وتحقق ZIP وAPK SHA256 وSOURCE_COMMIT والتوقيع و4 ABI؛ هذا آخر مصدر pending وليس ce08d3f3f3bc7eb5c606e16c6c97f6dd63694142. ثبّت QA على المرشح الجديد الدقيق، مقارنة قائمة المجموعة old/new مع بيانات 26 مجموعة و4 عناصر اصطناعية، الصفحات/الأسماء والهوية/عودة العناصر وstale/close/negative IPC، screenshots مستقرة بعد الرسم وفيديو/Logcat؛ لا تعد QA القديم 46165930730 بلا سبب. اختبر فصل worker تحت switch/ضغط ومعدل التحديث. ثم نفذ مسار mutation واحد (group create/rename/move/delete أو pause/retry/open/delete بحسب المصدر الأصلي) مع authoritative identity/epoch والنتيجة والتكرار والفشل والتنظيف وبيانات الملف، لا raw HMAC action ولا استدعاء ey0.l مباشرة ولا worker/DB/queue جديد. أكمل 9 routes وRTL dock 5/search وسط وحركة وقياس ومسار رجوع قبل تعطيل القديم. ARM64/phone/performance النهائي مفتوح؛ لا اختبار مالك الآن."
   }
 }
