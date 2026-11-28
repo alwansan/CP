@@ -12,7 +12,7 @@ public final class OwnerGroupMembersTest {
         final List<OwnerGroupRead.NativeRow> groups=new ArrayList<>();
         final List<BoundedDownloadRead.AppRow> items=new ArrayList<>();
         int members,groupChecks,unfiltered,transfers;
-        boolean wrongOwner,foreign,drift,fail,rename;
+        boolean wrongOwner,foreign,drift,fail,rename,failGroups;
         volatile CountDownLatch entered,release;
         Fixture(){
             groups.add(new OwnerGroupRead.NativeRow(11,"duplicate"));
@@ -27,8 +27,9 @@ public final class OwnerGroupMembersTest {
         }
         public void checkOwnerWorker(){if(wrongOwner)throw new IllegalStateException("wrong worker");}
         public List<OwnerGroupRead.NativeRow> page(Integer after){
+            if(failGroups)throw new IllegalStateException("group failure");
             List<OwnerGroupRead.NativeRow> out=new ArrayList<>();
-            for(OwnerGroupRead.NativeRow r:groups)if(after==null||r.id>after)out.add(r);
+            for(OwnerGroupRead.NativeRow r:groups)if(after==null||r.id>after){out.add(r);if(out.size()==25)break;}
             return out;
         }
         public OwnerGroupRead.NativeRow group(int id){
@@ -115,6 +116,28 @@ public final class OwnerGroupMembersTest {
         b=groups(s,1,24,REFRESH);t=s.beginMembers(1,25,handle(b,0));ok(s.abandon(t)&&s.execute(t)==null);
         denied(s,f,1,26,handle(b,0));b=groups(s,1,26,REFRESH);String previous=handle(b,0);
         s.detach(1);ok(s.attach(2));denied(s,f,2,1,previous);ok(f.unfiltered==0);
+        // Paging a group list (including the hidden lookahead) retires old
+        // capabilities. A failed group refresh or switching to items retires
+        // them too; the stable display key is deliberately not a replacement.
+        Fixture many=new Fixture();
+        for(int i=15;i<=38;i++)many.groups.add(new OwnerGroupRead.NativeRow(i,"group "+i));
+        OwnerPageSession paged=new OwnerPageSession(new OwnerPageRead(many),new OwnerGroupRead(many));
+        ok(paged.attach(1));
+        OwnerPageSession.View groupFirst=paged.execute(paged.beginGroups(1,1,FIRST));
+        ok(groupFirst.groupRows.size()==24&&groupFirst.hasMore);
+        String fromFirst=handle(groupFirst,0);
+        OwnerPageSession.View groupTail=paged.execute(paged.beginGroups(1,2,NEXT));
+        ok(groupTail.groupRows.size()==4&&!groupTail.hasMore);
+        String fromTail=handle(groupTail,0);denied(paged,many,1,3,fromFirst);
+        many.failGroups=true;
+        OwnerPageSession.View failedPage=paged.execute(paged.beginGroups(1,3,REFRESH));
+        ok(failedPage.status==UNAVAILABLE&&failedPage.groupRows.isEmpty());
+        denied(paged,many,1,4,fromTail);many.failGroups=false;
+        groupTail=paged.execute(paged.beginGroups(1,4,REFRESH));
+        String freshTail=handle(groupTail,0);ok(!freshTail.equals(fromTail));
+        ok(paged.execute(paged.begin(1,5,FIRST)).status==OBSERVED);
+        denied(paged,many,1,6,freshTail);
+        ok(many.members==0&&many.unfiltered==2);
         // Actual shared executor/ticket: Back and detach suppress delivery but
         // cannot free an admitted worker until the read finishes.
         ExecutorService worker=Executors.newSingleThreadExecutor();
