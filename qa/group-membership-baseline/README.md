@@ -1,0 +1,3 @@
+# Original group membership baseline
+
+Exact signed candidate locked by qa/group-create-parity/candidate-lock.json. Fresh offline API35 x86_64 emulator, separate same-signed test APK, original Room owners and inserts. Two equal-name distinct groups with members {1,2} and {3}; third empty, item4 unassigned. Actual exact title bounds/card clicks, exact member identity set, Back and exact empty Toast event; measured data unchanged and scoped cleanup. No production change, engine action, media, account or network; not Compose membership or phone performance proof. Preserve evidence if ambiguous. Static compile and runtime required.
