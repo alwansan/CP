@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "source_run_id": "45879366577",
+  "artifact_name": "CP-Native-Compose-Phone-Candidate",
+  "apk_name": "Cinemana-Pro-Native-Compose-Candidate.apk",
+  "expected_sha256": "b394e9c21892f647616de2ebce81853df9c0a8d5d3bff21c7317c79bd70ca275",
+  "source_commit": "6d6511c22b6e80be6c26e6a05d6cef265d5cbcff",
+  "package": "com.cinemana.pro",
+  "scenario": "cinemana",
+  "profile": "all",
+  "api_levels": [
+    35
+  ],
+  "deep": true,
+  "video": true,
+  "layout_variants": true,
+  "network": "offline"
+}
