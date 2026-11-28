@@ -11,7 +11,7 @@ mkdir -p "$OUT/report" "$OUT/classes" "$OUT/dex" "$OUT/testclasses" "$OUT/testde
 python3 "$P/prepare.py" manifest --manifest "$RES/candidate/AndroidManifest.xml"
 java -jar Cinemana_PATCH252_Project/tools/apktool_2.12.1.jar b -f "$RES/candidate" -p "$RES/framework" -o "$OUT/manifest.apk" > "$OUT/report/manifest-build.log" 2>&1 || { tail -60 "$OUT/report/manifest-build.log"; exit 1; }
 javac -source 8 -target 8 -cp "$SDK" -d "$OUT/classes" "$P/RealOwnerService.java" "$P/UiIpcProbeProvider.java" \
-    "$M/DownloadModel.java" "$M/BoundedDownloadRead.java" "$M/OwnerPageRead.java" "$M/ExistingDaoSource.java" "$M/ExistingOwnerPageSource.java" "$M/OwnerPageSession.java" "$M/OwnerProcessReads.java" "$M/OwnerGroupRead.java" "$M/ExistingOwnerGroupSource.java" "$M/OwnerGroupCreate.java" "$M/ExistingOwnerGroupCreateSource.java"
+    "$M/DownloadModel.java" "$M/BoundedDownloadRead.java" "$M/OwnerPageRead.java" "$M/ExistingDaoSource.java" "$M/ExistingOwnerPageSource.java" "$M/OwnerPageSession.java" "$M/OwnerProcessReads.java" "$M/OwnerGroupRead.java" "$M/ExistingOwnerGroupSource.java" "$M/OwnerGroupCreate.java" "$M/ExistingOwnerGroupCreateSource.java" "$M/OwnerGroupMutation.java" "$M/ExistingOwnerGroupMutationSource.java"
 jar cf "$OUT/owner.jar" -C "$OUT/classes" .
 "$BT/d8" --lib "$SDK" --min-api 28 --output "$OUT/dex" "$OUT/owner.jar"
 python3 "$P/prepare.py" assemble --base "$G/unsigned.apk" --manifestapk "$OUT/manifest.apk" --dex "$OUT/dex/classes.dex" --output "$OUT/unsigned.apk" --aapt2 "$BT/aapt2" --report "$OUT/report"

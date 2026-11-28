@@ -29,7 +29,7 @@ public final class RealOwnerService extends Service {
             !app.getPackageName().equals(Application.getProcessName())||
             !"com.shabakaty.cinemana.CinemanaApplication".equals(app.getClass().getName()))
             throw new IllegalStateException("real owner process required");
-        if(processReads==null)processReads=new OwnerProcessReads(new OwnerPageRead(new ExistingOwnerPageSource(app)),new OwnerGroupRead(new ExistingOwnerGroupSource(app)),new OwnerGroupCreate(new ExistingOwnerGroupCreateSource(app)),READER);
+        if(processReads==null)processReads=new OwnerProcessReads(new OwnerPageRead(new ExistingOwnerPageSource(app)),new OwnerGroupRead(new ExistingOwnerGroupSource(app)),new OwnerGroupCreate(new ExistingOwnerGroupCreateSource(app)),new OwnerGroupMutation(new ExistingOwnerGroupMutationSource(app)),READER);
         return processReads;
     }
     @Override public void onCreate(){
