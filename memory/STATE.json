@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_group_read_parity_and_callable_pass_create_core_jvm_pass_android_pending",
-  "last_session": "memory/sessions/2026-11-28_cp-dl-group-create-core-112.md",
+  "status": "native_compose_group_create_core_android_pass_create_ipc_ui_jvm_pass_android_pending",
+  "last_session": "memory/sessions/2026-11-28_cp-dl-group-create-ipc-ui-113.md",
   "verified_at": "2026-11-28",
   "app_code_changed": true,
   "new_build_triggered": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact locked read parity and original callable transaction passed. Create core staged, JVM 81 checks passed; Android gates pending. No create IPC/UI exposed or new APK verified.",
-  "next": "عند Continue افحص [owner build 46173768669](https://github.com/alwansan/CP/actions/runs/46173768669) job141067769028، [IPC 46173768734](https://github.com/alwansan/CP/actions/runs/46173768734) job141067769055، [renderer 46173768687](https://github.com/alwansan/CP/actions/runs/46173768687) job141067769072، [startup 46173768745](https://github.com/alwansan/CP/actions/runs/46173768745) job141067769080 source 7cff68d9bc418291aa34d5ceb028c5453d05d54d؛ لا duplicate running، JVM 46173768677 job141067769190 success. افحص actual diagnostics/ZIP SHA256/CRC/source/logcat/ANR/crash، mandatory CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified، CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS exact active session before click/observedMs>=11500 and matching BEGIN/CLOSED/no later read in CPOwnerAuto live log؛ all prior title8/ART/IPC/Room/renderer/452/25→75/3 x86 MKV gates. إن نجح signed candidate verify APK/ZIP/source/cert/v1/v2/v3/4 ABI؛ آخر signed verified الآن 25337cd4c10ae94d4292f54a4af420c0d3b2d134/artifact15272797899/APK 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11، new source not yet verified APK. بعد core Android pass نفذ IPC/UI إنشاء مجموعة على existing private same-UID Messenger + shared OwnerProcessReads.submitCreate؛ exact CREATE_GROUP request {generation,name}, CREATE_RESULT statuses, validate arg/types/lease/serial/loaded group/extra/replay/stale/busy; no raw ID/displayKey. Unknown/timeout/disconnect never automatically retry. After admitted create require FIRST read to reconcile (not resend). Extend OwnerClientEpoch explicit create admission and shared serial without misrepresenting write as read or page advance; no double taps/catch-up, stale responses suppressed, Arabic confirmation/dialog validation <=160 UTF16 safeTitle exactly, no silent trim, deliberate duplicate names allowed. Before exposing IPC reinforce Tx local binding to exact returned native ID/name and fail-closed behavior after ambiguous transaction end. No exactly-once guarantee across restart. Test model/ART/IPC actual Compose create/cancel/invalid/two same-name IDs/rollback/unknown/replay/stale/detach/busy/cleanup/data+file stability/screens/video. No new DB/executor/schema/queue, no engine/three MKV/signature changes. Then membership/rename/move/delete/actions, nine routes RTL five dock search center/motion/measurement/rollback. ARM64/phone open. Prior locked parity 46172764007, callable 46172763976, legacy create 46171052028 passed; no reruns without cause.",
+  "build_note": "Create core ART and all previous Android gates passed, actual signed core candidate verified. CREATE IPC and Arabic Compose dialog wired, JVM core88/client821 passed; mandatory actual IPC/UI/old gates pending. Last signed candidate core-only.",
+  "next": "عند Continue افحص [owner build 46175842828](https://github.com/alwansan/CP/actions/runs/46175842828) job141074179587، [IPC 46175842774](https://github.com/alwansan/CP/actions/runs/46175842774) job141074179840، [renderer 46175842780](https://github.com/alwansan/CP/actions/runs/46175842780) job141074179387، [startup 46175842830](https://github.com/alwansan/CP/actions/runs/46175842830) job141074179483، [lab 46175842812](https://github.com/alwansan/CP/actions/runs/46175842812) job141074179715 source 68466d6e494ec6a872543eba8c541498a077aa1c؛ لا duplicate running. JVM 46175842760 job141074179391 pass core88/client821/CREATE_EPOCH marker already. افحص actual diagnostics/ZIP SHA256/CRC/source/Logcat/ANR/crash، all old mandatory gates incl title8/ART/Room/IPC/renderer/452/25→75/3 x86 MKV and exact group close. New mandatory markers CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified (same-UID owner instrumentation Messenger, no added mutation provider); CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified and CP_REAL_OWNER_GROUP_CREATE_UI_EXACT_CLOSE_PASS session/observedMs>=11500. Inspect all 7 actual PNG group-create-screens (empty/invalid/cancel-dialog/submit-dialog/first/duplicate/return-items) and failure capture before cleanup if any. Independently match active group session's CREATE_BEGIN/RESULT serials exactly two COMMITTED, no write or read after CLOSED; compare CP_REAL_OWNER_GROUP_CREATE_DATA hashes all stages, actual generated distinct IDs and scoped cleanup. A same-process test Messenger may behave differently in UID metadata; if failure inspect actual IPC envelope, do not loosen UID/auth or accept hidden nodes. If success download new signed candidate and verify ZIP SHA256 vs APK SHA256/SOURCE_COMMIT/cert v1/v2/v3/4 ABI. Last verified signed APK remains 7cff68d9bc418291aa34d5ceb028c5453d05d54d artifact15274459030/APK e9a5f0282e35ed772167055c1eec03f9ff749b570f93511387bde968e2d53f4a; no signed APK for 68466d6e494ec6a872543eba8c541498a077aa1c yet. Next exact signed QA compare original vs Compose create on independent identical four-item fixtures, cancel/blank/one/two deliberate same names distinct IDs, compare measured download/transfer fields and file stability where a real disposable local fixture file can be safely assigned, actual screens/video/Logcat and exact close/cleanup; new QA path or lock dedicated to new source, don't overwrite old locked parity evidence. Test real overflow/failure and ambiguous/detach behavior further using guarded disposable instrumentation, never add production failure trigger or use real data; previous overflow rollback actual original callable, core JVM fake unknown/detach; no actual new-source timeout/unknown Android proof yet. Current UI keeps no durable write receipt across detach/restart; clear warning in dialog, no auto retry. Process-local writeUncertain blocks all bridge operations after UNKNOWN incl across attach, avoids observing uncommitted rows; no exactly-once across restart. Review UX for unknown after reconnect and no repeated tap. Then group membership navigation, rename/move/delete and exact owner actions; nine routes Kotlin/RTL five dock/search center/motion/measurements/rollback. No new DB/executor/queue/schema, no engine/three MKV slots/signature/legacy disable, ARM64/phone pending, no owner test.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "7cff68d9bc418291aa34d5ceb028c5453d05d54d",
+  "last_verified_head": "68466d6e494ec6a872543eba8c541498a077aa1c",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -3674,6 +3674,153 @@
       "arm64_phone": "open"
     },
     "session": "memory/sessions/2026-11-28_cp-dl-group-create-core-112.md",
-    "next": "عند Continue افحص [owner build 46173768669](https://github.com/alwansan/CP/actions/runs/46173768669) job141067769028، [IPC 46173768734](https://github.com/alwansan/CP/actions/runs/46173768734) job141067769055، [renderer 46173768687](https://github.com/alwansan/CP/actions/runs/46173768687) job141067769072، [startup 46173768745](https://github.com/alwansan/CP/actions/runs/46173768745) job141067769080 source 7cff68d9bc418291aa34d5ceb028c5453d05d54d؛ لا duplicate running، JVM 46173768677 job141067769190 success. افحص actual diagnostics/ZIP SHA256/CRC/source/logcat/ANR/crash، mandatory CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified، CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS exact active session before click/observedMs>=11500 and matching BEGIN/CLOSED/no later read in CPOwnerAuto live log؛ all prior title8/ART/IPC/Room/renderer/452/25→75/3 x86 MKV gates. إن نجح signed candidate verify APK/ZIP/source/cert/v1/v2/v3/4 ABI؛ آخر signed verified الآن 25337cd4c10ae94d4292f54a4af420c0d3b2d134/artifact15272797899/APK 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11، new source not yet verified APK. بعد core Android pass نفذ IPC/UI إنشاء مجموعة على existing private same-UID Messenger + shared OwnerProcessReads.submitCreate؛ exact CREATE_GROUP request {generation,name}, CREATE_RESULT statuses, validate arg/types/lease/serial/loaded group/extra/replay/stale/busy; no raw ID/displayKey. Unknown/timeout/disconnect never automatically retry. After admitted create require FIRST read to reconcile (not resend). Extend OwnerClientEpoch explicit create admission and shared serial without misrepresenting write as read or page advance; no double taps/catch-up, stale responses suppressed, Arabic confirmation/dialog validation <=160 UTF16 safeTitle exactly, no silent trim, deliberate duplicate names allowed. Before exposing IPC reinforce Tx local binding to exact returned native ID/name and fail-closed behavior after ambiguous transaction end. No exactly-once guarantee across restart. Test model/ART/IPC actual Compose create/cancel/invalid/two same-name IDs/rollback/unknown/replay/stale/detach/busy/cleanup/data+file stability/screens/video. No new DB/executor/schema/queue, no engine/three MKV/signature changes. Then membership/rename/move/delete/actions, nine routes RTL five dock search center/motion/measurement/rollback. ARM64/phone open. Prior locked parity 46172764007, callable 46172763976, legacy create 46171052028 passed; no reruns without cause."
+    "next": "عند Continue افحص [owner build 46173768669](https://github.com/alwansan/CP/actions/runs/46173768669) job141067769028، [IPC 46173768734](https://github.com/alwansan/CP/actions/runs/46173768734) job141067769055، [renderer 46173768687](https://github.com/alwansan/CP/actions/runs/46173768687) job141067769072، [startup 46173768745](https://github.com/alwansan/CP/actions/runs/46173768745) job141067769080 source 7cff68d9bc418291aa34d5ceb028c5453d05d54d؛ لا duplicate running، JVM 46173768677 job141067769190 success. افحص actual diagnostics/ZIP SHA256/CRC/source/logcat/ANR/crash، mandatory CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified، CP_REAL_OWNER_GROUP_EXACT_CLOSE_PASS exact active session before click/observedMs>=11500 and matching BEGIN/CLOSED/no later read in CPOwnerAuto live log؛ all prior title8/ART/IPC/Room/renderer/452/25→75/3 x86 MKV gates. إن نجح signed candidate verify APK/ZIP/source/cert/v1/v2/v3/4 ABI؛ آخر signed verified الآن 25337cd4c10ae94d4292f54a4af420c0d3b2d134/artifact15272797899/APK 757d14c7f2a273908f0814306959e04d5359da92bdef18d1671ce1f2e7081e11، new source not yet verified APK. بعد core Android pass نفذ IPC/UI إنشاء مجموعة على existing private same-UID Messenger + shared OwnerProcessReads.submitCreate؛ exact CREATE_GROUP request {generation,name}, CREATE_RESULT statuses, validate arg/types/lease/serial/loaded group/extra/replay/stale/busy; no raw ID/displayKey. Unknown/timeout/disconnect never automatically retry. After admitted create require FIRST read to reconcile (not resend). Extend OwnerClientEpoch explicit create admission and shared serial without misrepresenting write as read or page advance; no double taps/catch-up, stale responses suppressed, Arabic confirmation/dialog validation <=160 UTF16 safeTitle exactly, no silent trim, deliberate duplicate names allowed. Before exposing IPC reinforce Tx local binding to exact returned native ID/name and fail-closed behavior after ambiguous transaction end. No exactly-once guarantee across restart. Test model/ART/IPC actual Compose create/cancel/invalid/two same-name IDs/rollback/unknown/replay/stale/detach/busy/cleanup/data+file stability/screens/video. No new DB/executor/schema/queue, no engine/three MKV/signature changes. Then membership/rename/move/delete/actions, nine routes RTL five dock search center/motion/measurement/rollback. ARM64/phone open. Prior locked parity 46172764007, callable 46172763976, legacy create 46171052028 passed; no reruns without cause.",
+    "superseded_by": "native_compose_ui_rollout_113"
+  },
+  "native_compose_ui_rollout_113": {
+    "entry_head": "c4a9eda4c4977111dd40f2aa35791959bfb68a44",
+    "last_observed_main_head_before_checkpoint": "68466d6e494ec6a872543eba8c541498a077aa1c",
+    "app_source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+    "qa_head": "38a255c3c0535c6e08805199d0992d473d277194",
+    "verified_candidate": {
+      "source_sha": "7cff68d9bc418291aa34d5ceb028c5453d05d54d",
+      "run": 46173768669,
+      "attempt": 1,
+      "job": 141067769028,
+      "artifact": 15274459030,
+      "zip_sha256": "d0298331e2d0562c840ecedbc3cc9cd9a58b20a65440564a423c6042e6f4287e",
+      "apk_sha256": "e9a5f0282e35ed772167055c1eec03f9ff749b570f93511387bde968e2d53f4a",
+      "bytes": 58223173,
+      "certificate_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "jarsigner_v1_local": true,
+      "ci_apksigner_v1_v2_v3": true,
+      "scope": "group read/create core, no create UI/IPC"
+    },
+    "core_android": {
+      "source": "7cff68d9bc418291aa34d5ceb028c5453d05d54d",
+      "conclusion": "success",
+      "owner": {
+        "run": 46173768669,
+        "job": 141067769028,
+        "artifact": 15274648770,
+        "zip_sha256": "7011c070d21add63fe1abf67c0bd7f7c8fc13db03cee4510305123aeca112011"
+      },
+      "companions": [
+        {
+          "run": 46173768734,
+          "job": 141067769055,
+          "artifact": 15275032681,
+          "zip_sha256": "4c300b5185b87284e20dc69f7d8d49d9701a99892e74934c9ffc96d2d8087ed4",
+          "anr": "launcher no focused window 18:10:57"
+        },
+        {
+          "run": 46173768687,
+          "job": 141067769072,
+          "artifact": 15275525074,
+          "zip_sha256": "0a3f861597ea090968a1904d9463f9ec851ff028e5f5607d433583fccf163102"
+        },
+        {
+          "run": 46173768745,
+          "job": 141067769080,
+          "artifact": 15274573387,
+          "zip_sha256": "08c81387ab8fd9ef3fd04d0025f84a4040073a59ed31c8f542a03ae2ad438247"
+        }
+      ],
+      "downloaded_verified": true,
+      "actual_create_core": true,
+      "exact_close": {
+        "session": "b4ed9b8",
+        "begin": "18:14:18.842",
+        "closed": "18:14:19.671",
+        "observed_ms": 11526,
+        "no_later_read": true
+      },
+      "old_gates_pass": true,
+      "all_app_crash_buffers_empty": true
+    },
+    "create_ipc_ui": {
+      "source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+      "first_commit": "758ace6b077f8df47d9c1865a01b4836d580daee",
+      "files": 12,
+      "scope": "explicit private CREATE_GROUP/CREATE_RESULT, same worker/lease/serial, exact native readback, unknown blocks bridge until process restart, Arabic dialog and result; no auto retry",
+      "model_run": 46175842760,
+      "model_job": 141074179391,
+      "model": "success",
+      "create_core_assertions": 88,
+      "client_epoch_assertions": 821,
+      "android_observed": [
+        {
+          "run": 46175842828,
+          "job": 141074179587,
+          "kind": "owner-ui",
+          "active": "Android SDK setup",
+          "source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46175842774,
+          "job": 141074179840,
+          "kind": "ipc",
+          "active": "Android SDK setup",
+          "source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46175842780,
+          "job": 141074179387,
+          "kind": "renderer",
+          "active": "Android SDK setup",
+          "source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46175842830,
+          "job": 141074179483,
+          "kind": "startup",
+          "active": "Gradle setup",
+          "source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "run": 46175842812,
+          "job": 141074179715,
+          "kind": "standalone-lab",
+          "active": "Gradle setup",
+          "source": "68466d6e494ec6a872543eba8c541498a077aa1c",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "mandatory_actual_ipc_ui_pending": true,
+      "screens_required": 7,
+      "video_pending": true,
+      "actual_file_bytes_pending": true,
+      "actual_ambiguous_detach_android_pending": true
+    },
+    "gates": {
+      "legacy_create_baseline": "pass",
+      "populated_group_parity": "pass_prior_locked",
+      "original_callable_contract": "pass",
+      "create_core_art": "pass",
+      "create_ipc_ui_model": "pass",
+      "create_ipc_ui_android": "pending",
+      "group_membership": "open",
+      "other_mutations": "open",
+      "old_ui_disabled": false,
+      "rtl_routes": "open",
+      "arm64_phone": "open"
+    },
+    "session": "memory/sessions/2026-11-28_cp-dl-group-create-ipc-ui-113.md",
+    "next": "عند Continue افحص [owner build 46175842828](https://github.com/alwansan/CP/actions/runs/46175842828) job141074179587، [IPC 46175842774](https://github.com/alwansan/CP/actions/runs/46175842774) job141074179840، [renderer 46175842780](https://github.com/alwansan/CP/actions/runs/46175842780) job141074179387، [startup 46175842830](https://github.com/alwansan/CP/actions/runs/46175842830) job141074179483، [lab 46175842812](https://github.com/alwansan/CP/actions/runs/46175842812) job141074179715 source 68466d6e494ec6a872543eba8c541498a077aa1c؛ لا duplicate running. JVM 46175842760 job141074179391 pass core88/client821/CREATE_EPOCH marker already. افحص actual diagnostics/ZIP SHA256/CRC/source/Logcat/ANR/crash، all old mandatory gates incl title8/ART/Room/IPC/renderer/452/25→75/3 x86 MKV and exact group close. New mandatory markers CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified (same-UID owner instrumentation Messenger, no added mutation provider); CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified and CP_REAL_OWNER_GROUP_CREATE_UI_EXACT_CLOSE_PASS session/observedMs>=11500. Inspect all 7 actual PNG group-create-screens (empty/invalid/cancel-dialog/submit-dialog/first/duplicate/return-items) and failure capture before cleanup if any. Independently match active group session's CREATE_BEGIN/RESULT serials exactly two COMMITTED, no write or read after CLOSED; compare CP_REAL_OWNER_GROUP_CREATE_DATA hashes all stages, actual generated distinct IDs and scoped cleanup. A same-process test Messenger may behave differently in UID metadata; if failure inspect actual IPC envelope, do not loosen UID/auth or accept hidden nodes. If success download new signed candidate and verify ZIP SHA256 vs APK SHA256/SOURCE_COMMIT/cert v1/v2/v3/4 ABI. Last verified signed APK remains 7cff68d9bc418291aa34d5ceb028c5453d05d54d artifact15274459030/APK e9a5f0282e35ed772167055c1eec03f9ff749b570f93511387bde968e2d53f4a; no signed APK for 68466d6e494ec6a872543eba8c541498a077aa1c yet. Next exact signed QA compare original vs Compose create on independent identical four-item fixtures, cancel/blank/one/two deliberate same names distinct IDs, compare measured download/transfer fields and file stability where a real disposable local fixture file can be safely assigned, actual screens/video/Logcat and exact close/cleanup; new QA path or lock dedicated to new source, don't overwrite old locked parity evidence. Test real overflow/failure and ambiguous/detach behavior further using guarded disposable instrumentation, never add production failure trigger or use real data; previous overflow rollback actual original callable, core JVM fake unknown/detach; no actual new-source timeout/unknown Android proof yet. Current UI keeps no durable write receipt across detach/restart; clear warning in dialog, no auto retry. Process-local writeUncertain blocks all bridge operations after UNKNOWN incl across attach, avoids observing uncommitted rows; no exactly-once across restart. Review UX for unknown after reconnect and no repeated tap. Then group membership navigation, rename/move/delete and exact owner actions; nine routes Kotlin/RTL five dock/search center/motion/measurements/rollback. No new DB/executor/queue/schema, no engine/three MKV slots/signature/legacy disable, ARM64/phone pending, no owner test."
   }
 }

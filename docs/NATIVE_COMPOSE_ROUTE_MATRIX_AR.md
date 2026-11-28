@@ -46,3 +46,6 @@ IPC group Android pass على 25337cd4c10ae94d4292f54a4af420c0d3b2d134؛ rendere
 
 ## تحديث 112
 [Read parity](https://github.com/alwansan/CP/actions/runs/46172764007) pass 26 names/24+2/4 items/25→75/stable digests/two exact close sessions; [callable](https://github.com/alwansan/CP/actions/runs/46172763976) pass nested rollback/overflow/commit. Create core 7cff68d9bc418291aa34d5ceb028c5453d05d54d JVM81 pass; Android pending. No create IPC/UI, membership, other mutations, old UI disable or phone proof. [جلسة 112](../memory/sessions/2026-11-28_cp-dl-group-create-core-112.md).
+
+## تحديث 113
+[create core Android](https://github.com/alwansan/CP/actions/runs/46173768669) pass and exact signed candidate e9a5f0282e35ed772167055c1eec03f9ff749b570f93511387bde968e2d53f4a; [IPC/UI code 68466d6e494ec6a872543eba8c541498a077aa1c](https://github.com/alwansan/CP/commit/68466d6e494ec6a872543eba8c541498a077aa1c) explicit group create only, JVM88/821 pass, actual Android gate pending. No member navigation/other mutations/old UI disable/ARM64 or phone proof. [جلسة 113](../memory/sessions/2026-11-28_cp-dl-group-create-ipc-ui-113.md).
