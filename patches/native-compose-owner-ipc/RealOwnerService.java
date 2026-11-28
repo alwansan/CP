@@ -22,7 +22,7 @@ public final class RealOwnerService extends Service {
     private static OwnerProcessReads processReads;
     private OwnerProcessReads reads;
     private OwnerProcessReads.Lease lease;
-    private int lastAdmittedCreate,lastAdmittedMember,lastMemberBack;
+    private int lastAdmittedCreate,lastAdmittedMember,lastMemberBack,pendingMember,pendingBack;
     private volatile boolean destroyed;
     private static synchronized OwnerProcessReads getReads(Context app){
         if(Build.VERSION.SDK_INT<28||!"com.cinemana.pro".equals(app.getPackageName())||
@@ -45,7 +45,7 @@ public final class RealOwnerService extends Service {
     private void detach(){
         if(client!=null&&death!=null)client.getBinder().unlinkToDeath(death,0);
         if(lease!=null)reads.detach(lease);
-        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;
+        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;pendingMember=0;pendingBack=0;
     }
     private void send(Messenger to,int what,int serial,Bundle data){
         if(destroyed||to==null)return;
@@ -71,6 +71,12 @@ public final class RealOwnerService extends Service {
         catch(RuntimeException invalid){return true;}
         final long g=accepted.generation;
         if(m.what==DETACH){if(m.arg1==0&&m.arg2==0&&request.keySet().equals(Collections.singleton("generation")))detach();return true;}
+        // Do not admit a new operation until the retired member worker has
+        // actually returned; Back ACK is the client's safe refresh boundary.
+        if(pendingBack!=0){
+            if(m.arg1>0&&m.arg1!=lastMemberBack&&m.arg1!=lastAdmittedMember)send(to,REJECTED,m.arg1,meta(g));
+            return true;
+        }
         if(m.what==CREATE_GROUP){
             final int serial=m.arg1;
             if(serial<=0)return true;
@@ -122,7 +128,8 @@ public final class RealOwnerService extends Service {
         if(leaving){
             if(reads.leaveMembers(accepted,serial)){
                 lastMemberBack=serial;
-                send(to,MEMBERS_LEFT,serial,meta(g));
+                if(pendingMember!=0)pendingBack=serial;
+                else send(to,MEMBERS_LEFT,serial,meta(g));
             }else send(to,REJECTED,serial,meta(g));
             return true;
         }
@@ -130,6 +137,13 @@ public final class RealOwnerService extends Service {
                     if(destroyed||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted))return;
                     // A Back accepted while a member read was running retires
                     // its result (including a null/failed result). No late reply.
+                    if(members&&pendingMember==serial){
+                        pendingMember=0;
+                        if(pendingBack!=0){
+                            int back=pendingBack;pendingBack=0;
+                            send(to,MEMBERS_LEFT,back,meta(g));return;
+                        }
+                    }
                     if(members&&serial<lastMemberBack)return;
                     if(result==null){send(to,REJECTED,serial,meta(g));return;}
                     if(!reads.canDeliver(accepted,result)||result.groups!=groups||result.members!=members)return;
@@ -149,7 +163,7 @@ public final class RealOwnerService extends Service {
         OwnerProcessReads.Submission submission=opening?reads.submitMembers(accepted,serial,handle,delivery):
             members?reads.submitMemberPage(accepted,serial,move,delivery):
             groups?reads.submitGroups(accepted,serial,move,delivery):reads.submit(accepted,serial,move,delivery);
-        if(submission==OwnerProcessReads.Submission.ACCEPTED){if(members)lastAdmittedMember=serial;}
+        if(submission==OwnerProcessReads.Submission.ACCEPTED){if(members){lastAdmittedMember=serial;pendingMember=serial;}}
         else send(to,REJECTED,serial,meta(g));
         return true;
     }

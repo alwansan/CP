@@ -8,7 +8,7 @@ package com.shabakaty.cinemana.htmlbridge.model;
  * This gate does not cancel or release the owner's active read.
  */
 public final class OwnerClientEpoch {
-    public enum Phase { IDLE, CONNECTING, READY, READING, CREATING, LOST, CLOSED }
+    public enum Phase { IDLE, CONNECTING, READY, READING, CREATING, LEAVING_MEMBERS, LOST, CLOSED }
     public enum Move { FIRST, NEXT, REFRESH }
     public enum Outcome { OBSERVED, REJECTED, CHANGED, UNAVAILABLE, INVALID }
     public enum CreateOutcome { COMMITTED, INVALID, UNAVAILABLE, ROLLED_BACK, UNKNOWN, REJECTED, MALFORMED }
@@ -16,14 +16,17 @@ public final class OwnerClientEpoch {
         public final long epoch,generation;
         public final int pid,serial;
         public final Move move;
-        public final boolean create;
-        private Request(long e,long g,int p,int s,Move m){epoch=e;generation=g;pid=p;serial=s;move=m;create=m==null;}
+        public final boolean create,members,leaving;
+        private Request(long e,long g,int p,int s,Move m){this(e,g,p,s,m,false,false);}
+        private Request(long e,long g,int p,int s,Move m,boolean members,boolean leaving){
+            epoch=e;generation=g;pid=p;serial=s;move=m;create=m==null&&!leaving;this.members=members;this.leaving=leaving;
+        }
     }
     private final long timeoutMs;
     private final int localPid;
     private long epoch,generation,started,lastTime=-1;
-    private int pid,serial,page;
-    private boolean more;
+    private int pid,serial,page,groupPage;
+    private boolean more,groupMore,memberMode;
     private Phase phase=Phase.IDLE;
     private Request active;
     public OwnerClientEpoch(int localPid,long timeoutMs){
@@ -34,13 +37,14 @@ public final class OwnerClientEpoch {
         if(now<0||now<lastTime)throw new IllegalArgumentException("monotonic time");
         lastTime=now;
     }
-    private void clear(){generation=0;pid=0;serial=0;page=0;more=false;active=null;}
+    private void clear(){generation=0;pid=0;serial=0;page=0;more=false;active=null;groupPage=0;groupMore=false;memberMode=false;}
     private void lose(){clear();phase=Phase.LOST;}
-    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING||phase==Phase.CREATING)&&now-started>=timeoutMs;}
+    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING||phase==Phase.CREATING||phase==Phase.LEAVING_MEMBERS)&&now-started>=timeoutMs;}
     public Phase phase(){return phase;}
     public long epoch(){return epoch;}
     public int page(){return page;}
     public boolean more(){return more;}
+    public boolean memberMode(){return memberMode;}
     public int pendingSerial(){return active==null?0:active.serial;}
     /** Explicit fresh binding only. Cannot replace a healthy or busy session. */
     public boolean open(long e,long now){
@@ -57,16 +61,48 @@ public final class OwnerClientEpoch {
     }
     public Request begin(Move move,long now){
         time(now);
-        if(phase!=Phase.READY||move==null||serial==Integer.MAX_VALUE)return null;
+        if(memberMode||phase!=Phase.READY||move==null||serial==Integer.MAX_VALUE)return null;
         if(move==Move.NEXT&&(page==0||!more||page==Integer.MAX_VALUE))return null;
         if(move==Move.REFRESH&&page==0)return null;
         active=new Request(epoch,generation,pid,++serial,move);started=now;phase=Phase.READING;
         return active;
     }
+    /** Enter a group only from an observed group page. The caller validates
+     * the ephemeral handle against that exact displayed page; the owner is authoritative. */
+    public Request beginMemberOpen(long now){
+        time(now);
+        if(memberMode||phase!=Phase.READY||page==0||serial==Integer.MAX_VALUE)return null;
+        groupPage=page;groupMore=more;page=0;more=false;memberMode=true;
+        active=new Request(epoch,generation,pid,++serial,Move.FIRST,true,false);
+        started=now;phase=Phase.READING;return active;
+    }
+    public Request beginMemberPage(Move move,long now){
+        time(now);
+        if(!memberMode||phase!=Phase.READY||page==0||move==null||move==Move.FIRST||serial==Integer.MAX_VALUE||
+            (move==Move.NEXT&&(!more||page==Integer.MAX_VALUE)))return null;
+        active=new Request(epoch,generation,pid,++serial,move,true,false);
+        started=now;phase=Phase.READING;return active;
+    }
+    /** Retire the pending member reply immediately, but never release owner
+     * work locally. Only a matching acknowledged Back permits a group refresh. */
+    public Request beginMemberBack(long now){
+        time(now);
+        if(!memberMode||(phase!=Phase.READY&&(phase!=Phase.READING||active==null||!active.members)))return null;
+        if(due(now)||serial==Integer.MAX_VALUE){lose();return null;}
+        active=new Request(epoch,generation,pid,++serial,null,true,true);
+        page=0;more=false;started=now;phase=Phase.LEAVING_MEMBERS;return active;
+    }
+    public boolean finishMemberBack(long e,long g,int ownerPid,int s,boolean acknowledged,long now){
+        time(now);
+        if(active==null||!active.leaving||phase!=Phase.LEAVING_MEMBERS||e!=epoch||g!=generation||ownerPid!=pid||s!=active.serial)return false;
+        if(due(now)||!acknowledged){lose();return false;}
+        page=groupPage;more=groupMore;groupPage=0;groupMore=false;memberMode=false;
+        active=null;phase=Phase.READY;return true;
+    }
     /** Explicit user-confirmed create, never an automatic read or retry. */
     public Request beginCreate(long now){
         time(now);
-        if(phase!=Phase.READY||page==0||serial==Integer.MAX_VALUE)return null;
+        if(memberMode||phase!=Phase.READY||page==0||serial==Integer.MAX_VALUE)return null;
         active=new Request(epoch,generation,pid,++serial,null);started=now;phase=Phase.CREATING;
         return active;
     }
@@ -89,7 +125,8 @@ public final class OwnerClientEpoch {
         time(now);
         if(active==null||phase!=Phase.READING||e!=epoch||g!=generation||ownerPid!=pid||s!=active.serial)return false;
         if(due(now)){lose();return false;}
-        if(outcome==null||outcome==Outcome.INVALID){lose();return false;}
+        if(outcome==null||outcome==Outcome.INVALID||(active.members&&outcome==Outcome.REJECTED)){lose();return false;}
+        if(active.members&&outcome!=Outcome.OBSERVED){page=0;more=false;}
         if(outcome==Outcome.OBSERVED){
             if(active.move==Move.FIRST)page=1;
             else if(active.move==Move.NEXT)page++;
@@ -99,7 +136,7 @@ public final class OwnerClientEpoch {
     }
     /** Send failure is ambiguous; do not assume no dispatch. */
     public boolean sendFailed(Request r){
-        if(r==null||r!=active||(phase!=Phase.READING&&phase!=Phase.CREATING))return false;
+        if(r==null||r!=active||(phase!=Phase.READING&&phase!=Phase.CREATING&&phase!=Phase.LEAVING_MEMBERS))return false;
         lose();return true;
     }
     public boolean expire(long now){
