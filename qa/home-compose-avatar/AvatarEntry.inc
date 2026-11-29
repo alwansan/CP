@@ -111,37 +111,121 @@
         }while(SystemClock.elapsedRealtime()<end);
         throw new AssertionError("original local editor not ready");
     }
+    // Session 165: actual DocumentsUI grid exposes the filename only as a
+    // composite content description with byte count and local display time.
+    // The adjacent preview button is a separate action; never click it.
+    private static final Pattern AVATAR_GRID_LABEL=Pattern.compile(
+        Pattern.quote(AVATAR_FILE)+", 222 B, (?:0?[1-9]|1[0-2]):[0-5][0-9][\\p{Zs} ]+(?:AM|PM)");
+    private boolean avatarGridLabel(String value){return AVATAR_GRID_LABEL.matcher(value).matches();}
+    private void avatarGridGuardSelfTest(){
+        require(avatarGridLabel(AVATAR_FILE+", 222 B, 10:37\u202fAM"),"observed grid label");
+        require(avatarGridLabel(AVATAR_FILE+", 222 B, 1:04 PM"),"same fixture different time");
+        for(String value:new String[]{AVATAR_FILE,AVATAR_FILE+", 223 B, 10:37 AM",
+            "other-"+AVATAR_FILE+", 222 B, 10:37 AM",AVATAR_FILE+".bak, 222 B, 10:37 AM",
+            "Preview the file "+AVATAR_FILE,AVATAR_FILE+", 222 B, 10:37 AM extra"})
+            require(!avatarGridLabel(value),"reject nonexact fixture metadata");
+        Log.i(TAG,"CP_HOME_AVATAR_GRID_GUARD_PASS assertions=8");
+    }
+    private void avatarGridNodes(AccessibilityNodeInfo n,String pkg,int depth,int[] budget,List<AccessibilityNodeInfo> hits){
+        require(depth<=40&&budget[0]-->0,"bounded document tile tree");
+        Rect b=new Rect();n.getBoundsInScreen(b);
+        if(pkg.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&!b.isEmpty()&&
+            avatarGridLabel(str(n.getContentDescription()))&&!str(n.getViewIdResourceName()).endsWith(":id/preview_icon"))
+            hits.add(AccessibilityNodeInfo.obtain(n));
+        for(int i=0;i<n.getChildCount();i++){
+            AccessibilityNodeInfo child=n.getChild(i);
+            if(child!=null)try{avatarGridNodes(child,pkg,depth+1,budget,hits);}finally{child.recycle();}
+        }
+    }
+    private boolean exactAvatarPickerFocus(String pkg)throws Exception{
+        if(!Arrays.asList("com.google.android.documentsui","com.android.documentsui").contains(pkg))return false;
+        String component=pkg+"/com.android.documentsui.picker.PickActivity";
+        boolean window=false,activity=false;
+        for(String line:shell("dumpsys window displays").split("\\n")){
+            boolean exact=line.contains(" "+component+"}")||line.contains(" "+component+" ");
+            if(exact&&line.contains("mCurrentFocus="))window=true;
+            if(exact&&line.contains("mFocusedApp="))activity=true;
+        }
+        return window&&activity;
+    }
+    private static final class AvatarGridFrame{
+        final Rect tile,preview,sample;final String description;final int x,y;
+        AvatarGridFrame(Rect t,Rect p,String d,int x,int y){tile=new Rect(t);preview=new Rect(p);description=d;this.x=x;this.y=y;sample=new Rect(x-8,y-8,x+8,y+8);}
+        boolean same(AvatarGridFrame o){return o!=null&&tile.equals(o.tile)&&preview.equals(o.preview)&&description.equals(o.description)&&x==o.x&&y==o.y;}
+    }
+    private AvatarGridFrame avatarGridFrame(AccessibilityNodeInfo root,String pkg)throws Exception{
+        List<AccessibilityNodeInfo> hits=new ArrayList<>();
+        AccessibilityNodeInfo header=null,preview=null;
+        try{
+            avatarGridNodes(root,pkg,0,new int[]{2048},hits);
+            if(hits.size()!=1)return null;
+            header=avatarUnique(root,pkg,"Images in Downloads");
+            preview=avatarUnique(root,pkg,"Preview the file "+AVATAR_FILE);
+            if(header==null||preview==null||
+                !(pkg+":id/header_title").equals(str(header.getViewIdResourceName()))||
+                !(pkg+":id/preview_icon").equals(str(preview.getViewIdResourceName()))||
+                !preview.isEnabled()||!preview.isClickable())return null;
+            Rect tile=new Rect(),button=new Rect(),heading=new Rect();
+            hits.get(0).getBoundsInScreen(tile);preview.getBoundsInScreen(button);header.getBoundsInScreen(heading);
+            if(tile.width()<80||tile.height()<80||button.isEmpty()||!tile.contains(button)||tile.top<heading.bottom)return null;
+            int x=tile.left+tile.width()/4,y=tile.top+tile.height()*3/4;
+            AvatarGridFrame frame=new AvatarGridFrame(tile,button,str(hits.get(0).getContentDescription()),x,y);
+            if(!tile.contains(frame.sample)||Rect.intersects(button,frame.sample))return null;
+            return frame;
+        }finally{
+            for(AccessibilityNodeInfo n:hits)n.recycle();
+            if(header!=null)header.recycle();
+            if(preview!=null)preview.recycle();
+        }
+    }
     private void pickAvatarDocument()throws Exception{
         long end=SystemClock.elapsedRealtime()+30000;
         boolean roots=false,downloads=false;
+        AvatarGridFrame previous=null;
         do{
             require(getUiAutomation().clearCache(),"fresh document picker tree");
             AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+            AvatarGridFrame frame=null;
             if(root!=null)try{
                 String pkg=str(root.getPackageName());
-                if(Arrays.asList("com.google.android.documentsui","com.android.documentsui").contains(pkg)&&avatarSystemFocus(pkg)){
-                    AccessibilityNodeInfo file=avatarUnique(root,pkg,AVATAR_FILE);
-                    if(file!=null)try{
-                        avatarCapture("picker");
-                        avatarAction(file,pkg,"fixture-document");
-                        Log.i(TAG,"CP_HOME_AVATAR_PICKER_PASS exactFixture=true systemDocuments=true");
-                        return;
-                    }finally{file.recycle();}
-                    if(!downloads){
-                        AccessibilityNodeInfo n=avatarUnique(root,pkg,"Downloads");
-                        if(n!=null)try{
-                            if(n.isClickable()||roots){avatarAction(n,pkg,"documents-downloads");downloads=true;}
-                        }finally{n.recycle();}
+                if(exactAvatarPickerFocus(pkg)){
+                    frame=avatarGridFrame(root,pkg);
+                    if(frame!=null&&frame.same(previous)){
+                        // Require the actual synthetic color under the planned
+                        // tap, not the preview icon or another document.
+                        int pixels=screenAvatarPixels(frame.sample);
+                        if(pixels>=230){
+                            avatarCapture("picker");
+                            require(exactAvatarPickerFocus(pkg),"document picker focus before selection");
+                            Log.i(TAG,"CP_HOME_AVATAR_PICKER_TARGET stableFrames=2 filename="+AVATAR_FILE+
+                                " bytes=222 tile="+frame.tile+" preview="+frame.preview+" sample="+frame.sample+" pixels="+pixels);
+                            Log.i(TAG,"CP_HOME_AVATAR_ACTION label=fixture-document once=true bounds="+frame.tile);
+                            Log.i(TAG,"CP_HOME_AVATAR_PICKER_PHYSICAL_TAP x="+frame.x+" y="+frame.y+" once=true");
+                            shell("input tap "+frame.x+" "+frame.y);
+                            Log.i(TAG,"CP_HOME_AVATAR_PICKER_PASS exactFixture=true systemDocuments=true");
+                            return;
+                        }
                     }
-                    if(!downloads&&!roots){
-                        AccessibilityNodeInfo n=avatarUnique(root,pkg,"Show roots");
-                        if(n!=null)try{avatarAction(n,pkg,"documents-roots");roots=true;}finally{n.recycle();}
+                    // Never navigate away while the unique target is present
+                    // and waiting for a fresh matching frame/pixel witness.
+                    if(frame==null){
+                        if(!downloads){
+                            AccessibilityNodeInfo n=avatarUnique(root,pkg,"Downloads");
+                            if(n!=null)try{
+                                if(n.isClickable()||roots){avatarAction(n,pkg,"documents-downloads");downloads=true;}
+                            }finally{n.recycle();}
+                        }
+                        if(!downloads&&!roots){
+                            AccessibilityNodeInfo n=avatarUnique(root,pkg,"Show roots");
+                            if(n!=null)try{avatarAction(n,pkg,"documents-roots");roots=true;}finally{n.recycle();}
+                        }
                     }
                 }
             }finally{root.recycle();}
+            previous=frame;
             SystemClock.sleep(300);
         }while(SystemClock.elapsedRealtime()<end);
-        throw new AssertionError("fixture not visible in original system document picker");
+        throw new AssertionError("fixture grid identity/pixels not ready in original system document picker");
     }
     private String localProfileValue(String method)throws Exception{
         require(Arrays.asList("name","avatar").contains(method),"read-only local profile getter");
@@ -262,6 +346,7 @@
             require("com.shabakaty.cinemana.CinemanaApplication".equals(app.getClass().getName()),"actual owner Application");
             require(android.animation.ValueAnimator.areAnimatorsEnabled(),"motion-enabled avatar gate");
             guardSelfTest();
+            avatarGridGuardSelfTest();
             Application tracked=app;
             onMainChecked(()->{tracked.registerActivityLifecycleCallbacks(observer);tracked.registerActivityLifecycleCallbacks(editorObserver);});
             registered=true;

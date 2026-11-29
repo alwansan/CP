@@ -53,6 +53,8 @@ collect() {
 trap collect EXIT
 fixture="$RUNNER_TEMP/CP-Dock-Avatar-164.png"
 python3 qa/home-compose-avatar/fixture.py "$fixture"
+test "$(wc -c < "$fixture")" -eq 222
+printf '%s  %s\n' b14181107430333a430733962367b2a2747f1534b31ec24dc48e9d9a558edea0 "$fixture" | sha256sum --check
 adb shell test -d /sdcard/Download
 adb shell test ! -e /sdcard/Download/CP-Dock-Avatar-164.png
 fixture_owned=1
