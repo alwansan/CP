@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "repository": "alwansan/CP",
+  "runtime_qa": "a6bcb9714e47441222978299a267f2ed99253c68",
+  "original_checker_blob": "f637f7e49a79d579cdded3676ba1bda8d3ec570f",
+  "generated_java_sha256": "3fa57999f0e94581ccdae6e1aa10ac8e98ff913dac7e19aa0765f91e021c3216",
+  "source_commit": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "candidate_artifact": 15311175135,
+  "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+  "legacy": {
+    "run_id": 46280900072,
+    "attempt": 1,
+    "job_id": 141402679514,
+    "artifact_id": 15317684136,
+    "name": "CP-QA-home-compose-search-query-api35-legacy-attempt-1",
+    "bytes": 542789,
+    "entries": 29,
+    "sha256": "2dbfe88cf99f0e6ea6b8f8ae84d0e98941cf99484cafa9ed2100237b94c70323",
+    "github_conclusion": "failure",
+    "failure": "TypeError: 'tuple' object is not callable in independent checker after actual runtime success"
+  },
+  "blocked_compose": {
+    "run_id": 46280900072,
+    "attempt": 1,
+    "job_id": 141402679624,
+    "artifact_id": 15318038057,
+    "bytes": 561187,
+    "entries": 19,
+    "sha256": "12ee6721efd515421a22e4b6c4ac730ab2c0ccbd198722d9201e6b96d5edb9ac",
+    "reason": "Pixel Launcher ANR before instrumentation"
+  }
+}
