@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "font_coverage_qa_static_pass_runtime_in_progress",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-font-coverage-231.md",
+  "status": "font_coverage_root_outline_guard_failed_corrected_qa_in_progress",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-font-root-outline-232.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect exact new QA run46323192617 contract141535973819 (prepare141535847877 success, actual static/selftest markers). No duplicate dispatch or rerun. Verify artifact ZIP/CRC/SHA/identity/source/candidate/QA/recorded signer, boot/preflight/offline before install and before/after runtime, clean crash/ANR. Require original route + derived strict font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE, 35 config/offline,45 RTL dock,22 complete texts incl 8 exact Chip coverage records, raw VIEW/PARENT/TEXT/LINE cross-check incl full ancestor chain and clip/line extents,14 PNG visual review,8 taps/4 Back,2 request/ack, original graph/values/atomic rollback, code-1. Preserve first fault and raw diagnostics without replay; actual clipping or unproved transform remains blocked. Both previous failures retained. Search/Home IME no third retry; Guest Seek blocked; full accessibility/renderer/parity/performance/physical ARM64/phone open.",
+  "next": "Inspect exact QA run46323988016 prepare141538407893 (root outline proof, in progress at observation), contract and artifact when complete. No duplicate run. Require prior source locks, root outline/coverage/ordinary selftests, static CP_HOME_FONT_ROOT_OUTLINE_STATIC_PASS, original route + font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_ROOT_OUTLINE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE; 35 config/offline,45 dock targets,22 text including 8 actual Chip coverage proofs, enabled root exact provider rectangle/radius and full child conservative interior containment, raw JSON matches,14 actual PNGs visually reviewed,8 taps/4 Back,2 request/ack, original graph/values/rollback, code-1, exact ZIP/CRC/SHA/identity/signers/boot/preflight/offline/clean crash/ANR. Provider-computed shape is not direct cached RenderNode/glyph proof. If unknown shape/real clipping/unproved geometry/new fault preserve evidence, stop repeating font workload absent independent correction; no clip/state/identity changes or weaker proof. All three prior font failures retained; Search/Home IME no third retry; Guest Seek blocked; full parity/performance/physical ARM64/phone open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "c1a4c4a803f19ea5039fd46be21c6d78c646cd94",
+  "last_verified_head": "4e9997cd5c8274c37bdc19cdb97c08d39b4be09b",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33350,5 +33350,88 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Inspect exact new QA run46323192617 contract141535973819 (prepare141535847877 success, actual static/selftest markers). No duplicate dispatch or rerun. Verify artifact ZIP/CRC/SHA/identity/source/candidate/QA/recorded signer, boot/preflight/offline before install and before/after runtime, clean crash/ANR. Require original route + derived strict font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE, 35 config/offline,45 RTL dock,22 complete texts incl 8 exact Chip coverage records, raw VIEW/PARENT/TEXT/LINE cross-check incl full ancestor chain and clip/line extents,14 PNG visual review,8 taps/4 Back,2 request/ack, original graph/values/atomic rollback, code-1. Preserve first fault and raw diagnostics without replay; actual clipping or unproved transform remains blocked. Both previous failures retained. Search/Home IME no third retry; Guest Seek blocked; full accessibility/renderer/parity/performance/physical ARM64/phone open."
+  },
+  "native_compose_ui_rollout_232": {
+    "entry_head": "4e9997cd5c8274c37bdc19cdb97c08d39b4be09b",
+    "entry_qa": "a08c3b7da31e92c3bd6f9b6ae226611fff3f58fc",
+    "qa": "174392dd1ee7528fbbb14e08b6b1921e77f9ae53",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "failed_coverage": {
+      "run": 46323192617,
+      "prepare_job": 141535847877,
+      "job": 141535973819,
+      "artifact": 15334453011,
+      "zip_bytes": 749027,
+      "zip_sha256": "1f5e93acec6cc458de545bdfb163e2b6f98f01556fa2cc8d7d122928e9e7d6f8",
+      "entries": 81,
+      "crc": "pass",
+      "conclusion": "failure",
+      "instrumentation_code": 0,
+      "first_failure": "visible identity ancestor contains complete Chip language_chip_arabic/10",
+      "failed_role": "legacy-general/language_chip_arabic",
+      "root_class": "com.android.internal.policy.DecorView",
+      "root_clip_to_outline": true,
+      "root_size": [
+        1080,
+        2400
+      ],
+      "root_state": "1.0,0,true,false,none",
+      "child_global": [
+        858,
+        549,
+        1038,
+        707
+      ],
+      "outline_shape_observed": false,
+      "actual_clipping_proven": false,
+      "coverage_view_records": 1,
+      "coverage_parent_records": 10,
+      "coverage_text_records": 0,
+      "coverage_line_records": 0,
+      "geometry_samples": 40,
+      "geometry_parents": 240,
+      "post_fault_samples": 7,
+      "min_post_gap_ms": 101.079921,
+      "config_records": 8,
+      "dock_targets": 10,
+      "text_roles": 3,
+      "taps": 3,
+      "backs": 0,
+      "mounts": 0,
+      "png_files": 4,
+      "distinct_pngs": 3,
+      "visual_review": true,
+      "crash_anr": "clean",
+      "parity": false
+    },
+    "previous_failed_runs": [
+      46320403639,
+      46321340877,
+      46323192617
+    ],
+    "new_gate": {
+      "run": 46323988016,
+      "prepare_job": 141538407893,
+      "status": "in_progress_at_observation",
+      "runtime_verified": false,
+      "scope": "same strict four original General Chip roles twice; only actual DecorView root enabled outline may use known public provider repeated rectangular or rounded outline full child containment; all other guards retained",
+      "expected_coverage_roles": 8,
+      "expected_text_roles": 22,
+      "expected_dock_targets": 45,
+      "expected_pngs": 14,
+      "expected_config": 35,
+      "qa_added_files": 10
+    },
+    "new_qa_run_triggered": true,
+    "qa_code_changed": true,
+    "app_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact QA run46323988016 prepare141538407893 (root outline proof, in progress at observation), contract and artifact when complete. No duplicate run. Require prior source locks, root outline/coverage/ordinary selftests, static CP_HOME_FONT_ROOT_OUTLINE_STATIC_PASS, original route + font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_ROOT_OUTLINE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE; 35 config/offline,45 dock targets,22 text including 8 actual Chip coverage proofs, enabled root exact provider rectangle/radius and full child conservative interior containment, raw JSON matches,14 actual PNGs visually reviewed,8 taps/4 Back,2 request/ack, original graph/values/rollback, code-1, exact ZIP/CRC/SHA/identity/signers/boot/preflight/offline/clean crash/ANR. Provider-computed shape is not direct cached RenderNode/glyph proof. If unknown shape/real clipping/unproved geometry/new fault preserve evidence, stop repeating font workload absent independent correction; no clip/state/identity changes or weaker proof. All three prior font failures retained; Search/Home IME no third retry; Guest Seek blocked; full parity/performance/physical ARM64/phone open."
   }
 }
