@@ -24,6 +24,10 @@ if not cleanup.rstrip().endswith("}"):
 for guard in ("refuse preexisting rows","offline emulator required","disposable emulator required","fixture owner worker"):
     if guard not in source:
         raise ValueError("fixture guard missing " + guard)
+guard = '        UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");\n'
+if setup.count(guard) != 1:
+    raise ValueError("fixture empty guard changed")
+setup = setup.replace(guard, guard + "        postcommitAwaitNaturalWindow(f);\n")
 setup = setup.replace("cp-owner-item-ui-witness.bin","cp-owner-item-ui-postcommit-witness.bin").replace('"item-ui-seed"','"item-ui-postcommit-seed"')
 cleanup = cleanup.replace("CP_REAL_OWNER_ITEM_UI_CLEANUP_PASS","CP_REAL_OWNER_ITEM_POSTCOMMIT_CLEANUP_PASS")
 # Preserve original reusable helpers byte for byte; only the entry is replaced.

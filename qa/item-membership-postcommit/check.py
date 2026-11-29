@@ -30,10 +30,15 @@ require("CP_REAL_OWNER_ITEM_UI_GROUP_CARD_PASS label=postcommit-source exactMemb
 require("CP_REAL_OWNER_ITEM_POSTCOMMIT_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed" in s,"cleanup")
 require(not re.search(r"\bANR in com\.cinemana\.pro(?=[:\s]|$)",s),"target app ANR")
 rows=re.findall(r"CP_REAL_OWNER_ITEM_UI_STATE stage=postcommit-([a-z]+) groups=\[850001, 850002, 850003\] bindings=\[([0-9, ]+)\] otherData=([0-9a-f]{64}) file=([0-9a-f]{64}) length=4096 mtime=(\d+)",s)
-stages=["seed","prepared","committed","timeout","drained","closed","reconciled"]
+stages=["seed","visible","prepared","committed","timeout","drained","closed","reconciled"]
 require([r[0] for r in rows]==stages,"exact ordered witnesses")
-require([r[1] for r in rows]==["850001, 850001, 850002, 0"]*2+["850001, 850002, 850002, 0"]*5,"only actual target binding changed once")
+require([r[1] for r in rows]==["850001, 850001, 850002, 0"]*3+["850001, 850002, 850002, 0"]*5,"only actual target binding changed once")
 require(len({r[2:] for r in rows})==1,"other data/file stable")
+idle=re.search(r"CP_ITEM_POSTCOMMIT_LEGACY_WINDOW_PASS pass=(\d+) delayMs=(-?\d+) unarmed=(true|false) observedMs=(\d+)",s)
+require(idle and int(idle[4])>=12000 and (int(idle[2])>=90000 or (idle[3]=="true" and int(idle[4])>=20000)),"natural legacy idle window")
+transfer=re.findall(r"CP_ITEM_POSTCOMMIT_TRANSFER_WITNESS stage=(\w+) rows=(\[[^\n]+\])",s)
+expected="[1:1:PROGRESS:250:1000, 2:2:COMPLETED:1000:1000, 3:3:PROGRESS:400:1000, 3:5:PROGRESS:900:1000]"
+require(transfer==[(stage,expected) for stage in ("seed","visible","prepared")],"exact original transfer state before admission")
 events=re.findall(r"CP_OWNER_ITEM_BEGIN session=([a-f0-9]+) serial=(\d+) step=([A-Z]+)",s)
 require([e[2] for e in events]==["OPEN","PREPARE","CONFIRM"] and len({e[0] for e in events})==1 and events[-1][1]==admission[1],"exact actual command trace")
 require(not re.search(r"CP_OWNER_ITEM_RESULT session="+events[0][0]+r" serial="+admission[1]+r" step=CONFIRM",s),"no accepted decision reply, including after explicit review")
@@ -53,4 +58,4 @@ for label in ("items","dialog","pending","warning","stable","destination","sourc
         pos=end;n+=1
         if kind==b"IEND":break
     require(kind==b"IEND" and pos==len(data),"complete PNG")
-print("CP_ITEM_POSTCOMMIT_WITNESS_PASS stages=7 committedBinding=verified noAcceptedAck=verified reconciliation=verified otherData=stable file=stable captures=7")
+print("CP_ITEM_POSTCOMMIT_WITNESS_PASS stages=8 committedBinding=verified noAcceptedAck=verified reconciliation=verified otherData=stable file=stable captures=7")

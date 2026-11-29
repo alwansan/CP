@@ -22,7 +22,7 @@ collect() {
     rc=$?
     trap - EXIT
     set +e
-    timeout 20 adb logcat -d -v threadtime -s CPNativeGate:I CPOwnerAuto:I CPNativeUi:I ActivityManager:I ActivityTaskManager:I AndroidRuntime:E '*:S' > evidence/logs/logcat.txt || rc=1
+    timeout 20 adb logcat -d -v threadtime -s CPNativeGate:I CPOwnerAuto:I CPNativeUi:I CinemanaStartupTrace:I ActivityManager:I ActivityTaskManager:I AndroidRuntime:E '*:S' > evidence/logs/logcat.txt || rc=1
     timeout 20 adb logcat -d -b crash > evidence/logs/crash.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 activity lastanr > evidence/logs/last-anr.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 window displays > evidence/logs/window.txt || rc=1
@@ -45,7 +45,7 @@ collect() {
     exit "$rc"
 }
 trap collect EXIT
-timeout --kill-after=10s 300 adb shell am instrument -w -r cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
+timeout --kill-after=10s 420 adb shell am instrument -w -r cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
 grep -F 'CP_REAL_OWNER_ITEM_POSTCOMMIT_MODE_PASS actualClient=verified admitted=verified committed=verified timeout=verified retired=verified noReplay=verified reconciled=verified cleanup=verified' evidence/instrumentation.txt
 grep -F 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
 if grep -Eq 'CP_REAL_OWNER_ITEM_POSTCOMMIT_MODE_FAIL|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi

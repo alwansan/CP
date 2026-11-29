@@ -48,14 +48,75 @@
     }
     // Read private application fields solely for ticket/lease witnesses.
     // Never log capability tokens or use them to send a command.
+    // The exact original app runs its own recovery scheduler. Observe its
+    // natural backoff on the still-empty disposable owner databases; never
+    // pause, cancel, advance or reschedule it. Fail if no safe window exists.
+    private void postcommitAwaitNaturalWindow(UiFixture f)throws Exception{
+        Class<?> restart=Class.forName("com.shabakaty.cinemana.ca1.Restart108");
+        java.lang.reflect.Field scanning=unknownField(restart,"scanning"),dirty=unknownField(restart,"dirty"),
+            next=unknownField(restart,"next"),pass=unknownField(restart,"pass"),manager=unknownField(restart,"manager");
+        long start=SystemClock.elapsedRealtime(),limit=start+190000,lastLog=0,unarmedSince=0;
+        do{
+            boolean repair=false;
+            for(StackTraceElement[] trace:Thread.getAllStackTraces().values()){
+                for(StackTraceElement frame:trace){
+                    if(frame.getClassName().equals("com.shabakaty.cinemana.features.MkvRepairStartup")){repair=true;break;}
+                }
+                if(repair)break;
+            }
+            long remaining=-1;boolean busy,unarmed;int passes;
+            synchronized(restart){
+                java.util.concurrent.ScheduledFuture<?> future=(java.util.concurrent.ScheduledFuture<?>)next.get(null);
+                busy=scanning.getBoolean(null)||dirty.getBoolean(null);
+                passes=pass.getInt(null);
+                unarmed=manager.get(null)==null&&future==null&&!busy;
+                if(future!=null&&!future.isCancelled()&&!future.isDone())remaining=future.getDelay(java.util.concurrent.TimeUnit.MILLISECONDS);
+            }
+            long now=SystemClock.elapsedRealtime();
+            if(unarmed&&!repair){if(unarmedSince==0)unarmedSince=now;}else unarmedSince=0;
+            require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0&&mutationCoreGroups(f).isEmpty(),"empty owner while awaiting natural window");
+            if(now-lastLog>=5000){
+                Log.i(TAG,"CP_ITEM_POSTCOMMIT_LEGACY_WAIT pass="+passes+" delayMs="+remaining+" busy="+busy+" repair="+repair+" unarmed="+unarmed);
+                lastLog=now;
+            }
+            if(!repair&&!busy&&now-start>=12000&&(remaining>=90000||(unarmedSince>0&&now-unarmedSince>=20000))){
+                Log.i(TAG,"CP_ITEM_POSTCOMMIT_LEGACY_WINDOW_PASS pass="+passes+" delayMs="+remaining+" unarmed="+unarmed+" observedMs="+(now-start));
+                return;
+            }
+            SystemClock.sleep(500);
+        }while(SystemClock.elapsedRealtime()<limit);
+        throw new AssertionError("natural legacy recovery idle window unavailable; no fixture seeded");
+    }
+    // Read only four exact synthetic transfer rows, no paths/IDs exposed.
+    private void postcommitTransferWitness(UiFixture f,String stage,boolean exact)throws Exception{
+        Object q=f.qt.getMethod("a",String.class,int.class).invoke(null,
+            "SELECT task_id,external_id,progress_bytes,size_bytes,status FROM Downloads ORDER BY task_id,external_id LIMIT 6",0);
+        android.database.Cursor c=null;
+        List<String> actual=new ArrayList<>();
+        try{
+            c=(android.database.Cursor)f.type("lh0").getMethod("b",f.rt,f.type("bi4"),boolean.class,CancellationSignal.class).invoke(null,f.tr,q,false,null);
+            Map<Integer,String> states=new HashMap<>();
+            for(Object value:f.status.getEnumConstants())states.put(f.status.getField("r").getInt(value),((Enum<?>)value).name());
+            while(c.moveToNext()){
+                int slot=c.getInt(0)-f.task(0),id=0;
+                for(int n=1;n<=5;n++)if(f.id(n).equals(c.getString(1)))id=n;
+                actual.add(slot+":"+id+":"+states.get(c.getInt(4))+":"+c.getLong(2)+":"+c.getLong(3));
+            }
+        }finally{try{if(c!=null)c.close();}finally{f.qt.getMethod("c").invoke(q);}}
+        Log.i(TAG,"CP_ITEM_POSTCOMMIT_TRANSFER_WITNESS stage="+stage+" rows="+actual);
+        if(exact)require(actual.equals(Arrays.asList("1:1:PROGRESS:250:1000","2:2:COMPLETED:1000:1000","3:3:PROGRESS:400:1000","3:5:PROGRESS:900:1000")),"exact fixture transfer states "+stage);
+    }
     private void itemMembershipUnknown(Context ctx)throws Exception{
         setStage("item-postcommit-fixture");
 /* FIXTURE_SETUP */
+        postcommitTransferWitness(f,"seed",true);
         ctx.startActivity(new Intent().setClassName(PKG,UNKNOWN_COMPONENT).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("cp_real_owner",true).putExtra("cp_download_presentation",true));
         find("صفحة 1 · 4 عنصر",45000).recycle();requireFocused(UNKNOWN_COMPONENT);
         unknownCapture("items","CP disposable UI 2");
-        itemUiOpen(true);
+        postcommitTransferWitness(f,"visible",true);
+        mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-postcommit-visible");
+        try{itemUiOpen(true);}catch(Throwable failure){postcommitTransferWitness(f,"picker-failed",false);throw failure;}
         itemUiPrepare(bName,aName,bName,"postcommit-dialog");
         Class<?> service=Class.forName("cp.realowner.RealOwnerService");
         java.util.concurrent.ExecutorService executor=(java.util.concurrent.ExecutorService)unknownField(service,"READER").get(null);
@@ -72,6 +133,7 @@
             require(attached.getBoolean(session)&&lease.get(reads)!=null&&pending.get(session)!=null&&active.get(session)==null,"real prepared live ticket lane");
             ownerGeneration=generation.getLong(session);
         }}
+        postcommitTransferWitness(f,"prepared",true);
         mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-postcommit-prepared");
         java.util.concurrent.CountDownLatch entered=new java.util.concurrent.CountDownLatch(1),release=new java.util.concurrent.CountDownLatch(1);
         java.util.concurrent.Future<?> hold=executor.submit(()->{
