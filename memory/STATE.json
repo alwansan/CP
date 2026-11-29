@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "download_metadata_art_closed_search_home_abba_performance_active",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-metadata-closure-226.md",
+  "status": "search_home_abba_ime_mismatch_new_focus_trace_active",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-search-ime-trace-227.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect active 46318543067 contract job141521111114 at QA dd4842f6791b3c3c1ecf7e0d1fbb4e1cad962de0; do not duplicate. Prepare141521016695 passed. Verify ZIP/CRC/hash, exact source/candidate/probe, 32 actual taps/24 measured/16 nested search child and Compose request/ack witnesses, stable natural IME, offline and timing, rollback, four block raw metrics, no recordings/crash/ANR. Close measured offline navigation only if verified. Guest Seek blocked; loaded routes/phone/ARM64 open.",
+  "next": "Inspect 46319389919 exact QA f8b2ef7a7408b12a2ca8513c6be33ebffafe08a1, prepare141523727869 in_progress at observation. No duplicate. Verify artifact ZIP/CRC/hash/identity, 32 taps/16 nested children/16 req+ack/rollback, original strict IME equality plus 32 pre/every poll>=2/224 fixed post samples and actual focused root/insets, offline, no recording/crash/ANR. Preserve first failure; stop repeated search workload if natural mismatch persists, select distinct authorized actual gate. Guest Seek blocked; loaded routes/performance/physical ARM64 open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "82a4fd7d32ff7b98555796e9721b158edef3adc1",
+  "last_verified_head": "804c1f0a4f8015b9e055a2f5b3c57f166c3001b4",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33090,5 +33090,68 @@
       "hardware": "no authorized physical ARM64 device connection exposed",
       "runtime_verified": false
     }
+  },
+  "native_compose_ui_rollout_227": {
+    "entry_head": "804c1f0a4f8015b9e055a2f5b3c57f166c3001b4",
+    "entry_qa": "dd4842f6791b3c3c1ecf7e0d1fbb4e1cad962de0",
+    "qa": "f8b2ef7a7408b12a2ca8513c6be33ebffafe08a1",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "search_home_failed": {
+      "run": 46318543067,
+      "job": 141521111114,
+      "artifact": 15332594057,
+      "zip_bytes": 457451,
+      "zip_sha256": "27e9ee24f2d9e92450b7bdbf6400350b5fe7c8aa4cc187d02e00ba85e9e2e85a",
+      "crc": "pass",
+      "entries": 72,
+      "first_failure": "identical observed IME state in all search visits",
+      "ime_by_block": [
+        [
+          false,
+          false,
+          true,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "taps": 32,
+      "children": 16,
+      "app_offline_samples": 33,
+      "raw_frames": 380,
+      "valid_frames": 338,
+      "crash_anr": "clean",
+      "performance_parity": false
+    },
+    "new_gate": {
+      "run": 46319389919,
+      "prepare_job": 141523727869,
+      "status": "in_progress_at_observation",
+      "scope": "actual focus/insets trace, original IME guard plus fixed post-settle observations",
+      "runtime_verified": false
+    },
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect 46319389919 exact QA f8b2ef7a7408b12a2ca8513c6be33ebffafe08a1, prepare141523727869 in_progress at observation. No duplicate. Verify artifact ZIP/CRC/hash/identity, 32 taps/16 nested children/16 req+ack/rollback, original strict IME equality plus 32 pre/every poll>=2/224 fixed post samples and actual focused root/insets, offline, no recording/crash/ANR. Preserve first failure; stop repeated search workload if natural mismatch persists, select distinct authorized actual gate. Guest Seek blocked; loaded routes/performance/physical ARM64 open."
   }
 }
