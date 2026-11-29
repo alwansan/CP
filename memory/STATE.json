@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "actual_original_detached_preview_adapter_art_gate_running",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-preview-art-219.md",
+  "status": "corrected_detail_adapter_art_packaging_pass_runtime_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-preview-art-packaging-220.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Inspect run46308108120 attempt1/job141488027124 at QA 6e29e9e611055de90d91a3d022ddfb921f68aa11 first; last observed in_progress (candidate verification and retained guard step success; Compile and sign separate test instrumentation in_progress). Do not duplicate or rerun while active. On completion independently download exact artifact, verify ZIP SHA256/CRC/bytes, QA/source-lock and original candidate identity/artifact15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, separate test APK hash/signature/permissions (no permissions, same one original signer; never re-sign candidate), source/helper locks, original API35 x86_64 disposable boot/fresh installation, offline before install and after runtime, final preflight, actual app offline before/after. Require exact ordered stages 1–9 rows=0,5,2,2,0,5,2,2,3 with post-transform object/order/stable ID/selection checked; CP_DETAIL_ART_IDENTITY exact_nb=true alias_collision=true fallback_collision=true title_only_equal=true download_change=true; CP_DETAIL_ART_CLEANUP detached=true actions=0 exact_fixture_state_removed=true; CP_DETAIL_ART_PASS, instrumentation -1, witness PASS, crash empty/no ANR. If failure preserve original evidence/first failing predicate; correct only verified QA defect, never relax network/identity/freshness guards or invoke real service. This is new actual original adapter DEX/ART but fixture-only, no real c32/tj1/owner/view/route or production integration. Only close this bounded scope after actual evidence. Actual same-resumed-Activity child replacement, current u15 and fresh correlation remain unverified/blocked without authorized loaded native route; preserve original RecyclerView, Show All and action/result/return semantics. Do not create owner or load, forge production data, force navigation, alter identity, or cross AndroidX ABI. After review choose genuinely distinct safe gate or authorized physical ARM64/real-load gate if actual details unavailable; no automatic bridge activation. Do not repeat closed 46307319302/art15328751609, 46305082370/art15327038885 or previous closed synthetic gates. Guest seek remains BLOCKED. No new signed APK/final release/legacy disable; all nine production renderers, loaded data/actions, engine and physical ARM64/phone performance still OPEN. Native-Compose and isolated QA only writable; CL/Html/feature/download-stability read-only; no secrets, force push, bypass. Verify live heads and runs before writes.",
+  "next": "Inspect corrected run46308907058 attempt1/job141490550419 at QA 2d558934b2f61d013c6a1b431dccaeeb2ee7308d first; candidate verification and compile/sign completed SUCCESS, cold boot/ART in_progress at checkpoint. Do not duplicate. Preserve failed run46308108120/job141488027124/art15328309577 (2168 bytes, SHA256 ecbedd61869347d34699d987c5f912efcd5ad410e3d39df58203658382c41d74, 5 identity/source entries, CRC verified in handoff, API digest rechecked, no probe/runtime). Independently download corrected artifact after completion; verify ZIP SHA256/CRC/bytes, exact QA/source/helper locks and candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, separate test APK hash/signature/no permissions/same single original signer, CP_DETAIL_ART_AAPT_PASS and BUILD_PASS, API35 x86_64 fresh disposable boot/install, offline before install/after runtime, final preflight and actual app offline before/after. Require ordered stages 1–9 rows=0,5,2,2,0,5,2,2,3 with actual post-transform object/order/stable ID/selection; CP_DETAIL_ART_IDENTITY exact_nb=true alias_collision=true fallback_collision=true title_only_equal=true download_change=true; CP_DETAIL_ART_CLEANUP detached=true actions=0 exact_fixture_state_removed=true; CP_DETAIL_ART_PASS, instrumentation -1, witness PASS, empty crash/no ANR. Do not close ART without independent actual evidence. If failed preserve first predicate/artifact and fix only proven QA defect or choose a genuinely different safe gate if blocked. Actual c32/tj1 view, u15 identity, same-resumed child replacement, fresh owner correlation/route/production integration unverified. Keep original RecyclerView, Show All, actions/results and owner; no synthetic production data, owner/service/route forcing, identity/network bypass, cross-ABI AndroidX. Do not repeat 46307319302/art15328751609, 46305082370/art15327038885 or Guest seek BLOCKED. No candidate change, production activation, final release or legacy removal; nine production renderers, loaded data/actions, ARM64 and phone performance OPEN. Write only Native-Compose and isolated QA; CL/Html/feature/download-stability read-only; no secrets or force push. Verify live heads and runs before writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "a526dacd2b87b75c5974688f5ce353df1e280abc",
+  "last_verified_head": "e6c0dec4e8b9e801ce7dfa18cc381e2a3868d7ca",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -32578,5 +32578,57 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Inspect run46308108120 attempt1/job141488027124 at QA 6e29e9e611055de90d91a3d022ddfb921f68aa11 first; last observed in_progress (candidate verification and retained guard step success; Compile and sign separate test instrumentation in_progress). Do not duplicate or rerun while active. On completion independently download exact artifact, verify ZIP SHA256/CRC/bytes, QA/source-lock and original candidate identity/artifact15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, separate test APK hash/signature/permissions (no permissions, same one original signer; never re-sign candidate), source/helper locks, original API35 x86_64 disposable boot/fresh installation, offline before install and after runtime, final preflight, actual app offline before/after. Require exact ordered stages 1–9 rows=0,5,2,2,0,5,2,2,3 with post-transform object/order/stable ID/selection checked; CP_DETAIL_ART_IDENTITY exact_nb=true alias_collision=true fallback_collision=true title_only_equal=true download_change=true; CP_DETAIL_ART_CLEANUP detached=true actions=0 exact_fixture_state_removed=true; CP_DETAIL_ART_PASS, instrumentation -1, witness PASS, crash empty/no ANR. If failure preserve original evidence/first failing predicate; correct only verified QA defect, never relax network/identity/freshness guards or invoke real service. This is new actual original adapter DEX/ART but fixture-only, no real c32/tj1/owner/view/route or production integration. Only close this bounded scope after actual evidence. Actual same-resumed-Activity child replacement, current u15 and fresh correlation remain unverified/blocked without authorized loaded native route; preserve original RecyclerView, Show All and action/result/return semantics. Do not create owner or load, forge production data, force navigation, alter identity, or cross AndroidX ABI. After review choose genuinely distinct safe gate or authorized physical ARM64/real-load gate if actual details unavailable; no automatic bridge activation. Do not repeat closed 46307319302/art15328751609, 46305082370/art15327038885 or previous closed synthetic gates. Guest seek remains BLOCKED. No new signed APK/final release/legacy disable; all nine production renderers, loaded data/actions, engine and physical ARM64/phone performance still OPEN. Native-Compose and isolated QA only writable; CL/Html/feature/download-stability read-only; no secrets, force push, bypass. Verify live heads and runs before writes."
+  },
+  "native_compose_ui_rollout_220": {
+    "entry_head": "e6c0dec4e8b9e801ce7dfa18cc381e2a3868d7ca",
+    "entry_qa": "6e29e9e611055de90d91a3d022ddfb921f68aa11",
+    "qa": "2d558934b2f61d013c6a1b431dccaeeb2ee7308d",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "failed_gate": {
+      "run": 46308108120,
+      "job": 141488027124,
+      "artifact": 15328309577,
+      "zip_sha256": "ecbedd61869347d34699d987c5f912efcd5ad410e3d39df58203658382c41d74",
+      "bytes": 2168,
+      "entries": 5,
+      "crc_verified_in_handoff": true,
+      "api_digest_rechecked": true,
+      "artifact_redownloaded": false,
+      "error": "ERROR: No AndroidManifest.xml file found.",
+      "command": "aapt package -M pinned/patches/native-compose-active-startup/test-manifest.xml",
+      "runtime": false
+    },
+    "correction": {
+      "path": "qa/detail-preview-art/build-probe.sh",
+      "blob": "82406aa0b269a38030d54ee0d44a97c87d12ef00",
+      "only_packaging_input_basename": true,
+      "prior_working_run": 46262861394,
+      "manifest_bytes_identical": true
+    },
+    "corrected_gate": {
+      "run": 46308907058,
+      "job": 141490550419,
+      "attempt": 1,
+      "last_observed_status": "in_progress",
+      "candidate_verification_step": "success",
+      "compile_and_sign_step": "success",
+      "cold_boot_art_step": "in_progress",
+      "artifact_reviewed": false,
+      "actual_runtime_verified": false
+    },
+    "prior_gates_closed_not_repeated": [
+      46307319302,
+      46305082370
+    ],
+    "seek_guest_status": "blocked",
+    "actual_owner_identity_verified": false,
+    "actual_resumed_child_replacement_verified": false,
+    "actual_fresh_correlation_verified": false,
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Inspect corrected run46308907058 attempt1/job141490550419 at QA 2d558934b2f61d013c6a1b431dccaeeb2ee7308d first; candidate verification and compile/sign completed SUCCESS, cold boot/ART in_progress at checkpoint. Do not duplicate. Preserve failed run46308108120/job141488027124/art15328309577 (2168 bytes, SHA256 ecbedd61869347d34699d987c5f912efcd5ad410e3d39df58203658382c41d74, 5 identity/source entries, CRC verified in handoff, API digest rechecked, no probe/runtime). Independently download corrected artifact after completion; verify ZIP SHA256/CRC/bytes, exact QA/source/helper locks and candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, separate test APK hash/signature/no permissions/same single original signer, CP_DETAIL_ART_AAPT_PASS and BUILD_PASS, API35 x86_64 fresh disposable boot/install, offline before install/after runtime, final preflight and actual app offline before/after. Require ordered stages 1–9 rows=0,5,2,2,0,5,2,2,3 with actual post-transform object/order/stable ID/selection; CP_DETAIL_ART_IDENTITY exact_nb=true alias_collision=true fallback_collision=true title_only_equal=true download_change=true; CP_DETAIL_ART_CLEANUP detached=true actions=0 exact_fixture_state_removed=true; CP_DETAIL_ART_PASS, instrumentation -1, witness PASS, empty crash/no ANR. Do not close ART without independent actual evidence. If failed preserve first predicate/artifact and fix only proven QA defect or choose a genuinely different safe gate if blocked. Actual c32/tj1 view, u15 identity, same-resumed child replacement, fresh owner correlation/route/production integration unverified. Keep original RecyclerView, Show All, actions/results and owner; no synthetic production data, owner/service/route forcing, identity/network bypass, cross-ABI AndroidX. Do not repeat 46307319302/art15328751609, 46305082370/art15327038885 or Guest seek BLOCKED. No candidate change, production activation, final release or legacy removal; nine production renderers, loaded data/actions, ARM64 and phone performance OPEN. Write only Native-Compose and isolated QA; CL/Html/feature/download-stability read-only; no secrets or force push. Verify live heads and runs before writes."
   }
 }
