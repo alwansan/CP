@@ -1,0 +1,166 @@
+name: CP exact APK original query editor tab IME parity
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/home-compose-search-query/**', '.github/workflows/home-compose-search-query-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-home-compose-search-query-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      locked: ${{ steps.lock.outputs.locked }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/home-compose-avatar
+            qa/home-compose-avatar-lifecycle
+            qa/home-compose-nested-reselect
+            qa/home-compose-settings-route
+            qa/home-compose-search-filter
+            qa/home-compose-search-query
+            qa/downloads-surface
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            patches/native-compose-active-startup
+            patches/native-compose-owner-ui
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35'
+      - name: Compile query derivative and validate exact candidate lock
+        run: |
+          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-search-query/derive.py qa/home-compose-search-query/check.py qa/home-compose-nested-reselect/preflight.py
+          python3 qa/home-compose-nested-reselect/preflight.py selftest
+          python3 qa/home-compose-avatar-lifecycle/verify.py status
+          bash -n qa/home-compose-search-query/build-probe.sh qa/home-compose-search-query/run.sh
+          python3 qa/home-compose-search-query/derive.py "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
+          mkdir -p "$RUNNER_TEMP/cp-home-compose-nested-static/classes"
+          javac -encoding UTF-8 -source 8 -target 8 -cp "$ANDROID_HOME/platforms/android-35/android.jar" -d "$RUNNER_TEMP/cp-home-compose-nested-static/classes" "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
+          echo CP_HOME_QUERY_STATIC_PASS
+      - id: lock
+        name: Require explicit verified candidate lock before emulator job
+        run: |
+          locked="$(python3 qa/home-compose-avatar-lifecycle/verify.py status)"
+          echo "locked=$locked" >> "$GITHUB_OUTPUT"
+          if [ "$locked" = false ]; then echo 'No candidate lock. Test compiled; emulator intentionally skipped.' >> "$GITHUB_STEP_SUMMARY"; fi
+  contract:
+    needs: prepare
+    if: needs.prepare.outputs.locked == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [legacy, compose]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/home-compose-avatar
+            qa/home-compose-avatar-lifecycle
+            qa/home-compose-nested-reselect
+            qa/home-compose-settings-route
+            qa/home-compose-search-filter
+            qa/home-compose-search-query
+            qa/downloads-surface
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            patches/native-compose-active-startup
+            patches/native-compose-owner-ui
+            signing
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - name: Verify source run and download exact artifact by ID, ZIP and APK SHA256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 qa/home-compose-avatar-lifecycle/verify.py download
+      - name: Build separate same-signed instrumentation
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: bash qa/home-compose-search-query/build-probe.sh
+      - name: Enable KVM
+        run: |
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Observe original physical query editing tabs and IME from fresh install
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash qa/home-compose-search-query/run.sh ${{ matrix.mode }}
+      - name: Publish report
+        if: always()
+        run: |
+          if [[ -f evidence/REPORT.md ]]; then cat evidence/REPORT.md >> "$GITHUB_STEP_SUMMARY"; else echo 'No runtime report; inspect failed setup/identity/build step.' >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-home-compose-search-query-api35-${{ matrix.mode }}-attempt-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  compare:
+    needs: contract
+    if: needs.contract.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/home-compose-search-query
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: CP-QA-home-compose-search-query-api35-legacy-attempt-${{ github.run_attempt }}
+          path: pair/legacy
+      - uses: actions/download-artifact@v4
+        with:
+          name: CP-QA-home-compose-search-query-api35-compose-attempt-${{ github.run_attempt }}
+          path: pair/compose
+      - name: Independently compare exact original query, tab, IME and result observations
+        run: |
+          set -o pipefail
+          mkdir -p comparison
+          python3 qa/home-compose-search-query/check.py compare pair | tee comparison/witness.txt
+          cat comparison/witness.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-home-compose-search-query-comparison-attempt-${{ github.run_attempt }}
+          path: comparison/
+          if-no-files-found: warn
+          retention-days: 14
