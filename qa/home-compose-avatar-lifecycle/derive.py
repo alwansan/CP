@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Separate loaded-avatar lifecycle QA; derive the successful original avatar path unchanged."""
+"""Derive separate original-editor seed and saved-profile lifecycle invocations."""
 from pathlib import Path
 import subprocess, sys
 BASE = Path("qa/home-compose-avatar")
 HERE = Path("qa/home-compose-avatar-lifecycle")
 out = Path(sys.argv[1])
-# The base recipe applies the exact pinned, hashed owner observer overlay once.
 subprocess.run([sys.executable, str(BASE/"derive.py"), str(out)], check=True)
 s = out.read_text(encoding="utf-8")
 def once(old,new):
@@ -15,26 +14,10 @@ def once(old,new):
 oldpass = "CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1"
 newpass = "CP_HOME_LOADED_AVATAR_LIFECYCLE_PASS seed=originalPickerSave background=stopped resume=sameInstance recreate=newInstance remount=explicit oldLease=released finalCallback=restored profile=unchanged taps=2"
 once(oldpass,newpass)
+once('remuxUi="true".equals(args.getString("remux_ui"));start();}',
+     'remuxUi="true".equals(args.getString("remux_ui"));loadedLifeArgs=new Bundle(args);start();}')
 marker = "    @Override public void onStart(){"
-once(marker,(HERE/"LifecycleEntry.inc").read_text(encoding="utf-8")+"\n"+marker)
-once("tracked.registerActivityLifecycleCallbacks(editorObserver);});",
-     "tracked.registerActivityLifecycleCallbacks(editorObserver);tracked.registerActivityLifecycleCallbacks(loadedLifeTrace);});")
-begin='            avatarLoadedOwnerWitness(h,false);\n'
-end='            Log.i(TAG,AVATAR_PASS);'
-assert s.count(begin)==1 and s.count(end)==1
-start=s.index(begin); stop=s.index(end,start)
-s=s[:start]+'''            loadedLifeExercise(h,observer,ctx,bounds,name);
-'''+s[stop:]
-once("            final MountedHome h=mounted;\n            if(h!=null)try{",
-'''            final MountedHome second=loadedLifeSecond;
-            loadedLifeSecond=null;
-            if(second!=null)try{onMainChecked(()->second.handle.close());}
-            catch(Throwable t){cleanup=t;}
-            final MountedHome h=mounted;
-            if(h!=null)try{''')
-once("            }catch(Throwable t){cleanup=t;}\n            if(registered)try{",
-'''            }catch(Throwable t){if(cleanup==null)cleanup=t;else cleanup.addSuppressed(t);}
-            if(registered)try{''')
-once("tracked.unregisterActivityLifecycleCallbacks(editorObserver);tracked.unregisterActivityLifecycleCallbacks(observer);",
-     "tracked.unregisterActivityLifecycleCallbacks(loadedLifeTrace);tracked.unregisterActivityLifecycleCallbacks(editorObserver);tracked.unregisterActivityLifecycleCallbacks(observer);")
+assert s.count(marker)==1, "single proven original-avatar start"
+# Keep the exact hashed owner observer and original editor/picker helpers.
+s = s.split(marker,1)[0] + (HERE/"LifecycleEntry.inc").read_text(encoding="utf-8") + "\n" + (HERE/"LifecycleStart.inc").read_text(encoding="utf-8") + "\n}\n"
 out.write_text(s,encoding="utf-8")

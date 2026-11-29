@@ -136,6 +136,25 @@
         require(state.ownerPixels>=100,"actual original owner pixels");
         return state;
     }
+    private void loadedLifeRejectLateUpdate(String phase)throws Exception{
+        require(getUiAutomation().clearCache(),"fresh late obstruction tree");
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        if(root==null)return;
+        AccessibilityNodeInfo[] labels=new AccessibilityNodeInfo[4];
+        try{
+            if(!PKG.equals(str(root.getPackageName())))return;
+            String[] expected={"هناك تحديث","لاحقًا","تحديث","لا تعرض ثانية"};
+            for(int i=0;i<expected.length;i++)labels[i]=avatarUnique(root,PKG,expected[i]);
+            for(AccessibilityNodeInfo node:labels)if(node==null)return;
+            requireFocused(HOME);
+            avatarCapture("late-update-obstruction");
+            Log.e(TAG,"CP_HOME_AVATAR_LIFE_LATE_UPDATE_BLOCK phase="+phase+" exactLabels=4 action=none");
+            throw new AssertionError("original optional update obscures actual loaded avatar; no late input");
+        }finally{
+            for(AccessibilityNodeInfo node:labels)if(node!=null)node.recycle();
+            root.recycle();
+        }
+    }
     private LoadedLifeImage loadedLifePixels(Activity activity,android.widget.ImageView avatar,Rect area,
         String expected,boolean mounted,int requests,String phase)throws Exception{
         long end=SystemClock.elapsedRealtime()+20000;
@@ -159,6 +178,7 @@
                 });
                 return state[0];
             }
+            loadedLifeRejectLateUpdate(phase);
             SystemClock.sleep(250);
         }while(SystemClock.elapsedRealtime()<end);
         throw new AssertionError("loaded avatar screen pixels "+phase+" last="+pixels);
@@ -184,12 +204,12 @@
     }
     // If the destroyed-owner gate fails, retain failure. Independently
     // observe the NEW legacy-only Home without mounting, refreshing or input.
-    private void loadedLifeObserveNewLegacyAfterFailure(MountedHome h,HomeDockObserver observer,String uri,String name,byte[] digest)throws Exception{
+    private void loadedLifeObserveNewLegacyAfterFailure(MountedHome h,HomeDockObserver observer,int taskId,String uri,String name,byte[] digest)throws Exception{
         HomeDockState frame=awaitHomeDock(observer,0,"loaded-diagnostic-new-legacy");
         Activity current=observer.resumed.get();
         final android.widget.ImageView[] avatar={null};
         onMainChecked(()->{
-            require(current!=null&&current!=h.activity&&current.getTaskId()==h.activity.getTaskId(),"new same-task legacy Home");
+            require(current!=null&&current!=h.activity&&current.getTaskId()==taskId,"new same-task legacy Home");
             android.view.View v=current.findViewById(current.getResources().getIdentifier("home_bottom_nav","id",PKG));
             require(v instanceof android.view.ViewGroup&&v!=h.nav&&((android.view.ViewGroup)v).getChildCount()==1,
                 "new legacy-only nav, no automatic mount");
@@ -311,7 +331,7 @@
             require(restoreObservationError==null,"post-destroy read-only observation");
             loadedLifeAwait("destroyed original released",()->loadedLifeInactive(h,beforeDestroy,true));
         }catch(Throwable oldFailure){
-            try{loadedLifeObserveNewLegacyAfterFailure(h,observer,uri,name,digest);}
+            try{loadedLifeObserveNewLegacyAfterFailure(h,observer,taskId,uri,name,digest);}
             catch(Throwable diagnostic){
                 oldFailure.addSuppressed(diagnostic);
                 Log.e(TAG,"CP_HOME_AVATAR_LIFE_NEW_LEGACY_DIAGNOSTIC_FAIL",diagnostic);

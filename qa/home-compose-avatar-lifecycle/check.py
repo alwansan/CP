@@ -4,11 +4,29 @@ from pathlib import Path
 import re,struct
 root=Path("evidence")
 log=(root/"logs/logcat.txt").read_text(errors="replace")
-inst=(root/"instrumentation.txt").read_text(errors="replace")
+inst=(root/"instrumentation.txt").read_text(errors="replace") if (root/"instrumentation.txt").is_file() else ""
+seed_inst=(root/"seed-instrumentation.txt").read_text(errors="replace") if (root/"seed-instrumentation.txt").is_file() else ""
 def req(ok,msg):
     print(msg,bool(ok))
     if not ok: raise AssertionError(msg)
 passed="CP_HOME_LOADED_AVATAR_LIFECYCLE_PASS seed=originalPickerSave background=stopped resume=sameInstance recreate=newInstance remount=explicit oldLease=released finalCallback=restored profile=unchanged taps=2"
+# Seed must be the actual original private editor invocation, with no
+# Home, no mounting and no optional update action. Digests prove the exact
+# original saved bytes and URI persist into a different process.
+seed_pat=r"CP_HOME_AVATAR_SEED_PASS pid=(\d+) profileDigest=([0-9a-f]{64}) uriDigest=([0-9a-f]{64}) originalEditor=true systemPicker=true saved=true homeCreated=0"
+seed=re.findall(seed_pat,log)
+req(len(seed)==1 and re.findall(seed_pat,seed_inst)==seed and "INSTRUMENTATION_CODE: -1" in seed_inst,"exact original-editor seed success in both streams")
+req(log.count("CP_HOME_AVATAR_SEED_CLEANUP_COMPLETE beforeFinish=true")==1,"seed cleanup before finish")
+req(not re.search(r"CP_HOME_AVATAR_SEED_(?:FAIL|CLEANUP_FAIL)|INSTRUMENTATION_FAILED|Process crashed",log+seed_inst),"no seed failure")
+starts=re.findall(r"CP_HOME_AVATAR_LIFE_START pid=(\d+) seed=originalEditor",log)
+req(len(starts)==1 and starts[0]!=seed[0][0],"distinct lifecycle target process")
+reopened=re.findall(r"CP_HOME_AVATAR_SEED_REOPENED pid=(\d+) profileDigest=([0-9a-f]{64}) uriDigest=([0-9a-f]{64}) originalBytes=true inputRemoved=true",log)
+req(reopened==[(starts[0],seed[0][1],seed[0][2])],"exact persisted original profile and URI, input absent")
+start=log.index("CP_HOME_AVATAR_LIFE_START ")
+seed_log=log[:start]
+req(log.index("CP_HOME_AVATAR_SEED_PASS ")<log.index("CP_HOME_AVATAR_SEED_CLEANUP_COMPLETE")<start<log.index("CP_HOME_AVATAR_SEED_REOPENED ")<log.index("CP_HOME_HOST_MOUNTED"),"seed, process restart, persisted profile, then Home mount")
+req(not any(m in seed_log for m in ("CP_HOME_AVATAR_LIFE_EVENT","CP_HOME_HOST_MOUNTED","CP_HOME_HOST_PHYSICAL_TAP","CP_LEGACY_SURFACE_UPDATE_LATER")),"no Home creation/mount/input/update action in seed")
+req("CP_HOME_AVATAR_ACTION" not in log[start:] and "profile_saved count=" not in log[start:] and "account_picker_result code=" not in log[start:],"no editor/picker/Save replay in lifecycle")
 # Observe each exact restoration predicate without weakening the success gate.
 restore_re=r"CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=(\S+) homeId=(\d+) navId=(\d+) legacyId=(\d+) avatarId=(\d+) composeId=(\d+) requests=(\d+) expectedRequests=(\d+) destroyed=(\w+) expectedDestroyed=(\w+) children=(\d+) legacyIndex=(-?\d+) composeIndex=(-?\d+) legacyFirst=(\w+) composeParent=(\w+) composeAttached=(\w+) composeVisibility=(\d+) navAttached=(\w+) legacyAttached=(\w+) legacyVisibility=(\d+) accessibility=(\d+) expectedAccessibility=(\d+) avatarParentMatches=(\w+) avatarParentId=(\d+) profileId=(\d+) avatarAttached=(\w+) layoutTransition=(\w+) drawableId=(\d+) drawableVisible=(\w+) callback=(\w+) restored=(\w+)"
 snapshots=re.findall(restore_re,log)
@@ -36,7 +54,7 @@ req(passed in inst and passed in log and "INSTRUMENTATION_CODE: -1" in inst,"act
 req([s[0] for s in snapshots]==["before-destroy","post-destroy","after-new-focus","after-final-close"],"exact successful restoration snapshots")
 req(snapshots[0][1:6]==snapshots[1][1:6]==snapshots[2][1:6] and snapshots[2][-1]=="true" and snapshots[3][-1]=="true","strict old and new restoration predicates retained")
 req("CP_HOME_AVATAR_LIFE_RESTORE_OBSERVATION_FAIL" not in log,"post-destroy observation succeeded")
-for m in ("CP_HOME_LOCAL_AVATAR_FAIL","CP_HOME_AVATAR_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","INSTRUMENTATION_FAILED"):
+for m in ("CP_HOME_LOCAL_AVATAR_FAIL","CP_HOME_AVATAR_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","CP_HOME_AVATAR_LIFE_LATE_UPDATE_BLOCK","INSTRUMENTATION_FAILED"):
     req(m not in log+inst,"absent "+m)
 req(log.count("CP_HOME_AVATAR_CLEANUP_COMPLETE beforeFinish=true")==1,"cleanup before finish")
 req((root/"input-cleanup.txt").read_text().strip()=="CP_HOME_AVATAR_INPUT_CLEANUP_PASS","only synthetic input removed")
@@ -46,9 +64,9 @@ req(re.findall(r"CP_HOME_HOST_UNMOUNTED legacy=restored requests=(\d+)",log)==["
 req(re.findall(r"CP_HOME_HOST_PHYSICAL_TAP key=(\w+) once=true",log)==["account","home"],"one account tap and one Home tap")
 for key in ("REQUEST","ACK"):
     req(re.findall(r"CP_HOME_HOST_"+key+r" key=(\w+) requests=(\d+)",log)==[("account","1"),("home","2")],"exact original "+key)
-req(re.findall(r"CP_HOME_HOST_FRAME stage=([^ ]+) selected=(\w+) requests=(\d+)",log)==[("life-mounted","home","0"),("avatar-account","account","1"),("avatar-returned","account","1"),("loaded-resumed","account","1"),("loaded-before-recreate","home","2"),("loaded-remounted","home","0")],"exact actual selected frames")
+req(re.findall(r"CP_HOME_HOST_FRAME stage=([^ ]+) selected=(\w+) requests=(\d+)",log)==[("life-mounted","home","0"),("avatar-account","account","1"),("loaded-resumed","account","1"),("loaded-before-recreate","home","2"),("loaded-remounted","home","0")],"exact actual selected frames")
 actions=re.findall(r"CP_HOME_AVATAR_ACTION label=(.+?) once=true",log)
-required=["تعديل","تغيير الصورة","الملفات","fixture-document","حفظ التغييرات","رجوع"]
+required=["تغيير الصورة","الملفات","fixture-document","حفظ التغييرات"]
 optional={"notification-deny","documents-roots","documents-downloads"}
 req([a for a in actions if a not in optional]==required and all(actions.count(a)<=1 for a in required+sorted(optional)),"single ordered actual UI actions")
 req(log.count("CP_HOME_AVATAR_GRID_GUARD_PASS assertions=8")==1,"strict grid label positives and negatives")
@@ -69,8 +87,8 @@ req(log.count("profile_saved count=1")==1,"actual profile save")
 preview=re.findall(r"CP_HOME_AVATAR_EDITOR_PREVIEW_PASS pixels=(\d+) notSaved=true",log)
 req(len(preview)==1 and int(preview[0])>=500,"original editor preview not persisted")
 req(log.count("CP_HOME_AVATAR_STORE_PASS jpeg=96x96 contentHash=verified nameUnchanged=true")==1,"original persisted JPEG and unchanged name")
-mounted=re.findall(r"CP_HOME_AVATAR_MOUNTED_PIXELS_PASS owner=(\d+) compose=(\d+)",log)
-req(len(mounted)==1 and min(map(int,mounted[0]))>=100,"actual original and Compose pixels")
+# The six phase-specific loadedLifePixels witnesses below replace the
+# redundant pre-exercise draw in the former combined seed+Home invocation.
 # All new lifecycle phases are distinct from the successful seed gate.
 records=re.findall(r"CP_HOME_AVATAR_LIFE_PIXELS phase=(\S+) homeId=(\d+) avatarId=(\d+) rootId=(\d+) controllerId=(\d+) resultId=(\d+) actualId=(\d+) callbackId=(\d+) callback=(\w+) requests=(\d+) owner=(\d+) screen=(\d+) uriMatchesSaved=true",log)
 req([s[0] for s in records]==["initial","resumed","before-recreate","recreated-legacy","remounted","rollback"],"six actual loaded owner/screen phases")
@@ -101,13 +119,13 @@ for event in ("started","resumed"):
 later="CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"
 sheet="CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4"
 deferred=re.findall(r"CP_HOME_AVATAR_UPDATE_DEFERRED phase=(life-initial-legacy|life-mounted) instance=(\d+) count=1 optout_untouched=true",log)
-req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==len(deferred)<=1,"single guarded optional Later or none")
+req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==len(deferred)<=1,"single guarded optional Later or none, lifecycle pre-input only")
 if deferred:
     phase,instance=deferred[0]
-    req(log.index(sheet)<log.index(later)<log.index("CP_HOME_AVATAR_UPDATE_DEFERRED")<log.index("CP_HOME_HOST_FRAME stage=life-mounted")<log.index("CP_HOME_HOST_PHYSICAL_TAP"),"optional Later before accepted count-zero frame and first input")
+    req(start<log.index(sheet)<log.index(later)<log.index("CP_HOME_AVATAR_UPDATE_DEFERRED")<log.index("CP_HOME_HOST_FRAME stage=life-mounted")<log.index("CP_HOME_HOST_PHYSICAL_TAP"),"optional Later only in lifecycle, before accepted count-zero frame and first Home input")
     mount=log.index("CP_HOME_HOST_MOUNTED")
     req((log.index(later)<mount)==(phase=="life-initial-legacy"),"optional Later phase matches actual mount ordering")
-for label in ("guest","editor","picker","preview","saved","returned","mounted-avatar","background","resumed","before-recreate","recreated-legacy","remounted","rollback"):
+for label in ("editor","picker","preview","saved","seeded-legacy","mounted-avatar","background","resumed","before-recreate","recreated-legacy","remounted","rollback"):
     p=root/"screens"/("cp-home-avatar-"+label+".png")
     req(p.is_file(),"capture "+label)
     with p.open("rb") as f: h=f.read(24)
