@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "detail_envelope_source_and_host_policy_closed_actual_owner_open",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-envelope-contract-212.md",
+  "status": "synthetic_detail_same_host_handoff_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-same-host-handoff-213.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Both new gates CLOSED within their scopes: synthetic detail lifecycle46300564012/artifact15325817435 and pinned original envelope static audit + host policy46301431315/artifact15326410813. Do not rerun either or earlier closed season selection46299633859, synthetic detail46295743342, host catalog-read46296855994, original route source audit46298134718, previous offline gates. Next investigate exact signed candidate process/renderer boundary: original d15/c32 are fragment-owned u15.t/v (mutable tj status and payload), whereas existing Compose download owner IPC is not a catalog resolver. Identify the existing safe same-owner observation and renderer handoff/rollback points and whether existing original view/owner and nativeui process can be bound without new request, identity/cache writes, extra observer side effects or guessed correlation. Source-only review first; distinguish original live-data callback publication vs mj.a cache, t payload reselection in r15, independent t/v and no proven shared revision. If authorized loaded content is naturally available, use original supported navigation and capture only sanitized state/identity/phase/lifecycle witnesses and rollback; no direct original remote invocation, no data/endpoint logging, no account changes, no injection or bypass. If unavailable choose an independent useful QA task for outstanding migration, e.g. host-process/lease transport of sanitized observed snapshot or original exact code-boundary audit, not another identical fixture; no claim actual owner integration until proven. Guest seek BLOCKED. Nine actual full renderers, connected playback/download, real-load performance, phone, ARM64 OPEN. Physical ARM64 requires authorized device and owned/synthetic media. Check live heads and active statuses before writes; only Native-Compose and isolated QA, CL/Html/feature/download-stability read-only. No production activation/new signed candidate/legacy removal/final release absent evidence.",
+  "next": "First inspect run46302380094 attempt1 QA a65a390c83850bc89ae8b9aea537ff2f962b549d, job141469979048, last observed in_progress (Build isolated fixture and assert no production or network permissions); do not duplicate/rerun while active. Independently download exact artifact on completion; verify ZIP bytes/digest/CRC, nested APK CRC/hashes/SHA256SUMS, QA identity, main com.alwansan.cp.syntheticdetailhost and test .test, exact permission sets, single matching isolated debug signer distinct from production, API35 x86_64 qemu, new fixture/test and all three prior fixture packages plus production absent initially, production/prior fixtures absent finally. Check exact 4 ordered AndroidJUnitRunner start/end pairs counters1–4, permission/instrumentation parser selftests, OK(4 tests), instrumentation -1/runtime0, crash empty/no ANR. Required stagingKeepsLegacyUntilRealPreDraw, rollbackRestoresSameViewAndRejectsLateDelivery, stopRollsBackWithoutCreatingAnotherOwner, fragmentReplacementDisposesOldMount. Preserve first failing predicate and evidence; only fix actual QA defect, no relaxed assertions. Standard Compose same-host fixture only, not production relocated ABI, actual owner binding, transactional correlation, zero legacy work, process death, production render parity or phone performance. Original source boundary audited; prefer same-host narrow surface (c32 internal season preview candidate) with view-lifecycle observer and immutable status projection; retain original RecyclerView/show-all/actions and navigation until actual parity, no second loader, original owner construction, account/guard/identity/data writes, or unsafe cross-process access. Next review exact existing relocated same-host HomeDockMount integration/build wiring and candidate c32 layout constraints/owner lifecycle hook compatibility; an actual dormant isolated read-only bridge is permissible only if correlation, lifecycle, class/resource collision and rollback are established with evidence, otherwise keep explicit blocker and pursue other nonduplicate plan gate. No actual service invocation or network/protection bypass. Prior gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes; no repeat. Guest seek BLOCKED. Nine full production renderers, actual loaded content/connected playback/download, real-load performance, phone, ARM64 OPEN. Physical ARM64 needs authorized device and owned/synthetic media. Check heads/actions before writes. Only Native-Compose and isolated QA; CL/Html/feature/download-stability read-only. No production activation/new signed candidate/legacy removal/final release.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "f6907e2bee56c5d6d1b07ec6391ed7899a7b03f4",
+  "last_verified_head": "9965212a086d0eaee6083b09e44d1804881ba40e",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -32135,5 +32135,52 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Both new gates CLOSED within their scopes: synthetic detail lifecycle46300564012/artifact15325817435 and pinned original envelope static audit + host policy46301431315/artifact15326410813. Do not rerun either or earlier closed season selection46299633859, synthetic detail46295743342, host catalog-read46296855994, original route source audit46298134718, previous offline gates. Next investigate exact signed candidate process/renderer boundary: original d15/c32 are fragment-owned u15.t/v (mutable tj status and payload), whereas existing Compose download owner IPC is not a catalog resolver. Identify the existing safe same-owner observation and renderer handoff/rollback points and whether existing original view/owner and nativeui process can be bound without new request, identity/cache writes, extra observer side effects or guessed correlation. Source-only review first; distinguish original live-data callback publication vs mj.a cache, t payload reselection in r15, independent t/v and no proven shared revision. If authorized loaded content is naturally available, use original supported navigation and capture only sanitized state/identity/phase/lifecycle witnesses and rollback; no direct original remote invocation, no data/endpoint logging, no account changes, no injection or bypass. If unavailable choose an independent useful QA task for outstanding migration, e.g. host-process/lease transport of sanitized observed snapshot or original exact code-boundary audit, not another identical fixture; no claim actual owner integration until proven. Guest seek BLOCKED. Nine actual full renderers, connected playback/download, real-load performance, phone, ARM64 OPEN. Physical ARM64 requires authorized device and owned/synthetic media. Check live heads and active statuses before writes; only Native-Compose and isolated QA, CL/Html/feature/download-stability read-only. No production activation/new signed candidate/legacy removal/final release absent evidence."
+  },
+  "native_compose_ui_rollout_213": {
+    "entry_head": "9965212a086d0eaee6083b09e44d1804881ba40e",
+    "entry_qa": "2cc0e93ea6bab9120d0f2cec401fa8b60a1411d5",
+    "qa": "a65a390c83850bc89ae8b9aea537ff2f962b549d",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "seek_guest_status": "blocked",
+    "synthetic_season_selection_status": "closed",
+    "synthetic_detail_lifecycle_status": "closed_synthetic_scope",
+    "detail_envelope_contract_status": "closed_static_and_host_only",
+    "process_boundary": {
+      "status": "source_reviewed",
+      "original_owner_scope": "fragment_viewmodel",
+      "existing_ipc": "download_group_item_only",
+      "nativeui_minimal_application": true,
+      "proposed_path": "same_host_narrow_read_only_preview",
+      "actual_manifest_newly_verified": false,
+      "actual_binding": false
+    },
+    "synthetic_detail_host": {
+      "status": "pending_independent_review",
+      "package": "com.alwansan.cp.syntheticdetailhost",
+      "qa_tree": "3581e63f857af91809dcf876ed30f10e0929df5a",
+      "run": {
+        "id": 46302380094,
+        "attempt": 1,
+        "job": 141469979048,
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Build isolated fixture and assert no production or network permissions"
+      },
+      "required_tests": [
+        "stagingKeepsLegacyUntilRealPreDraw",
+        "rollbackRestoresSameViewAndRejectsLateDelivery",
+        "stopRollsBackWithoutCreatingAnotherOwner",
+        "fragmentReplacementDisposesOldMount"
+      ],
+      "actual_runtime_verified": false,
+      "production_binding": false,
+      "production_parity": false
+    },
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "First inspect run46302380094 attempt1 QA a65a390c83850bc89ae8b9aea537ff2f962b549d, job141469979048, last observed in_progress (Build isolated fixture and assert no production or network permissions); do not duplicate/rerun while active. Independently download exact artifact on completion; verify ZIP bytes/digest/CRC, nested APK CRC/hashes/SHA256SUMS, QA identity, main com.alwansan.cp.syntheticdetailhost and test .test, exact permission sets, single matching isolated debug signer distinct from production, API35 x86_64 qemu, new fixture/test and all three prior fixture packages plus production absent initially, production/prior fixtures absent finally. Check exact 4 ordered AndroidJUnitRunner start/end pairs counters1–4, permission/instrumentation parser selftests, OK(4 tests), instrumentation -1/runtime0, crash empty/no ANR. Required stagingKeepsLegacyUntilRealPreDraw, rollbackRestoresSameViewAndRejectsLateDelivery, stopRollsBackWithoutCreatingAnotherOwner, fragmentReplacementDisposesOldMount. Preserve first failing predicate and evidence; only fix actual QA defect, no relaxed assertions. Standard Compose same-host fixture only, not production relocated ABI, actual owner binding, transactional correlation, zero legacy work, process death, production render parity or phone performance. Original source boundary audited; prefer same-host narrow surface (c32 internal season preview candidate) with view-lifecycle observer and immutable status projection; retain original RecyclerView/show-all/actions and navigation until actual parity, no second loader, original owner construction, account/guard/identity/data writes, or unsafe cross-process access. Next review exact existing relocated same-host HomeDockMount integration/build wiring and candidate c32 layout constraints/owner lifecycle hook compatibility; an actual dormant isolated read-only bridge is permissible only if correlation, lifecycle, class/resource collision and rollback are established with evidence, otherwise keep explicit blocker and pursue other nonduplicate plan gate. No actual service invocation or network/protection bypass. Prior gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes; no repeat. Guest seek BLOCKED. Nine full production renderers, actual loaded content/connected playback/download, real-load performance, phone, ARM64 OPEN. Physical ARM64 needs authorized device and owned/synthetic media. Check heads/actions before writes. Only Native-Compose and isolated QA; CL/Html/feature/download-stability read-only. No production activation/new signed candidate/legacy removal/final release."
   }
 }
