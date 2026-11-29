@@ -28,6 +28,12 @@ class NativeUiProbeActivity : ComponentActivity() {
             samePackageGate = true
             window.statusBarColor = 0xff090a0d.toInt()
             window.navigationBarColor = 0xff090a0d.toInt()
+            // Explicit private renderer preview only. No legacy route action
+            // until the original host bridge has a verified acknowledgement.
+            if (intent.getBooleanExtra("cp_dock_preview",false)) {
+                setContent { DockPreview { finish() } }
+                return
+            }
             val realOwner = intent.getBooleanExtra("cp_real_owner",false)
             val presentation = realOwner && intent.getBooleanExtra("cp_download_presentation",false)
             setContent { SamePackageRendererGate(realOwner,foreground,presentation) { finish() } }
@@ -96,6 +102,35 @@ private fun SamePackageRendererGate(realOwner:Boolean,foreground:Boolean,present
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Installed in the original package's isolated :nativeui process, not the
+ * actual HomeActivity. UI-only controlled selection, no real route dispatch. */
+@Composable
+private fun DockPreview(close: () -> Unit) {
+    var selected by remember { mutableStateOf(HomeDockRoute.HOME) }
+    var rtl by remember { mutableStateOf(true) }
+    var motion by remember { mutableStateOf(true) }
+    var requests by remember { mutableIntStateOf(0) }
+    MaterialTheme(colorScheme=darkColorScheme(background=Color(0xff090a0d),onBackground=Color(0xfff8f4ee))) {
+        CompositionLocalProvider(LocalLayoutDirection provides if(rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+                .windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp)) {
+                Text("CP_DOCK_PREVIEW_READY")
+                Text("PID: "+android.os.Process.myPid())
+                Text("معاينة الشريط فقط · لا انتقال إلى المسارات الأصلية")
+                Text("CP_DOCK_PREVIEW_SELECTED "+selected.key+" requests="+requests)
+                Text("CP_DOCK_PREVIEW_LAYOUT "+(if(rtl)"RTL" else "LTR")+" motion="+(if(motion)"on" else "off"))
+                Row {
+                    TextButton(onClick={rtl=!rtl}) { Text("CP_DOCK_DIRECTION") }
+                    TextButton(onClick={motion=!motion}) { Text("CP_DOCK_MOTION") }
+                }
+                TextButton(onClick=close) { Text("CP_DOCK_CLOSE") }
+                Spacer(Modifier.weight(1f))
+                HomeDock(selected,{ route -> requests++;selected=route },motion=motion)
             }
         }
     }

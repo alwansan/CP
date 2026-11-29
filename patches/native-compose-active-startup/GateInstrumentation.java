@@ -3095,6 +3095,73 @@ public final class GateInstrumentation extends Instrumentation {
         shell("input tap "+b.centerX()+" "+b.centerY());
     }
 
+    // Separate private renderer preview, not HomeActivity or route-content parity.
+    private Rect[] inspectComposeDock(boolean rtl,int selected)throws Exception{
+        String[] labels={"الرئيسية","الأقسام","بحث","التنزيلات","الحساب"};
+        Rect[] bounds=new Rect[5];
+        requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
+        for(int i=0;i<5;i++){
+            AccessibilityNodeInfo node=find(labels[i],15000);
+            try{
+                for(int depth=0;!node.isClickable()&&depth<4;depth++){
+                    AccessibilityNodeInfo p=node.getParent();if(p==null)break;node.recycle();node=p;
+                }
+                require(node.isVisibleToUser()&&node.isEnabled()&&node.isClickable(),"Compose dock clickable "+labels[i]);
+                require(node.isSelected()==(i==selected),"Compose dock selected "+labels[i]);
+                bounds[i]=new Rect();node.getBoundsInScreen(bounds[i]);require(!bounds[i].isEmpty(),"Compose dock bounds");
+            }finally{node.recycle();}
+            if(i>0){
+                require((rtl?bounds[i-1].centerX()>bounds[i].centerX():bounds[i-1].centerX()<bounds[i].centerX())&&!Rect.intersects(bounds[i-1],bounds[i]),"Compose dock direction/order");
+                require(Math.max(bounds[i-1].top,bounds[i].top)<Math.min(bounds[i-1].bottom,bounds[i].bottom),"Compose dock same row");
+            }
+        }
+        require(Math.abs(bounds[2].centerX()-(bounds[0].centerX()+bounds[4].centerX())/2)<=3,"search centered");
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_FRAME rtl="+rtl+" selected="+selected+" bounds="+Arrays.toString(bounds));
+        return bounds;
+    }
+    private void privateComposeDock(Context ctx,int ui)throws Exception{
+        String activity="com.alwansan.cinemana.composelab.NativeUiProbeActivity";
+        String[] keys={"home","categories","search","downloads","account"};
+        setStage("private-compose-dock");
+        // Explicit test task; extras do not distinguish existing task roots.
+        // Avoid reusing the baseline renderer instance and changing its intent.
+        ctx.startActivity(new Intent().setClassName(PKG,activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK).putExtra("cp_dock_preview",true));
+        find("CP_DOCK_PREVIEW_READY",45000).recycle();
+        find("PID: "+ui,15000).recycle();
+        find("CP_DOCK_PREVIEW_LAYOUT RTL motion=on",15000).recycle();
+        find("CP_DOCK_PREVIEW_SELECTED home requests=0",15000).recycle();
+        Rect[] b=inspectComposeDock(true,0);
+        shell("screencap -p /data/local/tmp/cp-private-dock-rtl-home.png");
+        int count=0;
+        for(int i:new int[]{1,2,4,0,3}){
+            Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_TAP key="+keys[i]+" once=true");
+            shell("input tap "+b[i].centerX()+" "+b[i].centerY());
+            count++;
+            find("CP_DOCK_PREVIEW_SELECTED "+keys[i]+" requests="+count,15000).recycle();
+            b=inspectComposeDock(true,i);
+            if(i==2||i==3){
+                SystemClock.sleep(250); // capture after the bounded 180 ms indicator animation
+                shell("screencap -p /data/local/tmp/cp-private-dock-rtl-"+keys[i]+".png");
+            }
+        }
+        clickText("CP_DOCK_DIRECTION");
+        find("CP_DOCK_PREVIEW_LAYOUT LTR motion=on",15000).recycle();
+        b=inspectComposeDock(false,3);
+        clickText("CP_DOCK_MOTION");
+        find("CP_DOCK_PREVIEW_LAYOUT LTR motion=off",15000).recycle();
+        b=inspectComposeDock(false,3);
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_TAP key=account once=true");
+        shell("input tap "+b[4].centerX()+" "+b[4].centerY());
+        find("CP_DOCK_PREVIEW_SELECTED account requests=6",15000).recycle();
+        inspectComposeDock(false,4);
+        shell("screencap -p /data/local/tmp/cp-private-dock-ltr-account.png");
+        clickText("CP_DOCK_CLOSE");
+        // Return to previous private renderer; no Home/owner route was dispatched.
+        find("CP_SAME_PACKAGE_COMPOSE_READY",30000).recycle();
+        requireFocused(activity);
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true");
+    }
+
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
@@ -3144,6 +3211,8 @@ public final class GateInstrumentation extends Instrumentation {
                 Bundle rendered=ctx.getContentResolver().call(uri,"snapshot",null,null);
                 require(rendered!=null&&rendered.getBoolean("ready")&&rendered.getInt("pid")==ui,"renderer changed UI process");
                 markerResult+="CP_SAME_PACKAGE_COMPOSE_RENDER_PASS main="+main+" ui="+ui+" clicks=2 rows=48_fixture\n";
+                privateComposeDock(ctx,ui);
+                markerResult+="CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true\n";
             }
             if(ownerUi){
                 require(renderer,"owner UI requires baseline renderer test");

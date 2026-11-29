@@ -40,4 +40,12 @@ grep -F 'CP_NATIVEUI_FACTORY_IN_PACKAGE_PASS main=' "$OUT/report/instrumentation
 grep -E 'INSTRUMENTATION_CODE: -1' "$OUT/report/instrumentation.txt"
 if grep -qE 'CP_NATIVEUI_FACTORY_IN_PACKAGE_FAIL|INSTRUMENTATION_FAILED|Process crashed' "$OUT/report/instrumentation.txt"; then exit 1; fi
 
-if [[ "${CP_RENDERER_GATE:-0}" == 1 ]]; then grep -F 'CP_SAME_PACKAGE_COMPOSE_RENDER_PASS main=' "$OUT/report/instrumentation.txt"; fi
+if [[ "${CP_RENDERER_GATE:-0}" == 1 ]]; then
+    grep -F 'CP_SAME_PACKAGE_COMPOSE_RENDER_PASS main=' "$OUT/report/instrumentation.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/instrumentation.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/live-gate-logcat.txt"
+    for image in rtl-home rtl-search rtl-downloads ltr-account; do
+        adb pull "/data/local/tmp/cp-private-dock-$image.png" "$REPORT/" >/dev/null
+        test -s "$REPORT/cp-private-dock-$image.png"
+    done
+fi

@@ -35,8 +35,7 @@ private val Panel = Color(0xff17191e)
 private val Ivory = Color(0xfff8f4ee)
 private val Coral = Color(0xffff856c)
 private val Muted = Color(0xffb7b6bb)
-private val routes = listOf("الرئيسية", "الأقسام", "البحث", "التحميلات", "الحساب")
-private val icons = listOf("⌂", "▦", "⌕", "↓", "◉")
+private val routes = HomeDockRoute.values().map { it.label }
 private val titles = listOf("أفق بعيد", "مدينة الليل", "الرحلة الأخيرة", "عالم آخر", "أسرار البحر")
 private const val TOTAL = 452
 private const val PAGE = 24
@@ -123,25 +122,12 @@ private fun LabShell(foreground: Boolean) {
                         }
                     }
                 }
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(24.dp)).background(Panel).padding(4.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    routes.forEachIndexed { i, label ->
-                        val selected = route == i
-                        val tint by animateFloatAsState(if (selected) 1f else 0f, animationSpec = tween(if (motion) 180 else 0), label = "dock")
-                        Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
-                                .background(Ivory.copy(alpha = tint)).clickable { route = i; detail = ""; appearance = false; ownerPanel = false }
-                                .testTag("route-$i").height(56.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
-                        ) {
-                            val color = if (selected) Obsidian else Muted
-                            Text(icons[i], color = color, fontSize = 21.sp)
-                            Text(label, color = color, fontSize = 10.sp, maxLines = 1)
-                        }
-                    }
-                }
+                HomeDock(
+                    selected = HomeDockRoute.values()[route],
+                    onRequest = { route = it.ordinal; detail = ""; appearance = false; ownerPanel = false },
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    motion = motion
+                )
             }
         }
     }
