@@ -1,0 +1,3 @@
+# Exact APK original SettingsActivity route
+
+Read-only baseline vs explicit Compose dock on the same original Home and profile graph. Actual SettingsActivity, original list and general destination, original Back to list and account, comparison of hashes of displayed download-count label/seek progress and language/theme selection/seek-period text. Does not modify any settings, assert all preferences unchanged, or establish a new Compose settings renderer. No new application build; reuses immutable signed candidate and proven nested readiness, fails before input if optional startup sheet not settled. 14 actual captures and independent check.
