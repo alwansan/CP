@@ -17,7 +17,7 @@ assert text.count(marker)==text.count(start)==1
 prefix=text.split(marker,1)[0]
 # Query testing does not tap or require filter bounds. The original graph/ID
 # check stays in place; only the unused filter's full-visible rectangle is optional.
-prefix=replace(prefix,"                if(f.row==null)return;\n","")
+prefix=replace(prefix,'                require(row!=null&&row.getId()==0x7f0a03df,"actual filter button ID");\n                f.row=settingsBounds(row);\n                if(f.row==null)return;\n                f.controls="-";','                require(row!=null&&row.getId()==0x7f0a03df,"actual filter button ID");\n                f.row=settingsBounds(row);\n                f.controls="-";')
 tail=start+text.split(start,1)[1]
 tail=replace(tail,"searchExercise(observer,mode);","queryExercise(observer,mode);",2)
 tail=replace(tail,'setStage("search-legacy-filter")','setStage("query-legacy-edit")')
