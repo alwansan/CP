@@ -50,12 +50,13 @@ jobs:
       - id: derive
         name: Compile bounded offline query derivative and validate exact candidate lock
         run: |
-          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-search-query-settled/derive.py qa/home-compose-search-query-settled/offline.py qa/home-compose-search-query-settled/check.py qa/home-compose-nested-reselect/preflight.py
+          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-search-query-settled/derive.py qa/home-compose-search-query-settled/offline.py qa/home-compose-search-query-settled/boot.py qa/home-compose-search-query-settled/check.py qa/home-compose-nested-reselect/preflight.py
           python3 qa/home-compose-nested-reselect/preflight.py selftest
           python3 qa/home-compose-search-query-settled/offline.py selftest
+          python3 qa/home-compose-search-query-settled/boot.py selftest
           python3 qa/home-compose-search-query-settled/check.py selftest
           python3 qa/home-compose-avatar-lifecycle/verify.py status
-          bash -n qa/home-compose-search-query-settled/build-probe.sh qa/home-compose-search-query-settled/run.sh
+          for script in build-probe.sh run.sh cold-boot.sh; do bash -n "qa/home-compose-search-query-settled/$script"; done
           python3 qa/home-compose-search-query-settled/derive.py "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
           mkdir -p "$RUNNER_TEMP/cp-home-compose-nested-static/classes"
           javac -encoding UTF-8 -source 8 -target 8 -cp "$ANDROID_HOME/platforms/android-35/android.jar" -d "$RUNNER_TEMP/cp-home-compose-nested-static/classes" "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
@@ -123,17 +124,8 @@ jobs:
       - name: Enable KVM
         run: |
           if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
-      - name: Observe naturally settled offline query and actual clear IME from fresh install
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: false
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash qa/home-compose-search-query-settled/run.sh ${{ matrix.mode }}
+      - name: Cold boot without pre-readiness input and observe naturally settled query
+        run: bash qa/home-compose-search-query-settled/cold-boot.sh ${{ matrix.mode }}
       - name: Publish report
         if: always()
         run: |

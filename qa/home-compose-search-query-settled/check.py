@@ -3,6 +3,7 @@
 import hashlib,importlib.util,json,os,re,subprocess,sys
 from pathlib import Path
 from offline import verify as verify_offline
+from boot import verify as verify_boot
 BASE=Path("qa/home-compose-search-query-match/check_corrected.py")
 SHA="ba825e44edcb4ca9efa7e343ef95afe27f991728ad724358f57e5b1641eb9d13"
 assert hashlib.sha256(BASE.read_bytes()).hexdigest()==SHA, "exact corrected original checker"
@@ -13,6 +14,7 @@ TERMINAL=("ERROR:absent","ERROR:absent")
 BUDGET={"typed":90000,"typed-back":20000}
 def terminal(x,y):return (x,y)==TERMINAL
 def verify_raw(root):
+    verify_boot(root)
     verify_offline(root/"offline")
     # Re-execute raw original launcher readiness, not just its marker.
     spec=importlib.util.spec_from_file_location("original_preflight",Path("qa/home-compose-nested-reselect/preflight.py"))
@@ -76,6 +78,8 @@ def main():
     root=Path(sys.argv[2])
     if mode!="compare":check(mode,root);return
     a=check("legacy",root/"legacy");b=check("compose",root/"compose")
+    for file in ("identity.txt","image-source.properties","emulator-source.properties","emulator-version.txt","launch-command.txt"):
+        req((root/"legacy"/"cold-boot"/file).read_bytes()==(root/"compose"/"cold-boot"/file).read_bytes(),"same actual cold boot environment "+file)
     names=("identity","QA","year","natural startup branch","exact original query/tab/IME frames","observed result wrapper snapshots")
     equality={name:l==r for name,l,r in zip(names,a,b)}
     record={"strict_equalities":equality,"legacy_deferred":bool(a[3]),"compose_deferred":bool(b[3]),"legacy_result_snapshots":a[5],"compose_result_snapshots":b[5],"all_equal":a==b}
