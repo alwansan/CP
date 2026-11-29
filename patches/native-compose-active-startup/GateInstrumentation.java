@@ -3129,8 +3129,10 @@ public final class GateInstrumentation extends Instrumentation {
             if(child!=null){try{collectNamedComposeTabs(child,depth+1,budget,hits);}finally{child.recycle();}}
         }
     }
-    private Rect[] inspectComposeDock(boolean rtl,int selected)throws Exception{
+    private Rect[] readFreshComposeDock(int selected)throws Exception{
         requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
+        // Refresh the API 35 observer cache, not app state or physical input.
+        require(Build.VERSION.SDK_INT>=34&&getUiAutomation().clearCache(),"fresh Android accessibility cache");
         Rect[] bounds=new Rect[5];
         List<List<AccessibilityNodeInfo>> hits=new ArrayList<>();
         for(int i=0;i<5;i++)hits.add(new ArrayList<>());
@@ -3157,7 +3159,7 @@ public final class GateInstrumentation extends Instrumentation {
 
                 bounds[i]=new Rect();node.getBoundsInScreen(bounds[i]);require(!bounds[i].isEmpty(),"Compose dock bounds");
                 if(i>0){
-                    require((rtl?bounds[i-1].centerX()>bounds[i].centerX():bounds[i-1].centerX()<bounds[i].centerX())&&!Rect.intersects(bounds[i-1],bounds[i]),"Compose dock direction/order");
+                    require(!Rect.intersects(bounds[i-1],bounds[i]),"Compose dock overlap");
                     require(Math.max(bounds[i-1].top,bounds[i].top)<Math.min(bounds[i-1].bottom,bounds[i].bottom),"Compose dock same row");
                 }
             }
@@ -3166,8 +3168,42 @@ public final class GateInstrumentation extends Instrumentation {
             for(List<AccessibilityNodeInfo> nodes:hits)for(AccessibilityNodeInfo node:nodes)node.recycle();
         }
         require(Math.abs(bounds[2].centerX()-(bounds[0].centerX()+bounds[4].centerX())/2)<=3,"search centered");
-        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_FRAME rtl="+rtl+" selected="+selected+" bounds="+Arrays.toString(bounds));
         return bounds;
+    }
+    private Rect[] inspectComposeDock(boolean rtl,int selected)throws Exception{
+        return inspectComposeDock(rtl,selected,false);
+    }
+    private Rect[] inspectComposeDock(boolean rtl,int selected,boolean directionTransition)throws Exception{
+        long deadline=SystemClock.elapsedRealtime()+3000;
+        Rect[] previous=null;
+        int observations=0;
+        do{
+            Rect[] bounds=readFreshComposeDock(selected);
+            observations++;
+            boolean orderRtl=true,orderLtr=true;
+            for(int i=1;i<bounds.length;i++){
+                orderRtl&=bounds[i-1].centerX()>bounds[i].centerX();
+                orderLtr&=bounds[i-1].centerX()<bounds[i].centerX();
+            }
+            require(orderRtl||orderLtr,"Compose dock incoherent direction/order");
+            boolean matches=rtl?orderRtl:orderLtr;
+            if(!matches){
+                // Only explicit direction switch may await old coherent
+                // orientation. Other assertions remain strict; no retap.
+                require(directionTransition,"Compose dock direction/order");
+                Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_DIRECTION_PENDING rtl="+rtl+" selected="+selected+
+                    " observation="+observations+" bounds="+Arrays.toString(bounds));
+                previous=null;
+            }else if(!directionTransition||Arrays.equals(previous,bounds)){
+                require(!directionTransition||SystemClock.elapsedRealtime()<=deadline,"Compose dock direction settle deadline");
+                if(directionTransition)Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_DIRECTION_STABLE rtl="+rtl+
+                    " selected="+selected+" observations="+observations+" stableFrames=2");
+                Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_FRAME rtl="+rtl+" selected="+selected+" bounds="+Arrays.toString(bounds));
+                return bounds;
+            }else previous=bounds;
+            SystemClock.sleep(200);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("Compose dock direction/order did not settle rtl="+rtl+" selected="+selected+" observations="+observations);
     }
     private void privateComposeDock(Context ctx,int ui)throws Exception{
         String activity="com.alwansan.cinemana.composelab.NativeUiProbeActivity";
@@ -3197,7 +3233,7 @@ public final class GateInstrumentation extends Instrumentation {
         }
         clickText("CP_DOCK_DIRECTION");
         find("CP_DOCK_PREVIEW_LAYOUT LTR motion=on",15000).recycle();
-        b=inspectComposeDock(false,3);
+        b=inspectComposeDock(false,3,true);
         clickText("CP_DOCK_MOTION");
         find("CP_DOCK_PREVIEW_LAYOUT LTR motion=off",15000).recycle();
         b=inspectComposeDock(false,3);
@@ -3212,6 +3248,7 @@ public final class GateInstrumentation extends Instrumentation {
         requireFocused(activity);
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true");
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true");
     }
 
@@ -3271,6 +3308,7 @@ public final class GateInstrumentation extends Instrumentation {
                 }
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true\n";
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true\n";
+                markerResult+="CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared\n";
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true\n";
             }
             if(ownerUi){

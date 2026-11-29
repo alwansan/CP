@@ -61,7 +61,7 @@ class HomeDockTest {
         // The Compose test tree deliberately excludes synthetic accessibility
         // children. Verify the Android virtual tree separately, never infer a
         // named tab's action/selection from an ancestor or sibling.
-        fun platformSelection(i:Int, rtl:Boolean) {
+        fun platformSelection(i:Int, rtl:Boolean, directionTransition:Boolean=false) {
             rule.waitForIdle()
             val instrumentation=InstrumentationRegistry.getInstrumentation()
             val automation=instrumentation.uiAutomation
@@ -69,9 +69,16 @@ class HomeDockTest {
             data class Tab(val desc:String, val pkg:String, val visible:Boolean, val enabled:Boolean,
                            val selected:Boolean, val clickable:Boolean, val action:Boolean,
                            val children:Int, val bounds:Rect)
-            val deadline=SystemClock.elapsedRealtime()+10000
+            val deadline=SystemClock.elapsedRealtime()+(if(directionTransition) 3000L else 10000L)
             var last=""
+            var previous:List<Rect>?=null
+            var observations=0
             do {
+                // API 35 CI: refresh the observer cache, not app state.
+                check(android.os.Build.VERSION.SDK_INT>=34 && automation.clearCache()) {
+                    "API 34+ Android accessibility cache refresh required"
+                }
+                observations++
                 val hits=List(routes.size){mutableListOf<Tab>()}
                 var budget=512
                 fun visit(n:AccessibilityNodeInfo,depth:Int) {
@@ -107,14 +114,28 @@ class HomeDockTest {
                 }) {
                     val bounds=hits.map{it.single().bounds}
                     for(j in 1 until bounds.size) {
-                        assertTrue("Android tab order",if(rtl) bounds[j-1].centerX()>bounds[j].centerX()
-                            else bounds[j-1].centerX()<bounds[j].centerX())
                         assertFalse("Android tab overlap",Rect.intersects(bounds[j-1],bounds[j]))
                         assertTrue("Android tabs same row",maxOf(bounds[j-1].top,bounds[j].top)<minOf(bounds[j-1].bottom,bounds[j].bottom))
                     }
                     assertTrue("Android search center",kotlin.math.abs(bounds[2].centerX()-(bounds.first().centerX()+bounds.last().centerX())/2)<=3)
-                    println("CP_COMPOSE_DOCK_PLATFORM_FRAME rtl=$rtl selected=$i $last")
-                    return
+                    val orderRtl=(1 until bounds.size).all { bounds[it-1].centerX()>bounds[it].centerX() }
+                    val orderLtr=(1 until bounds.size).all { bounds[it-1].centerX()<bounds[it].centerX() }
+                    assertTrue("Android tab order must be coherent",orderRtl || orderLtr)
+                    val matches=if(rtl) orderRtl else orderLtr
+                    if(!matches) {
+                        assertTrue("Android tab order",directionTransition)
+                        println("CP_COMPOSE_DOCK_PLATFORM_DIRECTION_PENDING rtl=$rtl selected=$i observation=$observations $last")
+                        previous=null
+                    } else if(!directionTransition || previous==bounds) {
+                        assertTrue("Android direction settle deadline",!directionTransition || SystemClock.elapsedRealtime()<=deadline)
+                        if(directionTransition) println("CP_COMPOSE_DOCK_PLATFORM_DIRECTION_STABLE rtl=$rtl selected=$i observations=$observations stableFrames=2")
+                        println("CP_COMPOSE_DOCK_PLATFORM_FRAME rtl=$rtl selected=$i $last")
+                        return
+                    } else {
+                        previous=bounds.map{Rect(it)}
+                    }
+                } else {
+                    previous=null
                 }
                 SystemClock.sleep(200)
             } while(SystemClock.elapsedRealtime()<deadline)
@@ -131,17 +152,18 @@ class HomeDockTest {
             selection(i);platformSelection(i,true)
         }
         rule.runOnIdle {assertEquals(listOf(routes[1],routes[2],routes[4],routes[3],routes[0]),calls); direction.value=LayoutDirection.Ltr;motion.value=false}
-        geometry(false);selection(0);platformSelection(0,false)
+        geometry(false);selection(0);platformSelection(0,false,directionTransition=true)
         node(2).performClick();selection(0)
         rule.runOnIdle {assertEquals(6,calls.size);assertEquals(routes[2],calls.last());selected.value=routes[2]}
         selection(2);geometry(false);platformSelection(2,false)
         rule.runOnIdle {direction.value=LayoutDirection.Rtl;largeText.value=true}
-        geometry(true);selection(2);platformSelection(2,true)
+        geometry(true);selection(2);platformSelection(2,true,directionTransition=true)
         routes.indices.forEach{node(it).assertContentDescriptionEquals(routes[it].label)}
         rule.runOnIdle {assertEquals(6,calls.size)}
         println("CP_COMPOSE_DOCK_CONTROLLED_PASS routes=5 rtl=ltr acknowledgedOnly=true callbacks=6 motionOff=verified")
         println("CP_COMPOSE_DOCK_LARGE_TEXT_PASS scale=1.4 geometry=verified labels=5")
         println("CP_COMPOSE_DOCK_NAMED_TAB_PASS labels=5 unique=true action=verified selected=verified")
         println("CP_COMPOSE_DOCK_PLATFORM_LEAF_PASS labels=5 rtl=ltr frames=9 selectedActionSuppressed=true")
+        println("CP_COMPOSE_DOCK_PLATFORM_DIRECTION_FRESH_PASS transitions=2 stableFrames=2 cache=cleared")
     }
 }

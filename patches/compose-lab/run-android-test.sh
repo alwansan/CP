@@ -29,6 +29,7 @@ grep -F 'CP_COMPOSE_DOCK_CONTROLLED_PASS routes=5 rtl=ltr acknowledgedOnly=true 
 grep -F 'CP_COMPOSE_DOCK_LARGE_TEXT_PASS scale=1.4 geometry=verified labels=5' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_DOCK_NAMED_TAB_PASS labels=5 unique=true action=verified selected=verified' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_DOCK_PLATFORM_LEAF_PASS labels=5 rtl=ltr frames=9 selectedActionSuppressed=true' "$OUT/android-metrics.txt"
+grep -F 'CP_COMPOSE_DOCK_PLATFORM_DIRECTION_FRESH_PASS transitions=2 stableFrames=2 cache=cleared' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_OWNER_ACTIONLESS_SKIP_PASS metadataUpdates=8' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_OWNER_ITEM_ACTION_PROJECTION_PASS absent=verified serialSkip=verified disabled=verified rotated=verified stale=hidden' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_OWNER_COHERENT_SNAPSHOT_PASS rows=0,4,0 serial=2,3,13 metadataUpdates=8 listSkipped=verified' "$OUT/android-metrics.txt"
