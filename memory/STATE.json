@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "loaded_avatar_late_original_update_obstruction_proven_separate_seed_lifecycle_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-late-update-obstruction-separate-original-avatar-seed-172.md",
+  "status": "loaded_avatar_layout_transition_rollback_fix_source_gates_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-layout-transition-atomic-rollback-173.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": false,
-  "new_build_triggered": false,
+  "app_code_changed": true,
+  "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Diagnostic46259370280 exact 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e candidate15309165409 reached original picker/Save and mounted owner3203/Compose3077 then failed screen0 because second optional update sheet covered dock. Artifact15309632046 SHA/CRC/8 PNG verified. No second Later or after-input action. Did not reach old destruction. New QA 2b20cde546328ae112f5a18ade5d686fedf65266 run46260283889: separate original local editor seed, natural process finish, remove input, read-only digest handoff, fresh lifecycle invocation and unchanged strict destruction gate. Compile+lock pass, contract queued at checkpoint. No app/APK change.",
-  "next": "Inspect exact QA46260283889 at 2b20cde546328ae112f5a18ade5d686fedf65266, attempt1 before any write or retry. Prepare141338139852 success (Python/shell/derived Java compile and exact lock); contract141338199161 queued at checkpoint. Candidate unchanged 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e run46256131445 artifact15309165409 APK 29be1d30a358a8ba5888d02e8822b8dc9123d6c1330b9790a3ba08f21ad4b00d. Foreground original avatar PASS46257726977 and background/resume PASS stages46258613773 remain valid. Run46259370280 was blocked by second original optional update sheet after seed/first loaded pixel success, never reached recreation; no destroyed predicate diagnosis yet. New separate seed invocation on same signed app/isolated emulator: actual private LocalAccountActivity launched from same target-app UID using original explicit editor component (source LocalRuntime.open; NEW_TASK for target Context); no Home creation, no direct profile injection, no permission changes. Require actual picker file guard8, safe exact one physical tile tap, original result and unpersisted preview, one visible Save, original JPEG96x96/hash/name, CP_HOME_AVATAR_SEED_PASS and code-1, cleanup before finish, old process exits naturally. Remove only owned input before second invocation; pass ONLY file/URI SHA256 digests as comparison inputs, not data. Distinct lifecycle process verifies original persisted digest/name, input absent, normal original Home legacy start, then strict same lifecycle with one account/one Home tap, six actual owner/screen pixel phases, background release+3 inactive samples, same instance/root/callback resume, strict old recreation/restore/lease predicates and post-destroy read-only snapshots, explicit new mount then final same loaded-reference and original callback restore, unchanged bytes, 12 PNGs, cleanup/no crash/ANR. At most one original guarded Later total, only before first Home input of independent lifecycle; none in seed, no after-input deferral or optout/Update. On late exact sheet, record CP_HOME_AVATAR_LIFE_LATE_UPDATE_BLOCK with action=none; retain failure. If old cleanup fails, determine exact conjunct from before-destroy/post-destroy/after-new-focus snapshots and new legacy diagnostic, distinguish framework-owned teardown from actual leak, don't waive meaningful disposal/restore/controller proof. If seed or re-open fails diagnose actual stage, do not repeat blindly or inject state. If full pass independently download/verify ZIP CRC/identity/signatures/log/12 PNGs and pixels, then nested reselect/nine routes, motion/reduced motion/performance, actual ARM64/phone. Keep prior intermediate artifact15305477508 and earlier15301782873 rollback. No default activation, old removal or final delivery before parity. CL/Html/feature/download-stability read-only; writes Native-Compose and isolated QA only.",
+  "build_note": "Exact signed prior avatar lifecycle diagnosis isolated parent-null failure; ZIP/CRC/12 PNG verified. Source correction c88acc8b3a17bdc03c4131c637b58afb4d7967da narrowly suspends/restores original nav transition during atomic close. Lab and owner source gates running; no new APK adopted or QA run.",
+  "next": "Inspect source c88acc8b3a17bdc03c4131c637b58afb4d7967da lab46261076755 job141340667162 and owner46261076787 job141340667001, both in_progress at checkpoint. No rerun or candidate adoption until both exact source gates reviewed: compile/standalone original tests including CP_COMPOSE_DOCK_ROLLBACK_TRANSITION_PASS (enabled+disabled, parent null, detached, same transition), original real owner UI/IPC/ART/Room/signing/artifact. If failure, inspect actual stage and correct only proven cause. If success, independently download candidate ZIP, CRC, SOURCE_COMMIT, SHA256SUMS, APK hash, cert, package, ABI and actual report; keep 15309165409 as last verified intermediate and 15305477508/15301782873 as rollback. Pin QA isolated branch to new exact source/run/artifact/hash only after gates; preserve separated original seed and strict parent-null/one child/original accessibility/avatar parent/lease/controller assertions. Extend independent checker to require both real unmount close-state records parentNull=true attached=false childIndex=-1 transitionRestored=true compositionDisposed=true ownerDestroyed=true scopeCancelled=true; ensure actual post-destroy/after-new-focus and after-final-close snapshots and existing full six pixel phases, new legacy-only, explicit remount and final rollback, unchanged profile, no duplicate route/actions, clean input and no crash/ANR. No random delay, optout, after-input update action, data injection, auth simulation or bypass. If late sheet arises retain failure. Nested reselect/nine routes/motion/reduced motion/performance and actual ARM64/phone remain open. Do not default-enable, delete original or release. CL/Html/feature/download-stability read-only; write only Native-Compose and isolated QA.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -14608,5 +14608,113 @@
     },
     "app_code_changed": false,
     "next": "Inspect exact QA46260283889 at 2b20cde546328ae112f5a18ade5d686fedf65266, attempt1 before any write or retry. Prepare141338139852 success (Python/shell/derived Java compile and exact lock); contract141338199161 queued at checkpoint. Candidate unchanged 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e run46256131445 artifact15309165409 APK 29be1d30a358a8ba5888d02e8822b8dc9123d6c1330b9790a3ba08f21ad4b00d. Foreground original avatar PASS46257726977 and background/resume PASS stages46258613773 remain valid. Run46259370280 was blocked by second original optional update sheet after seed/first loaded pixel success, never reached recreation; no destroyed predicate diagnosis yet. New separate seed invocation on same signed app/isolated emulator: actual private LocalAccountActivity launched from same target-app UID using original explicit editor component (source LocalRuntime.open; NEW_TASK for target Context); no Home creation, no direct profile injection, no permission changes. Require actual picker file guard8, safe exact one physical tile tap, original result and unpersisted preview, one visible Save, original JPEG96x96/hash/name, CP_HOME_AVATAR_SEED_PASS and code-1, cleanup before finish, old process exits naturally. Remove only owned input before second invocation; pass ONLY file/URI SHA256 digests as comparison inputs, not data. Distinct lifecycle process verifies original persisted digest/name, input absent, normal original Home legacy start, then strict same lifecycle with one account/one Home tap, six actual owner/screen pixel phases, background release+3 inactive samples, same instance/root/callback resume, strict old recreation/restore/lease predicates and post-destroy read-only snapshots, explicit new mount then final same loaded-reference and original callback restore, unchanged bytes, 12 PNGs, cleanup/no crash/ANR. At most one original guarded Later total, only before first Home input of independent lifecycle; none in seed, no after-input deferral or optout/Update. On late exact sheet, record CP_HOME_AVATAR_LIFE_LATE_UPDATE_BLOCK with action=none; retain failure. If old cleanup fails, determine exact conjunct from before-destroy/post-destroy/after-new-focus snapshots and new legacy diagnostic, distinguish framework-owned teardown from actual leak, don't waive meaningful disposal/restore/controller proof. If seed or re-open fails diagnose actual stage, do not repeat blindly or inject state. If full pass independently download/verify ZIP CRC/identity/signatures/log/12 PNGs and pixels, then nested reselect/nine routes, motion/reduced motion/performance, actual ARM64/phone. Keep prior intermediate artifact15305477508 and earlier15301782873 rollback. No default activation, old removal or final delivery before parity. CL/Html/feature/download-stability read-only; writes Native-Compose and isolated QA only."
+  },
+  "native_compose_ui_rollout_173": {
+    "entry_head": "de62fb852eb9af5fd98f5bbe0f554e0a2659a13f",
+    "qa_head": "2b20cde546328ae112f5a18ade5d686fedf65266",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "prior_source": "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e",
+    "session": "memory/sessions/2026-11-29_cp-dl-layout-transition-atomic-rollback-173.md",
+    "app_code_changed": true,
+    "source_fix_files": [
+      "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/HomeDockMount.kt",
+      "patches/compose-lab/app/src/androidTest/java/com/alwansan/cinemana/composelab/HomeDockTest.kt"
+    ],
+    "diagnostic_run": {
+      "id": 46260283889,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "prepare_job": 141338139852,
+      "contract_job": 141338199161,
+      "instrumentation_code": 0,
+      "artifact": 15309951691,
+      "zip_bytes": 2152561,
+      "zip_sha256": "b177c52e186871a98e2048e5d150f778cb76d54e4b2ef882abd417942aa15c1c",
+      "entries": 30,
+      "crc_clean": true,
+      "png_count": 12,
+      "all_png_reviewed": true,
+      "seed_pid": 2952,
+      "lifecycle_pid": 3892,
+      "diagnostic_witness": true,
+      "failed_assertion": "restore Compose parent null",
+      "old_home": 10173174,
+      "old_nav": 92576816,
+      "old_compose": 80140893,
+      "old_children_after": 1,
+      "old_compose_index_after": -1,
+      "old_compose_parent_after": "nav",
+      "old_compose_attached_after_new_focus": false,
+      "old_nav_attached_after_new_focus": false,
+      "layout_transition": true,
+      "callback_original": true,
+      "drawable_visible_after_new_focus": false,
+      "new_legacy_only": true,
+      "explicit_remount": false,
+      "final_close": false,
+      "crash_empty": true,
+      "input_cleanup": true
+    },
+    "source_diagnosis": "layout-v22 original nav animateLayoutChanges=true; framework preserves transitioning removed child's parent until endViewTransition. Not heap leak proof.",
+    "source_correction": "synchronous rollback only cancels nav layout transition, restores same instance in finally; independent close state log and attached lab fixture regression",
+    "runs": [
+      {
+        "id": 46261076787,
+        "job": 141340667001,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46261076755,
+        "job": 141340667162,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "adopted_intermediate": {
+      "source": "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e",
+      "artifact": 15309165409,
+      "source_run_id": 46256131445,
+      "run_attempt": 1,
+      "zip_sha256": "324ee2dada436c337493748e13b7f7da3998d7754a15a7326cc9dc27ece79b43",
+      "zip_bytes": 58346644,
+      "apk_sha256": "29be1d30a358a8ba5888d02e8822b8dc9123d6c1330b9790a3ba08f21ad4b00d",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate: local foreground avatar and loaded background/resume pass; destroyed cleanup/recreate/remount/final close still open; no default/final/actual ARM64"
+    },
+    "prior_rollback": {
+      "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+      "artifact": 15305477508,
+      "source_run_id": 46248740983,
+      "run_attempt": 1,
+      "zip_sha256": "8a20bb177ed95b77e8c72619eb8e49772342b0fe566c8d6defdb37a56ddd88d6",
+      "zip_bytes": 58346644,
+      "apk_sha256": "a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
+    },
+    "previous_rollback_artifact": 15301782873,
+    "loaded_avatar_background_verified_on_prior": true,
+    "loaded_avatar_resume_verified_on_prior": true,
+    "loaded_avatar_lifecycle_verified": false,
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Inspect source c88acc8b3a17bdc03c4131c637b58afb4d7967da lab46261076755 job141340667162 and owner46261076787 job141340667001, both in_progress at checkpoint. No rerun or candidate adoption until both exact source gates reviewed: compile/standalone original tests including CP_COMPOSE_DOCK_ROLLBACK_TRANSITION_PASS (enabled+disabled, parent null, detached, same transition), original real owner UI/IPC/ART/Room/signing/artifact. If failure, inspect actual stage and correct only proven cause. If success, independently download candidate ZIP, CRC, SOURCE_COMMIT, SHA256SUMS, APK hash, cert, package, ABI and actual report; keep 15309165409 as last verified intermediate and 15305477508/15301782873 as rollback. Pin QA isolated branch to new exact source/run/artifact/hash only after gates; preserve separated original seed and strict parent-null/one child/original accessibility/avatar parent/lease/controller assertions. Extend independent checker to require both real unmount close-state records parentNull=true attached=false childIndex=-1 transitionRestored=true compositionDisposed=true ownerDestroyed=true scopeCancelled=true; ensure actual post-destroy/after-new-focus and after-final-close snapshots and existing full six pixel phases, new legacy-only, explicit remount and final rollback, unchanged profile, no duplicate route/actions, clean input and no crash/ANR. No random delay, optout, after-input update action, data injection, auth simulation or bypass. If late sheet arises retain failure. Nested reselect/nine routes/motion/reduced motion/performance and actual ARM64/phone remain open. Do not default-enable, delete original or release. CL/Html/feature/download-stability read-only; write only Native-Compose and isolated QA."
   }
 }
