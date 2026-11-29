@@ -12,10 +12,10 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "compose_dock_android_accessibility_leaf_fix_builds_running",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-android-accessibility-leaf-155.md",
+  "status": "compose_dock_fresh_accessibility_direction_gate_builds_running",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-fresh-platform-direction-156.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": true,
+  "app_code_changed": false,
   "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Previous lab passed but three merged runtime gates failed before taps because named Android nodes lacked actions/state; startup blocked by dependency 429. Source-backed fake node hypothesis, leaf fix committed and five new exact-source runs; runtime not yet verified. No candidate. Corrected renderer attempt1 blocked by Maven 429 before build; remaining four in_progress.",
-  "next": "Late observation on corrected source c5091296e6927d7045bd070ba5a545a1ac5eaf80: renderer [46236897693](https://github.com/alwansan/CP/actions/runs/46236897693) attempt1 job141264818958 failed at Download pinned compiler and test dependencies; curl android-all/13-robolectric-9030017/android-all-13-robolectric-9030017.jar returned HTTP429 four times, exit22, no report artifact, before build/runtime. Lab 46236897692 job141264818919 building; startup 46236897703 job141264818922, IPC 46236897696 job141264819000 and Owner UI 46236897691 job141264818916 passed dependency step and generating isolated code/resources, all in_progress at observation. Do not retry while they run. After others settle, if exact-source renderer is blocked only by transient Maven 429, retry its failed job once, keep attempt1. If persistent, diagnose dependency acquisition/caching with immutable verified checksums, no version or integrity change. No runtime conclusion for corrected source; no final candidate.\nInspect existing exact-source c5091296e6927d7045bd070ba5a545a1ac5eaf80 runs before any further write/retry: lab 46236897692, startup 46236897703, renderer 46236897693, owner IPC 46236897696, owner UI 46236897691. Require all previous lab markers/7 tests plus CP_COMPOSE_DOCK_PLATFORM_LEAF_PASS labels=5 rtl=ltr frames=9 selectedActionSuppressed=true and actual frame logs. Require unique named leaf, real selectable state/action (selected action suppressed, four unselected actions), CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS and previous markers, RTL/LTR, six one-shot physical taps/requests, focus/PID/close, four screenshots and all prior original ART/startup/owner IPC/UI/pressure/remux/group/membership gates. Preserve failure screenshots/logs; diagnose exact failed gate, no blind retries or weakening. Maven 429 on obsolete source not runtime; do not retry obsolete source. If transient dependency rate limit on new source is sole blocker after other runs settle, controlled single failed-job retry preserving attempt1; no dependency integrity weakening. On success download exact signed owner candidate and verify ZIP/CRC/source/APK SHA/cert/ABI, then reversible actual Home bridge with original dispatch/selection/back/reselect/authenticated avatar, no duplicate active UI; nine paths, motion, same-task performance, ARM64 and physical phone open. No final APK or closed delete/UNKNOWN replay. No SQL/storage bypass or private activity export.",
+  "build_note": "Actual leaf fix passed IPC and startup; lab and owner UI failed first LTR observer bounds, owner failure screenshot visibly LTR while Android tree RTL; renderer dependency 429. Test-only public cache refresh and bounded stable frames committed. New five runs unverified, no candidate.",
+  "next": "Before any write/retry inspect exact-source 0775303b99526dfce29bd1f88acaa1dcc73c6012 lab 46238421768, startup 46238421679, renderer 46238421810, IPC 46238421690, owner UI 46238421744. Require all existing lab markers/7 tests, CP_COMPOSE_DOCK_PLATFORM_LEAF_PASS and CP_COMPOSE_DOCK_PLATFORM_DIRECTION_FRESH_PASS transitions=2 stableFrames=2 cache=cleared, nine actual frame logs and two stable switch logs. Require actual named leaf/actions/selection, CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared in stream and live log, prior full markers, six one-shot physical taps/requests, close/PID/focus, four actual screenshots and all mandatory original ART/startup/owner IPC/UI/pressure/remux/group/membership regressions. Download actual ZIPs and verify identity/CRC/SHA/PNG; verify exact signed owner APK source, signature, ABI before new intermediate. If failure, preserve evidence and classify: strict semantics failure, wrong rendered orientation vs stale observer, build dependency, unrelated prior gate. No repeated old source; if exact new renderer only transient 429 after others settle, one controlled failed-job retry preserving original; if persistent, pin/cache verified immutable dependency checksums without weakening integrity. After evidence implement reversible actual Home host route bridge (original route dispatch, selected/back/reselect/authenticated avatar, no duplicate active UI) and nine routes/motion/performance/ARM64/phone. Old retained until parity; no final APK, no repeated closed Material/delete/UNKNOWN diagnostics, no SQL/storage bypass or private activity export.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "c5091296e6927d7045bd070ba5a545a1ac5eaf80",
+  "last_verified_head": "0775303b99526dfce29bd1f88acaa1dcc73c6012",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -12841,5 +12841,87 @@
       "stage": "Download pinned compiler and test dependencies",
       "artifact": null
     }
+  },
+  "native_compose_ui_rollout_156": {
+    "entry_head": "b4d3280963cad45a3685d944fcf90475f9ef8056",
+    "qa_head": "a0800d7fbace0ef592a233f549bfa148bf40e1cf",
+    "source": "0775303b99526dfce29bd1f88acaa1dcc73c6012",
+    "runs": [
+      {
+        "id": 46238421744,
+        "name": "CP Native Compose real owner UI data binding gate",
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1,
+        "source": "0775303b99526dfce29bd1f88acaa1dcc73c6012"
+      },
+      {
+        "id": 46238421810,
+        "name": "CP Native Compose actual same-package renderer gate",
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1,
+        "source": "0775303b99526dfce29bd1f88acaa1dcc73c6012"
+      },
+      {
+        "id": 46238421768,
+        "name": "CP Jetpack Compose standalone lab",
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1,
+        "source": "0775303b99526dfce29bd1f88acaa1dcc73c6012"
+      },
+      {
+        "id": 46238421690,
+        "name": "CP Native Compose private real owner IPC gate",
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1,
+        "source": "0775303b99526dfce29bd1f88acaa1dcc73c6012"
+      },
+      {
+        "id": 46238421679,
+        "name": "CP Native Compose same-package private startup gate",
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1,
+        "source": "0775303b99526dfce29bd1f88acaa1dcc73c6012"
+      }
+    ],
+    "previous_source": "c5091296e6927d7045bd070ba5a545a1ac5eaf80",
+    "previous_runs": {
+      "lab": {
+        "id": 46236897692,
+        "result": "failure Android tab order",
+        "artifact": 15300493006
+      },
+      "startup": {
+        "id": 46236897703,
+        "result": "success",
+        "artifact": 15299629190
+      },
+      "renderer": {
+        "id": 46236897693,
+        "result": "dependency HTTP429 before build"
+      },
+      "owner_ipc": {
+        "id": 46236897696,
+        "result": "success actual private dock + real IPC",
+        "artifact": 15300163126
+      },
+      "owner_ui": {
+        "id": 46236897691,
+        "result": "failure direction/order after 5 physical taps",
+        "artifact": 15300821450
+      }
+    },
+    "artifact_validation": "4 ZIP SHA256/CRC verified, 8 PNGs valid, IPC LTR account and owner failure viewed; crash buffers empty",
+    "cause": "rendered LTR vs stale RTL accessibility bounds observed, exact observer/delegate lag not isolated",
+    "last_intermediate": {
+      "source": "c88528789c02cf267f2db646e23ebd9360a959f0",
+      "artifact": 15298264467,
+      "apk_sha256": "8dba336b6a375e36df3104d0d34a319af572114a395469bf796ca1771f13cf32"
+    },
+    "next": "Before any write/retry inspect exact-source 0775303b99526dfce29bd1f88acaa1dcc73c6012 lab 46238421768, startup 46238421679, renderer 46238421810, IPC 46238421690, owner UI 46238421744. Require all existing lab markers/7 tests, CP_COMPOSE_DOCK_PLATFORM_LEAF_PASS and CP_COMPOSE_DOCK_PLATFORM_DIRECTION_FRESH_PASS transitions=2 stableFrames=2 cache=cleared, nine actual frame logs and two stable switch logs. Require actual named leaf/actions/selection, CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared in stream and live log, prior full markers, six one-shot physical taps/requests, close/PID/focus, four actual screenshots and all mandatory original ART/startup/owner IPC/UI/pressure/remux/group/membership regressions. Download actual ZIPs and verify identity/CRC/SHA/PNG; verify exact signed owner APK source, signature, ABI before new intermediate. If failure, preserve evidence and classify: strict semantics failure, wrong rendered orientation vs stale observer, build dependency, unrelated prior gate. No repeated old source; if exact new renderer only transient 429 after others settle, one controlled failed-job retry preserving original; if persistent, pin/cache verified immutable dependency checksums without weakening integrity. After evidence implement reversible actual Home host route bridge (original route dispatch, selected/back/reselect/authenticated avatar, no duplicate active UI) and nine routes/motion/performance/ARM64/phone. Old retained until parity; no final APK, no repeated closed Material/delete/UNKNOWN diagnostics, no SQL/storage bypass or private activity export."
   }
 }
