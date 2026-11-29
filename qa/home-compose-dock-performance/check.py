@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Recompute raw Android window FrameMetrics; no speed threshold or phone claim."""
+from pathlib import Path
+import json,math,re,sys
+root=Path("evidence")
+log=(root/"logs/logcat.txt").read_text(errors="replace")
+inst=(root/"instrumentation.txt").read_text(errors="replace")
+motion=(root/"motion.txt").read_text().strip()
+assert motion in ("on","off")
+enabled="true" if motion=="on" else "false"
+def req(ok,msg):
+    print(msg,bool(ok))
+    if not ok: raise AssertionError(msg)
+def quantiles(values):
+    v=sorted(values)
+    return {f"p{p}":round(v[math.ceil(len(v)*p/100)-1]/1e6,3) for p in (50,95,99)}
+marker="CP_HOME_DOCK_PERF_PASS blocks=4 measuredTaps=24 warmupTaps=8 composeRequests=16 rollback=verified"
+req(log.count(marker)==inst.count(marker)==1 and "INSTRUMENTATION_CODE: -1" in inst,"exact runtime pass")
+for fail in ("CP_HOME_DOCK_PERF_FAIL","CP_HOME_PERF_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","CP_NATIVE_GATE_LAUNCHER_ANR_RECOVERED","INSTRUMENTATION_FAILED","Process crashed"):
+    req(fail not in log+inst,"absent "+fail)
+req(log.count("CP_HOME_PERF_MOTION enabled="+enabled)==1,"actual system motion policy")
+req(log.count("CP_HOME_HOST_MOUNTED legacy=hidden owner=original motion="+enabled)==1,"actual mounted motion policy")
+modes=["legacy","compose","compose","legacy"]
+begins=list(re.finditer(r"CP_HOME_PERF_BEGIN block=(\d+) mode=(\w+) home=(\d+) pid=(\d+) motion=(true|false) startNs=(\d+)",log))
+ends=list(re.finditer(r"CP_HOME_PERF_END block=(\d+) mode=(\w+) endNs=(\d+) callbacks=(\d+) inRange=(\d+) dropped=(\d+) overflow=(true|false) cpuMs=(\d+) pssBeforeKb=(\d+) pssAfterKb=(\d+)",log))
+req([(b.group(1),b.group(2),b.group(5)) for b in begins]==[(str(i+1),m,enabled) for i,m in enumerate(modes)] and len({b.group(3,4) for b in begins})==1,"ABBA same Home and target process")
+req([(e.group(1),e.group(2)) for e in ends]==[(str(i+1),m) for i,m in enumerate(modes)],"four complete measured blocks")
+home=begins[0].group(3)
+settled=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_SETTLED home=(\d+) deferred=(true|false) pending=false running=false optout=false stableFrames=3",log))
+req(len(settled)==1 and settled[0].group(1)==home,"same startup Home settled")
+samples=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_SAMPLE home=(\d+) pending=(true|false) running=(true|false) started=(\d+) optout=(true|false) focused=(true|false) visibleDownloads=(true|false) sheet=(true|false) ready=(true|false)",log))
+req(len(samples)>=3 and all(s.group(1)==home and s.group(5)=="false" and s.start()<settled[0].start() for s in samples),"same Home raw startup observations")
+for s in samples:
+    _,p,r,n,o,f,v,sh,ready=s.groups()
+    req((ready=="true")==(p=="false" and r=="false" and int(n)>0 and f=="true" and v=="true" and sh=="false"),"startup sample reclassification")
+req(all(s.group(9)=="true" for s in samples[-3:]),"three settled samples")
+later="CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"
+sheet="CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4"
+count=int(settled[0].group(2)=="true")
+req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==count,"zero or one original Later")
+if count:req(log.index(sheet)<log.index(later)<settled[0].start(),"Later strictly before input")
+taps=list(re.finditer(r"CP_HOME_PERF_TAP block=(\d+) phase=(\w+) index=(\d+) mode=(\w+) key=(\w+) x=(\d+) y=(\d+) once=true",log))
+expected=[(str(b+1),phase,str(i+1),m,"account" if i%2==0 else "home") for b,m in enumerate(modes) for phase,num in (("warmup",2),("measure",6)) for i in range(num)]
+req([t.groups()[:5] for t in taps]==expected and settled[0].start()<taps[0].start(),"32 exact physical taps in ABBA order")
+lat=list(re.finditer(r"CP_HOME_PERF_LATENCY block=(\d+) phase=(\w+) index=(\d+) elapsedNs=(\d+)",log))
+req([x.groups()[:3] for x in lat]==[x[:3] for x in expected] and all(int(x.group(4))>0 for x in lat),"actual latency per input")
+req(all(t.start()<v.start() and (i==len(taps)-1 or v.start()<taps[i+1].start()) for i,(t,v) in enumerate(zip(taps,lat))),"each latency after matching input")
+old_frames=re.findall(r"CP_HOME_DOCK_ROUTE_FRAME stage=(\S+) selected=(\w+)",log)
+new_frames=re.findall(r"CP_HOME_HOST_FRAME stage=(\S+) selected=(\w+) requests=(\d+)",log)
+def labels(b):
+    return [(f"perf-{b}-initial","home")]+[(f"perf-{b}-{phase}-{i+1}","account" if i%2==0 else "home") for phase,n in (("warmup",2),("measure",6)) for i in range(n)]
+req(old_frames==labels(1)+[("perf-restored","home")]+labels(4),"actual legacy frames and rollback")
+req(new_frames==[(s,k,str(base+i)) for b,base in ((2,0),(3,8)) for i,(s,k) in enumerate(labels(b))],"actual mounted semantics/selected frames")
+for k in ("REQUEST","ACK"):
+    req(re.findall(r"CP_HOME_HOST_"+k+r" key=(\w+) requests=(\d+)",log)==[("account" if i%2==0 else "home",str(i+1)) for i in range(16)],"16 exact "+k)
+close="CP_HOME_HOST_CLOSE_STATE parentNull=true attached=false childIndex=-1 transitionRestored=true compositionDisposed=true ownerDestroyed=true scopeCancelled=true"
+req(log.count(close)==1 and re.findall(r"CP_HOME_HOST_UNMOUNTED legacy=restored requests=(\d+)",log)==["16"],"atomic rollback")
+req(ends[0].start()<log.index("CP_HOME_HOST_MOUNTED")<begins[1].start()<ends[1].start()<begins[2].start()<ends[2].start()<log.index(close)<begins[3].start()<ends[3].start()<log.index(marker),"counterbalanced measure/mount/close order")
+final="CP_HOME_PERF_FINAL home="+home+" motion="+enabled+" pending=false running=false optout=false"
+req(log.count(final)==1 and log.index(final)<log.index(marker)<log.index("CP_HOME_PERF_CLEANUP_COMPLETE beforeFinish=true"),"final state and cleanup")
+frame_rows=list(re.finditer(r"CP_HOME_PERF_FRAME block=(\d+) seq=(\d+) vsyncNs=(-?\d+) totalNs=(-?\d+) deadlineNs=(-?\d+) firstDraw=(-?\d+)",log))
+reports=[]
+for b,e in zip(begins,ends):
+    ident=b.group(1); start=int(b.group(6)); end=int(e.group(3))
+    rows=[f for f in frame_rows if f.group(1)==ident]
+    req(start<end and len(rows)==int(e.group(4)) and [int(f.group(2)) for f in rows]==list(range(1,len(rows)+1)) and e.group(6)=="0" and e.group(7)=="false","complete frame callbacks block "+ident)
+    # Include only frames with intended vsync in the measured interval and
+    # positive durations/deadlines. Count every excluded or unavailable sample.
+    within=[tuple(map(int,f.groups()[2:])) for f in rows if start<=int(f.group(3))<=end]
+    valid=[f for f in within if f[1]>0 and f[2]>0]
+    req(len(valid)==int(e.group(5))>=6 and all(b.start()<f.start()<e.start() for f in rows),"valid measured frame count "+ident)
+    ll=[int(v.group(4)) for v in lat if v.group(1)==ident and v.group(2)=="measure"]
+    req(len(ll)==6 and all(b.start()<t.start()<e.start() for t in taps if t.group(1)==ident and t.group(2)=="measure"),"six measured latencies block "+ident)
+    reports.append({"block":int(ident),"mode":b.group(2),"duration_ms":round((end-start)/1e6,3),"raw_callbacks":len(rows),"valid_frames":len(valid),"outside_interval":len(rows)-len(within),"unavailable_in_interval":len(within)-len(valid),"first_draw_frames":sum(f[3]==1 for f in valid),"frame_total_ms":quantiles([f[1] for f in valid]),"over_deadline":sum(f[1]>f[2] for f in valid),"over_deadline_pct":round(100*sum(f[1]>f[2] for f in valid)/len(valid),2),"observed_settle_ms":quantiles(ll),"process_cpu_ms":int(e.group(8)),"process_pss_kb_before":int(e.group(9)),"process_pss_kb_after":int(e.group(10))})
+req(len(frame_rows)==sum(r["raw_callbacks"] for r in reports),"all raw frame rows accounted")
+req(not (root/"logs/crash.txt").read_text(errors="replace").strip(),"empty crash buffer")
+req("<no ANR has occurred since boot>" in (root/"logs/last-anr.txt").read_text(errors="replace") and not re.search(r"ANR in\s+com\.cinemana\.pro",log),"no app or system ANR")
+req(not any(p.suffix.lower() in (".png",".mp4",".webm") for p in root.rglob("*")),"no successful measurement screen captures or video")
+(root/"metrics.json").write_text(json.dumps({"motion":motion,"device":"API35 x86_64 software GPU","scope":"same Home offline guest account/home task, ABBA; observed settle includes shell and polling; FrameMetrics total duration vs deadline, not Android jank classification; process CPU/PSS includes probe; no performance threshold or phone claim","blocks":reports},indent=2)+"\n")
+print(json.dumps(reports,indent=2))
+print("CP_HOME_DOCK_PERF_WITNESS_PASS")
