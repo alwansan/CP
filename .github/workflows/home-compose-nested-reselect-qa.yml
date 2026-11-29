@@ -43,7 +43,8 @@ jobs:
           packages: 'platforms;android-35'
       - name: Compile nested reselect derivative and validate exact candidate lock
         run: |
-          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-nested-reselect/derive.py qa/home-compose-nested-reselect/check.py
+          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-nested-reselect/derive.py qa/home-compose-nested-reselect/check.py qa/home-compose-nested-reselect/preflight.py
+          python3 qa/home-compose-nested-reselect/preflight.py selftest
           python3 qa/home-compose-avatar-lifecycle/verify.py status
           bash -n qa/home-compose-nested-reselect/build-probe.sh qa/home-compose-nested-reselect/run.sh
           python3 qa/home-compose-nested-reselect/derive.py "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"

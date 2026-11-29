@@ -26,14 +26,28 @@ collect(){
     timeout 20 adb logcat -d -b crash > evidence/logs/crash.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 activity lastanr > evidence/logs/last-anr.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 window displays > evidence/logs/window.txt || rc=1
+    if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
+        python3 qa/home-compose-nested-reselect/preflight.py verify > evidence/preflight/witness.txt || rc=1
+    else
+        rc=1
+    fi
+    if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
     for label in legacy-root legacy-notifications legacy-reset legacy-home-return mounted compose-root compose-notifications compose-reset rollback; do
         adb pull "/data/local/tmp/cp-home-nested-$label.png" evidence/screens/ >/dev/null 2>&1 || rc=1
     done
     if [[ "$rc" != 0 ]]; then adb pull /data/local/tmp/cp-home-nested-failure.png evidence/screens/ >/dev/null 2>&1 || true; fi
     python3 qa/home-compose-nested-reselect/check.py | tee evidence/witness.txt || rc=1
+    else
+        echo 'CP_HOME_NESTED_PREFLIGHT_BLOCKED: comparison not started' > evidence/witness.txt
+    fi
     {
         echo '# Exact signed APK — actual original nested notification reselection parity'
         echo "Runtime exit: $rc"
+        if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
+            echo 'Comparison invoked after observation-only launcher readiness; see preflight raw samples and witness.'
+        else
+            echo 'Comparison not invoked; readiness blocked before instrumentation. See preflight status and raw samples.'
+        fi
         echo 'Fresh offline API35 x86_64, guest only; no seed/permission/authentication, app state injection, production changes, direct navigation call or replay.'
         echo 'Compare original Material vs mounted Compose in the same actual Home; original graph/current destination/visible fragment/non-graph back-stack count, exact two nested row taps, selected tab physical reselection, actual rollback.'
         echo 'Not remote content, all nine routes, animation performance, ARM64 or phone parity.'
@@ -41,6 +55,8 @@ collect(){
     exit "$rc"
 }
 trap collect EXIT
+python3 qa/home-compose-nested-reselect/preflight.py observe
+python3 -c 'import time; print(time.monotonic_ns())' > evidence/preflight/instrumentation-start.txt
 timeout --kill-after=10s 240 adb shell am instrument -w -r cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
 grep -F 'CP_HOME_NESTED_RESELECT_PASS legacy=popToRoot compose=popToRoot graph=verified requests=3 taps=8 rollback=verified' evidence/instrumentation.txt
 grep -Fx 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
