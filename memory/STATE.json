@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "actual_home_mount_pass_lifecycle_qa_late_optional_update_corrected",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-home-lifecycle-late-update-observer-163.md",
+  "status": "actual_home_lifecycle_pass_original_local_avatar_qa_running",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-home-lifecycle-pass-original-local-avatar-164.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact lifecycle QA46251333007 compiled and verified signed APK then failed before any dock input due to observed original optional update sheet occlusion; no ANR/crash. QA-only correction ac04a14b retains candidate and strict gates, tracks one pre-input Later per instance, cleanup before finish. New QA46252033953 pending.",
-  "next": "Inspect exact QA 46252033953 at ac04a14bf26a802458d68cb3c345ab743f488269 attempt1 before any write/retry. Require compile+exact candidate identity, CP_HOME_LIFECYCLE_PASS background=stopped resume=sameInstance recreate=newInstance remount=explicit originalRestored=true taps=3 motion=enabled avatar=guest-source in stream/live, instrumentation -1, CP_HOME_LIFECYCLE_WITNESS_PASS, CP_HOME_LIFECYCLE_CLEANUP_COMPLETE beforeFinish=true, optional Later action evidence if present only once per created instance/count-zero before first dispatch with optout untouched. Exact two motion-enabled mounts/unmounts counts2,1, three real physical taps/requests/acks search,home,account, six actual selection frames, pause/stop/resume same instance/task and saved/destroyed/new instance, nine actual screenshots, no app ANR/crash/rollback. Download and verify actual artifact identity/CRC/SHA/screens. If blocked diagnose from evidence without repeat taps or arbitrary rerun. Previous actual Home mount six taps/eight frames/rollback already verified. Retain adopted intermediate artifact15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993. Later documented original authenticated avatar refresh/logout without credentials/fake auth/bypass, nested reselect and all nine route content, motion/performance, actual ARM64/phone. No default activation or legacy removal/final APK before parity. Closed delete/UNKNOWN/Material RTL preserved, CL/Html/feature/download-stability read-only; QA isolated.",
+  "build_note": "Exact lifecycle QA46252033953 success, independently verified diagnostic15306621829 CRC/SHA and all nine PNGs, actual Home background/resume/recreate/explicit remount/rollback and cleanup. Same APK retained. Source audit local profile supports real name/photo, old remote login/logout hidden. New scoped avatar QA46253030302 actual editor/system picker/save/owner+Compose pixels, no app rebuild or credentials.",
+  "next": "Inspect exact avatar QA 46253030302 at 0ef92b5f40f64a4afbc61639c9284a64215bf9b4 attempt1 before any write/retry. Require prepare compile+exact signed candidate identity, CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1 in stream/live, instrumentation -1, CP_HOME_AVATAR_WITNESS_PASS, one original account physical tap/request/ack, one mount/unmount requests1, three strict frames, ordered actual original UI actions edit/change photo/files/system picker/save/back, optional actions once, original picker result+profile save, preview not persisted, saved bounded 96x96 JPEG hash/content/name unchanged, actual owner and Compose screen pixel counts >=100 and original rollback pixels>=100, eight actual PNGs, cleanup before finish and only owned synthetic input removed, no app ANR/crash/rollback. Download actual artifact verify SHA/CRC/source/signature/screens. If failure classify exact editor/picker/permission/owner/Compose stage and preserve evidence; no click replay, fake auth or permission bypass. If saved owner and Compose pixels differ inspect hidden Fresco lifecycle/invalidation, minimal reversible fix not duplicate URI fetch. Current original local-account design supports local name/photo and hides old login/logout/QR; no remote auth/logout simulation or claim. Actual Home mount and guest lifecycle already passed on same candidate, no repeats. Retain artifact15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993; previous rollback15301782873 retained. Next deeper nested reselect, full nine routes, motion/reduced motion/performance and actual ARM64/phone. No default activation/legacy removal/final APK before parity; closed delete/UNKNOWN/Material RTL preserved. CL/Html/feature/download-stability read-only; QA isolated.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -13544,5 +13544,100 @@
       "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
     },
     "next": "Inspect exact QA 46252033953 at ac04a14bf26a802458d68cb3c345ab743f488269 attempt1 before any write/retry. Require compile+exact candidate identity, CP_HOME_LIFECYCLE_PASS background=stopped resume=sameInstance recreate=newInstance remount=explicit originalRestored=true taps=3 motion=enabled avatar=guest-source in stream/live, instrumentation -1, CP_HOME_LIFECYCLE_WITNESS_PASS, CP_HOME_LIFECYCLE_CLEANUP_COMPLETE beforeFinish=true, optional Later action evidence if present only once per created instance/count-zero before first dispatch with optout untouched. Exact two motion-enabled mounts/unmounts counts2,1, three real physical taps/requests/acks search,home,account, six actual selection frames, pause/stop/resume same instance/task and saved/destroyed/new instance, nine actual screenshots, no app ANR/crash/rollback. Download and verify actual artifact identity/CRC/SHA/screens. If blocked diagnose from evidence without repeat taps or arbitrary rerun. Previous actual Home mount six taps/eight frames/rollback already verified. Retain adopted intermediate artifact15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993. Later documented original authenticated avatar refresh/logout without credentials/fake auth/bypass, nested reselect and all nine route content, motion/performance, actual ARM64/phone. No default activation or legacy removal/final APK before parity. Closed delete/UNKNOWN/Material RTL preserved, CL/Html/feature/download-stability read-only; QA isolated."
+  },
+  "native_compose_ui_rollout_164": {
+    "entry_head": "737122b34135a83fb0c394c2d1945be036686bcd",
+    "entry_qa_head": "ac04a14bf26a802458d68cb3c345ab743f488269",
+    "qa_head": "0ef92b5f40f64a4afbc61639c9284a64215bf9b4",
+    "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+    "lifecycle": {
+      "id": 46252033953,
+      "source": "ac04a14bf26a802458d68cb3c345ab743f488269",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "prepare_job": 141312199532,
+      "contract_job": 141312278208,
+      "artifact": 15306621829,
+      "bytes": 1861752,
+      "sha256": "751033632082fd6a65f7a74aaed94e65f551be5d68ef9efbca6ac757cad06914",
+      "entries": 24,
+      "png": 9,
+      "crc_clean": true,
+      "screens_reviewed": 9,
+      "identity_signature_abi_verified": true,
+      "instrumentation_code": -1,
+      "witness_pass": true,
+      "cleanup_before_finish": true,
+      "mounts": 2,
+      "unmounts": [
+        2,
+        1
+      ],
+      "physical_taps": [
+        "search",
+        "home",
+        "account"
+      ],
+      "requests": 3,
+      "acks": 3,
+      "frames": 6,
+      "motion_enabled": true,
+      "same_instance_resume": true,
+      "same_task": true,
+      "recreation_old_instance": 202294433,
+      "recreation_new_instance": 12638861,
+      "automatic_old_unmount": true,
+      "new_legacy_only": true,
+      "explicit_remount": true,
+      "original_rollback": true,
+      "avatar": "guest-source",
+      "optional_later_actions": 0,
+      "app_anr": 0,
+      "system_anr": "Pixel Launcher focus timeout before Home creation",
+      "crash_buffer_empty": true
+    },
+    "actual_mount_verified": true,
+    "lifecycle_verified": true,
+    "local_avatar_verified": false,
+    "account_scope": {
+      "supported": "documented original local profile name/photo",
+      "old_login_logout_qr_hidden": true,
+      "remote_auth_logout_verified": false,
+      "source_audited": [
+        "patches/local-account/PLAN_AR.md",
+        "patches/local-account/src/com/shabakaty/cinemana/local/LocalAccountActivity.java",
+        "patches/local-account/src/com/shabakaty/cinemana/local/LocalRuntime.java",
+        "HomeActivity.onResume -> profileResume -> hx2.H0 -> nl6.v"
+      ]
+    },
+    "new_qa_run": {
+      "id": 46253030302,
+      "source": "0ef92b5f40f64a4afbc61639c9284a64215bf9b4",
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "scope": "exact candidate original editor and actual system picker synthetic 96x96 photo, original save, same Home owner and Compose rendered pixels, restore, no production changes or auth simulation"
+    },
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+      "artifact": 15305477508,
+      "source_run_id": 46248740983,
+      "run_attempt": 1,
+      "zip_sha256": "8a20bb177ed95b77e8c72619eb8e49772342b0fe566c8d6defdb37a56ddd88d6",
+      "zip_bytes": 58346644,
+      "apk_sha256": "a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
+    },
+    "next": "Inspect exact avatar QA 46253030302 at 0ef92b5f40f64a4afbc61639c9284a64215bf9b4 attempt1 before any write/retry. Require prepare compile+exact signed candidate identity, CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1 in stream/live, instrumentation -1, CP_HOME_AVATAR_WITNESS_PASS, one original account physical tap/request/ack, one mount/unmount requests1, three strict frames, ordered actual original UI actions edit/change photo/files/system picker/save/back, optional actions once, original picker result+profile save, preview not persisted, saved bounded 96x96 JPEG hash/content/name unchanged, actual owner and Compose screen pixel counts >=100 and original rollback pixels>=100, eight actual PNGs, cleanup before finish and only owned synthetic input removed, no app ANR/crash/rollback. Download actual artifact verify SHA/CRC/source/signature/screens. If failure classify exact editor/picker/permission/owner/Compose stage and preserve evidence; no click replay, fake auth or permission bypass. If saved owner and Compose pixels differ inspect hidden Fresco lifecycle/invalidation, minimal reversible fix not duplicate URI fetch. Current original local-account design supports local name/photo and hides old login/logout/QR; no remote auth/logout simulation or claim. Actual Home mount and guest lifecycle already passed on same candidate, no repeats. Retain artifact15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993; previous rollback15301782873 retained. Next deeper nested reselect, full nine routes, motion/reduced motion/performance and actual ARM64/phone. No default activation/legacy removal/final APK before parity; closed delete/UNKNOWN/Material RTL preserved. CL/Html/feature/download-stability read-only; QA isolated."
   }
 }
