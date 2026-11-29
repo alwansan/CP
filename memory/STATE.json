@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "original_delete_cancellation_verified_positive_contract_audited_gate_pending",
+  "status": "original_delete_cancellation_verified_positive_qa_started",
   "last_session": "memory/sessions/2026-11-29_cp-dl-original-delete-contract-145.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact candidate unchanged. Cancellation run 46224657315 verified independently. Original positive path audit identified asynchronous dispatch and non-authoritative intent/clear result; positive runtime gate not yet executed.",
-  "next": "Do not rerun UNKNOWN 46222248975/46223819010 or cancellation 46224657315. Implement independent isolated one-click positive original deletion observation with exact target identity, read-only full state/file/temp/intent/epoch witnesses and non-target stability. No SQL deletion substitute, no replay, no real data. Continue original engine/recovery/receipt audit before Compose destructive integration. Legacy retained; nine routes, RTL/motion, load, ARM64/phone open; no final APK.",
+  "build_note": "No new application build or candidate modification. Separate positive observation probe workflow started, runtime unverified.",
+  "next": "Check existing 46226177608 attempt1 at QA d1f2ce6544219514a7bec37c4c3b121ea5f117e5 before any further action. Verify exact candidate lock, prepare/contract/jobs and artifact independently. No duplicate dispatch or replay. Positive observed result is not an authoritative engine ACK; continue receipt/recovery and other route parity, RTL/motion, load, ARM64/phone. Keep legacy and rollback. No final APK.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "ab51431a7c5d0a07f6b88009f11d64b2f6c444c1",
+  "last_verified_head": "a3b8386ea7b3396bcef7ebf876b108481921b334",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11606,7 +11606,7 @@
     "postcommit_scope": "committed acknowledgement unavailable through client deadline, not packet-level loss"
   },
   "native_compose_ui_rollout_144": {
-    "status": "original_delete_cancellation_baseline_started",
+    "status": "original_delete_cancellation_verified",
     "entry_main": "75f3340654846940cddfc98e64881726ca4870a1",
     "entry_qa": "76a2900d2b00b2c81528bded320eecf01bf9f644",
     "qa_head": "dce9a39d8e2c15778ae5348611f18abce75d2598",
@@ -11732,7 +11732,7 @@
       "offline": true
     },
     "legacy_delete_source_trace": "bx0.D0 -> vw0 -> bx0.l2; positive qh0 route2 -> hx0 -> bx0.h2; negative sw0.dismiss",
-    "legacy_delete_cancellation_verified": false,
+    "legacy_delete_cancellation_verified": true,
     "legacy_delete_commit_verified": false,
     "compose_item_delete_implemented": false,
     "expected_delete_cancellations": [
@@ -11745,26 +11745,23 @@
     "run": {
       "id": 46224657315,
       "attempt": 1,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "jobs": [
         {
           "id": 141226880784,
           "name": "prepare",
           "status": "completed",
-          "conclusion": "success",
-          "steps": []
+          "conclusion": "success"
         },
         {
           "id": 141226955606,
           "name": "contract",
-          "status": "in_progress",
-          "conclusion": null,
-          "steps": [
-            "Verify original item deletion dialog cancellation on fresh emulator"
-          ]
+          "status": "completed",
+          "conclusion": "success"
         }
-      ]
+      ],
+      "artifact_id": 15295152680
     },
     "legacy_retained": true,
     "arm64_runtime_verified": false,
@@ -11773,7 +11770,7 @@
   },
   "native_compose_session_145": {
     "entry_head": "ab51431a7c5d0a07f6b88009f11d64b2f6c444c1",
-    "qa_head": "dce9a39d8e2c15778ae5348611f18abce75d2598",
+    "qa_head": "d1f2ce6544219514a7bec37c4c3b121ea5f117e5",
     "source": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
     "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
     "cancellation": {
@@ -11795,8 +11792,86 @@
       "positive_clicks": 0
     },
     "positive_source_audit": "completed initial trace; engine completion ACK not established",
-    "positive_runtime": "not started",
+    "positive_runtime": "started_not_verified",
     "legacy_retained": true,
-    "final_apk": false
+    "final_apk": false,
+    "positive_qa_run": {
+      "id": 46226177608,
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141231644665,
+          "name": "prepare",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 141231725926,
+          "name": "contract",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    "qa_files": 7
+  },
+  "native_compose_ui_rollout_145": {
+    "entry_head": "ab51431a7c5d0a07f6b88009f11d64b2f6c444c1",
+    "qa_head": "d1f2ce6544219514a7bec37c4c3b121ea5f117e5",
+    "source": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "cancellation": {
+      "run": 46224657315,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        141226880784,
+        141226955606
+      ],
+      "artifact": 15295152680,
+      "artifact_sha256": "c9822e76875544aef66191f858fd4e75a1d7621b1a4b77227c560fa0ad07b525",
+      "crc_clean": true,
+      "independently_verified": true,
+      "ordered_witnesses": 5,
+      "pngs": 7,
+      "instrumentation_code": -1,
+      "positive_clicks": 0
+    },
+    "positive_source_audit": "completed initial trace; engine completion ACK not established",
+    "positive_runtime": "started_not_verified",
+    "legacy_retained": true,
+    "final_apk": false,
+    "positive_qa_run": {
+      "id": 46226177608,
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141231644665,
+          "name": "prepare",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 141231725926,
+          "name": "contract",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    "qa_files": 7,
+    "status": "original_delete_positive_qa_started",
+    "legacy_delete_cancellation_verified": true,
+    "legacy_delete_commit_verified": false,
+    "compose_item_delete_implemented": false,
+    "app_code_changed": false,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "session": "memory/sessions/2026-11-29_cp-dl-original-delete-contract-145.md"
   }
 }
