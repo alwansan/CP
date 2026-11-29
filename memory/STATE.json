@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_private_ipc_ci_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-private-ipc-137.md",
+  "status": "item_membership_compose_prepared",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-compose-138.md",
   "verified_at": "2026-11-29",
   "app_code_changed": true,
-  "new_build_triggered": true,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "New source item IPC staged; JVM success with 394 assertions; four Android gates still running; IPC/UI not yet verified.",
-  "next": "Inspect existing runs 46214866489/46214866430/46214866462/46214866428/46214866526 attempt1, do not duplicate. Require actual item IPC negative/populated/witness10/cleanup and signed artifact verification; then strict item client/Compose plus actual destination group card.",
+  "build_note": "Prior private IPC closed; new client epoch/strict IPC client/Compose and actual card tests prepared; no new CI result.",
+  "next": "Verify live heads/active count, fast-forward combined checkpoint, capture IDs, require exact new model and UI witness13/card/screen14/cleanup evidence on new signed APK; no repeat prior run.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -10755,7 +10755,7 @@
     }
   },
   "native_compose_ui_rollout_137": {
-    "status": "ci_started",
+    "status": "private_ipc_closed",
     "entry_main": "49ffb7981ceeea8b01f398af972c038ed4fa7bce",
     "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
     "prepared_code": "a591daee32ce707d58d4ff47bf2c8f4a96500c7c",
@@ -10764,7 +10764,7 @@
     "previous_art_verified": true,
     "previous_jvm_verified": true,
     "ipc_wired": true,
-    "ipc_verified": false,
+    "ipc_verified": true,
     "ui_wired": false,
     "ui_verified": false,
     "positive_cross_process_verified": false,
@@ -10782,38 +10782,87 @@
       {
         "id": 46214866430,
         "name": "private IPC",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141196541935
       },
       {
         "id": 46214866462,
         "name": "renderer",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141196541991
       },
       {
         "id": 46214866428,
         "name": "owner UI",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141196542013
       },
       {
         "id": 46214866526,
         "name": "startup",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141196541994
       }
     ],
     "source_head": "2c70a52015719e29660bbfdba5e82248cb92acc4",
     "jvm_verified": true,
-    "model_assertions": 394
+    "model_assertions": 394,
+    "art_evidence": {
+      "run_id": 46214866428,
+      "job_id": 141196542013,
+      "source": "2c70a52015719e29660bbfdba5e82248cb92acc4",
+      "diagnostics_artifact": 15291851577,
+      "diagnostics_zip_sha256": "2da7c1bcbdbdcd960cdeff636bf66975b7ebd8b62e290d776a9319cd48d6657e",
+      "diagnostics_crc_entries": 92,
+      "candidate_artifact": 15290734918,
+      "candidate_zip_sha256": "06326d31fd5883d51bb9b78746f633bdc469b28554dd4c57136fed4d4eb13cbd",
+      "candidate_crc_entries": 3,
+      "apk_sha256": "929f445eca34afa058ee19e0e3d9fec2a44d648934344c1cb8934bfc74de00f5",
+      "apk_bytes": 58313285,
+      "instrumentation": -1,
+      "witness_stages": 10,
+      "bindings": "A,A,A,A,A,A,B,Z,E,A",
+      "other_data": "b3c2b8e1848348464a4f3981253b16279b04e0c1ce8f8bdfee9625571cf42cce",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_length": 4096,
+      "mtime": 1795919187024,
+      "back_page_before_ack": false,
+      "cleanup": [
+        0,
+        0,
+        0
+      ],
+      "crash": false,
+      "anr": false,
+      "independently_downloaded_verified": true,
+      "intermediate_only": true
+    }
+  },
+  "native_compose_ui_rollout_138": {
+    "status": "prepared",
+    "entry_main": "0c0d906cecd4897b721a1eea436762abc3672847",
+    "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
+    "prepared_code": "eb85a63bdcd0fb930a3cf09002aa1a0b31493c11",
+    "source_prior": "2c70a52015719e29660bbfdba5e82248cb92acc4",
+    "last_verified_candidate_artifact": 15290734918,
+    "previous_ipc_verified": true,
+    "client_wired": true,
+    "ui_wired": true,
+    "client_epoch_verified": false,
+    "ui_verified": false,
+    "destination_group_card_verified": false,
+    "unknown_client_actual_verified": false,
+    "expected_ui_witnesses": 13,
+    "expected_ui_screens": 14,
+    "session": "memory/sessions/2026-11-29_cp-dl-item-membership-compose-138.md",
+    "runs": []
   }
 }
