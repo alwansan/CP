@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_compose_projection_fix_ci_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-recomposition-139.md",
+  "status": "item_membership_compose_no_reply_qa_retry_started",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-unknown-140.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": true,
-  "new_build_triggered": true,
+  "app_code_changed": false,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Actual item UI/card proof closed for source 6062fe7, prior standalone failure diagnosed; corrected action projection source b503d8a launched two applicable gates (standalone and owner UI); not yet verified.",
-  "next": "Check existing 46219424387 and 46219424413 attempt1; require six standalone tests, both exact projection markers and original coherent snapshot assertion, actual 13 witnesses/14 screenshots/group card/cleanup. No duplicate; actual ambiguous result proof and remaining rollout gates open.",
+  "build_note": "Recomposition and actual membership UI closed on exact source b503d8a. All three prior artifacts independently verified. New exact candidate no-reply QA first failed at javac variable collision; isolated fix pushed and new QA run 46221181219 started, Android result not yet verified.",
+  "next": "Check existing 46221181219 attempt1 on QA 7e68d7289d7268f2cf0a9a73f03cb501163ea137. Verify exact candidate and QA SHA, prepare and contract, 5 ordered witnesses/5 PNGs, actual timeout and retire/no replay/no fallback/cleanup. If failure diagnose without weakening. No duplicate, no final APK; continue nine-route parity/performance/ARM64/phone after safe gate.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "6dca76de55dde41157c003d0586b4f68ad895417",
+  "last_verified_head": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -10989,7 +10989,7 @@
     }
   },
   "native_compose_ui_rollout_139": {
-    "status": "ci_started",
+    "status": "projection_and_actual_ui_verified",
     "entry_main": "aa2f8152176fe8e1bdc4fb56608f80aeeb974a23",
     "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
     "prior_source": "6062fe772946bec4d3326656e0b65290df5379c9",
@@ -10997,30 +10997,131 @@
     "prior_lab_failed": true,
     "fix_commit": "00b34a5c744ccd865b1fc79d28be931ad376364e",
     "client_epoch_verified": true,
-    "projection_fix_verified": false,
-    "new_source_ui_verified": false,
+    "projection_fix_verified": true,
+    "new_source_ui_verified": true,
     "unknown_client_actual_verified": false,
     "expected_lab_tests": 6,
-    "last_verified_intermediate_candidate": 15292548541,
+    "last_verified_intermediate_candidate": 15292909564,
     "session": "memory/sessions/2026-11-29_cp-dl-item-membership-recomposition-139.md",
     "runs": [
       {
         "id": 46219424387,
         "job_id": 141210628746,
         "name": "standalone Compose lab",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1
       },
       {
         "id": 46219424413,
         "job_id": 141210628564,
         "name": "owner UI",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1
       }
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
+  },
+  "new_qa_run_triggered": true,
+  "native_compose_ui_rollout_140": {
+    "status": "qa_retry_queued",
+    "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
+    "entry_qa": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
+    "qa_head": "7e68d7289d7268f2cf0a9a73f03cb501163ea137",
+    "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "session": "memory/sessions/2026-11-29_cp-dl-item-membership-unknown-140.md",
+    "app_code_changed": false,
+    "candidate_modified": false,
+    "prior_projection_verified": true,
+    "prior_actual_ui_verified": true,
+    "prior_lab_tests": 6,
+    "prior_ui_stages": 13,
+    "prior_ui_pngs": 14,
+    "prior_ui_cleanup": [
+      0,
+      0,
+      0
+    ],
+    "prior_ui_no_replay_ms": 11521,
+    "prior_ui_binding_sequence": [
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "A",
+      "B",
+      "B",
+      "Z",
+      "E",
+      "E",
+      "A",
+      "A"
+    ],
+    "prior_artifacts": [
+      {
+        "id": 15293900258,
+        "run_id": 46219424387,
+        "zip_sha256": "c102f41e8a93ced51825b110a7d304a611104bc845cfdbbc85e0c8c08184c972",
+        "entries": 7
+      },
+      {
+        "id": 15294100392,
+        "run_id": 46219424413,
+        "zip_sha256": "e477aa1a4690404c993e91ccd3346575c26e485869b0853bb41abd8a358fef5d",
+        "entries": 106
+      },
+      {
+        "id": 15292909564,
+        "run_id": 46219424413,
+        "zip_sha256": "bc7b5452655b5e4344b494490170f13fd835f0d8bbe2455761f3533e1ac22de0",
+        "entries": 3
+      }
+    ],
+    "prior_zip_crc_verified": true,
+    "intermediate_candidate_artifact": 15292909564,
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+    "first_qa_commit": "0997d42bf7492f9663fa2fdaaf478207bbec1fd5",
+    "first_qa_run": {
+      "id": 46221019443,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "prepare_job": 141215509732,
+      "contract_job": 141215591200,
+      "contract_conclusion": "skipped",
+      "lock_unit_tests_passed": 3,
+      "failure": "javac duplicate local g in inherited cleanup"
+    },
+    "retry_qa_run": {
+      "id": 46221181219,
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141216011566,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141216115580,
+          "name": "contract",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    "unknown_client_actual_verified": false,
+    "unknown_scope": "actual admitted pre-execution queued confirmation with no reply; not postcommit ACK loss",
+    "expected_unknown_witnesses": 5,
+    "expected_unknown_pngs": 5,
+    "legacy_retained": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false
   }
 }
