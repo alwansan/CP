@@ -36,9 +36,10 @@ old=offsets(r"CP_HOME_DOCK_ROUTE_TAP key="); new=offsets(r"CP_HOME_HOST_PHYSICAL
 req(old[0]<fs[0]<row[0]<fs[1]<old[1]<fs[2]<old[2]<log.index("CP_HOME_HOST_MOUNTED")<new[0]<fs[3]<row[1]<fs[4]<new[1]<fs[5]<new[2]<log.index(close)<log.index("CP_HOME_HOST_UNMOUNTED")<log.index(marker)<log.index("CP_HOME_NESTED_CLEANUP_COMPLETE"),"exact ordered original and mounted inputs and nested frame observations")
 later="CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"
 sheet="CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4"
-req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")<=1,"at most one original optional Later")
-if later in log:
-    req(log.index(sheet)<log.index(later)<log.index("CP_HOME_AVATAR_UPDATE_DEFERRED phase=life-initial-legacy")<old[0],"optional Later strictly before all input")
+settled="CP_HOME_NESTED_STARTUP_UPDATE_SETTLED deferred=true originalHomeFocused=true"
+req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==log.count(settled)==1,"exact one original startup optional Later and settled witness")
+req(log.index(sheet)<log.index(later)<log.index("CP_HOME_AVATAR_UPDATE_DEFERRED phase=life-initial-legacy")<log.index(settled)<old[0],"original optional update settled strictly before all input")
+req(re.findall(r"CP_HOME_NESTED_CAPTURE_CLEAR label=(\S+)",log)==["legacy-root","legacy-notifications","legacy-reset","legacy-home-return","mounted","compose-root","compose-notifications","compose-reset","rollback"],"nine actual captures bracketed by unobstructed original focus")
 for label in ("legacy-root","legacy-notifications","legacy-reset","legacy-home-return","mounted","compose-root","compose-notifications","compose-reset","rollback"):
     p=root/"screens"/("cp-home-nested-"+label+".png")
     req(p.is_file(),"actual capture "+label)

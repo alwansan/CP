@@ -22,5 +22,24 @@ end=s.index("    private static final String AVATAR_EDITOR=",start)
 piece=s[start:end]
 anchor="                if(recoverLauncher(root))continue;"
 assert piece.count(anchor)==1
-s=s[:start]+piece.replace(anchor,"                // Observe only: system ANR obstruction fails closed.",1)+s[end:]
+piece=piece.replace(anchor,"                // Observe only: system ANR obstruction fails closed.",1)
+# The signed source starts its original update AsyncTask in Home.onCreate.
+# A drawn dock is not completion: require the actual original optional sheet
+# and the already strict, single Later before any comparison input. If absent
+# within the existing startup deadline this scenario is inconclusive, not a
+# retry or a reason to synthesize a result.
+drawn="                // The original exact visible text and focus requirements remain mandatory."
+assert piece.count(drawn)==1
+piece=piece.replace(drawn,'''                if(!deferred){
+                    SystemClock.sleep(250);
+                    continue;
+                }
+'''+drawn,1)
+focus="                    requireFocused(HOME);\n                    return;"
+assert piece.count(focus)==1
+piece=piece.replace(focus,'''                    requireFocused(HOME);
+                    Log.i(TAG,"CP_HOME_NESTED_STARTUP_UPDATE_SETTLED deferred=true originalHomeFocused=true");
+                    return;''',1)
+piece=piece.replace('missing drawn text التنزيلات after optional update check','original startup optional update not settled with visible التنزيلات before input',1)
+s=s[:start]+piece+s[end:]
 out.write_text(s.split(marker,1)[0]+(here/"NestedEntry.inc").read_text(encoding="utf-8")+"\n}\n",encoding="utf-8")

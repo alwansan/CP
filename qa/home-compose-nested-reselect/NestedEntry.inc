@@ -95,7 +95,17 @@
     }
     private void nestedCapture(String label)throws Exception{
         require(label.matches("[a-z-]+"),"bounded nested screenshot label");
+        boolean evidence=!"failure".equals(label);
+        if(evidence){
+            avatarRequireUnobstructedFirstTap();
+            requireFocused(HOME_DOCK_ACTIVITY);
+        }
         shell("screencap -p /data/local/tmp/cp-home-nested-"+label+".png");
+        if(evidence){
+            avatarRequireUnobstructedFirstTap();
+            requireFocused(HOME_DOCK_ACTIVITY);
+            Log.i(TAG,"CP_HOME_NESTED_CAPTURE_CLEAR label="+label);
+        }
     }
     private void nestedRowTap(NestedFrame f,String mode)throws Exception{
         require(f.destination==PROFILE_START&&f.depth==1&&f.row!=null,"root-only exact notification row");
