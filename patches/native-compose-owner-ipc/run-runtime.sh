@@ -11,6 +11,7 @@ grep -Ei 'Permission Denial|not exported|SecurityException' "$OUT/report/externa
 timeout 150 adb shell am instrument -w -r cp.ipcprobe/.IpcProbe | tee "$OUT/report/instrumentation.txt"
 grep -F 'CP_REAL_OWNER_IPC_PASS owner=' "$OUT/report/instrumentation.txt"
 grep -F 'CP_REAL_OWNER_GROUP_IPC_PASS empty=verified refresh=verified nextBlocked=verified rawCursorRejected=verified staleGeneration=verified replayRejected=verified' "$OUT/report/instrumentation.txt"
+grep -F 'CP_REAL_OWNER_ITEM_IPC_NEGATIVE_PASS optIn=verified legacy=verified empty=verified rawRejected=verified fabricatedRejected=verified' "$OUT/report/instrumentation.txt"
 grep -E 'INSTRUMENTATION_CODE: -1' "$OUT/report/instrumentation.txt"
 if grep -Eq 'CP_REAL_OWNER_IPC_FAIL|INSTRUMENTATION_FAILED|Process crashed' "$OUT/report/instrumentation.txt"; then exit 1; fi
 adb logcat -d -b crash > "$OUT/report/crash.txt"

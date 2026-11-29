@@ -31,8 +31,13 @@ public final class UiIpcProbeProvider extends ContentProvider {
         remote.send(m);
     }
     private static int checkPage(Reply r,long generation,int owner,int expectedRows){
+        return checkPage(r,generation,owner,expectedRows,false);
+    }
+    private static int checkPage(Reply r,long generation,int owner,int expectedRows,boolean items){
         Bundle b=r.data;
-        require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys"))),"unexpected page fields");
+        Set<String> fields=new HashSet<>(Arrays.asList("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys"));
+        if(items)fields.add("itemHandles");
+        require(b.keySet().equals(fields),"unexpected page fields");
         require(b.getLong("generation")==generation&&b.getInt("ownerPid")==owner&&"OBSERVED".equals(b.getString("status")),"not observed owner page");
         int[] ix=b.getIntArray("indices");long[] p=b.getLongArray("progress"),t=b.getLongArray("total");
         String[] s=b.getStringArray("states"),o=b.getStringArray("observations"),titles=b.getStringArray("titles"),keys=b.getStringArray("displayKeys");
@@ -41,6 +46,7 @@ public final class UiIpcProbeProvider extends ContentProvider {
         // populated Room and transport fixtures are independent tests.
         require((expectedRows<0?(ix.length==4||ix.length==5):ix.length==expectedRows)&&!b.getBoolean("more"),
             "unexpected owner page size");
+        if(items){String[] h=b.getStringArray("itemHandles");require(h!=null&&h.length==ix.length,"item capability array");}
         return ix.length;
     }
     private static void checkEmptyGroups(Reply r,long generation,int owner){
@@ -117,9 +123,23 @@ public final class UiIpcProbeProvider extends ContentProvider {
             send(remote,me,2,1,1,g2);checkPage(take(q,5,1),g2,owner,0);
             send(remote,me,7,2,3,g2);take(q,6,2); // group cursor did not survive detach
             send(remote,me,7,3,1,g2);checkEmptyGroups(take(q,8,3),g2,owner);
+            // Existing attachment has no item commands or item capability fields.
+            send(remote,me,24,4,3,g2);take(q,6,4);
             send(remote,me,3,0,0,g2);
+            send(remote,me,22,0,0,0);
+            Reply a3=take(q,34,0);long g3=a3.data.getLong("generation");
+            require(g3>g2&&a3.data.getInt("ownerPid")==owner&&a3.data.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid"))),"item opt-in generation");
+            send(remote,me,2,1,1,g3);checkPage(take(q,5,1),g3,owner,0,true);
+            send(remote,me,24,2,3,g3);take(q,6,2);
+            Message raw=Message.obtain(null,23,3,0);raw.replyTo=me;
+            Bundle rawData=new Bundle();rawData.putLong("generation",g3);rawData.putString("itemHandle","123");raw.setData(rawData);
+            remote.send(raw);take(q,6,3);
+            Message fabricated=Message.obtain(null,23,4,0);fabricated.replyTo=me;
+            Bundle fakeData=new Bundle();fakeData.putLong("generation",g3);fakeData.putString("itemHandle","u:00000000-0000-0000-0000-000000000001");fabricated.setData(fakeData);
+            remote.send(fabricated);take(q,6,4);
+            send(remote,me,3,0,0,g3);
             Bundle b=new Bundle();b.putInt("ownerPid",owner);b.putInt("uiPid",android.os.Process.myPid());
-            b.putInt("first",first);b.putInt("refresh",refresh);b.putBoolean("nextBlocked",true);b.putBoolean("freshGeneration",true);b.putBoolean("groupsVerified",true);return b;
+            b.putInt("first",first);b.putInt("refresh",refresh);b.putBoolean("nextBlocked",true);b.putBoolean("freshGeneration",true);b.putBoolean("groupsVerified",true);b.putBoolean("itemProtocolVerified",true);return b;
         }catch(Exception e){throw new IllegalStateException("real owner IPC probe",e);}
         finally{if(bound)app.unbindService(conn);thread.quitSafely();}
     }
