@@ -80,6 +80,20 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     grep -F 'CP_REAL_OWNER_MUTATION_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_ITEM_MEMBERSHIP_CORE_PASS worker=verified capabilities=verified cancel=verified stale=verified retired=verified move=verified unassign=verified assign=verified memberRoute=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_ITEM_MEMBERSHIP_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
+    python3 - "$OUT/report/live-owner-ui.txt" <<'PY'
+import re,sys
+from pathlib import Path
+s=Path(sys.argv[1]).read_text()
+rows=re.findall(r"CP_REAL_OWNER_ITEM_MEMBERSHIP_STATE stage=([a-z-]+) groups=(\[[^\]]+\]) bindings=(\[[^\]]+\]) otherData=([0-9a-f]{64}) file=([0-9a-f]{64}) length=4096 mtime=([0-9]+)",s)
+groups="[850001, 850002, 850003]"
+a="[850001, 850001, 850002, 0]"; b="[850001, 850002, 850002, 0]"
+z="[850001, 0, 850002, 0]"; e="[850001, 850003, 850002, 0]"
+expected=[(stage,groups,a) for stage in ("seed","prepared","cancel","stale","retired")]
+expected += [("move",groups,b),("unassign",groups,z),("assign",groups,e),("return",groups,a)]
+assert [r[:3] for r in rows]==expected and len({r[3:] for r in rows})==1 and int(rows[0][-1])>0,"exact item membership stage witness"
+assert rows[0][4]=="12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68","exact synthetic witness"
+print("CP_REAL_OWNER_ITEM_MEMBERSHIP_WITNESS_PASS stages=9 exactBindings=verified otherData=stable file=stable")
+PY
     grep -F 'CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_MUTATION_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
     python3 - "$OUT/report/live-owner-ui.txt" <<'PY'
