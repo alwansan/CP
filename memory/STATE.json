@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "download_metadata_art_closed_actual_boundaries_open",
+  "status": "download_metadata_art_closed_search_home_abba_performance_active",
   "last_session": "memory/sessions/2026-11-30_cp-dl-metadata-closure-226.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Select an independent actual interface or same-task no-recording performance gate; no detached replay, Guest Seek remains blocked, no final activation. Check heads/active statuses.",
+  "next": "Inspect active 46318543067 contract job141521111114 at QA dd4842f6791b3c3c1ecf7e0d1fbb4e1cad962de0; do not duplicate. Prepare141521016695 passed. Verify ZIP/CRC/hash, exact source/candidate/probe, 32 actual taps/24 measured/16 nested search child and Compose request/ack witnesses, stable natural IME, offline and timing, rollback, four block raw metrics, no recordings/crash/ANR. Close measured offline navigation only if verified. Guest Seek blocked; loaded routes/phone/ARM64 open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "1eb0045d8191502010e516553ebeecb4ac11d32a",
+  "last_verified_head": "82a4fd7d32ff7b98555796e9721b158edef3adc1",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -33073,6 +33073,22 @@
     "legacy_retained": true,
     "actual_arm64_verified": false,
     "final_apk": false,
-    "next": "Select an independent actual interface or same-task no-recording performance gate; no detached replay, Guest Seek remains blocked, no final activation. Check heads/active statuses."
+    "next": "Inspect active 46318543067 contract job141521111114 at QA dd4842f6791b3c3c1ecf7e0d1fbb4e1cad962de0; do not duplicate. Prepare141521016695 passed. Verify ZIP/CRC/hash, exact source/candidate/probe, 32 actual taps/24 measured/16 nested search child and Compose request/ack witnesses, stable natural IME, offline and timing, rollback, four block raw metrics, no recordings/crash/ANR. Close measured offline navigation only if verified. Guest Seek blocked; loaded routes/phone/ARM64 open.",
+    "qa": "dd4842f6791b3c3c1ecf7e0d1fbb4e1cad962de0",
+    "search_home_abba": {
+      "qa": "dd4842f6791b3c3c1ecf7e0d1fbb4e1cad962de0",
+      "run": 46318543067,
+      "prepare_job": 141521016695,
+      "prepare": "success",
+      "contract_job": 141521111114,
+      "contract": "in_progress_at_observation",
+      "scope": "actual original nested search/home offline same-task ABBA, no loaded search or device claim",
+      "expected_taps": 32,
+      "expected_measured": 24,
+      "expected_search_children": 16,
+      "expected_requests": 16,
+      "hardware": "no authorized physical ARM64 device connection exposed",
+      "runtime_verified": false
+    }
   }
 }
