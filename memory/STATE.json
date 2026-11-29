@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_compose_ci_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-compose-138.md",
+  "status": "item_membership_compose_projection_fix_prepared",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-recomposition-139.md",
   "verified_at": "2026-11-29",
   "app_code_changed": true,
-  "new_build_triggered": true,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Session 138 new-source JVM success: 131 item-client epoch assertions and 394 owner membership assertions; five other gates in progress, actual Compose result not verified.",
-  "next": "Check existing six runs 46217347654/46217347611/46217347724/46217347645/46217347616/46217347607 attempt1; no duplicate. Require actual client marker and UI witness13/card/screen14/cleanup evidence; verify signed candidate. Actual unknown client diagnostic and remaining routes/performance/ARM64 still open.",
+  "build_note": "Actual item UI/card proof 13 witnesses, 14 screens, exact commands and cleanup on 6062fe7. Standalone header-only skip failed; stable action projection fix and two extra mandatory tests prepared, not yet verified.",
+  "next": "Recheck heads and active counts, launch only changed-source gates, require 6 standalone tests and new markers plus actual UI evidence. Unknown client actual diagnostic and remaining rollout gates open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -10847,7 +10847,7 @@
     }
   },
   "native_compose_ui_rollout_138": {
-    "status": "ci_started",
+    "status": "actual_item_ui_verified_lab_regression_open",
     "entry_main": "0c0d906cecd4897b721a1eea436762abc3672847",
     "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
     "prepared_code": "eb85a63bdcd0fb930a3cf09002aa1a0b31493c11",
@@ -10857,8 +10857,8 @@
     "client_wired": true,
     "ui_wired": true,
     "client_epoch_verified": true,
-    "ui_verified": false,
-    "destination_group_card_verified": false,
+    "ui_verified": true,
+    "destination_group_card_verified": true,
     "unknown_client_actual_verified": false,
     "expected_ui_witnesses": 13,
     "expected_ui_screens": 14,
@@ -10867,24 +10867,24 @@
       {
         "id": 46217347654,
         "name": "startup",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141204336431
       },
       {
         "id": 46217347611,
         "name": "renderer",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141204336323
       },
       {
         "id": 46217347724,
         "name": "standalone Compose lab",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "failure",
         "attempt": 1,
         "job_id": 141204336824
       },
@@ -10899,16 +10899,16 @@
       {
         "id": 46217347616,
         "name": "private IPC",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141204336488
       },
       {
         "id": 46217347607,
         "name": "owner UI",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141204336419
       }
@@ -10919,6 +10919,90 @@
       "2026-11-29T02:46:53.5376377Z CP_OWNER_ITEM_MEMBERSHIP_MODEL_PASS assertions=394 move=verified unassign=verified assign=verified stale=verified bound=verified cancel=verified replay=verified rollback=verified unknown=verified",
       "2026-11-29T02:46:53.9277345Z CP_OWNER_ITEM_CLIENT_EPOCH_PASS assertions=131 serial=shared back=verified cancel=verified confirm=verified unknown=verified timeout=verified replay=verified"
     ],
-    "client_epoch_assertions": 131
+    "client_epoch_assertions": 131,
+    "art_evidence": {
+      "source": "6062fe772946bec4d3326656e0b65290df5379c9",
+      "run_id": 46217347607,
+      "job_id": 141204336419,
+      "diagnostics_artifact": 15292279395,
+      "diagnostics_zip_sha256": "4675dccd1e6f502e46b43ba51119e50f12405a6104930085bf574ac388234672",
+      "diagnostics_entries": 106,
+      "candidate_artifact": 15292548541,
+      "candidate_zip_sha256": "d84b1668505e145441cf0bfb6217b0ff1e8218254452ff763abbce9e67f8b5c1",
+      "apk_sha256": "d37769872d74e45874194ce77e43fb763de4ad7512128370b0a16fc99c901efa",
+      "apk_bytes": 58329669,
+      "instrumentation": -1,
+      "witness_stages": 13,
+      "bindings": "A,A,A,A,A,A,B,B,Z,E,E,A,A",
+      "other_data": "01a809809f0afb8d7a68e79b5810c666275617f5d7430496b95e090311707754",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_length": 4096,
+      "mtime": 1795921098772,
+      "screens": 14,
+      "screens_reviewed": true,
+      "card_members": [
+        [
+          2,
+          3
+        ],
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "commands": {
+        "BACK": 1,
+        "CANCEL": 2,
+        "CONFIRM": 5,
+        "OPEN": 8,
+        "PREPARE": 7,
+        "REFRESH": 1
+      },
+      "no_poll_ms": 11550,
+      "cleanup": [
+        0,
+        0,
+        0
+      ],
+      "crash": false,
+      "anr": false,
+      "independently_downloaded_verified": true,
+      "intermediate_only": true
+    },
+    "lab_failure": {
+      "run_id": 46217347724,
+      "job_id": 141204336824,
+      "artifact_id": 15292687035,
+      "zip_sha256": "0c03c2463777274fcb6f1390e8d7538b8777532b1e8a7620aae7c37fa81bb275",
+      "tests": 4,
+      "failures": 1,
+      "test": "OwnerRecompositionTest.headerAndRowsUseOneSnapshotAcrossRapidReplies:56",
+      "expected": 2,
+      "actual": 3,
+      "reason": "busy passed into actionless list scope"
+    }
+  },
+  "native_compose_ui_rollout_139": {
+    "status": "prepared",
+    "entry_main": "aa2f8152176fe8e1bdc4fb56608f80aeeb974a23",
+    "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
+    "prior_source": "6062fe772946bec4d3326656e0b65290df5379c9",
+    "prior_ui_verified": true,
+    "prior_lab_failed": true,
+    "fix_commit": "00b34a5c744ccd865b1fc79d28be931ad376364e",
+    "client_epoch_verified": true,
+    "projection_fix_verified": false,
+    "new_source_ui_verified": false,
+    "unknown_client_actual_verified": false,
+    "expected_lab_tests": 6,
+    "last_verified_intermediate_candidate": 15292548541,
+    "session": "memory/sessions/2026-11-29_cp-dl-item-membership-recomposition-139.md",
+    "runs": []
   }
 }
