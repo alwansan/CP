@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_model_in_progress",
+  "status": "item_membership_model_jvm_closed",
   "last_session": "memory/sessions/2026-11-29_cp-dl-legacy-item-membership-closed-135.md",
   "verified_at": "2026-11-29",
   "app_code_changed": true,
-  "new_build_triggered": true,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Model-only CI 46211848553 in_progress; no new APK build or runtime wiring.",
-  "next": "Inspect model run 46211848553 for CP_OWNER_ITEM_MEMBERSHIP_MODEL_PASS and full model gate. Then bounded original Room adapter + shared owner session/ticket + actual ART core; no repeat of prior baselines, IPC/UI before proof.",
+  "build_note": "Model-only run 46211848553 passed actual 223 assertions and full prior model gate. No new APK.",
+  "next": "Implement original Room bounded CAS adapter and owner session shared ticket/capabilities; add JVM and actual ART core gate. No repeat closed tests or IPC/UI before core proof.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -10567,7 +10567,7 @@
     "lock_step": "success"
   },
   "native_compose_ui_rollout_135": {
-    "status": "model_in_progress",
+    "status": "model_jvm_closed",
     "entry_main": "85f16a391cd77241d4aa32414bfa5201600dbd3f",
     "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
     "run_id": 46210828469,
@@ -10595,7 +10595,7 @@
     "session": "memory/sessions/2026-11-29_cp-dl-legacy-item-membership-closed-135.md",
     "model_code_commit": "fc956884cfa1357dcb47dd028bc161fd3bf43015",
     "model_run": 46211848553,
-    "model_tests_verified": false,
+    "model_tests_verified": true,
     "dormant_source_changed": true,
     "runtime_wired": false,
     "room_adapter_implemented": false,
@@ -10603,14 +10603,17 @@
     "apk_changed": false,
     "model_source_head": "f36357ffcd7652958bd73543e8450113ec2b5567",
     "model_attempt": 1,
-    "model_conclusion": null,
+    "model_conclusion": "success",
     "model_jobs": [
       {
         "name": "model",
         "id": 141187102010,
-        "status": "in_progress",
-        "conclusion": null
+        "status": "completed",
+        "conclusion": "success"
       }
-    ]
+    ],
+    "model_assertions": 223,
+    "model_marker": "CP_OWNER_ITEM_MEMBERSHIP_MODEL_PASS",
+    "art_verified": false
   }
 }
