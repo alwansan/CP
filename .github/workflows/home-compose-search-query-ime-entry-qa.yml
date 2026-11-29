@@ -58,6 +58,7 @@ jobs:
           python3 qa/home-compose-search-query-ime-entry/check.py selftest
           python3 qa/home-compose-avatar-lifecycle/verify.py status
           for script in build-probe.sh run.sh cold-boot.sh; do bash -n "qa/home-compose-search-query-ime-entry/$script"; done
+          sh -n "qa/home-compose-search-query-ime-entry/dump-imms.sh"
           python3 qa/home-compose-search-query-ime-entry/derive.py "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
           mkdir -p "$RUNNER_TEMP/cp-home-compose-nested-static/classes"
           javac -encoding UTF-8 -source 8 -target 8 -cp "$ANDROID_HOME/platforms/android-35/android.jar" -d "$RUNNER_TEMP/cp-home-compose-nested-static/classes" "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"

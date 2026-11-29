@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independently verify actual IMMS entry evidence before original strict pair."""
 from pathlib import Path
-import importlib.util,json,re,subprocess,sys
+import hashlib,importlib.util,json,re,subprocess,sys
 BASE=Path("qa/home-compose-search-query-settled/check.py")
 sys.path.insert(0,str(BASE.parent))
 spec=importlib.util.spec_from_file_location("settled_checker",BASE)
@@ -16,7 +16,18 @@ def parse(raw):
     live=LIVE.findall(raw);hist=HISTORY.findall(raw);shown=SHOWN.findall(raw)
     assert "DUMP TIMEOUT" not in raw and len(live)==len(hist)==len(shown)==1 and live==hist,"complete unique IMMS history and visibility"
     return int(live[0]),shown[0]=="true"
+TRANSPORT=re.compile(r"CP_HOME_QUERY_IME_DUMP_TRANSPORT mode=(legacy|compose) stage=(sample|pre-tap) index=(\d+) length=(\d+) successMarker=(true|false) timeout=(true|false)")
+def verify_bootstrap(root):
+    script=Path(__file__).with_name("dump-imms.sh")
+    digest=hashlib.sha256(script.read_bytes()).hexdigest()
+    req((root/"ime-dump-script-sha256.txt").read_text().strip()==digest,"actual pushed IMMS script matches source")
+    raw=(root/"ime-dump-bootstrap.txt").read_text(errors="replace")
+    shown=(root/"ime-dump-bootstrap-result.txt").read_text(errors="replace")
+    req(shown.startswith("CP_IME_DUMP_EXIT=0\n") and "DUMP TIMEOUT" not in shown,"actual bootstrap transport success")
+    req(parse(raw)==(int(LIVE.findall(shown)[0]),SHOWN.findall(shown)[0]=="true") and len(LIVE.findall(shown))==len(SHOWN.findall(shown))==1,"actual bootstrap raw fields match transport output")
+    print("CP_HOME_QUERY_IME_DUMP_BOOTSTRAP_PASS")
 def check(mode,root):
+    verify_bootstrap(root)
     result=settled.check(mode,root)
     log=(root/"logs/logcat.txt").read_text(errors="replace")
     samples=list(re.finditer("CP_HOME_QUERY_SAMPLE"+original.PAT,log))
@@ -36,6 +47,10 @@ def check(mode,root):
         upper=before[i].start() if i<len(before) else frame[0].start()
         req(before[i-1].start()<m.start()<upper,"actual sample then read-only observation before next frame")
         req(m.group(8)==before[i-1]["focus"],"actual sampled editor focus")
+    transport=list(TRANSPORT.finditer(log))
+    req(len(transport)==len(obs),"one successful real dump transport per entry observation")
+    for t,m in zip(transport,obs):
+        req(t.groups()[:3]==m.groups()[:3] and int(t.group(4))>0 and t.groups()[4:]==("true","false") and t.start()<m.start(),"actual successful dump transport before parsed observation")
     files=[]
     for m in obs:
         who,stage,index,name,live,shown,same,focus,ready=m.groups()
@@ -63,6 +78,7 @@ def main():
         print("CP_HOME_QUERY_IME_ENTRY_SELFTEST_PASS")
         return
     root=Path(sys.argv[2])
+    if mode=="bootstrap":verify_bootstrap(root);return
     if mode!="compare":check(mode,root);return
     a=check("legacy",root/"legacy");b=check("compose",root/"compose")
     subprocess.run([sys.executable,str(BASE),"compare",str(root)],check=True)

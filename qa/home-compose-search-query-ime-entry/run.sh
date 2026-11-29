@@ -36,7 +36,7 @@ collect(){
         rc=1
     fi
     if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
-    adb pull /data/local/tmp/cp-home-query-ime-entry evidence/ime-entry >/dev/null 2>&1 || rc=1
+    adb pull /data/local/tmp/cp-home-query-ime-entry evidence/ime-entry > evidence/ime-entry-pull.txt 2>&1 || rc=1
     labels=(); for phase in before focus typed typed-back clear clear-back; do labels+=("$mode-$phase"); done
     if [[ "$mode" = compose ]]; then labels+=(rollback); fi
     for label in "${labels[@]}"; do
@@ -53,7 +53,7 @@ collect(){
         if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
             echo 'Comparison invoked after observation-only launcher readiness; see preflight raw samples and witness.'
         else
-            echo 'Comparison not invoked; readiness blocked before instrumentation. See offline/ and preflight/ status/raw samples as present.'
+            echo 'Comparison not invoked; readiness blocked before instrumentation. See actual IMMS bootstrap/transport, offline/ and preflight/ evidence as present.'
         fi
         echo 'Fresh offline API35 x86_64, guest only; no seed/permission/authentication, app state injection, production changes, direct navigation call or replay.'
         echo "Mode: $mode; original query editor, one bounded synthetic physical input, actual IME Back, observe original tab/pager visibility, original clear, second physical IME Back, exact measured model/query/tab restoration; tab switching explicitly NOT TESTED, no filter opened or submission; actual shell and app network-state witnesses; natural ERROR:absent both wrappers within 90s typed/20s typed-back; no forced results, not loaded result parity; raw IMMS zero-pending and hidden before focus, one actual tap only."
@@ -63,6 +63,17 @@ collect(){
 }
 trap collect EXIT
 adb shell mkdir /data/local/tmp/cp-home-query-ime-entry
+DUMP_SCRIPT=qa/home-compose-search-query-ime-entry/dump-imms.sh
+REMOTE_DUMP=/data/local/tmp/cp-home-query-ime-dump.sh
+adb push "$DUMP_SCRIPT" "$REMOTE_DUMP"
+local_digest="$(sha256sum "$DUMP_SCRIPT" | cut -d ' ' -f 1)"
+remote_digest="$(adb shell sha256sum "$REMOTE_DUMP" | tr -d '\r' | cut -d ' ' -f 1)"
+test "$local_digest" = "$remote_digest"
+printf '%s\n' "$remote_digest" > evidence/ime-dump-script-sha256.txt
+# Exercise the real transport before the unchanged offline/final readiness gates.
+timeout 15 adb shell sh "$REMOTE_DUMP" bootstrap > evidence/ime-dump-bootstrap-result.txt
+adb pull /data/local/tmp/cp-home-query-ime-bootstrap.txt evidence/ime-dump-bootstrap.txt
+python3 qa/home-compose-search-query-ime-entry/check.py bootstrap evidence
 python3 qa/home-compose-search-query-settled/offline.py observe
 python3 qa/home-compose-nested-reselect/preflight.py observe
 python3 -c 'import time; print(time.monotonic_ns())' > evidence/preflight/instrumentation-start.txt

@@ -4,8 +4,10 @@
     private boolean queryImeEntryObserve(HomeDockObserver observer,String mode,String stage,int index,QueryFrame frame)throws Exception{
         require(("legacy".equals(mode)||"compose".equals(mode))&&("sample".equals(stage)||"pre-tap".equals(stage))&&index>=0&&index<=64,"bounded IME entry observation");
         String name=mode+"-"+stage+"-"+index+".txt";
-        String file="/data/local/tmp/cp-home-query-ime-entry/"+name;
-        String raw=shell("dumpsys -t 8 input_method > "+file+" 2>&1; rc=$?; printf 'CP_IME_DUMP_EXIT=%s\\n' \"$rc\"; grep -E '^[[:space:]]*(mInputShown=|mLiveEntries:)|DUMP TIMEOUT' "+file);
+        // UiAutomationConnection calls Runtime.exec(command), not a shell interpreter.
+        // Invoke an explicit, fixed read-only script with one bounded filename.
+        String raw=shell("sh /data/local/tmp/cp-home-query-ime-dump.sh "+name);
+        Log.i(TAG,"CP_HOME_QUERY_IME_DUMP_TRANSPORT mode="+mode+" stage="+stage+" index="+index+" length="+raw.length()+" successMarker="+raw.startsWith("CP_IME_DUMP_EXIT=0\n")+" timeout="+raw.contains("DUMP TIMEOUT"));
         require(raw.startsWith("CP_IME_DUMP_EXIT=0\n")&&!raw.contains("DUMP TIMEOUT"),"complete read-only IMMS dump");
         java.util.regex.Matcher pending=java.util.regex.Pattern.compile("(?m)^[ \\t]*mLiveEntries: (\\d+) elements[ \\t]*\\r?$").matcher(raw);
         java.util.regex.Matcher shown=java.util.regex.Pattern.compile("(?m)^[ \\t]*mInputShown=(true|false)[ \\t]*\\r?$").matcher(raw);
