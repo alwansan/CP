@@ -195,8 +195,8 @@
             f.activity=a;f.controller=ctrl;f.host=host;f.leaf=leaf;f.dest=id;f.depth=depth;
             if(expected==SETTINGS_LIST){
                 android.view.View subtitles=v.findViewById(settingsId(a,"settings_subtitles_item","id"));
-                if(settingsCountText(general,a.getString(0x7f120271))!=1)return;
-                f.row=settingsBounds(general);
+                if(settingsCountText(subtitles,a.getString(0x7f120271))!=1)return;
+                f.row=settingsBounds(subtitles);
                 if(f.row==null)return;
                 for(String key:new String[]{"settings_filter_item","settings_general_item"}){
                     android.view.View item=v.findViewById(settingsId(a,key,"id"));
@@ -337,8 +337,8 @@
         settingsCapture(mode+"-subtitles",SETTINGS_ACTIVITY);
         settingsBack(mode,"subtitles");
         SettingsFrame reset=settingsAwait(s,profile.activity,SETTINGS_LIST,mode,"list-return");
-        require(list.activity==general.activity&&list.activity==reset.activity&&list.controller==general.controller&&list.controller==reset.controller&&
-            list.host==general.host&&list.host==reset.host&&list.leaf!=general.leaf&&general.leaf!=reset.leaf&&list.values.equals(reset.values),"same original settings graph and unchanged measured list values");
+        require(list.activity==subtitles.activity&&list.activity==reset.activity&&list.controller==subtitles.controller&&list.controller==reset.controller&&
+            list.host==subtitles.host&&list.host==reset.host&&list.leaf!=subtitles.leaf&&subtitles.leaf!=reset.leaf&&list.values.equals(reset.values),"same original settings graph and unchanged measured list values");
         settingsCapture(mode+"-list-return",SETTINGS_ACTIVITY);
         settingsBack(mode,"list");
         settingsDestroyed(s,count);
@@ -346,7 +346,7 @@
         require(profile.activity==back.activity&&profile.root==back.root&&profile.controller==back.controller,"same original profile graph after settings Back");
         settingsCapture(mode+"-account-return",HOME_DOCK_ACTIVITY);
         Log.i(TAG,"CP_HOME_SUBTITLE_EXIT mode="+mode+" home="+nestedId(back.activity)+" sameRoot=true sameController=true destroyed="+count);
-        return new SettingsFrame[]{list,general,reset};
+        return new SettingsFrame[]{list,subtitles,reset};
     }
     @Override public void onStart(){
         Bundle result=new Bundle();int code=Activity.RESULT_CANCELED;

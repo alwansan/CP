@@ -53,6 +53,7 @@ jobs:
         name: Compile source-pinned subtitle route derivative
         run: |
           python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-subtitle-route/derive.py qa/home-compose-subtitle-route/check.py qa/home-compose-nested-reselect/preflight.py
+          python3 qa/home-compose-subtitle-route/check.py selftest
           python3 qa/home-compose-search-query-settled/offline.py selftest
           python3 qa/home-compose-search-query-settled/boot.py selftest
           python3 qa/home-compose-nested-reselect/preflight.py selftest

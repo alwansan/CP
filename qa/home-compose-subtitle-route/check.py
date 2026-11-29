@@ -1,7 +1,22 @@
 #!/usr/bin/env python3
 """Independent witness for actual read-only settings route, not settings migration."""
 from pathlib import Path
-import re,struct
+import re,struct,sys
+PREVIEW=r"CP_HOME_SUBTITLE_PREVIEW label=(\S+) activity=(\d+) leaf=(\d+) values=([a-f0-9]{64}) cue=local_resource count=1 controls=6 output=attached import=uninvoked"
+OFFLINE=r"CP_HOME_SUBTITLE_OFFLINE phase=(\S+) component=(home|settings) activity=(\d+) airplane=1 wifi=disabled active=false internet=0 unknown=0"
+if sys.argv[1:]==["selftest"]:
+    good="CP_HOME_SUBTITLE_PREVIEW label=legacy-subtitles activity=123 leaf=456 values="+"a"*64+" cue=local_resource count=1 controls=6 output=attached import=uninvoked"
+    assert re.fullmatch(PREVIEW,good).groups()==("legacy-subtitles","123","456","a"*64)
+    assert not re.fullmatch(PREVIEW,good.replace("count=1","count=0"))
+    assert not re.fullmatch(PREVIEW,good.replace("controls=6","controls=5"))
+    bad=good.replace("import=uninvoked","import=invoked")
+    assert not re.fullmatch(PREVIEW,bad)
+    offline="CP_HOME_SUBTITLE_OFFLINE phase=capture-legacy-subtitles component=settings activity=123 airplane=1 wifi=disabled active=false internet=0 unknown=0"
+    assert re.fullmatch(OFFLINE,offline).groups()==("capture-legacy-subtitles","settings","123")
+    for a,b in [("active=false","active=true"),("internet=0","internet=1"),("wifi=disabled","wifi=enabled"),("unknown=0","unknown=1")]:
+        assert not re.fullmatch(OFFLINE,offline.replace(a,b))
+    print("CP_HOME_SUBTITLE_PARSER_SELFTEST_PASS")
+    sys.exit(0)
 root=Path("evidence")
 log=(root/"logs/logcat.txt").read_text(errors="replace")
 inst=(root/"instrumentation.txt").read_text(errors="replace")
@@ -77,14 +92,14 @@ for label in labels:
 req(not (root/"logs/crash.txt").read_text(errors="replace").strip(),"empty crash buffer")
 req("<no ANR has occurred since boot>" in (root/"logs/last-anr.txt").read_text(errors="replace") and not re.search(r"ANR in\s+com\.cinemana\.pro",log),"no app or system ANR")
 # Independent exact ordered capture and actual local-cue identity evidence.
-previews=re.findall(r"CP_HOME_SUBTITLE_PREVIEW label=(\\S+) activity=(\\d+) leaf=(\\d+) values=([a-f0-9]{64}) cue=local_resource count=1 controls=6 output=attached import=uninvoked",log)
+previews=re.findall(PREVIEW,log)
 req(previews==[(m+"-subtitles",frames[i][2],frames[i][5],frames[i][8]) for m,i in (("legacy",1),("compose",4))],"actual local cue and six measured controls in both exact captures")
 expected=[]
 for m in ("legacy","compose"):
     if m=="compose": expected.append(("capture-mounted","home"))
     expected.extend([("input-"+m+"-dock-account","home"),("capture-"+m+"-profile","home"),("input-"+m+"-settings","home"),("capture-"+m+"-list","settings"),("input-"+m+"-subtitles","settings"),("capture-"+m+"-subtitles","settings"),("input-"+m+"-back-subtitles","settings"),("capture-"+m+"-list-return","settings"),("input-"+m+"-back-list","settings"),("capture-"+m+"-account-return","home"),("input-"+m+"-dock-home","home"),("capture-"+m+"-home-return","home")])
 expected.append(("capture-rollback","home"))
-observed=re.findall(r"CP_HOME_SUBTITLE_OFFLINE phase=(\\S+) component=(home|settings) activity=(\\d+) airplane=1 wifi=disabled active=false internet=0 unknown=0",log)
+observed=re.findall(OFFLINE,log)
 req(len(observed)==26 and [(p,c) for p,c,_ in observed]==expected,"26 exact ordered actual app offline observations")
 for phase,component,activity in observed:
     req(activity==(home if component=="home" else frames[0 if "legacy" in phase else 3][2]),"actual offline observation activity "+phase)

@@ -9,5 +9,6 @@
   "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/lv.smali": "446519d5be3bb86e034142d28b24f3dc7f0032ac",
   "Cinemana_PATCH252_Project/app/res/layout/fragment_subtitles_settings.xml": "ebe92ce1b8fe02f9045f3e51d2d9e754a45c7f0c",
   "Cinemana_PATCH252_Project/app/res/layout-v22/fragment_subtitles_settings.xml": "ef6b3a6f0d380ba5d1aa3af0bc685eb54d655963",
-  "Cinemana_PATCH252_Project/app/res/layout-v22/fragment_settings_list.xml": "ef62c5d160acb245456dc2ee2370fedc5d2a368f"
+  "Cinemana_PATCH252_Project/app/res/layout-v22/fragment_settings_list.xml": "ef62c5d160acb245456dc2ee2370fedc5d2a368f",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Ui8.smali": "9db8db519ceaab1319216f707794dea9f3f4a0bc"
 }
