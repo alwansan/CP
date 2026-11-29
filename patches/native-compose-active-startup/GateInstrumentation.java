@@ -1682,6 +1682,22 @@ public final class GateInstrumentation extends Instrumentation {
         void leave()throws Exception{
             int s=++wire.serial;wire.send(26,s,0,meta());wire.metaReply(wire.take(27,s),false);
         }
+        void racingBack(String h)throws Exception{
+            int opening=++wire.serial;wire.send(23,opening,0,capability("itemHandle",h));
+            int back=++wire.serial;wire.send(26,back,0,meta());
+            CreateReply r=wire.replies.poll(12,java.util.concurrent.TimeUnit.SECONDS);
+            require(r!=null&&r.uid==android.os.Process.myUid()&&r.nav==0,"destination Back reply");
+            // A page already delivered before Back admission is legal. No page
+            // may follow the Back ACK. JVM separately proves queued retirement.
+            boolean pageFirst=r.what==25&&r.serial==opening;
+            if(pageFirst){
+                require(r.data.getLong("generation")==wire.generation&&r.data.getInt("ownerPid")==android.os.Process.myPid()&&"OBSERVED".equals(r.data.get("status")),"destination race page");
+                destinationPage(r.data);r=wire.take(27,back);
+            }
+            require(r.what==27&&r.serial==back,"destination Back ACK");
+            wire.metaReply(r,false);wire.noExtraReplies();
+            Log.i(TAG,"CP_REAL_OWNER_ITEM_IPC_BACK_ORDER pageBeforeAck="+pageFirst);
+        }
         String prepare(String h,String source,String dest,boolean sourceRoot,boolean destRoot)throws Exception{
             int s=++wire.serial;Bundle b=capability("destinationHandle",h);
             wire.send(28,s,0,b);wire.send(28,s,0,b);CreateReply r=wire.take(29,s);Bundle out=r.data;
@@ -1751,6 +1767,7 @@ public final class GateInstrumentation extends Instrumentation {
             Bundle injection=client.capability("destinationHandle",client.destination(picker,1));injection.putInt("groupId",MUTATION_B);
             client.reject(28,0,injection);
             client.leave();client.reject(28,0,client.capability("destinationHandle",client.destination(picker,1)));
+            client.racingBack(client.rootItem());
             mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-picker-back");
             picker=client.picker(client.rootItem());
             String token=client.prepare(client.destination(picker,1),aName,bName,false,false);

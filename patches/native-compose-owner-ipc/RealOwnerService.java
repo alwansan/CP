@@ -29,7 +29,8 @@ public final class RealOwnerService extends Service {
     private OwnerProcessReads.Lease lease;
     private int lastAdmittedCreate,lastAdmittedMember,lastMemberBack,pendingMember,pendingBack;
     private int lastMutationSerial,pendingMutationSerial;
-    private boolean itemMode;
+    private boolean itemMode,pendingDestinationRead;
+    private int pendingDestinationBack;
     private volatile boolean destroyed;
     private static synchronized OwnerProcessReads getReads(Context app){
         if(Build.VERSION.SDK_INT<28||!"com.cinemana.pro".equals(app.getPackageName())||
@@ -52,7 +53,7 @@ public final class RealOwnerService extends Service {
     private void detach(){
         if(client!=null&&death!=null)client.getBinder().unlinkToDeath(death,0);
         if(lease!=null)reads.detach(lease);
-        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;pendingMember=0;pendingBack=0;lastMutationSerial=0;pendingMutationSerial=0;itemMode=false;
+        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;pendingMember=0;pendingBack=0;lastMutationSerial=0;pendingMutationSerial=0;itemMode=false;pendingDestinationRead=false;pendingDestinationBack=0;
     }
     private void send(Messenger to,int what,int serial,Bundle data){
         if(destroyed||to==null)return;
@@ -168,7 +169,11 @@ public final class RealOwnerService extends Service {
         if(opening||page){
             java.util.function.Consumer<OwnerPageSession.View> delivery=result->control.post(()->{
                 if(destroyed||!itemMode||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted)||pendingMutationSerial!=serial)return;
-                pendingMutationSerial=0;
+                pendingMutationSerial=0;pendingDestinationRead=false;
+                if(pendingDestinationBack!=0){
+                    int back=pendingDestinationBack;pendingDestinationBack=0;
+                    send(to,DESTINATIONS_LEFT,back,meta(g));return;
+                }
                 if(result==null||!reads.canDeliver(accepted,result)||!result.destinations||!result.groups||result.members){
                     send(to,REJECTED,serial,meta(g));return;
                 }
@@ -204,7 +209,9 @@ public final class RealOwnerService extends Service {
             submission=preparing?reads.submitItemMutation(accepted,serial,capability,delivery):
                 reads.submitConfirmItem(accepted,serial,capability,delivery);
         }
-        if(submission==OwnerProcessReads.Submission.ACCEPTED){lastMutationSerial=serial;pendingMutationSerial=serial;}
+        if(submission==OwnerProcessReads.Submission.ACCEPTED){
+            lastMutationSerial=serial;pendingMutationSerial=serial;pendingDestinationRead=opening||page;
+        }
         else send(to,REJECTED,serial,meta(g));
         return true;
     }
@@ -230,7 +237,17 @@ public final class RealOwnerService extends Service {
         final boolean item=itemCommand(m.what);
         if((mutation||item)&&m.arg1<=lastMutationSerial)return true;
         if(pendingMutationSerial!=0){
-            if(m.arg1>pendingMutationSerial)send(to,REJECTED,m.arg1,meta(g));
+            // Back may retire a destination read, but never a running confirmation.
+            // Deliver the ACK only when the original worker has settled.
+            if(itemMode&&pendingDestinationRead&&pendingDestinationBack==0&&m.what==LEAVE_DESTINATIONS&&m.arg1>pendingMutationSerial){
+                boolean valid=false;
+                try{valid=m.arg2==0&&request.keySet().equals(Collections.singleton("generation"));}
+                catch(RuntimeException invalid){}
+                if(valid&&reads.leaveItemDestinations(accepted,m.arg1)){
+                    pendingDestinationBack=m.arg1;lastMutationSerial=m.arg1;return true;
+                }
+            }
+            if(m.arg1>Math.max(pendingMutationSerial,pendingDestinationBack))send(to,REJECTED,m.arg1,meta(g));
             return true;
         }
         // Do not admit a new operation until the retired member worker has

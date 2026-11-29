@@ -13,7 +13,7 @@ public final class OwnerPageSession {
         public final boolean hasMore, groups, members;
         public final List<OwnerPageRead.Row> rows;
         public final List<OwnerGroupRead.Row> groupRows;
-        // Dormant native core envelopes only; existing IPC never serializes these.
+        // Native capabilities; only negotiated private IPC serializes them.
         public final List<String> itemHandles;
         public final boolean destinations;
         public final String rootHandle;
@@ -278,7 +278,7 @@ public final class OwnerPageSession {
             (v.status!=OwnerGroupMutation.Status.PREPARED||(pendingMutation!=null&&pendingMutation.token.equals(v.token)));
     }
     // Separate per-page item capability, issued only for an observed completed
-    // transfer with exact native metadata. None of this is exposed via IPC yet.
+    // transfer with exact native metadata. Legacy IPC never receives these.
     private List<String> observeItems(OwnerPageRead.Page p,OwnerGroupRead.NativeRow member){
         itemSelections=Collections.emptyMap();
         if(itemMutation==null||p.status!=OwnerPageRead.Status.OBSERVED)return Collections.emptyList();
