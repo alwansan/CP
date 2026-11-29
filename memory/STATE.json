@@ -31,7 +31,7 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Session 138 pushed actual item client and Compose test; six new-source runs recorded. Actual Android UI not yet verified.",
+  "build_note": "Session 138 new-source JVM success: 131 item-client epoch assertions and 394 owner membership assertions; five other gates in progress, actual Compose result not verified.",
   "next": "Check existing six runs 46217347654/46217347611/46217347724/46217347645/46217347616/46217347607 attempt1; no duplicate. Require actual client marker and UI witness13/card/screen14/cleanup evidence; verify signed candidate. Actual unknown client diagnostic and remaining routes/performance/ARM64 still open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
@@ -10856,7 +10856,7 @@
     "previous_ipc_verified": true,
     "client_wired": true,
     "ui_wired": true,
-    "client_epoch_verified": false,
+    "client_epoch_verified": true,
     "ui_verified": false,
     "destination_group_card_verified": false,
     "unknown_client_actual_verified": false,
@@ -10891,8 +10891,8 @@
       {
         "id": 46217347645,
         "name": "JVM model",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141204336556
       },
@@ -10913,6 +10913,12 @@
         "job_id": 141204336419
       }
     ],
-    "source_head": "6062fe772946bec4d3326656e0b65290df5379c9"
+    "source_head": "6062fe772946bec4d3326656e0b65290df5379c9",
+    "model_evidence": [
+      "2026-11-29T02:46:53.5374338Z CP_OWNER_ITEM_MEMBERSHIP_SESSION_PASS capabilities=verified destination=verified memberRoute=verified sharedTicket=verified retired=verified unknown=verified",
+      "2026-11-29T02:46:53.5376377Z CP_OWNER_ITEM_MEMBERSHIP_MODEL_PASS assertions=394 move=verified unassign=verified assign=verified stale=verified bound=verified cancel=verified replay=verified rollback=verified unknown=verified",
+      "2026-11-29T02:46:53.9277345Z CP_OWNER_ITEM_CLIENT_EPOCH_PASS assertions=131 serial=shared back=verified cancel=verified confirm=verified unknown=verified timeout=verified replay=verified"
+    ],
+    "client_epoch_assertions": 131
   }
 }
