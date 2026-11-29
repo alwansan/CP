@@ -33,7 +33,9 @@ jobs:
         working-directory: qa/synthetic-detail-host
         run: |
           set -euo pipefail
-          bash -n run.sh
+          bash -n run.sh boot.sh
+          python3 -m py_compile focus_gate.py
+          python3 focus_gate.py
           python3 -m py_compile check_permissions.py
           python3 check_permissions.py
           python3 -m py_compile check_instrumentation.py
@@ -66,16 +68,7 @@ jobs:
         run: |
           if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
       - name: Actual Android synthetic detail same-host renderer handoff
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash qa/synthetic-detail-host/run.sh
+        run: bash qa/synthetic-detail-host/boot.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

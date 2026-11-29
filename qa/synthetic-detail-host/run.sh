@@ -3,6 +3,7 @@ set -euo pipefail
 OUT="$RUNNER_TEMP/cp-synthetic-detail-host"
 PKG="com.alwansan.cp.syntheticdetailhost"
 mkdir -p "$OUT"
+test "${ANDROID_SERIAL:-}" = emulator-5554
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
 test "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
@@ -31,7 +32,23 @@ collect(){
     exit "$rc"
 }
 trap collect EXIT
+# Refuse a boot-time ANR, never clear the record. Install only after stable real HOME focus.
+test "$(cat "$OUT/boot-focus.txt")" = CP_QA_BOOT_FOCUS_PASS
+adb shell dumpsys -t 8 activity lastanr > "$OUT/preinstall-anr.txt"
+grep -Fq '<no ANR has occurred since boot>' "$OUT/preinstall-anr.txt"
 adb install "$OUT/main.apk"
 adb install "$OUT/test.apk"
+# Actual window-manager focus on the ordinary exported fixture launcher.
+adb shell am start -W -n "$PKG/.HostActivity" > "$OUT/preflight-launch.txt"
+grep -Fxq 'Status: ok' "$OUT/preflight-launch.txt"
+python3 "$(dirname "$0")/focus_gate.py" wait "$PKG/.HostActivity" "$OUT/fixture-focus.txt"
+# Return normally to HOME, retire only our test fixture (no data clear).
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME > "$OUT/preflight-home.txt"
+python3 "$(dirname "$0")/focus_gate.py" wait HOME "$OUT/home-focus.txt"
+adb shell am force-stop "$PKG"
+python3 "$(dirname "$0")/focus_gate.py" wait HOME "$OUT/instrumentation-entry-focus.txt"
+adb shell dumpsys -t 8 activity lastanr > "$OUT/preinstrumentation-anr.txt"
+grep -Fq '<no ANR has occurred since boot>' "$OUT/preinstrumentation-anr.txt"
+printf 'CP_QA_FOCUS_PREFLIGHT_PASS\n' > "$OUT/focus-preflight.txt"
 timeout --kill-after=10s 240 adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
 python3 "$(dirname "$0")/check_instrumentation.py" "$OUT/instrumentation.txt" | tee "$OUT/test-witness.txt"
