@@ -17,6 +17,26 @@
         int selected=-1;
         String order;
         boolean rtl;
+        final int[] menuRanks=new int[5];
+        final boolean[] itemIcon=new boolean[5];
+        final int[] visibleDrawables=new int[5];
+    }
+    // Diagnostic only: an ImageView drawable is not proof of visible pixels or
+    // authenticated avatar correctness. Retain all screenshots for review.
+    private int dockDrawableViews(android.view.View v,Rect item,int depth){
+        if(depth>8||!v.isShown()||v.getAlpha()<=0f)return 0;
+        int count=0;
+        if(v instanceof android.widget.ImageView){
+            android.widget.ImageView image=(android.widget.ImageView)v;
+            int[] xy=new int[2];image.getLocationOnScreen(xy);
+            Rect bounds=new Rect(xy[0],xy[1],xy[0]+image.getWidth(),xy[1]+image.getHeight());
+            if(!bounds.isEmpty()&&item.contains(bounds)&&image.getDrawable()!=null)count++;
+        }
+        if(v instanceof android.view.ViewGroup){
+            android.view.ViewGroup group=(android.view.ViewGroup)v;
+            for(int i=0;i<group.getChildCount();i++)count+=dockDrawableViews(group.getChildAt(i),item,depth+1);
+        }
+        return count;
     }
     private DockFrame readDock(String label)throws Exception{
         requireFocused(HOME);
@@ -48,6 +68,9 @@
                     Rect b=new Rect(loc[0],loc[1],loc[0]+v.getWidth(),loc[1]+v.getHeight());
                     require(dock.contains(b),"item outside actual dock "+DOCK_KEYS[k]);
                     frame.bounds[k]=b;
+                    frame.menuRanks[k]=item.getOrder();
+                    frame.itemIcon[k]=item.getIcon()!=null;
+                    frame.visibleDrawables[k]=dockDrawableViews(v,b,0);
                     if(item.isChecked()){checked++;frame.selected=k;require(selectedId==item.getItemId(),"selected menu identity");}
                 }
                 require(checked==1,"one selected real item");
@@ -69,6 +92,7 @@
             finally{n.recycle();}
         }
         Log.i(TAG,"CP_DOCK_FRAME stage="+label+" rtl="+frame.rtl+" selected="+DOCK_KEYS[frame.selected]+" rightToLeft="+frame.order+" bounds="+Arrays.toString(frame.bounds));
+        Log.i(TAG,"CP_DOCK_ICON_OBS stage="+label+" ranks="+Arrays.toString(frame.menuRanks)+" menuIcons="+Arrays.toString(frame.itemIcon)+" drawableViews="+Arrays.toString(frame.visibleDrawables));
         return frame;
     }
     private DockFrame dockCapture(String stage,int selected)throws Exception{

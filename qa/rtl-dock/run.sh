@@ -11,7 +11,7 @@ adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable
 adb shell svc data disable
 test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
-expected="$(python3 -c 'import json; print(json.load(open("qa/item-membership-postcommit/candidate-lock.json"))["apk_sha256"])')"
+expected="$(python3 -c 'import json; print(json.load(open("qa/rtl-dock/candidate-lock.json"))["apk_sha256"])')"
 printf '%s  %s\n' "$expected" "$APK" | sha256sum --check
 adb install "$APK"
 adb install "$OUT/probe.apk"

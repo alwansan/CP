@@ -12,6 +12,22 @@ for stage,selected in stages.items():
     hits=re.findall(pattern,log)
     print(stage,hits)
     ok &= hits==[("true",selected,"home,categories,search,downloads,account")]
+# Independent icon and rank observation. Do not infer rendered pixels or
+# logged-in avatar parity from drawable object presence.
+for stage in stages:
+    obs=re.findall(r"CP_DOCK_ICON_OBS stage="+stage+r" ranks=\[([^\]]+)\] menuIcons=\[([^\]]+)\] drawableViews=\[([^\]]+)\]",log)
+    print("icon_observation",stage,obs)
+    if len(obs)!=1:
+        ok=False
+    else:
+        ranks,icons,views=obs[0]
+        ok &= ranks=="0, 1, 2, 3, 4"
+        # Account and Downloads both have their own non-null menu icon.
+        values=icons.split(", ")
+        ok &= len(values)==5 and values[3:]==["true","true"]
+        counts=views.split(", ")
+        ok &= len(counts)==5 and all(n.isdigit() for n in counts)
+        # The actual visual icon needs independent screenshot review.
 for stage in [*stages,"downloads"]:
     p=root/"screens"/("cp-parity-dock-"+stage+".png")
     if not p.is_file(): print("missing screenshot",stage);ok=False;continue
