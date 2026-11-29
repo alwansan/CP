@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+set -euo pipefail
+OUT="$RUNNER_TEMP/cp-home-compose-categories-performance"
+APK=candidate/Cinemana-Pro-Native-Compose-Candidate.apk
+mkdir -p evidence/logs
+motion=on # fixed policy; this is a different route workload, not ON/OFF replay
+printf '%s\n' "$motion" > evidence/motion.txt
+test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
+test "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
+if adb shell pm path com.cinemana.pro | grep -q '^package:'; then echo 'Refusing existing app'; exit 1; fi
+# Explicit test-only motion policy on this fresh disposable emulator.
+# Do not rely on unset defaults; verify all three values below.
+scale=1
+if [[ "$motion" == off ]]; then scale=0; fi
+for key in animator_duration_scale window_animation_scale transition_animation_scale; do
+    adb shell settings put global "$key" "$scale"
+done
+adb shell cmd connectivity airplane-mode enable
+adb shell svc wifi disable
+adb shell svc data disable
+test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+expected="$(python3 -c 'import json; print(json.load(open("qa/home-compose-avatar-lifecycle/candidate-lock.json"))["apk_sha256"])')"
+printf '%s  %s\n' "$expected" "$APK" | sha256sum --check
+echo "fresh_app_absent=true" > evidence/fresh-install.txt
+adb install "$APK"
+adb install "$OUT/probe.apk"
+adb shell getprop ro.product.cpu.abi > evidence/logs/abi.txt
+adb shell settings get global airplane_mode_on > evidence/logs/airplane.txt
+for key in animator_duration_scale window_animation_scale transition_animation_scale; do
+    adb shell settings get global "$key" | tr -d '\r' > "evidence/logs/$key.txt"
+done
+python3 - "$motion" <<'PY'
+import sys
+from pathlib import Path
+for key in ("animator_duration_scale","window_animation_scale","transition_animation_scale"):
+    raw=Path("evidence/logs/"+key+".txt").read_text().strip()
+    value=float(raw)
+    assert (value>0 if sys.argv[1]=="on" else value==0),(key,raw)
+PY
+adb logcat -G 16M
+collect(){
+    rc=$?
+    trap - EXIT
+    set +e
+    timeout 20 adb logcat -d -v threadtime -s CPNativeGate:I CPOwnerAuto:I CPNativeUi:I CinemanaStartupTrace:I CinemanaLocal:I ActivityManager:I ActivityTaskManager:I AndroidRuntime:E '*:S' > evidence/logs/logcat.txt || rc=1
+    timeout 20 adb logcat -d -b crash > evidence/logs/crash.txt || rc=1
+    timeout 20 adb shell dumpsys -t 8 activity lastanr > evidence/logs/last-anr.txt || rc=1
+    timeout 20 adb shell dumpsys -t 8 window displays > evidence/logs/window.txt || rc=1
+    for key in animator_duration_scale window_animation_scale transition_animation_scale; do
+        timeout 10 adb shell settings get global "$key" | tr -d '\r' > "evidence/logs/$key.final.txt" || rc=1
+    done
+    if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
+        python3 qa/home-compose-nested-reselect/preflight.py verify > evidence/preflight/witness.txt || rc=1
+    else
+        rc=1
+    fi
+    if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
+    python3 qa/home-compose-search-query-settled/offline.py verify evidence/offline > evidence/offline/witness.txt || rc=1
+    python3 qa/home-compose-search-query-settled/boot.py verify evidence > evidence/cold-boot/witness.txt || rc=1
+    python3 qa/home-compose-categories-performance/check.py | tee evidence/witness.txt || rc=1
+    else
+        echo 'CP_HOME_NESTED_PREFLIGHT_BLOCKED: comparison not started' > evidence/witness.txt
+    fi
+    {
+        echo '# Exact signed APK — actual categories/Home performance ABBA'
+        echo "Runtime exit: $rc"
+        if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
+            echo 'Comparison invoked after observation-only launcher readiness; see preflight raw samples and witness.'
+        else
+            echo 'Comparison not invoked; readiness blocked before instrumentation. See preflight status and raw samples.'
+        fi
+        echo 'Fresh offline API35 x86_64, disposable install; no identity read, seed/permission/authentication, app state injection, production changes, direct navigation call or replay.'
+        echo 'Identical offline categories/home tasks, warmup and ABBA blocks, raw Window FrameMetrics, observed settle, target-process CPU/PSS; no screen capture or recording.'
+        echo 'Not a performance threshold, loaded categories or remote content, all nine routes, engine throughput, ARM64 or phone parity.'
+    } > evidence/REPORT.md
+    exit "$rc"
+}
+trap collect EXIT
+python3 qa/home-compose-search-query-settled/offline.py observe
+python3 qa/home-compose-nested-reselect/preflight.py observe
+python3 -c 'import time; print(time.monotonic_ns())' > evidence/preflight/instrumentation-start.txt
+timeout --kill-after=10s 420 adb shell am instrument -w -r -e perf_motion "$motion" cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
+grep -F 'CP_HOME_CATEGORIES_PERF_PASS blocks=4 measuredTaps=24 warmupTaps=8 composeRequests=16 rollback=verified' evidence/instrumentation.txt
+grep -Fx 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
+if grep -Eq 'CP_HOME_(CATEGORIES_PERF_FAIL|PERF_CLEANUP_FAIL)|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi
