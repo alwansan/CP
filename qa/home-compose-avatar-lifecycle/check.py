@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Independent exact avatar action, persisted original and actual pixel witness."""
+from pathlib import Path
+import re,struct
+root=Path("evidence")
+log=(root/"logs/logcat.txt").read_text(errors="replace")
+inst=(root/"instrumentation.txt").read_text(errors="replace")
+def req(ok,msg):
+    print(msg,bool(ok))
+    if not ok: raise AssertionError(msg)
+passed="CP_HOME_LOADED_AVATAR_LIFECYCLE_PASS seed=originalPickerSave background=stopped resume=sameInstance recreate=newInstance remount=explicit oldLease=released finalCallback=restored profile=unchanged taps=2"
+req(passed in inst and passed in log and "INSTRUMENTATION_CODE: -1" in inst,"actual avatar success both streams")
+for m in ("CP_HOME_LOCAL_AVATAR_FAIL","CP_HOME_AVATAR_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","INSTRUMENTATION_FAILED"):
+    req(m not in log+inst,"absent "+m)
+req(log.count("CP_HOME_AVATAR_CLEANUP_COMPLETE beforeFinish=true")==1,"cleanup before finish")
+req((root/"input-cleanup.txt").read_text().strip()=="CP_HOME_AVATAR_INPUT_CLEANUP_PASS","only synthetic input removed")
+req((root/"fixture-sha256.txt").read_text().split()[0]==(root/"fixture-device-sha256.txt").read_text().split()[0]=="b14181107430333a430733962367b2a2747f1534b31ec24dc48e9d9a558edea0","actual locked fixture identity")
+req(re.findall(r"CP_HOME_HOST_MOUNTED legacy=hidden owner=original motion=(\w+)",log)==["true","true"],"two explicit motion-enabled mounts")
+req(re.findall(r"CP_HOME_HOST_UNMOUNTED legacy=restored requests=(\d+)",log)==["2","0"],"one destruction restore and one explicit close")
+req(re.findall(r"CP_HOME_HOST_PHYSICAL_TAP key=(\w+) once=true",log)==["account","home"],"one account tap and one Home tap")
+for key in ("REQUEST","ACK"):
+    req(re.findall(r"CP_HOME_HOST_"+key+r" key=(\w+) requests=(\d+)",log)==[("account","1"),("home","2")],"exact original "+key)
+req(re.findall(r"CP_HOME_HOST_FRAME stage=([^ ]+) selected=(\w+) requests=(\d+)",log)==[("life-mounted","home","0"),("avatar-account","account","1"),("avatar-returned","account","1"),("loaded-resumed","account","1"),("loaded-before-recreate","home","2"),("loaded-remounted","home","0")],"exact actual selected frames")
+actions=re.findall(r"CP_HOME_AVATAR_ACTION label=(.+?) once=true",log)
+required=["تعديل","تغيير الصورة","الملفات","fixture-document","حفظ التغييرات","رجوع"]
+optional={"notification-deny","documents-roots","documents-downloads"}
+req([a for a in actions if a not in optional]==required and all(actions.count(a)<=1 for a in required+sorted(optional)),"single ordered actual UI actions")
+req(log.count("CP_HOME_AVATAR_GRID_GUARD_PASS assertions=8")==1,"strict grid label positives and negatives")
+rect=r"Rect\((-?\d+), (-?\d+) - (-?\d+), (-?\d+)\)"
+target=re.findall(r"CP_HOME_AVATAR_PICKER_TARGET stableFrames=2 filename=CP-Dock-Avatar-164\.png bytes=222 tile="+rect+r" preview="+rect+r" sample="+rect+r" pixels=(\d+)",log)
+taps=re.findall(r"CP_HOME_AVATAR_PICKER_PHYSICAL_TAP x=(\d+) y=(\d+) once=true",log)
+req(len(target)==1 and len(taps)==1,"exact one stable physical file selection")
+l,t,r,b,pl,pt,pr,pb,sl,st,sr,sb,pixels=map(int,target[0])
+x,y=map(int,taps[0])
+req(l<=pl<pr<=r and t<=pt<pb<=b,"preview inside exact tile")
+req(l<=sl<sr<=r and t<=st<sb<=b and (sl,st,sr,sb)==(x-8,y-8,x+8,y+8),"safe sample inside tile")
+req(sr<=pl or sl>=pr or sb<=pt or st>=pb,"no preview overlap")
+req(230<=pixels<=256,"actual synthetic pixels at selected point")
+req(log.find("CP_HOME_AVATAR_PICKER_TARGET stableFrames=2")<log.find("CP_HOME_AVATAR_PICKER_PHYSICAL_TAP")<log.find("account_picker_result code=1"),"witness before one tap and original picker result")
+req(log.count("CP_HOME_AVATAR_PICKER_PASS exactFixture=true systemDocuments=true")==1,"original system picker")
+req(log.count("account_picker_result code=1")==1,"actual picker result")
+req(log.count("profile_saved count=1")==1,"actual profile save")
+preview=re.findall(r"CP_HOME_AVATAR_EDITOR_PREVIEW_PASS pixels=(\d+) notSaved=true",log)
+req(len(preview)==1 and int(preview[0])>=500,"original editor preview not persisted")
+req(log.count("CP_HOME_AVATAR_STORE_PASS jpeg=96x96 contentHash=verified nameUnchanged=true")==1,"original persisted JPEG and unchanged name")
+mounted=re.findall(r"CP_HOME_AVATAR_MOUNTED_PIXELS_PASS owner=(\d+) compose=(\d+)",log)
+req(len(mounted)==1 and min(map(int,mounted[0]))>=100,"actual original and Compose pixels")
+# All new lifecycle phases are distinct from the successful seed gate.
+records=re.findall(r"CP_HOME_AVATAR_LIFE_PIXELS phase=(\S+) homeId=(\d+) avatarId=(\d+) rootId=(\d+) controllerId=(\d+) resultId=(\d+) actualId=(\d+) callbackId=(\d+) callback=(\w+) requests=(\d+) owner=(\d+) screen=(\d+) uriMatchesSaved=true",log)
+req([s[0] for s in records]==["initial","resumed","before-recreate","recreated-legacy","remounted","rollback"],"six actual loaded owner/screen phases")
+req(all(min(map(int,s[10:12]))>=100 for s in records),"actual owner and visible screen pixels at every lifecycle phase")
+req([s[8:10] for s in records]==[("chained","1"),("chained","1"),("chained","2"),("original","0"),("chained","0"),("original","0")],"exact callback and dispatch phases")
+a,b,c,d,e,f=records
+req(a[1:4]==b[1:4]==c[1:4] and a[7]==b[7]==c[7],"same original Home/avatar/root and scoped callback on resumed mount")
+req(d[1:4]==e[1:4]==f[1:4] and all(a[i]!=d[i] for i in (1,2,3)) and c[4]!=d[4],"fresh actual original Home/avatar/root/controller after recreation")
+req(d[7]==d[2] and f[7]==f[2] and a[7]!=a[2] and e[7]!=e[2] and e[7]!=c[7],"direct original callbacks and distinct new lease")
+req(e[1:7]==f[1:7],"foreground close preserves exact new loaded controller/root/result/actual drawable")
+background=f"CP_HOME_AVATAR_LIFE_BACKGROUND_PASS homeId={a[1]} avatarId={a[2]} rootId={a[3]} paused=true stopped=true sameMount=true callbackReleased=true controllerInactive=true samples=3 requests=1"
+recreated=f"CP_HOME_AVATAR_LIFE_RECREATE_PASS oldHome={a[1]} newHome={d[1]} oldAvatar={a[2]} newAvatar={d[2]} destroyed=true saved=true sameTask=true oldLeaseReleased=true oldRestored=true newLegacyOnly=true"
+closed="CP_HOME_AVATAR_LIFE_ROLLBACK_PASS sameLoadedOwner=true callbackRestored=true doubleCloseIdempotent=true requests=0"
+for marker in (background,recreated,closed):
+    req(log.count(marker)==1,marker)
+req(re.findall(r"CP_HOME_AVATAR_LIFE_STORE phase=(\S+) unchanged=true",log)==["initial","resumed","recreated","rollback"],"exact unchanged persisted profile at four phases")
+old_events=re.findall(r"CP_HOME_AVATAR_LIFE_EVENT event=(\w+) instance="+a[1]+r" count=(\d+)",log)
+new_events=re.findall(r"CP_HOME_AVATAR_LIFE_EVENT event=(\w+) instance="+d[1]+r" count=(\d+)",log)
+req(old_events.count(("created","1"))==1 and old_events.count(("destroyed","1"))==1 and any(x[0]=="saved" for x in old_events) and new_events.count(("created","1"))==1 and any(x[0]=="resumed" for x in new_events),"actual lifecycle events for old and new Home")
+initial=log.index("CP_HOME_AVATAR_LIFE_PIXELS phase=initial")
+bg=log.index(background)
+resume=log.index("CP_HOME_AVATAR_LIFE_PIXELS phase=resumed")
+req(initial<bg<resume<log.index("CP_HOME_HOST_PHYSICAL_TAP key=home once=true")<log.index("CP_HOME_AVATAR_LIFE_PIXELS phase=before-recreate")<log.index("CP_HOME_HOST_UNMOUNTED legacy=restored requests=2")<log.index(recreated)<log.index("CP_HOME_AVATAR_LIFE_PIXELS phase=remounted")<log.index("CP_HOME_HOST_UNMOUNTED legacy=restored requests=0")<log.index(closed)<log.index("CP_HOME_AVATAR_CLEANUP_COMPLETE beforeFinish=true"),"actual lifecycle/cleanup ordering")
+for event in ("paused","stopped"):
+    req(re.search(r"CP_HOME_AVATAR_LIFE_EVENT event="+event+r" instance="+a[1]+r" count=\d+",log[initial:bg]) is not None,"observed "+event+" during actual background")
+for event in ("started","resumed"):
+    req(re.search(r"CP_HOME_AVATAR_LIFE_EVENT event="+event+r" instance="+a[1]+r" count=\d+",log[bg:resume]) is not None,"observed "+event+" after task foreground")
+later="CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"
+sheet="CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4"
+deferred=re.findall(r"CP_HOME_AVATAR_UPDATE_DEFERRED phase=(life-initial-legacy|life-mounted) instance=(\d+) count=1 optout_untouched=true",log)
+req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==len(deferred)<=1,"single guarded optional Later or none")
+if deferred:
+    phase,instance=deferred[0]
+    req(log.index(sheet)<log.index(later)<log.index("CP_HOME_AVATAR_UPDATE_DEFERRED")<log.index("CP_HOME_HOST_FRAME stage=life-mounted")<log.index("CP_HOME_HOST_PHYSICAL_TAP"),"optional Later before accepted count-zero frame and first input")
+    mount=log.index("CP_HOME_HOST_MOUNTED")
+    req((log.index(later)<mount)==(phase=="life-initial-legacy"),"optional Later phase matches actual mount ordering")
+for label in ("guest","editor","picker","preview","saved","returned","mounted-avatar","background","resumed","before-recreate","recreated-legacy","remounted","rollback"):
+    p=root/"screens"/("cp-home-avatar-"+label+".png")
+    req(p.is_file(),"capture "+label)
+    with p.open("rb") as f: h=f.read(24)
+    req(len(h)==24 and h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR" and all(n>0 for n in struct.unpack(">II",h[16:24])),"valid PNG "+label)
+crash=(root/"logs/crash.txt").read_text(errors="replace")
+anr=(root/"logs/last-anr.txt").read_text(errors="replace")
+req(not crash.strip(),"empty crash buffer")
+req(not re.search(r"(ANR in|Process:)\s*com\.cinemana\.pro(?:[:\s,]|$)",log+"\n"+crash+"\n"+anr),"no app ANR")
+print("CP_HOME_LOADED_AVATAR_LIFECYCLE_WITNESS_PASS")
