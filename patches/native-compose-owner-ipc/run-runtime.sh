@@ -78,6 +78,8 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_CORE_PASS invalid=verified borrowedTxRejected=verified duplicateIds=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MUTATION_CORE_PASS worker=verified confirmation=verified cancel=verified stale=verified bound=verified delete=verified image=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_MUTATION_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_MEMBERSHIP_CORE_PASS worker=verified capabilities=verified cancel=verified stale=verified retired=verified move=verified unassign=verified assign=verified memberRoute=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_MEMBERSHIP_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_MUTATION_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
     python3 - "$OUT/report/live-owner-ui.txt" <<'PY'

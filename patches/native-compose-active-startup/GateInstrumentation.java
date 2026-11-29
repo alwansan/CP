@@ -1237,9 +1237,194 @@ public final class GateInstrumentation extends Instrumentation {
         require(file.equals(file.getCanonicalFile())&&file.isFile()&&file.length()==4096&&file.lastModified()==mtime,"file identity/mtime");
         String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(file.toPath())));
         require(fileSha.equals(sha),"file bytes");
-        boolean ipc=stage.startsWith("ipc-"),ui=stage.startsWith("ui-");
-        Log.i(TAG,(ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":ui?"CP_REAL_OWNER_MUTATION_UI_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(ipc?stage.substring(4):ui?stage.substring(3):stage)+" groups="+groups.keySet()+" bindings="+bindings+
+        boolean ipc=stage.startsWith("ipc-"),ui=stage.startsWith("ui-"),item=stage.startsWith("item-core-");
+        Log.i(TAG,(item?"CP_REAL_OWNER_ITEM_MEMBERSHIP_STATE stage=":ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":ui?"CP_REAL_OWNER_MUTATION_UI_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(item?stage.substring(10):ipc?stage.substring(4):ui?stage.substring(3):stage)+" groups="+groups.keySet()+" bindings="+bindings+
             " otherData="+data+" file="+sha+" length=4096 mtime="+mtime);
+    }
+    // Same signed candidate and real process-owned singleton, no new IPC
+    // message or production mutation UI. Only the disposable completed row.
+    private static final class ItemMembershipArtClient {
+        final Object reads,first,refresh;
+        final Class<?> type,leaseType,moveType,pageType,resultType;
+        final java.lang.reflect.Method attach,detach,items,groups,members,destinations,destinationPage,prepare,confirm,cancel,canPage,canItem;
+        Object lease;long serial;
+        ItemMembershipArtClient(Context ctx)throws Exception{
+            String model="com.shabakaty.cinemana.htmlbridge.model.";
+            type=Class.forName(model+"OwnerProcessReads");leaseType=Class.forName(model+"OwnerProcessReads$Lease");
+            moveType=Class.forName(model+"OwnerPageSession$Move");pageType=Class.forName(model+"OwnerPageSession$View");
+            resultType=Class.forName(model+"OwnerPageSession$ItemMutationView");
+            java.lang.reflect.Method singleton=Class.forName("cp.realowner.RealOwnerService").getDeclaredMethod("getReads",Context.class);
+            singleton.setAccessible(true);reads=singleton.invoke(null,ctx.getApplicationContext());
+            if(reads!=singleton.invoke(null,ctx.getApplicationContext()))throw new AssertionError("owner singleton");
+            attach=type.getMethod("attach");detach=type.getMethod("detach",leaseType);
+            Class<?> cb=java.util.function.Consumer.class;
+            items=type.getMethod("submit",leaseType,long.class,moveType,cb);
+            groups=type.getMethod("submitGroups",leaseType,long.class,moveType,cb);
+            members=type.getMethod("submitMembers",leaseType,long.class,String.class,cb);
+            destinations=type.getMethod("submitItemDestinations",leaseType,long.class,String.class,cb);
+            destinationPage=type.getMethod("submitItemDestinationPage",leaseType,long.class,moveType,cb);
+            prepare=type.getMethod("submitItemMutation",leaseType,long.class,String.class,cb);
+            confirm=type.getMethod("submitConfirmItem",leaseType,long.class,String.class,cb);
+            cancel=type.getMethod("cancelItem",leaseType,long.class,String.class);
+            canPage=type.getMethod("canDeliver",leaseType,pageType);canItem=type.getMethod("canDeliverItem",leaseType,resultType);
+            first=moveType.getField("FIRST").get(null);refresh=moveType.getField("REFRESH").get(null);
+            open();
+        }
+        void open()throws Exception{if(lease!=null)throw new AssertionError("already attached");lease=attach.invoke(reads);serial=0;}
+        void close()throws Exception{
+            if(lease!=null){if(!Boolean.TRUE.equals(detach.invoke(reads,lease)))throw new AssertionError("exact detach");lease=null;}
+        }
+        Object call(java.lang.reflect.Method method,Object arg)throws Exception{
+            java.util.concurrent.CompletableFuture<Object> future=new java.util.concurrent.CompletableFuture<>();
+            java.util.function.Consumer<Object> cb=v->{
+                if(!"cp-owner-read".equals(Thread.currentThread().getName()))future.completeExceptionally(new AssertionError("wrong worker"));
+                else future.complete(v);
+            };
+            if(!"ACCEPTED".equals(method.invoke(reads,lease,serial+1,arg,cb).toString()))throw new AssertionError("item admission "+method.getName());
+            serial++;Object v=future.get(15,java.util.concurrent.TimeUnit.SECONDS);
+            if(v==null||!Boolean.TRUE.equals((pageType.isInstance(v)?canPage:canItem).invoke(reads,lease,v))||
+                v.getClass().getField("serial").getLong(v)!=serial)throw new AssertionError("stale item delivery");
+            return v;
+        }
+        void reject(java.lang.reflect.Method method,Object arg)throws Exception{
+            java.util.function.Consumer<Object> cb=v->{throw new AssertionError("rejected item callback");};
+            if(!"REJECTED".equals(method.invoke(reads,lease,serial+1,arg,cb).toString()))throw new AssertionError("unsafe item admission "+method.getName());
+        }
+        String strField(Object o,String name)throws Exception{return (String)o.getClass().getField(name).get(o);}
+        boolean flag(Object o,String name)throws Exception{return o.getClass().getField(name).getBoolean(o);}
+        List<?> list(Object o,String name)throws Exception{return (List<?>)o.getClass().getField(name).get(o);}
+        void observed(Object v)throws Exception{
+            if(!"OBSERVED".equals(v.getClass().getField("status").get(v).toString())||flag(v,"hasMore"))throw new AssertionError("exact bounded page");
+        }
+        String item(Object v,String... expectedTitles)throws Exception{
+            observed(v);List<?> rows=list(v,"rows"),handles=list(v,"itemHandles");
+            if(rows.size()!=expectedTitles.length||handles.size()!=rows.size())throw new AssertionError("exact item page size");
+            String handle=null;
+            for(int i=0;i<rows.size();i++){
+                if(!expectedTitles[i].equals(strField(rows.get(i),"displayTitle")))throw new AssertionError("exact member title");
+                String h=(String)handles.get(i);
+                if("CP disposable UI 2".equals(expectedTitles[i])){
+                    if(h==null||!h.matches("u:[0-9a-f-]{36}")||h.equals(strField(rows.get(i),"displayKey")))throw new AssertionError("separate completed capability");
+                    handle=h;
+                }else if(!"".equals(h))throw new AssertionError("noncompleted capability");
+            }
+            if(handle==null)throw new AssertionError("target not in exact page");
+            return handle;
+        }
+        String rootItem()throws Exception{
+            return item(call(items,first),"CP disposable UI 1","CP disposable UI 2","CP disposable UI 3","CP disposable UI 4");
+        }
+        Object picker(String h)throws Exception{
+            Object v=call(destinations,h);observed(v);
+            if(!flag(v,"destinations")||!flag(v,"groups")||list(v,"groupRows").size()!=3)throw new AssertionError("exact destination route");
+            return v;
+        }
+        String group(Object v,int index,String title)throws Exception{
+            Object row=list(v,"groupRows").get(index);
+            if(!title.equals(strField(row,"title")))throw new AssertionError("exact destination name");
+            return strField(row,"selectionHandle");
+        }
+        String prepared(String h,String source,String destination,boolean sourceRoot,boolean destinationRoot)throws Exception{
+            Object v=call(prepare,h);String token=strField(v,"token");
+            if(!"PREPARED".equals(resultType.getField("status").get(v).toString())||token==null||!token.matches("i:[0-9a-f-]{36}")||
+                !"CP disposable UI 2".equals(strField(v,"title"))||!Objects.equals(source,strField(v,"sourceTitle"))||
+                !Objects.equals(destination,strField(v,"destinationTitle"))||sourceRoot!=flag(v,"sourceRoot")||destinationRoot!=flag(v,"destinationRoot"))
+                throw new AssertionError("exact item confirmation");
+            return token;
+        }
+        void finish(String token,String status)throws Exception{
+            Object v=call(confirm,token);
+            if(!status.equals(resultType.getField("status").get(v).toString())||strField(v,"token")!=null||strField(v,"title")!=null||
+                strField(v,"sourceTitle")!=null||strField(v,"destinationTitle")!=null)throw new AssertionError("exact item settlement");
+        }
+        void cancel(String token)throws Exception{
+            if(!Boolean.TRUE.equals(cancel.invoke(reads,lease,serial+1,token)))throw new AssertionError("explicit item cancel");
+            serial++;
+        }
+        String memberItem(int index,String group,String... titles)throws Exception{
+            Object g=call(groups,first);observed(g);
+            Object v=call(members,group(g,index,group));
+            if(!flag(v,"members")||flag(v,"destinations"))throw new AssertionError("exact original group member route");
+            return item(v,titles);
+        }
+    }
+    private void itemMembershipArt(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
+        final String aName="CP membership source",bName="CP membership destination",cName="CP membership empty";
+        Map<Integer,List<String>> expected=new TreeMap<>();
+        expected.put(MUTATION_A,Arrays.asList(aName,MUTATION_IMAGE));
+        expected.put(MUTATION_B,Arrays.asList(bName,"B fixture"));
+        expected.put(MUTATION_EMPTY,Arrays.asList(cName,""));
+        File dir=ctx.getFilesDir().getCanonicalFile(),file=new File(dir,"cp-owner-item-core-witness.bin");
+        require(file.equals(file.getCanonicalFile())&&dir.equals(file.getParentFile())&&!file.exists()&&file.createNewFile(),"new exact item fixture file");
+        byte[] bytes=new byte[4096];for(int i=0;i<bytes.length;i++)bytes[i]=(byte)((i*31+17)&255);
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(bytes);out.getFD().sync();}
+        long mtime=file.lastModified();require(mtime>0,"file mtime");
+        String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));f.mutationPath=file.getAbsolutePath();
+        require(!f.mutationPath.contains("/downloads/")&&f.mutationPath.equals(f.type("re4").getMethod("h0",String.class,String.class,String.class,int.class)
+            .invoke(null,f.mutationPath,"/downloads/",null,2)),"original normalized path");
+        f.transaction(f.ar,()->{
+            Class<?> e=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            for(Map.Entry<Integer,List<String>> g:expected.entrySet()){
+                Object row=e.getConstructor(int.class,String.class,String.class,List.class).newInstance(g.getKey(),g.getValue().get(0),g.getValue().get(1),Collections.emptyList());
+                require(((Long)f.type("x31").getMethod("g",Object.class).invoke(adapter,row)).longValue()==g.getKey(),"exact group fixture");
+            }return null;});
+        f.seed();
+        List<Integer> original=Arrays.asList(MUTATION_A,MUTATION_A,MUTATION_B,0),moved=Arrays.asList(MUTATION_A,MUTATION_B,MUTATION_B,0),
+            root=Arrays.asList(MUTATION_A,0,MUTATION_B,0),empty=Arrays.asList(MUTATION_A,MUTATION_EMPTY,MUTATION_B,0);
+        String data=mutationCoreOtherData(f,original);
+        mutationCoreState(f,expected,original,data,file,sha,mtime,"item-core-seed");
+        ItemMembershipArtClient client=new ItemMembershipArtClient(ctx);
+        try{
+            Object page=client.call(client.items,client.first);
+            String handle=client.item(page,"CP disposable UI 1","CP disposable UI 2","CP disposable UI 3","CP disposable UI 4");
+            client.reject(client.destinations,f.id(2));
+            client.reject(client.destinations,client.strField(client.list(page,"rows").get(1),"displayKey"));
+            String fresh=client.rootItem();client.reject(client.destinations,handle);
+            Object picker=client.picker(fresh);
+            String oldDest=client.group(picker,1,bName),oldRoot=client.strField(picker,"rootHandle");
+            require(oldRoot!=null,"explicit root option");
+            picker=client.call(client.destinationPage,client.refresh);client.observed(picker);
+            client.reject(client.prepare,oldDest);client.reject(client.prepare,oldRoot);client.reject(client.prepare,"850002");
+            client.reject(client.prepare,client.group(picker,0,aName));
+            client.reject(client.members,client.group(picker,1,bName));
+            String token=client.prepared(client.group(picker,1,bName),aName,bName,false,false);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-core-prepared");
+            client.cancel(token);client.reject(client.confirm,token);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-core-cancel");
+            picker=client.picker(client.rootItem());token=client.prepared(client.group(picker,1,bName),aName,bName,false,false);
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","item stale image",MUTATION_B,"B fixture");return null;});
+            expected.put(MUTATION_B,Arrays.asList(bName,"item stale image"));
+            client.finish(token,"STALE");client.reject(client.confirm,token);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-core-stale");
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","B fixture",MUTATION_B,"item stale image");return null;});
+            expected.put(MUTATION_B,Arrays.asList(bName,"B fixture"));
+            picker=client.picker(client.rootItem());token=client.prepared(client.group(picker,1,bName),aName,bName,false,false);
+            client.close();client.open();client.reject(client.confirm,token);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-core-retired");
+            picker=client.picker(client.rootItem());token=client.prepared(client.group(picker,1,bName),aName,bName,false,false);
+            client.finish(token,"COMMITTED");client.reject(client.confirm,token);
+            mutationCoreState(f,expected,moved,data,file,sha,mtime,"item-core-move");
+            String member=client.memberItem(1,bName,"CP disposable UI 2","CP disposable UI 3");
+            picker=client.picker(member);token=client.prepared(client.strField(picker,"rootHandle"),bName,null,false,true);
+            client.finish(token,"COMMITTED");mutationCoreState(f,expected,root,data,file,sha,mtime,"item-core-unassign");
+            picker=client.picker(client.rootItem());require(client.strField(picker,"rootHandle")==null,"no root no-op");
+            token=client.prepared(client.group(picker,2,cName),null,cName,true,false);
+            client.finish(token,"COMMITTED");mutationCoreState(f,expected,empty,data,file,sha,mtime,"item-core-assign");
+            member=client.memberItem(2,cName,"CP disposable UI 2");
+            picker=client.picker(member);token=client.prepared(client.group(picker,0,aName),cName,aName,false,false);
+            client.finish(token,"COMMITTED");mutationCoreState(f,expected,original,data,file,sha,mtime,"item-core-return");
+            client.memberItem(0,aName,"CP disposable UI 1","CP disposable UI 2");
+        }finally{client.close();}
+        // Scoped teardown only after all transactions settled, same isolated
+        // fixture discipline as the existing gates; no production deletion action.
+        f.cleanup();f.transaction(f.ar,()->{
+            require(expected.equals(mutationCoreGroups(f)),"exact item cleanup groups");
+            for(Map.Entry<Integer,List<String>> g:expected.entrySet())f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",g.getKey(),g.getValue().get(0),g.getValue().get(1));
+            require(mutationCoreGroups(f).isEmpty(),"item group cleanup");return null;
+        });
+        require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0&&file.delete()&&!file.exists(),"exact item fixture teardown");
+        Log.i(TAG,"CP_REAL_OWNER_ITEM_MEMBERSHIP_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed");
     }
     private void groupMutationArt(Context ctx)throws Exception{
         UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
@@ -2503,6 +2688,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-mutation-core");
                 groupMutationArt(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_MUTATION_CORE_PASS worker=verified confirmation=verified cancel=verified stale=verified bound=verified delete=verified image=verified file=verified cleanup=verified\n";
+                setStage("real-owner-item-membership-core");
+                itemMembershipArt(ctx);
+                markerResult+="CP_REAL_OWNER_ITEM_MEMBERSHIP_CORE_PASS worker=verified capabilities=verified cancel=verified stale=verified retired=verified move=verified unassign=verified assign=verified memberRoute=verified file=verified cleanup=verified\n";
                 setStage("real-owner-group-mutation-ipc");
                 groupMutationIpc(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified\n";

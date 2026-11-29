@@ -5,7 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.Callable;
 
-/** Existing cached DownloadStore263 Room only; no builder, transport or engine.
+/** Existing cached DownloadStore263 Room only; no builder or engine command.
+ * Item mode reads the existing separate transfer DAO without mutating it.
  * Reflective names are the exact original ART-proven callable/statement contract.
  * The owner session's process-lifetime serial worker is the sole caller.
  */
