@@ -50,7 +50,7 @@ jobs:
       - id: derive
         name: Compile bounded offline query derivative and validate exact candidate lock
         run: |
-          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-search-query-settled/derive.py qa/home-compose-search-query-settled/check.py qa/home-compose-nested-reselect/preflight.py
+          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-search-query-settled/derive.py qa/home-compose-search-query-settled/offline.py qa/home-compose-search-query-settled/check.py qa/home-compose-nested-reselect/preflight.py
           python3 qa/home-compose-nested-reselect/preflight.py selftest
           python3 qa/home-compose-search-query-settled/offline.py selftest
           python3 qa/home-compose-search-query-settled/check.py selftest
@@ -59,7 +59,9 @@ jobs:
           python3 qa/home-compose-search-query-settled/derive.py "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
           mkdir -p "$RUNNER_TEMP/cp-home-compose-nested-static/classes"
           javac -encoding UTF-8 -source 8 -target 8 -cp "$ANDROID_HOME/platforms/android-35/android.jar" -d "$RUNNER_TEMP/cp-home-compose-nested-static/classes" "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
-          echo "java_sha=$(sha256sum \"$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java\" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          java_sha="$(sha256sum "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java" | cut -d ' ' -f 1)"
+          test "$java_sha" = "6284c1cac34b02b414b8a32f1300191c539453a076d4f0435364e8bf2b83063c"
+          echo "java_sha=$java_sha" >> "$GITHUB_OUTPUT"
           echo CP_HOME_QUERY_SETTLED_STATIC_PASS
       - id: lock
         name: Require explicit verified candidate lock before emulator job
@@ -154,6 +156,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
+            qa/home-compose-nested-reselect
             qa/home-compose-search-query
             qa/home-compose-search-query-match
             qa/home-compose-search-query-settled

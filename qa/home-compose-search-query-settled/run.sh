@@ -52,7 +52,7 @@ collect(){
         if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
             echo 'Comparison invoked after observation-only launcher readiness; see preflight raw samples and witness.'
         else
-            echo 'Comparison not invoked; readiness blocked before instrumentation. See preflight status and raw samples.'
+            echo 'Comparison not invoked; readiness blocked before instrumentation. See offline/ and preflight/ status/raw samples as present.'
         fi
         echo 'Fresh offline API35 x86_64, guest only; no seed/permission/authentication, app state injection, production changes, direct navigation call or replay.'
         echo "Mode: $mode; original query editor, one bounded synthetic physical input, actual IME Back, observe original tab/pager visibility, original clear, second physical IME Back, exact measured model/query/tab restoration; tab switching explicitly NOT TESTED, no filter opened or submission; actual shell and app network-state witnesses; natural ERROR:absent both wrappers within 90s typed/20s typed-back; no forced results, not loaded result parity."

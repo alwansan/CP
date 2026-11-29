@@ -6,6 +6,8 @@ BT="$ANDROID_HOME/build-tools/35.0.0"
 SDK="$ANDROID_HOME/platforms/android-35/android.jar"
 ORIG=pinned/patches/native-compose-active-startup
 APK=candidate/Cinemana-Pro-Native-Compose-Candidate.apk
+test "$EXPECTED_JAVA_SHA" = "6284c1cac34b02b414b8a32f1300191c539453a076d4f0435364e8bf2b83063c"
+test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 test "$(git -C pinned rev-parse HEAD)" = c88acc8b3a17bdc03c4131c637b58afb4d7967da
 mkdir -p "$OUT"/{src,classes,dex,manifest,assets} evidence
 python3 "$P/derive.py" "$OUT/src/GateInstrumentation.java"
