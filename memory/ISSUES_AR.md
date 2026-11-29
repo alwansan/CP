@@ -710,3 +710,6 @@ Code195a275e177121061319f7b32a5c32529d5a2d0a: add reader-lifetime opaque HMAC-SH
 
 ## جلسة 134 — QA legacy membership
 - Baseline 46210215968 failed before click because guard confused PAUSED d/D with COMPLETED c/C. QA correction prepared d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1. No app defect or completed UI baseline claim; evidence and next gate in memory/sessions/2026-11-29_cp-dl-legacy-completed-guard-134.md.
+
+## جلسة 135 — legacy item membership baseline closed
+- 46210828469 PASS; actual ZIP15288993533 SHA/CRC/logs/13 PNG/video reviewed; previous QA guard failure retained. Core/IPC/UI/route/performance gates open. See memory/sessions/2026-11-29_cp-dl-legacy-item-membership-closed-135.md.
