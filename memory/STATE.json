@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "loaded_avatar_corrected_candidate_source_gates_pass_exact_lifecycle_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-corrected-candidate-loaded-lifecycle-174.md",
+  "status": "loaded_avatar_corrected_candidate_preexisting_launcher_anr_failed_job_retry_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-loaded-lifecycle-preexisting-launcher-anr-175.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact corrected source both gates pass; candidate15311175135 verified ZIP/APK/cert/package/ABI/DEX; guest close actual log all seven true fields; loaded lifecycle QA46262861394 exact lock running, not verified.",
-  "next": "Inspect exact loaded lifecycle QA46262861394 at bef9ebce5c8eb75a2291e802739eefe50e392acd, attempt1 (prepare141346216820 completed/success, contract141346325766 in_progress at checkpoint) before any retry/write. Source c88acc8b3a17bdc03c4131c637b58afb4d7967da both source gates completed success; corrected intermediate APK15311175135 from run46261076787 locked SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Do not repeat source or foreground test without a demonstrated need. Verify prepare compile/lock, separate same-signed probe, original seed and distinct PID, original persisted digests, no Home during seed, one physical picker/Save and two Home taps, background three inactive samples, all six owner/screen pixel witnesses, exact old post-destroy/after-new-focus/new final close snapshots and two actual CLOSE_STATE records (parentNull=true attached=false childIndex=-1 transitionRestored=true compositionDisposed=true ownerDestroyed=true scopeCancelled=true), fresh legacy-only, explicit remount and same loaded root/controller/result/actual on final double-close, unchanged bytes and original callback, 12 PNGs, cleanup, crash/ANR. Require instrumentation -1 and independent CP_HOME_LOADED_AVATAR_LIFECYCLE_WITNESS_PASS; download actual artifact and verify ZIP/CRC/identity/signatures/logs and decode/recount pixels independently. If failure retain exact cause and diagnostic; do not mask with sleep, update actions after input, optout, data injection/auth/bypass. No final or default enable, old removal or ARM64/phone claim. Preserve previous verified 15309165409 and 15305477508/15301782873 rollback. After loaded lifecycle closure, nested reselect/nine routes, motion/reduced motion, actual performance and ARM64/phone. Read-only CL/Html/feature/download-stability; writes only Native-Compose and isolated QA.",
+  "build_note": "Exact corrected candidate lifecycle attempt1 failed original editor readiness before picker/Save due to proven preexisting Pixel Launcher ANR; artifact15311236160 CRC/identity/actual PNG verified. Same failed contract rerun accepted, no code or QA change.",
+  "next": "Inspect exact QA46262861394 attempt2 at bef9ebce5c8eb75a2291e802739eefe50e392acd, in_progress (contract141348547032 in_progress, prepare141348573310 completed/success) at checkpoint. This is one failed-job-only retry on fresh emulator of unchanged source/QA/lock, justified by verified preexisting Pixel Launcher ANR before app start on attempt1, not an app close regression and not a parity pass. No additional blind retry. If same infrastructure obstruction repeats, preserve failures and design bounded evidence-based preflight of original emulator readiness (boot completed, actual focused launcher/no ANR dialog, no action/permission bypass); do not dismiss ANR or weaken editor/owner gates. If new failure, inspect exact artifact, source and stage, fix only proven cause. If successful, independently download exact attempt artifact, verify ZIP CRC, identity QA/source/APK hashes/cert and screenshots; require original seed and distinct PID, actual one picker/Save, background three inactive samples, exact six loaded owner/screen pixel phases, two route taps, old destruction and restored snapshots, both seven-field CLOSE_STATE records, new legacy-only and explicit remount then final callback/loaded controller/root/result/actual unchanged, 12 PNGs, profile preserved, cleanup/no crash/ANR, instrumentation -1 and independent witness. Candidate15311175135 SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe remains verified intermediate source gates/guest close only. Prior15309165409 and15305477508/15301782873 retained. Nested reselect/nine routes/motion/reduced motion/performance/actual ARM64 and physical phone still open. No optout, late update action, random sleep, default activation, old removal or final release. CL/Html/feature/download-stability read-only; Native-Compose and isolated QA writes only.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -14839,5 +14839,131 @@
       "runtime_verified": false
     },
     "next": "Inspect exact loaded lifecycle QA46262861394 at bef9ebce5c8eb75a2291e802739eefe50e392acd, attempt1 (prepare141346216820 completed/success, contract141346325766 in_progress at checkpoint) before any retry/write. Source c88acc8b3a17bdc03c4131c637b58afb4d7967da both source gates completed success; corrected intermediate APK15311175135 from run46261076787 locked SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Do not repeat source or foreground test without a demonstrated need. Verify prepare compile/lock, separate same-signed probe, original seed and distinct PID, original persisted digests, no Home during seed, one physical picker/Save and two Home taps, background three inactive samples, all six owner/screen pixel witnesses, exact old post-destroy/after-new-focus/new final close snapshots and two actual CLOSE_STATE records (parentNull=true attached=false childIndex=-1 transitionRestored=true compositionDisposed=true ownerDestroyed=true scopeCancelled=true), fresh legacy-only, explicit remount and same loaded root/controller/result/actual on final double-close, unchanged bytes and original callback, 12 PNGs, cleanup, crash/ANR. Require instrumentation -1 and independent CP_HOME_LOADED_AVATAR_LIFECYCLE_WITNESS_PASS; download actual artifact and verify ZIP/CRC/identity/signatures/logs and decode/recount pixels independently. If failure retain exact cause and diagnostic; do not mask with sleep, update actions after input, optout, data injection/auth/bypass. No final or default enable, old removal or ARM64/phone claim. Preserve previous verified 15309165409 and 15305477508/15301782873 rollback. After loaded lifecycle closure, nested reselect/nine routes, motion/reduced motion, actual performance and ARM64/phone. Read-only CL/Html/feature/download-stability; writes only Native-Compose and isolated QA."
+  },
+  "native_compose_ui_rollout_175": {
+    "entry_head": "9bfa489ee1fb61a5e524a5aaaffdb307f038f80b",
+    "qa_head": "bef9ebce5c8eb75a2291e802739eefe50e392acd",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-29_cp-dl-loaded-lifecycle-preexisting-launcher-anr-175.md",
+    "app_code_changed": false,
+    "qa_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact": 15311175135,
+      "source_run_id": 46261076787,
+      "run_attempt": 1,
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "zip_bytes": 58346644,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate source gates/guest close, loaded lifecycle pending; no default/final/ARM64"
+    },
+    "prior_rollback": {
+      "source": "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e",
+      "artifact": 15309165409,
+      "source_run_id": 46256131445,
+      "run_attempt": 1,
+      "zip_sha256": "324ee2dada436c337493748e13b7f7da3998d7754a15a7326cc9dc27ece79b43",
+      "zip_bytes": 58346644,
+      "apk_sha256": "29be1d30a358a8ba5888d02e8822b8dc9123d6c1330b9790a3ba08f21ad4b00d",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate: local foreground avatar and loaded background/resume pass; destroyed cleanup/recreate/remount/final close still open; no default/final/actual ARM64"
+    },
+    "earlier_rollback": {
+      "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+      "artifact": 15305477508,
+      "source_run_id": 46248740983,
+      "run_attempt": 1,
+      "zip_sha256": "8a20bb177ed95b77e8c72619eb8e49772342b0fe566c8d6defdb37a56ddd88d6",
+      "zip_bytes": 58346644,
+      "apk_sha256": "a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
+    },
+    "previous_rollback_artifact": 15301782873,
+    "failed_attempt": {
+      "run": 46262861394,
+      "attempt": 1,
+      "prepare_job": 141346216820,
+      "prepare": "success",
+      "contract_job": 141346325766,
+      "contract": "failure",
+      "instrumentation_code": 0,
+      "stage": "avatar-seed-editor",
+      "assertion": "original local editor not ready",
+      "artifact": 15311236160,
+      "bytes": 141952,
+      "sha256": "4aaf35c03374458cac06bd75726cf5cbe980883314266bfb969703cff1cb08aa",
+      "entries": 20,
+      "crc_clean": true,
+      "png_count": 1,
+      "png_sha256": "841bf481d1be058f9e96728aec7a087c77f95ad468195cb63b0f4c139d82d682",
+      "identity_verified": true,
+      "launcher_anr_time": "12:35:30",
+      "app_process_start": "12:35:47.337",
+      "pid": 3179,
+      "app_create_finished": "12:35:49.020",
+      "editor_started": "12:35:49.117",
+      "focused_window": "Application Not Responding: com.google.android.apps.nexuslauncher",
+      "focused_app": "com.cinemana.pro/com.shabakaty.cinemana.local.LocalAccountActivity",
+      "anr_obstruction_verified": true,
+      "root_cause_of_launcher_anr_unknown": true,
+      "anr_actions": 0,
+      "recoveries": 0,
+      "picker_reached": false,
+      "save_reached": false,
+      "home_reached": false,
+      "compose_reached": false,
+      "crash_empty": true,
+      "input_cleanup": true
+    },
+    "retry": {
+      "run": 46262861394,
+      "attempt": 2,
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141348547032,
+          "name": "contract",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 141348573310,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "failed_job_only": true,
+      "reason": "verified preexisting launcher ANR before app process; no blind replay"
+    },
+    "loaded_avatar_lifecycle_verified": false,
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact QA46262861394 attempt2 at bef9ebce5c8eb75a2291e802739eefe50e392acd, in_progress (contract141348547032 in_progress, prepare141348573310 completed/success) at checkpoint. This is one failed-job-only retry on fresh emulator of unchanged source/QA/lock, justified by verified preexisting Pixel Launcher ANR before app start on attempt1, not an app close regression and not a parity pass. No additional blind retry. If same infrastructure obstruction repeats, preserve failures and design bounded evidence-based preflight of original emulator readiness (boot completed, actual focused launcher/no ANR dialog, no action/permission bypass); do not dismiss ANR or weaken editor/owner gates. If new failure, inspect exact artifact, source and stage, fix only proven cause. If successful, independently download exact attempt artifact, verify ZIP CRC, identity QA/source/APK hashes/cert and screenshots; require original seed and distinct PID, actual one picker/Save, background three inactive samples, exact six loaded owner/screen pixel phases, two route taps, old destruction and restored snapshots, both seven-field CLOSE_STATE records, new legacy-only and explicit remount then final callback/loaded controller/root/result/actual unchanged, 12 PNGs, profile preserved, cleanup/no crash/ANR, instrumentation -1 and independent witness. Candidate15311175135 SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe remains verified intermediate source gates/guest close only. Prior15309165409 and15305477508/15301782873 retained. Nested reselect/nine routes/motion/reduced motion/performance/actual ARM64 and physical phone still open. No optout, late update action, random sleep, default activation, old removal or final release. CL/Html/feature/download-stability read-only; Native-Compose and isolated QA writes only."
   }
 }
