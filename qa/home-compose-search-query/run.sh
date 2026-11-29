@@ -36,7 +36,7 @@ collect(){
         rc=1
     fi
     if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
-    labels=(); for phase in before focus typed typed-back tab1 tab2 tab0 clear clear-back; do labels+=("$mode-$phase"); done
+    labels=(); for phase in before focus typed typed-back clear clear-back; do labels+=("$mode-$phase"); done
     if [[ "$mode" = compose ]]; then labels+=(rollback); fi
     for label in "${labels[@]}"; do
         adb pull "/data/local/tmp/cp-home-query-$label.png" evidence/screens/ >/dev/null 2>&1 || rc=1
@@ -55,7 +55,7 @@ collect(){
             echo 'Comparison not invoked; readiness blocked before instrumentation. See preflight status and raw samples.'
         fi
         echo 'Fresh offline API35 x86_64, guest only; no seed/permission/authentication, app state injection, production changes, direct navigation call or replay.'
-        echo "Mode: $mode; original query editor, one bounded synthetic physical input, actual IME Back, three actual tabs, original clear, second physical IME Back, exact measured model/query/tab restoration, no filter opened or submission; result wrapper snapshots only, not loaded result parity."
+        echo "Mode: $mode; original query editor, one bounded synthetic physical input, actual IME Back, observe original tab/pager visibility, original clear, second physical IME Back, exact measured model/query/tab restoration; tab switching explicitly NOT TESTED, no filter opened or submission; result wrapper snapshots only, not loaded result parity."
         echo 'Not remote content, all nine routes, animation performance, ARM64 or phone parity.'
     } > evidence/REPORT.md
     exit "$rc"
@@ -64,6 +64,6 @@ trap collect EXIT
 python3 qa/home-compose-nested-reselect/preflight.py observe
 python3 -c 'import time; print(time.monotonic_ns())' > evidence/preflight/instrumentation-start.txt
 timeout --kill-after=10s 300 adb shell am instrument -w -r -e search_mode "$mode" cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
-grep -F "CP_HOME_QUERY_PASS mode=$mode sameGraph=true exactMeasuredStateRestored=true taps=7 backs=2 textInputs=1" evidence/instrumentation.txt
+grep -F "CP_HOME_QUERY_PASS mode=$mode sameGraph=true exactMeasuredStateRestored=true taps=4 backs=2 textInputs=1" evidence/instrumentation.txt
 grep -Fx 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
 if grep -Eq 'CP_HOME_QUERY_(FAIL|CLEANUP_FAIL)|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi

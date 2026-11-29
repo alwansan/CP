@@ -25,7 +25,7 @@ tail=replace(tail,'setStage("search-compose-filter")','setStage("query-compose-e
 tail=replace(tail,'/data/local/tmp/cp-home-search-rollback.png','/data/local/tmp/cp-home-query-rollback.png')
 tail=replace(tail,'CP_HOME_SEARCH_CAPTURE label=rollback','CP_HOME_QUERY_ROLLBACK_CAPTURE label=rollback')
 tail=replace(tail,'try{searchCapture("failure",null);diagnose();}','try{shell("screencap -p /data/local/tmp/cp-home-query-failure.png");diagnose();}')
-tail=replace(tail,'String pass=FILTER_PASS+" mode="+mode+" originalDialog=verified sameGraph=true exactDismissDelta=true taps=3 backs=1 requests="+','String pass="CP_HOME_QUERY_PASS mode="+mode+" sameGraph=true exactMeasuredStateRestored=true taps=7 backs=2 textInputs=1 requests="+')
+tail=replace(tail,'String pass=FILTER_PASS+" mode="+mode+" originalDialog=verified sameGraph=true exactDismissDelta=true taps=3 backs=1 requests="+','String pass="CP_HOME_QUERY_PASS mode="+mode+" sameGraph=true exactMeasuredStateRestored=true taps=4 backs=2 textInputs=1 requests="+')
 tail=tail.replace("CP_HOME_SEARCH_LEGACY_INTACT","CP_HOME_QUERY_LEGACY_INTACT").replace("CP_HOME_SEARCH_FINAL","CP_HOME_QUERY_FINAL").replace("CP_HOME_SEARCH_FILTER_FAIL","CP_HOME_QUERY_FAIL").replace("CP_HOME_SEARCH_CLEANUP","CP_HOME_QUERY_CLEANUP")
 assert "searchExercise(" not in prefix+tail
 out.write_text(prefix+(here/"QueryEntry.inc").read_text(encoding="utf-8")+"\n"+tail,encoding="utf-8")

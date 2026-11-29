@@ -2,7 +2,8 @@
     private static final String QUERY_TEXT="cpqaquery";
     private static final class QueryFrame {
         SearchFrame graph;
-        Rect editor,clear;
+        Rect editor,clear,editorRaw,editorStrict;
+        int editorFlags,editorMin;
         Rect[] tabs=new Rect[3];
         String ui,model,edit,full,labels,ime,x,y;
         boolean focused,tabShown,pagerShown,iconified;
@@ -14,7 +15,7 @@
             return other!=null&&graph.home==other.graph.home&&graph.root==other.graph.root&&graph.ctrl==other.graph.ctrl&&graph.leaf==other.graph.leaf&&graph.vm==other.graph.vm&&graph.year==other.graph.year;
         }
         boolean same(QueryFrame other){
-            return sameGraph(other)&&core().equals(other.core())&&x.equals(other.x)&&y.equals(other.y)&&Objects.equals(editor,other.editor)&&Objects.equals(clear,other.clear)&&Arrays.equals(tabs,other.tabs);
+            return sameGraph(other)&&core().equals(other.core())&&x.equals(other.x)&&y.equals(other.y)&&Objects.equals(editor,other.editor)&&Objects.equals(clear,other.clear)&&Objects.equals(editorRaw,other.editorRaw)&&Objects.equals(editorStrict,other.editorStrict)&&editorFlags==other.editorFlags&&editorMin==other.editorMin&&Arrays.equals(tabs,other.tabs);
         }
     }
     private String queryValue(Object vm,String field)throws Exception{
@@ -38,6 +39,32 @@
         String old="v="+filterScalar("")+";query="+filterScalar("")+";tabs=3;selected=0;page=0;modelTab=0";
         require(base.endsWith(old),"exact typed baseline");
         return base.substring(0,base.length()-old.length())+"v="+filterScalar(query)+";query="+filterScalar(query)+";tabs=3;selected="+tab+";page="+tab+";modelTab="+tab;
+    }
+    // Actual editor may be clipped by its parent or not clickable as a button.
+    // Require the original attached, shown, enabled, touch-focusable editor and
+    // a safe visible intersection (24dp each axis); never request focus here.
+    private Rect queryEditorBounds(android.view.View editor,QueryFrame f){
+        f.editorFlags=(editor.isAttachedToWindow()?1:0)|(editor.isShown()?2:0)|(editor.isEnabled()?4:0)|
+            (editor.isFocusable()?8:0)|(editor.isFocusableInTouchMode()?16:0)|(editor.isClickable()?32:0);
+        f.editorMin=Math.max(1,(int)Math.ceil(24*editor.getResources().getDisplayMetrics().density));
+        int[] xy=new int[2],rootXY=new int[2];
+        editor.getLocationOnScreen(xy);
+        f.editorRaw=new Rect(xy[0],xy[1],xy[0]+editor.getWidth(),xy[1]+editor.getHeight());
+        f.editorStrict=settingsBounds(editor);
+        Rect visible=new Rect();
+        if((f.editorFlags&31)!=31||!editor.getGlobalVisibleRect(visible))return null;
+        editor.getRootView().getLocationOnScreen(rootXY);
+        visible.offset(rootXY[0],rootXY[1]);
+        if(!visible.intersect(f.editorRaw)||visible.left<0||visible.top<0||visible.width()<f.editorMin||visible.height()<f.editorMin)return null;
+        return visible;
+    }
+    private String queryRect(Rect r){
+        return r==null?"none":r.left+","+r.top+","+r.right+","+r.bottom;
+    }
+    // gk1 a6f721c98... lines 445,541-605,934-1031,1670-1678:
+    // both original wrapper statuses EMPTY => both surfaces GONE; otherwise VISIBLE.
+    private boolean queryTabsExpected(QueryFrame f){
+        return !(f.x.startsWith("EMPTY:")&&f.y.startsWith("EMPTY:"));
     }
     private QueryFrame queryInspect(HomeDockObserver observer)throws Exception{
         SearchFrame graph=searchInspect(observer,SEARCH_START);
@@ -63,7 +90,7 @@
             f.x=queryResult(graph.vm,"x");f.y=queryResult(graph.vm,"y");
             android.view.WindowInsets insets=graph.home.getWindow().getDecorView().getRootWindowInsets();
             f.ime=insets==null?"unknown":String.valueOf(insets.isVisible(android.view.WindowInsets.Type.ime()));
-            f.focused=editor.hasFocus();f.editor=settingsBounds(editor);f.clear=settingsBounds(clear);
+            f.focused=editor.hasFocus();f.editor=queryEditorBounds(editor,f);f.clear=settingsBounds(clear);
             f.iconified=(Boolean)search.getClass().getMethod("isIconified").invoke(search);
             f.tabShown=tabs.isShown();f.pagerShown=pager.isShown();
             f.selected=(Integer)tabs.getClass().getMethod("getSelectedTabPosition").invoke(tabs);
@@ -93,14 +120,14 @@
         Log.i(TAG,marker+" mode="+mode+" phase="+phase+" home="+nestedId(g.home)+" root="+nestedId(g.root)+" controller="+nestedId(g.ctrl)+" leaf="+nestedId(g.leaf)+" vm="+nestedId(g.vm)+
             " dest="+g.dest+" depth="+g.depth+" year="+g.year+" ui="+queryToken(f.ui)+" editor="+queryToken(f.edit)+" model="+queryToken(f.model)+" state="+f.full+
             " labels="+f.labels+" ime="+f.ime+" focus="+f.focused+" tabs="+f.tabShown+" pager="+f.pagerShown+" iconified="+f.iconified+
-            " selected="+f.selected+" page="+f.page+" modelTab="+f.modelTab+" selectedMask="+f.tabMask+" x="+f.x+" y="+f.y);
+            " selected="+f.selected+" page="+f.page+" modelTab="+f.modelTab+" selectedMask="+f.tabMask+" x="+f.x+" y="+f.y+" editorFlags="+f.editorFlags+" editorMin="+f.editorMin+" editorRaw="+queryRect(f.editorRaw)+" editorStrict="+queryRect(f.editorStrict)+" editorHit="+queryRect(f.editor)+" clearHit="+queryRect(f.clear));
     }
     private boolean queryReady(QueryFrame f,String text,int tab,boolean ime,boolean focusRequired,String expected){
         if(f==null)return false;
-        boolean visible=!text.isEmpty();
+        boolean visible=queryTabsExpected(f);
         return f.ui.equals(text)&&f.edit.equals(text)&&f.model.equals(text)&&f.full.equals(expected)&&f.selected==tab&&f.page==tab&&f.modelTab==tab&&f.tabMask==(1<<tab)&&
             String.valueOf(ime).equals(f.ime)&&(!focusRequired||f.focused)&&!f.iconified&&f.editor!=null&&f.tabShown==visible&&f.pagerShown==visible&&
-            (!visible||f.clear!=null);
+            (text.isEmpty()||f.clear!=null);
     }
     private void queryGuard(QueryFrame f)throws Exception{
         require(f!=null&&f.graph.home.hasWindowFocus(),"actual focused original Home before input or capture");
@@ -159,13 +186,10 @@
         QueryFrame typed=queryAwait(o,mode,"typed",before,QUERY_TEXT,0,true,true);
         queryBack(o,mode,"back-typed",typed);
         QueryFrame hidden=queryAwait(o,mode,"typed-back",before,QUERY_TEXT,0,false,false);
-        queryTap(o,mode,"tab1",hidden,hidden.tabs[1]);
-        QueryFrame tab1=queryAwait(o,mode,"tab1",before,QUERY_TEXT,1,false,false);
-        queryTap(o,mode,"tab2",tab1,tab1.tabs[2]);
-        QueryFrame tab2=queryAwait(o,mode,"tab2",before,QUERY_TEXT,2,false,false);
-        queryTap(o,mode,"tab0",tab2,tab2.tabs[0]);
-        QueryFrame tab0=queryAwait(o,mode,"tab0",before,QUERY_TEXT,0,false,false);
-        queryTap(o,mode,"clear",tab0,tab0.clear);
+        // Tab visibility is observed and checked, but switching tabs is a separate gate.
+        // Do not force a hidden tab, or make editor/IME success depend on its availability.
+        Log.i(TAG,"CP_HOME_QUERY_TAB_SWITCH_NOT_TESTED mode="+mode+" shown="+hidden.tabShown+" x="+hidden.x+" y="+hidden.y);
+        queryTap(o,mode,"clear",hidden,hidden.clear);
         QueryFrame clear=queryAwait(o,mode,"clear",before,"",0,true,true);
         queryBack(o,mode,"back-clear",clear);
         QueryFrame end=queryAwait(o,mode,"clear-back",before,"",0,false,false);

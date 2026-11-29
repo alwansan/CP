@@ -4,10 +4,10 @@ from collections import Counter
 import hashlib,json,re,struct,sys
 
 TEXT="cpqaquery"
-PHASES=("before","focus","typed","typed-back","tab1","tab2","tab0","clear","clear-back")
+PHASES=("before","focus","typed","typed-back","clear","clear-back")
 EXPECTED=(("",0,False,False),("",0,True,True),(TEXT,0,True,True),(TEXT,0,False,False),
-          (TEXT,1,False,False),(TEXT,2,False,False),(TEXT,0,False,False),("",0,True,True),("",0,False,False))
-ACTIONS=(("focus","tap"),("type","text"),("back-typed","back"),("tab1","tap"),("tab2","tap"),("tab0","tap"),("clear","tap"),("back-clear","back"))
+          ("",0,True,True),("",0,False,False))
+ACTIONS=(("focus","tap"),("type","text"),("back-typed","back"),("clear","tap"),("back-clear","back"))
 
 def req(ok, label):
     print(label,bool(ok))
@@ -20,8 +20,19 @@ def state(year,text,tab):
     return digest("".join(f"{k}={scalar(v)};" for k,v in zip("mnoptuv",("",0,0,0,"1900",str(year),text)))+
                   f"query={scalar(text)};tabs=3;selected={tab};page={tab};modelTab={tab}")
 def val(b): return str(b).lower()
-PAT=r" mode=(?P<mode>\w+) phase=(?P<phase>[\w-]+) home=(?P<home>\d+) root=(?P<root>\d+) controller=(?P<controller>\d+) leaf=(?P<leaf>\d+) vm=(?P<vm>\d+) dest=(?P<dest>\d+) depth=(?P<depth>\d+) year=(?P<year>\d+) ui=(?P<ui>[-a-z]+) editor=(?P<editor>[-a-z]+) model=(?P<model>[-a-z]+) state=(?P<state>[a-f0-9]{64}) labels=(?P<labels>[a-f0-9]{64}) ime=(?P<ime>true|false|unknown) focus=(?P<focus>true|false) tabs=(?P<tabs>true|false) pager=(?P<pager>true|false) iconified=(?P<iconified>true|false) selected=(?P<selected>-?\d+) page=(?P<page>-?\d+) modelTab=(?P<modelTab>-?\d+) selectedMask=(?P<mask>\d+) x=(?P<x>(?:NONE|SUCCESS|ERROR|LOADING|EMPTY):(?:absent|present)) y=(?P<y>(?:NONE|SUCCESS|ERROR|LOADING|EMPTY):(?:absent|present))"
+PAT=r" mode=(?P<mode>\w+) phase=(?P<phase>[\w-]+) home=(?P<home>\d+) root=(?P<root>\d+) controller=(?P<controller>\d+) leaf=(?P<leaf>\d+) vm=(?P<vm>\d+) dest=(?P<dest>\d+) depth=(?P<depth>\d+) year=(?P<year>\d+) ui=(?P<ui>[-a-z]+) editor=(?P<editor>[-a-z]+) model=(?P<model>[-a-z]+) state=(?P<state>[a-f0-9]{64}) labels=(?P<labels>[a-f0-9]{64}) ime=(?P<ime>true|false|unknown) focus=(?P<focus>true|false) tabs=(?P<tabs>true|false) pager=(?P<pager>true|false) iconified=(?P<iconified>true|false) selected=(?P<selected>-?\d+) page=(?P<page>-?\d+) modelTab=(?P<modelTab>-?\d+) selectedMask=(?P<mask>\d+) x=(?P<x>(?:NONE|SUCCESS|ERROR|LOADING|EMPTY):(?:absent|present)) y=(?P<y>(?:NONE|SUCCESS|ERROR|LOADING|EMPTY):(?:absent|present)) editorFlags=(?P<flags>\d+) editorMin=(?P<minhit>\d+) editorRaw=(?P<raw>[-\d,]+|none) editorStrict=(?P<strict>[-\d,]+|none) editorHit=(?P<hit>[-\d,]+|none) clearHit=(?P<clearhit>[-\d,]+|none)"
 def fields(m,*keys):return tuple(m.group(k) for k in keys)
+def rect(s):
+    if s=="none":return None
+    r=tuple(map(int,s.split(",")))
+    if len(r)!=4:raise AssertionError("four rectangle coordinates")
+    return r
+def editor_hit_valid(flags,minhit,raw,hit):
+    if raw is None or hit is None or flags&31!=31 or minhit<=0:return False
+    l,t,r,b=hit
+    return 0<=l<r and 0<=t<b and raw[0]<=l<r<=raw[2] and raw[1]<=t<b<=raw[3] and min(r-l,b-t)>=minhit
+def tabs_expected(x,y):
+    return not(x.startswith("EMPTY:") and y.startswith("EMPTY:"))
 def check(mode,root):
     req(mode in ("legacy","compose"),"known mode")
     cp=mode=="compose"
@@ -31,19 +42,19 @@ def check(mode,root):
     req((root/"logs/abi.txt").read_text().strip()=="x86_64" and (root/"logs/airplane.txt").read_text().strip()=="1","offline x86_64")
     req("CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS" in (root/"preflight/witness.txt").read_text(),"independent original launcher preflight")
     log=(root/"logs/logcat.txt").read_text(errors="replace");inst=(root/"instrumentation.txt").read_text(errors="replace")
-    marker=f"CP_HOME_QUERY_PASS mode={mode} sameGraph=true exactMeasuredStateRestored=true taps=7 backs=2 textInputs=1 requests={2 if cp else 0} rollback={'verified' if cp else 'notMounted'}"
+    marker=f"CP_HOME_QUERY_PASS mode={mode} sameGraph=true exactMeasuredStateRestored=true taps=4 backs=2 textInputs=1 requests={2 if cp else 0} rollback={'verified' if cp else 'notMounted'}"
     req(log.count(marker)==inst.count(marker)==1 and "INSTRUMENTATION_CODE: -1" in inst,"actual runtime pass")
     for fail in ("CP_HOME_QUERY_FAIL","CP_HOME_QUERY_CLEANUP_FAIL","CP_NATIVE_GATE_LAUNCHER_ANR_RECOVERED","INSTRUMENTATION_FAILED","Process crashed","CP_HOME_SEARCH_BACK","CP_HOME_SEARCH_TAP"):
         req(fail not in log+inst,"absent "+fail)
     frames=list(re.finditer("CP_HOME_QUERY_FRAME"+PAT,log));captures=list(re.finditer("CP_HOME_QUERY_CAPTURE"+PAT,log));samples=list(re.finditer("CP_HOME_QUERY_SAMPLE"+PAT,log))
-    req([f["phase"] for f in frames]==list(PHASES)==[f["phase"] for f in captures],"all nine original query phases and captures")
+    req([f["phase"] for f in frames]==list(PHASES)==[f["phase"] for f in captures],"all six original editor/IME phases and captures")
     identfields=("home","root","controller","leaf","vm","year")
     first=fields(frames[0],*identfields);year=int(first[-1])
     req(1900<=year<=2100 and all(fields(f,*identfields)==first and f["mode"]==mode and f["dest"]=="3101" and f["depth"]=="1" for f in frames+captures+samples),"same actual original graph/model, no filter navigation")
     req(all(s[k]=="-" or TEXT.startswith(s[k]) for s in samples for k in ("ui","editor","model")),"bounded synthetic input only")
     req(len({f["labels"] for f in frames+captures})==1,"same original tab labels")
     actions=list(re.finditer(r"CP_HOME_QUERY_INPUT mode=(\w+) action=([\w-]+) kind=(tap|text|back) once=true(?: bounds=Rect\((-?\d+), (-?\d+) - (-?\d+), (-?\d+)\))?",log))
-    req([(a.group(2),a.group(3)) for a in actions]==list(ACTIONS) and all(a.group(1)==mode for a in actions),"exact physical editor/tab/clear/Back inputs, once")
+    req([(a.group(2),a.group(3)) for a in actions]==list(ACTIONS) and all(a.group(1)==mode for a in actions),"exact physical editor/clear/Back inputs, once")
     for a in actions:
         if a.group(3)=="tap":
             rect=a.group(4,5,6,7)
@@ -53,7 +64,15 @@ def check(mode,root):
         expected=text or "-"
         req(fields(f,"ui","editor","model")== (expected,)*3 and f["state"]==state(year,text,tab),f["phase"]+" independent exact measured state")
         req(fields(f,"selected","page","modelTab","mask")== (str(tab),str(tab),str(tab),str(1<<tab)),f["phase"]+" actual tab/pager/model selection")
-        req(fields(f,"ime","tabs","pager","iconified")== (val(ime),val(bool(text)),val(bool(text)),"false") and (not focus or f["focus"]=="true"),f["phase"]+" actual IME and tab/pager visibility")
+        visible=val(tabs_expected(f["x"],f["y"]))
+        req(fields(f,"ime","tabs","pager","iconified")== (val(ime),visible,visible,"false") and (not focus or f["focus"]=="true"),f["phase"]+" actual IME and source-derived tab/pager visibility")
+        req(editor_hit_valid(int(f["flags"]),int(f["minhit"]),rect(f["raw"]),rect(f["hit"])),f["phase"]+" original editor safe visible hit")
+        if f["strict"]!="none":
+            req(rect(f["strict"])==rect(f["raw"]) and int(f["flags"])&32!=0,"old full-clickable predicate witness")
+        if f["phase"] in ("before","typed-back"):
+            action=actions[0 if f["phase"]=="before" else 3]
+            chosen=rect(f["hit"] if f["phase"]=="before" else f["clearhit"])
+            req(chosen is not None and chosen==tuple(map(int,action.group(4,5,6,7))),"physical tap matches actual observed editor/clear bounds")
         if f["phase"].startswith("clear"):
             req(f["x"] in ("NONE:absent","EMPTY:absent") and f["y"] in ("NONE:absent","EMPTY:absent"),"source-observed clear results absent")
         phase_samples=[s for s in samples if s["phase"]==f["phase"]]
@@ -61,6 +80,9 @@ def check(mode,root):
         if i:
             req(captures[i-1].start()<actions[i-1].start()<phase_samples[0].start()<f.start(),"ordered real input then state")
     req(len(samples)==sum(1 for s in samples if s["phase"] in PHASES),"only known observation phases")
+    t=frames[3]
+    marker_tabs=f'CP_HOME_QUERY_TAB_SWITCH_NOT_TESTED mode={mode} shown={t["tabs"]} x={t["x"]} y={t["y"]}'
+    req(log.count(marker_tabs)==1 and captures[3].start()<log.index(marker_tabs)<actions[3].start(),"explicit separate tab-switch gate remains open")
     req(frames[0]["state"]==frames[-1]["state"],"exact original measured state restored")
     home=first[0]
     settled=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_SETTLED home=(\d+) deferred=(true|false) pending=false running=false optout=false stableFrames=3",log))
@@ -96,17 +118,26 @@ def check(mode,root):
         h=(root/"screens"/("cp-home-query-"+label+".png")).read_bytes()[:24]
         req(len(h)==24 and h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR" and all(n>0 for n in struct.unpack(">II",h[16:24])),"valid focused PNG "+label)
     req(not (root/"logs/crash.txt").read_text(errors="replace").strip() and "<no ANR has occurred since boot>" in (root/"logs/last-anr.txt").read_text(errors="replace") and not re.search(r"ANR in\s+com\.cinemana\.pro",log),"no app or system ANR or crash")
-    print("CP_HOME_QUERY_MODE_WITNESS_PASS",mode)
+    print("CP_HOME_QUERY_MODE_WITNESS_PASS",mode,"tabSwitch=NOT_TESTED")
     return (ident,(root/"qa-commit.txt").read_text().strip(),year,deferred,
             tuple(fields(f,"phase","ui","editor","model","state","labels","ime","focus","tabs","pager","iconified","selected","page","modelTab","mask") for f in frames),
             tuple(fields(f,"phase","x","y") for f in frames))
 
 if __name__=="__main__":
-    mode=sys.argv[1];root=Path(sys.argv[2])
+    mode=sys.argv[1]
+    if mode=="selftest":
+        req(not tabs_expected("EMPTY:absent","EMPTY:absent"),"both original EMPTY hide tabs")
+        req(tabs_expected("LOADING:absent","EMPTY:absent") and tabs_expected("ERROR:absent","ERROR:absent") and tabs_expected("NONE:absent","EMPTY:absent"),"other statuses show tabs per original binding")
+        req(editor_hit_valid(31,24,(10,10,100,50),(20,10,90,50)),"safe partial editor rectangle")
+        req(not editor_hit_valid(30,24,(10,10,100,50),(20,10,90,50)) and not editor_hit_valid(63,24,(10,10,100,50),(0,10,90,50)) and not editor_hit_valid(63,24,(10,10,100,50),(10,10,30,50)),"reject unattached, outside or too-small target")
+        req(state(2026,"",0)=="7dc81e653ce9447aa648de2b6c1b64431f8d386208f7877b14f9fb7a47f4a230","observed exact before digest")
+        print("CP_HOME_QUERY_CHECK_SELFTEST_PASS")
+        sys.exit(0)
+    root=Path(sys.argv[2])
     if mode=="compare":
         a=check("legacy",root/"legacy");b=check("compose",root/"compose")
         for label,l,r in zip(("identity","QA","year","natural startup branch","exact original query/tab/IME frames","observed result wrapper snapshots"),a,b):
             req(l==r,"strict pair "+label)
         req(a==b,"exact pair tuple")
-        print("CP_HOME_QUERY_WITNESS_PASS")
+        print("CP_HOME_QUERY_WITNESS_PASS scope=editor-clear-ime tabSwitch=NOT_TESTED")
     else:check(mode,root)

@@ -1,4 +1,4 @@
-name: CP exact APK original query editor tab IME parity
+name: CP exact APK original query editor clear IME parity
 on:
   push:
     branches: ['qa/visual-smoke-45879366577']
@@ -48,6 +48,7 @@ jobs:
         run: |
           python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-search-query/derive.py qa/home-compose-search-query/check.py qa/home-compose-nested-reselect/preflight.py
           python3 qa/home-compose-nested-reselect/preflight.py selftest
+          python3 qa/home-compose-search-query/check.py selftest
           python3 qa/home-compose-avatar-lifecycle/verify.py status
           bash -n qa/home-compose-search-query/build-probe.sh qa/home-compose-search-query/run.sh
           python3 qa/home-compose-search-query/derive.py "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
@@ -110,7 +111,7 @@ jobs:
       - name: Enable KVM
         run: |
           if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
-      - name: Observe original physical query editing tabs and IME from fresh install
+      - name: Observe original physical query editing clear and IME from fresh install
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -151,7 +152,7 @@ jobs:
         with:
           name: CP-QA-home-compose-search-query-api35-compose-attempt-${{ github.run_attempt }}
           path: pair/compose
-      - name: Independently compare exact original query, tab, IME and result observations
+      - name: Independently compare original editor clear IME and tab visibility observations
         run: |
           set -o pipefail
           mkdir -p comparison
