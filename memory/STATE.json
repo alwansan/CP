@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_compose_no_reply_qa_startup_repair_started",
+  "status": "item_membership_preexecution_unknown_verified_postcommit_gate_started",
   "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-unknown-140.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
@@ -11129,7 +11129,7 @@
     "final_apk": false
   },
   "native_compose_ui_rollout_141": {
-    "status": "qa_started",
+    "status": "qa_pass_preexecution_no_reply",
     "entry_main": "317ca892fb123d91caaa62f906ef22330068819d",
     "entry_qa": "7e68d7289d7268f2cf0a9a73f03cb501163ea137",
     "qa_head": "5d211df8a227649b42ec46e01d88391610d53386",
@@ -11165,29 +11165,203 @@
     "run": {
       "id": 46222248975,
       "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 141219365420,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141219439950,
+          "name": "contract",
+          "conclusion": "success"
+        }
+      ],
+      "artifact_id": 15294323910,
+      "artifact_bytes": 392537,
+      "artifact_zip_sha256": "2e9f5481df321317075a464df315e3d8370b389189015a317306dbae5c3e3368",
+      "entries": 20,
+      "zip_crc_verified": true,
+      "identity_verified": true,
+      "android_result_code": -1,
+      "owner_pid": 2872,
+      "ui_pid": 3008,
+      "startup_attempts": 2,
+      "serial": 4,
+      "generation": 1,
+      "started_before_deadline": false,
+      "elapsed_ms": 12215,
+      "no_replay_ms": 12382,
+      "post_close_ms": 11562,
+      "ordered_stages": [
+        "seed",
+        "prepared",
+        "timeout",
+        "drained",
+        "closed"
+      ],
+      "bindings": [
+        850001,
+        850001,
+        850002,
+        0
+      ],
+      "other_data_sha256": "3b9f1ae8de84bf1d9d7ee91b4f81a17c613a51a9af5f958cdaadf9ea8406062d",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_length": 4096,
+      "file_mtime": 1795924470972,
+      "commands": {
+        "OPEN": 1,
+        "PREPARE": 1,
+        "CONFIRM": 1
+      },
+      "screenshots": 5,
+      "cleanup": [
+        0,
+        0,
+        0
+      ],
+      "crash": false,
+      "anr": false,
+      "abi": "x86_64",
+      "offline": true
+    },
+    "unknown_client_actual_verified": true,
+    "postcommit_ack_loss_verified": false,
+    "legacy_retained": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false,
+    "unknown_scope": "admitted queued pre-execution confirm no reply; not committed ACK loss"
+  },
+  "native_compose_ui_rollout_142": {
+    "status": "postcommit_qa_started",
+    "entry_main": "7cb6164f122f8b5e3dd8e99908ca984f6ef46673",
+    "entry_qa": "5d211df8a227649b42ec46e01d88391610d53386",
+    "qa_head": "67ee0c3965324dec0457412ec0dc7d517dded8a3",
+    "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "session": "memory/sessions/2026-11-29_cp-dl-item-membership-postcommit-142.md",
+    "app_code_changed": false,
+    "candidate_modified": false,
+    "intermediate_candidate_artifact": 15292909564,
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+    "preexecution_actual_unknown_verified": true,
+    "preexecution_evidence": {
+      "id": 46222248975,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 141219365420,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141219439950,
+          "name": "contract",
+          "conclusion": "success"
+        }
+      ],
+      "artifact_id": 15294323910,
+      "artifact_bytes": 392537,
+      "artifact_zip_sha256": "2e9f5481df321317075a464df315e3d8370b389189015a317306dbae5c3e3368",
+      "entries": 20,
+      "zip_crc_verified": true,
+      "identity_verified": true,
+      "android_result_code": -1,
+      "owner_pid": 2872,
+      "ui_pid": 3008,
+      "startup_attempts": 2,
+      "serial": 4,
+      "generation": 1,
+      "started_before_deadline": false,
+      "elapsed_ms": 12215,
+      "no_replay_ms": 12382,
+      "post_close_ms": 11562,
+      "ordered_stages": [
+        "seed",
+        "prepared",
+        "timeout",
+        "drained",
+        "closed"
+      ],
+      "bindings": [
+        850001,
+        850001,
+        850002,
+        0
+      ],
+      "other_data_sha256": "3b9f1ae8de84bf1d9d7ee91b4f81a17c613a51a9af5f958cdaadf9ea8406062d",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_length": 4096,
+      "file_mtime": 1795924470972,
+      "commands": {
+        "OPEN": 1,
+        "PREPARE": 1,
+        "CONFIRM": 1
+      },
+      "screenshots": 5,
+      "cleanup": [
+        0,
+        0,
+        0
+      ],
+      "crash": false,
+      "anr": false,
+      "abi": "x86_64",
+      "offline": true
+    },
+    "postcommit_actual_unknown_verified": false,
+    "postcommit_ack_loss_verified": false,
+    "postcommit_scope": "genuine committed transaction whose acknowledgement is unavailable through deadline using bounded test-only FIFO barrier; not packet-level loss or forced stale packet",
+    "expected_bindings": [
+      "A",
+      "A",
+      "B",
+      "B",
+      "B",
+      "B",
+      "B"
+    ],
+    "expected_witnesses": 7,
+    "expected_pngs": 7,
+    "expected_manual_review": {
+      "source": [
+        1
+      ],
+      "destination": [
+        2,
+        3
+      ]
+    },
+    "run": {
+      "id": 46223023174,
+      "attempt": 1,
       "status": "in_progress",
       "conclusion": null,
       "jobs": [
         {
-          "id": 141219365420,
+          "id": 141221756330,
           "name": "prepare",
           "status": "completed",
           "conclusion": "success",
           "steps": []
         },
         {
-          "id": 141219439950,
+          "id": 141221813640,
           "name": "contract",
           "status": "in_progress",
           "conclusion": null,
           "steps": [
-            "Run android-actions/setup-android@v3"
+            "Build separate same-signed instrumentation"
           ]
         }
       ]
     },
-    "unknown_client_actual_verified": false,
-    "postcommit_ack_loss_verified": false,
     "legacy_retained": true,
     "arm64_runtime_verified": false,
     "phone_verified": false,
