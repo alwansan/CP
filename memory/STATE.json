@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "search_original_delta_both_modes_verified_independent_binding_surface_pair_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-search-independent-binding-status-187.md",
+  "status": "search_legacy_independent_binding_surface_verified_compose_preflight_retry_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-search-legacy-binding-surface-verified-compose-launcher-block-188.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Same intermediate candidate15311175135; old per-mode delta verified; strict run46274316676 failed before Back on incorrect category/view gate; corrected QA 1e6ea3edd291d26710a88a57cb2b632b8b2aac3d run46277040498 prepare success, both mode jobs in progress. No app build.",
-  "next": "Inspect corrected search run 46277040498 at QA 1e6ea3edd291d26710a88a57cb2b632b8b2aac3d, attempt1 (prepare141390509380 completed/success; Legacy141390629152 and Compose141390629178 in_progress at observation) before any write or retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Prior exact per-mode deltas CLOSED (Legacy15314866328, Compose15315625443); strict pair OPEN. Run46274316676 failed before Back because incorrect ERROR/ERROR gate on separate category result; preserve failure artifacts Legacy15315547818 and Compose15315418180. Require independently observed hz3.w.tj.a=EMPTY, xk.d LiveData=ERROR, original StatusView.getStatus=ERROR, exact localized visible error/secondary/retry, progress hidden, retry enabled/clickable, IME=false and mask3, three stable natural samples and fresh identical pre-Back following focused capture. No setting or mapping any state, network bypass, retry input, IME manipulation, forced startup or extra Back. Keep exact full measured before/open/after, hidden control digest, physical 3 taps/1 Back, n:0->-1,p:0->1 only, original graph/model/dialog, 2 Compose requests+acks, seven-field rollback, cleanup and no ANR/crash, equal natural startup history across both fresh modes and equal digest of all three statuses/surface/IME. Download exact artifacts and independently verify ZIP SHA/CRC, identities/QA/source/candidate signatures, preflight/startup/surface samples, focused screenshots and chronological ordering, checker output and strict compare. If blocked preserve diagnostic; no blind retries or weaker equality. Do not repeat closed avatar46262861394/15311451214, nested46266210090/15312527049, read-only settings46268096037/15313261150, motion ON46269005199/15313731600 or OFF46269811049/15312974859. Connected results/loaded filters, query typing/filter application, persisted settings mutations, nine actual renderers, phone performance and actual ARM64 production remux remain open. No final/default/legacy removal, no write CL/Html/feature/download-stability.",
+  "build_note": "Same candidate15311175135; corrected Legacy settled binding/category/view witness verified artifact15317130331; Compose blocked before instrumentation by Pixel Launcher ANR artifact15317036020; run46277040498 attempt2 only failed Compose retry, strict pair pending.",
+  "next": "Inspect attempt2 of exact corrected search run 46277040498 at unchanged QA 1e6ea3edd291d26710a88a57cb2b632b8b2aac3d; only blocked Compose job141390629178 was rerun once after verifying both heads and zero active/queued. Attempt2 prepare141393542951 and legacy141393543618 show retained success; Compose141393542199 in_progress at checkpoint. Preserve exact successful attempt1 Legacy artifact15317130331 SHA256 999ca80a3100cba8e6bfc0d1e46f597576c87d6401c4635d3e9ed2851ee9dcbf and blocked Compose15317036020 SHA256 7dba6ee82e22369ff72e6163c7273ce08db8dc0bdaebcbccc2e3227aff38e1fb. Never choose ambiguous artifact by name; download exact new Compose ID after attempt completes, verify independent SHA/CRC/identity/QA/signature/raw launcher preflight/startup/surface samples/screens/ordering, original graph and unchanged before/open, exact n:0->-1,p:0->1 only, 3 physical taps+1 Back, exact 2 requests/acks, seven-field rollback/cleanup/no ANR/crash. Candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe unchanged. Legacy corrected witness CLOSED: category EMPTY, xk.d ERROR, original StatusView ERROR, visible localized error controls and retry enabled, mask3, IME=false, surface digest 0b54b0948d518789fd58ab85cd49eec05ceea5024887094d643cc32095423a51, actual startup deferred=true. Require Compose independently matches this complete settled tuple AND equivalent natural startup branch, exact control/delta/route/identity predicates, with no injected data, network bypass, forced startup, IME manipulation or extra Back. If retry blocked again, preserve evidence, diagnose runner/preflight or observed startup and do not blindly repeat or loosen gate. If actual compare fails startup branch, retain both mode successes but pair remains open; diagnose different natural start rather than force data or choose an unrelated passing sample. Prior individual deltas Legacy15314866328 and Compose15315625443 stay CLOSED. Closed avatar46262861394/15311451214, nested46266210090/15312527049, read-only settings46268096037/15313261150, motion ON46269005199/15313731600 and OFF46269811049/15312974859 not repeated. Connected search results/loaded filters, typing/apply, persisted settings, all nine renderers, phone performance and actual ARM64 production remux remain open. No final/default/legacy removal, no production or CL/Html/feature/download-stability writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -17476,5 +17476,455 @@
     "final_apk": false,
     "next": "Inspect corrected search run 46277040498 at QA 1e6ea3edd291d26710a88a57cb2b632b8b2aac3d, attempt1 (prepare141390509380 completed/success; Legacy141390629152 and Compose141390629178 in_progress at observation) before any write or retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Prior exact per-mode deltas CLOSED (Legacy15314866328, Compose15315625443); strict pair OPEN. Run46274316676 failed before Back because incorrect ERROR/ERROR gate on separate category result; preserve failure artifacts Legacy15315547818 and Compose15315418180. Require independently observed hz3.w.tj.a=EMPTY, xk.d LiveData=ERROR, original StatusView.getStatus=ERROR, exact localized visible error/secondary/retry, progress hidden, retry enabled/clickable, IME=false and mask3, three stable natural samples and fresh identical pre-Back following focused capture. No setting or mapping any state, network bypass, retry input, IME manipulation, forced startup or extra Back. Keep exact full measured before/open/after, hidden control digest, physical 3 taps/1 Back, n:0->-1,p:0->1 only, original graph/model/dialog, 2 Compose requests+acks, seven-field rollback, cleanup and no ANR/crash, equal natural startup history across both fresh modes and equal digest of all three statuses/surface/IME. Download exact artifacts and independently verify ZIP SHA/CRC, identities/QA/source/candidate signatures, preflight/startup/surface samples, focused screenshots and chronological ordering, checker output and strict compare. If blocked preserve diagnostic; no blind retries or weaker equality. Do not repeat closed avatar46262861394/15311451214, nested46266210090/15312527049, read-only settings46268096037/15313261150, motion ON46269005199/15313731600 or OFF46269811049/15312974859. Connected results/loaded filters, query typing/filter application, persisted settings mutations, nine actual renderers, phone performance and actual ARM64 production remux remain open. No final/default/legacy removal, no write CL/Html/feature/download-stability.",
     "qa_code_changed": true
+  },
+  "native_compose_ui_rollout_188": {
+    "entry_head": "2f2b0f131e58b0f83cb9001de711483b2243665d",
+    "entry_qa_head": "1e6ea3edd291d26710a88a57cb2b632b8b2aac3d",
+    "qa_head": "1e6ea3edd291d26710a88a57cb2b632b8b2aac3d",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-29_cp-dl-search-legacy-binding-surface-verified-compose-launcher-block-188.md",
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact": 15311175135,
+      "source_run_id": 46261076787,
+      "run_attempt": 1,
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "zip_bytes": 58346644,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate actual guest dock and loaded local avatar lifecycle on API35 x86_64; no default/final/actual ARM64"
+    },
+    "loaded_avatar_lifecycle_verified": true,
+    "loaded_lifecycle_run": 46262861394,
+    "loaded_lifecycle_artifact": 15311451214,
+    "nested_reselect_verified": true,
+    "nested_reselect_run": 46266210090,
+    "nested_reselect_artifact": 15312527049,
+    "settings_route_verified": true,
+    "settings_route_run": 46268096037,
+    "settings_route_artifact": 15313261150,
+    "motion_on_measurement_closed": true,
+    "motion_on_run": 46269005199,
+    "motion_on_artifact": 15313731600,
+    "motion_off": {
+      "run": 46269811049,
+      "attempt": 1,
+      "qa_source": "0522f7b40dca958812b5ce65d638bbaa6b3d8ce7",
+      "prepare_job": 141367951525,
+      "contract_job": 141368057882,
+      "conclusion": "success",
+      "artifact": 15312974859,
+      "bytes": 44415,
+      "zip_sha256": "6b1525803ae714c4518dac9dba9c7fb2469639f42d8fe425ac1bfefe166670ab",
+      "entries": 29,
+      "crc_clean": true,
+      "identity_verified": true,
+      "witness_checks": 62,
+      "preflight_verified": true,
+      "preflight_to_invocation_ns": 20885953,
+      "home": 260339914,
+      "pid": 2989,
+      "scales_before": [
+        0,
+        0,
+        0
+      ],
+      "scales_after": [
+        0,
+        0,
+        0
+      ],
+      "early_animator_enabled": true,
+      "main_thread_ready_samples": 3,
+      "policy_checks": 14,
+      "actual_mount_motion": false,
+      "all_block_motion": false,
+      "startup_samples": 5,
+      "original_later_actions": 0,
+      "physical_taps": 32,
+      "measured_taps": 24,
+      "warmup_taps": 8,
+      "compose_requests": 16,
+      "compose_acks": 16,
+      "atomic_close_verified": true,
+      "raw_callbacks": 198,
+      "valid_frames": 198,
+      "unavailable": 0,
+      "outside": 0,
+      "first_draw": 0,
+      "reported_drops": 0,
+      "overflow": false,
+      "metrics_recomputed_match": true,
+      "blocks": [
+        {
+          "block": 1,
+          "mode": "legacy",
+          "raw": 48,
+          "valid": 48,
+          "frame_ms": [
+            66.889,
+            119.372,
+            150.152
+          ],
+          "over_deadline": 37,
+          "settle_ms": [
+            147.666,
+            173.558,
+            173.558
+          ],
+          "cpu_ms": 568,
+          "pss_kib": [
+            99783,
+            77972
+          ]
+        },
+        {
+          "block": 2,
+          "mode": "compose",
+          "raw": 43,
+          "valid": 43,
+          "frame_ms": [
+            72.894,
+            100.166,
+            103.025
+          ],
+          "over_deadline": 30,
+          "settle_ms": [
+            91.628,
+            156.87,
+            156.87
+          ],
+          "cpu_ms": 671,
+          "pss_kib": [
+            88250,
+            72920
+          ]
+        },
+        {
+          "block": 3,
+          "mode": "compose",
+          "raw": 50,
+          "valid": 50,
+          "frame_ms": [
+            52.815,
+            101.185,
+            104.644
+          ],
+          "over_deadline": 31,
+          "settle_ms": [
+            114.137,
+            165.866,
+            165.866
+          ],
+          "cpu_ms": 706,
+          "pss_kib": [
+            78810,
+            72776
+          ]
+        },
+        {
+          "block": 4,
+          "mode": "legacy",
+          "raw": 57,
+          "valid": 57,
+          "frame_ms": [
+            72.93,
+            116.871,
+            121.893
+          ],
+          "over_deadline": 44,
+          "settle_ms": [
+            135.347,
+            156.619,
+            156.619
+          ],
+          "cpu_ms": 784,
+          "pss_kib": [
+            64330,
+            71079
+          ]
+        }
+      ],
+      "pooled": {
+        "legacy": {
+          "valid": 105,
+          "frame_ms": [
+            70.181,
+            116.871,
+            128.611
+          ],
+          "over_deadline": 81,
+          "settle_ms": [
+            141.067,
+            173.558,
+            173.558
+          ]
+        },
+        "compose": {
+          "valid": 93,
+          "frame_ms": [
+            66.869,
+            101.161,
+            104.644
+          ],
+          "over_deadline": 61,
+          "settle_ms": [
+            107.658,
+            165.866,
+            165.866
+          ]
+        }
+      },
+      "final_same_home": true,
+      "final_motion": false,
+      "final_optout": false,
+      "cleanup_before_finish": true,
+      "no_recording": true,
+      "crash_empty": true,
+      "no_anr_since_boot": true,
+      "instrumentation_code": -1,
+      "measurement_closed": true,
+      "prior_failure_artifact": 15313017229
+    },
+    "search_filter": {
+      "verified": false,
+      "prior_failed_run": 46270962928,
+      "prior_failed_artifact": 15314376464,
+      "artifact_sha256": "0dec3746472d22c33ffd32db9b6b18616ebfaa1fbc47ac25bf15c7c1460433f0",
+      "reconstructed_delta": {
+        "n": [
+          0,
+          -1
+        ],
+        "p": [
+          0,
+          1
+        ]
+      },
+      "raw_fields_directly_logged": false,
+      "run": 46272550806,
+      "run_status": "completed",
+      "jobs": [
+        {
+          "id": 141378930014,
+          "name": "contract (compose)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 141378930997,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141378965908,
+          "name": "contract (legacy)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "fresh_pair": true,
+      "legacy_verified": true,
+      "legacy_run": 46272550806,
+      "legacy_attempt": 1,
+      "legacy_job": 141376562735,
+      "legacy_artifact": 15314866328,
+      "legacy_artifact_sha256": "d9582c97c09f2e23af567a7683a7fae708d4059fc344907f543c0ab36df03253",
+      "legacy_exact_delta": {
+        "n": [
+          0,
+          -1
+        ],
+        "p": [
+          0,
+          1
+        ]
+      },
+      "compose_preflight_blocked": {
+        "attempt": 1,
+        "job": 141376562787,
+        "artifact": 15315275429,
+        "artifact_sha256": "64013da3d621c7ac3a524b2b37ec3494311cdba4c292b02b7efe8b50a34b0c60",
+        "instrumentation_started": false,
+        "reason": "actual Pixel Launcher ANR before app launch"
+      },
+      "attempt": 2,
+      "compose_delta_verified": true,
+      "compose_run": 46272550806,
+      "compose_attempt": 2,
+      "compose_job": 141378930014,
+      "compose_artifact": 15315625443,
+      "compose_artifact_sha256": "09792a00a19f32f25e539fd24f5942ad348368d64a14fd2f7b688f5505fc035f",
+      "compare_failed_artifact": 15314519871,
+      "compare_failed_sha256": "58c0ff96113d707d9a76875cda37e69d231222a507e8585db8159f7d40807037",
+      "strict_pair_verified": false,
+      "old_tuple_difference": "startup deferred true/false",
+      "visual_difference": "loading+IME vs error/no visible IME",
+      "new_surface_run": 46274316676,
+      "new_surface_status": "completed/failure",
+      "new_surface_jobs": [
+        {
+          "id": 141382005597,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141382113589,
+          "name": "contract (legacy)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 141382113576,
+          "name": "contract (compose)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 141383110033,
+          "name": "compare",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ],
+      "failed_surface_artifacts": {
+        "legacy": {
+          "id": 15315547818,
+          "bytes": 121283,
+          "sha256": "2f034d1d1949972815f37ea0d96f31a82927c1be986d99ab9caaa45ab66233c2"
+        },
+        "compose": {
+          "id": 15315418180,
+          "bytes": 132421,
+          "sha256": "8dcfe48163efb31f744954d6e3d8b05314a71dd604be849af9fe3b2817c2420e"
+        },
+        "raw_crc_review": "previous interrupted session per handoff; current metadata corroborated"
+      },
+      "source_corrected_witness": {
+        "run": 46277040498,
+        "qa": "1e6ea3edd291d26710a88a57cb2b632b8b2aac3d",
+        "attempt": 1,
+        "status": "attempt2_in_progress",
+        "prepare": {
+          "id": 141390509380,
+          "conclusion": "success"
+        },
+        "legacy": {
+          "id": 141390629152,
+          "status": "in_progress"
+        },
+        "compose": {
+          "id": 141390629178,
+          "status": "in_progress"
+        },
+        "required": [
+          "category EMPTY",
+          "binding ERROR",
+          "view ERROR",
+          "IME false",
+          "mask3"
+        ],
+        "source_blobs": [
+          "138b328fb53b9162ec793de1ea02998516fac84d",
+          "eeb2667762082d60a7c061c67c0c73c1d3ee0168",
+          "d009c0478368b635c532067a512bb193c8b16ec1"
+        ],
+        "runtime_verified": false,
+        "attempt1": {
+          "run": 46277040498,
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "failure",
+          "prepare": {
+            "id": 141390509380,
+            "conclusion": "success"
+          },
+          "legacy": {
+            "id": 141390629152,
+            "conclusion": "success",
+            "artifact": 15317130331,
+            "bytes": 185817,
+            "entries": 26,
+            "sha256": "999ca80a3100cba8e6bfc0d1e46f597576c87d6401c4635d3e9ed2851ee9dcbf",
+            "crc_verified": true,
+            "preflight_verified": true,
+            "generated_java_sha256": "b3fbf7f31763471b702a1291d2d96fae1e7e5b52b2681c1070d203439e712144",
+            "startup_deferred": true,
+            "raw_surface_samples": 176,
+            "rechecked_surface_observations": 178,
+            "ready_samples": 3,
+            "surface_digest": "0b54b0948d518789fd58ab85cd49eec05ceea5024887094d643cc32095423a51",
+            "state_before_open": "7dc81e653ce9447aa648de2b6c1b64431f8d386208f7877b14f9fb7a47f4a230",
+            "state_after": "7350371cd289c412e60d92b7ce60cdb467533b9760572c570dac8b44c7dd7cac",
+            "delta": {
+              "n": [
+                0,
+                -1
+              ],
+              "p": [
+                0,
+                1
+              ]
+            },
+            "checker_true": 584,
+            "screens_reviewed": 3,
+            "verified": true
+          },
+          "compose": {
+            "id": 141390629178,
+            "conclusion": "failure",
+            "artifact": 15317036020,
+            "bytes": 571565,
+            "entries": 19,
+            "sha256": "7dba6ee82e22369ff72e6163c7273ce08db8dc0bdaebcbccc2e3227aff38e1fb",
+            "crc_verified": true,
+            "preflight_blocked": true,
+            "reason": "actual Pixel Launcher ANR / no focused window before app launch",
+            "instrumentation_started": false,
+            "screenshot_reviewed": true
+          },
+          "compare": {
+            "id": 141391714576,
+            "conclusion": "skipped"
+          }
+        },
+        "retry": {
+          "attempt": 2,
+          "only_failed_job": true,
+          "prepare": {
+            "id": 141393542951,
+            "conclusion": "success"
+          },
+          "legacy": {
+            "id": 141393543618,
+            "conclusion": "success",
+            "retained_artifact": 15317130331
+          },
+          "compose": {
+            "id": 141393542199,
+            "status": "in_progress"
+          },
+          "status": "in_progress"
+        },
+        "legacy_surface_verified": true,
+        "compose_surface_verified": false,
+        "strict_pair_verified": false
+      }
+    },
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect attempt2 of exact corrected search run 46277040498 at unchanged QA 1e6ea3edd291d26710a88a57cb2b632b8b2aac3d; only blocked Compose job141390629178 was rerun once after verifying both heads and zero active/queued. Attempt2 prepare141393542951 and legacy141393543618 show retained success; Compose141393542199 in_progress at checkpoint. Preserve exact successful attempt1 Legacy artifact15317130331 SHA256 999ca80a3100cba8e6bfc0d1e46f597576c87d6401c4635d3e9ed2851ee9dcbf and blocked Compose15317036020 SHA256 7dba6ee82e22369ff72e6163c7273ce08db8dc0bdaebcbccc2e3227aff38e1fb. Never choose ambiguous artifact by name; download exact new Compose ID after attempt completes, verify independent SHA/CRC/identity/QA/signature/raw launcher preflight/startup/surface samples/screens/ordering, original graph and unchanged before/open, exact n:0->-1,p:0->1 only, 3 physical taps+1 Back, exact 2 requests/acks, seven-field rollback/cleanup/no ANR/crash. Candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe unchanged. Legacy corrected witness CLOSED: category EMPTY, xk.d ERROR, original StatusView ERROR, visible localized error controls and retry enabled, mask3, IME=false, surface digest 0b54b0948d518789fd58ab85cd49eec05ceea5024887094d643cc32095423a51, actual startup deferred=true. Require Compose independently matches this complete settled tuple AND equivalent natural startup branch, exact control/delta/route/identity predicates, with no injected data, network bypass, forced startup, IME manipulation or extra Back. If retry blocked again, preserve evidence, diagnose runner/preflight or observed startup and do not blindly repeat or loosen gate. If actual compare fails startup branch, retain both mode successes but pair remains open; diagnose different natural start rather than force data or choose an unrelated passing sample. Prior individual deltas Legacy15314866328 and Compose15315625443 stay CLOSED. Closed avatar46262861394/15311451214, nested46266210090/15312527049, read-only settings46268096037/15313261150, motion ON46269005199/15313731600 and OFF46269811049/15312974859 not repeated. Connected search results/loaded filters, typing/apply, persisted settings, all nine renderers, phone performance and actual ARM64 production remux remain open. No final/default/legacy removal, no production or CL/Html/feature/download-stability writes.",
+    "qa_code_changed": false
   }
 }
