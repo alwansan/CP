@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "repository": "alwansan/CP",
+  "runtime_qa": "a6bcb9714e47441222978299a267f2ed99253c68",
+  "original_checker_blob": "f637f7e49a79d579cdded3676ba1bda8d3ec570f",
+  "corrected_checker_sha256": "ba825e44edcb4ca9efa7e343ef95afe27f991728ad724358f57e5b1641eb9d13",
+  "generated_java_sha256": "3fa57999f0e94581ccdae6e1aa10ac8e98ff913dac7e19aa0765f91e021c3216",
+  "source_commit": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "candidate_artifact": 15311175135,
+  "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+  "compose": {
+    "run_id": 46281817862,
+    "attempt": 1,
+    "job_id": 141405491693,
+    "workflow_qa": "69bcbeb8d539c91607a5af1931eb1e62127f3818",
+    "job_name": "compose-only",
+    "artifact_id": 15318378600,
+    "name": "CP-QA-home-query-resume-compose-attempt-1",
+    "bytes": 580203,
+    "entries": 31,
+    "sha256": "7f93c1455c1d0e3848680eb8f59747b5081a95e207eeac60f35eb6dd2bdcd1fa",
+    "github_conclusion": "failure",
+    "failure": "strict pair natural startup branch; independent actual Compose runtime passed",
+    "failed_step": "Strict compare retained Legacy and actual fresh Compose evidence",
+    "runtime_step": "Observe only previously blocked Compose on fresh emulator with unchanged preflight",
+    "expected_deferred": 1,
+    "expected_result_snapshots": [
+      [
+        "before",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ],
+      [
+        "focus",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ],
+      [
+        "typed",
+        "LOADING:absent",
+        "LOADING:absent"
+      ],
+      [
+        "typed-back",
+        "LOADING:absent",
+        "LOADING:absent"
+      ],
+      [
+        "clear",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ],
+      [
+        "clear-back",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ]
+    ]
+  },
+  "prior_legacy": {
+    "run_id": 46280900072,
+    "attempt": 1,
+    "job_id": 141402679514,
+    "artifact_id": 15317684136,
+    "name": "CP-QA-home-compose-search-query-api35-legacy-attempt-1",
+    "bytes": 542789,
+    "entries": 29,
+    "sha256": "2dbfe88cf99f0e6ea6b8f8ae84d0e98941cf99484cafa9ed2100237b94c70323",
+    "github_conclusion": "failure",
+    "failure": "TypeError: 'tuple' object is not callable in independent checker after actual runtime success"
+  },
+  "prior_failed_compare": {
+    "artifact_id": 15318164406,
+    "bytes": 3375,
+    "entries": 3,
+    "sha256": "c70d84714d0458710ccb5a13ce8362fec0c2f2f4ba533a968e4dd105104427ac",
+    "observed_deferred": [
+      false,
+      true
+    ],
+    "observed_typed_status": [
+      "ERROR:absent",
+      "LOADING:absent"
+    ],
+    "all_six_core_frames_equal": true
+  }
+}

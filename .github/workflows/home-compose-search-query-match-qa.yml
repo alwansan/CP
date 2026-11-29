@@ -1,0 +1,118 @@
+name: CP original query editor retained Compose and missing natural Legacy counterpart
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/home-compose-search-query-match/**', '.github/workflows/home-compose-search-query-match-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-home-compose-search-query-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  legacy-counterpart:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a6bcb9714e47441222978299a267f2ed99253c68
+          sparse-checkout: |
+            qa/home-compose-avatar
+            qa/home-compose-avatar-lifecycle
+            qa/home-compose-nested-reselect
+            qa/home-compose-settings-route
+            qa/home-compose-search-filter
+            qa/home-compose-search-query
+            qa/downloads-surface
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: resume
+          sparse-checkout: |
+            qa/home-compose-search-query-match
+          persist-credentials: false
+      - name: Replay exact retained Compose evidence and identify natural match target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 -m py_compile resume/qa/home-compose-search-query-match/resume.py
+          mkdir -p replay-log
+          python3 resume/qa/home-compose-search-query-match/resume.py prepare | tee replay-log/compose.txt
+          grep -Fx CP_HOME_QUERY_RETAINED_COMPOSE_REPLAY_PASS replay-log/compose.txt
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            patches/native-compose-active-startup
+            patches/native-compose-owner-ui
+            signing
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - name: Verify exact same signed candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 qa/home-compose-avatar-lifecycle/verify.py download
+      - name: Build unchanged original instrumentation and distinguish runtime from workflow commit
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: |
+          test "$(git rev-parse HEAD)" = "a6bcb9714e47441222978299a267f2ed99253c68"
+          mkdir -p evidence
+          printf '%s\n' "$GITHUB_SHA" > evidence/workflow-commit.txt
+          GITHUB_SHA="$(git rev-parse HEAD)" bash qa/home-compose-search-query/build-probe.sh
+          grep -Fx "a6bcb9714e47441222978299a267f2ed99253c68" evidence/qa-commit.txt
+          grep -F "3fa57999f0e94581ccdae6e1aa10ac8e98ff913dac7e19aa0765f91e021c3216  " evidence/probe-sha256.txt
+          python3 qa/home-compose-nested-reselect/preflight.py selftest
+      - name: Enable KVM
+        run: |
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Observe one fresh Legacy counterpart with unchanged preflight and original inputs
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash qa/home-compose-search-query/run.sh legacy
+      - name: Strict compare fresh Legacy and retained Compose; report all equality fields
+        run: |
+          set -o pipefail
+          python3 resume/qa/home-compose-search-query-match/resume.py compare | tee comparison/witness.txt
+          grep -Fx CP_HOME_QUERY_MATCHED_NATURAL_PAIR_PASS comparison/witness.txt
+          cat comparison/witness.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish report
+        if: always()
+        run: |
+          if [[ -f evidence/REPORT.md ]]; then cat evidence/REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-home-query-match-legacy-attempt-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-home-query-match-replay-attempt-${{ github.run_attempt }}
+          path: |
+            comparison/
+            replay-log/
+          if-no-files-found: warn
+          retention-days: 14
