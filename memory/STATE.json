@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "local_avatar_picker_save_proven_original_dock_pixels_missing_fresco_diagnostic_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-avatar-save-pass-fresco-owner-diagnosis-167.md",
+  "status": "avatar_hidden_fresco_request_block_proven_scoped_drawable_lease_source_fix_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-avatar-fresco-hidden-owner-lifecycle-fix-168.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": false,
-  "new_build_triggered": false,
+  "app_code_changed": true,
+  "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Avatar QA46254453887 actual picker one physical selection, unpersisted preview, one original Save, exact stored JPEG/hash/name, same Home and visible original account-page image verified; dock owner and Compose both 0, code0, cleanup observed. Diagnostic15307152432 downloaded SHA/CRC/8 PNGs verified. QA-only 854fc7ba492e19e53ba78538243cbe3cff879686 observes exact original Fresco holder/controller state and natural stable original rollback after mounted failure. New run46255295740 in_progress, compile/runtime pending.",
-  "next": "Inspect exact avatar diagnostic QA46255295740 at 854fc7ba492e19e53ba78538243cbe3cff879686 attempt1 before any write/retry. Compile and runtime pending at checkpoint. Prior exact candidate run46254453887 proved real DocumentsUI fixture selection, one original Save, actual 96x96 hash-derived JPEG and visible account page, same Home, but original dock and Compose pixels both zero. Do not classify as only Compose repaint or repeat blind. If new run reaches mounted failure, require CP_HOME_AVATAR_OWNER_STATE six phases mounted-guest/account-guest/returned-before-draw/mounted-timeout/restored-first/restored-final with same exact Home/avatar and requests0,1,1,1,1,1, stored false,false,true,true,true,true, navChildren2,2,2,2,1,1, legacyVisibility4,4,4,4,0,0. Compare original holderAttached/holderViewAttached/holderDrawableVisible, controller attached/submitted/failed/resultPresent, uriMatchesSaved, hierarchy/root identity, drawable visibility/alpha/filter/bounds and image tint/filter. Require actual original account frame after close and first/final screenshots + CP_HOME_AVATAR_RESTORED_DIAGNOSTIC firstPixels/finalPixels, diagnostic independent witness (not parity), original mounted failure retained code0, one account tap/fixture tap/save, unmount requests1, cleanup and input removal. No raw URI or credentials. If restored natural original pixels become positive and controller attaches/result loads only after restore, distinguish hidden lifecycle from render invalidation. If both still zero with result present inspect root/actual drawable visibility/tint and dimensions; if controller not requesting exact URI or failed investigate original H0/Fresco chain before touching Compose. Do not manually trigger extra refresh/setImageURI or copy a second owner; minimal reversible fix only after evidence. If new run actually passes, require all original identity/grid8/strict frame/picker/save/JPEG/owner>=100/Compose>=100/rollback>=100/screenshot/cleanup/witness gates and independent artifact verification. Retain exact signed candidate15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 and rollback15301782873. Previous actual Home mount/lifecycle guest proofs retained; no repeats except prerequisite one-time actual local avatar flow for changed diagnostic. Next local avatar dock proof, nested reselect/all nine routes, motion/reduced motion/performance, actual ARM64/phone. No default activation, removal or final APK before parity; closed delete/UNKNOWN/Material RTL preserved; CL/Html/feature/download-stability read-only.",
+  "build_note": "Exact avatar diagnostic46255295740/15308151620 proves saved URI in same original controller but invisible root/holder detached and request unsubmitted, owner0 Compose0. Natural original close restored same controller, root visibility/attachment/submission/result and 3069 pixels, no extra refresh. Diagnostic witness passed, mounted failure retained. Source-only scoped foreground drawable lease and original callback chaining 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e; owner UI46256131445, lab46256131366 in_progress. Old candidate retained, new artifact not adopted.",
+  "next": "Inspect both exact source 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e runs before any write/retry: owner UI46256131445 job141325028871 and standalone lab46256131366 job141325028705, attempt1 in_progress. Require actual isolated compiler/resource/DEX/ART/startup/owner IPC/real owner UI/pressure/remux/actual Home mount and final signature gates, actual report and signed candidate artifact; lab must pass all existing seven tests, including CP_COMPOSE_AVATAR_LEASE_PASS singleOwner=true invalidation=forwarded schedule=forwarded pause=restored replacement=verified close=preserved foreign=rejected and previous controlled dock/RTL/motion/pressure assertions. Prior gates on different source cannot prove new binary; no arbitrary repeated runs. If compile/runtime failure diagnose exact stage and retain artifact; no bypass. Only if both gates pass, download and independently verify new candidate ZIP/CRC/SOURCE_COMMIT/SHA256SUMS and APK SHA256/ABI/certificate; update isolated QA candidate-lock.json, exact pinned source/observer checkout/hash in derive/build scripts/workflow as required (audit overlay unchanged; do not assume new artifact identity). Keep adopted old c6b01ef27f4f737b5cafe7e27f2297a607856825 artifact15305477508 APK a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 until new candidate verified, plus prior rollback15301782873. On new exact candidate run strict actual local avatar test once: same original real Home + one account request, exact grid guard8, one physical file tap outside preview, original picker result/preview/save, exact stored 96x96 JPEG/hash/name, mounted owner and Compose pixels >=100 each, natural original rollback >=100, exact same owner/Controller and original URI equality, screenshots, cleanup before finish and input removal, full CP_HOME_LOCAL_AVATAR_PASS and CP_HOME_AVATAR_WITNESS_PASS. Existing read-only diagnostic remains if fail. Extend scoped lifecycle/rollback witness with actual loaded local avatar background/resume/recreate/lease release, no duplicate request or stale callback, no periodic draw/poll, no second owner. Full parity still open; nested reselect/all nine routes, motion/reduced-motion/performance, actual ARM64/phone. No default activation, removal of old UI, final release/APK. CL/Html/feature/download-stability read-only; QA isolated.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -13952,5 +13952,134 @@
       "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
     },
     "next": "Inspect exact avatar diagnostic QA46255295740 at 854fc7ba492e19e53ba78538243cbe3cff879686 attempt1 before any write/retry. Compile and runtime pending at checkpoint. Prior exact candidate run46254453887 proved real DocumentsUI fixture selection, one original Save, actual 96x96 hash-derived JPEG and visible account page, same Home, but original dock and Compose pixels both zero. Do not classify as only Compose repaint or repeat blind. If new run reaches mounted failure, require CP_HOME_AVATAR_OWNER_STATE six phases mounted-guest/account-guest/returned-before-draw/mounted-timeout/restored-first/restored-final with same exact Home/avatar and requests0,1,1,1,1,1, stored false,false,true,true,true,true, navChildren2,2,2,2,1,1, legacyVisibility4,4,4,4,0,0. Compare original holderAttached/holderViewAttached/holderDrawableVisible, controller attached/submitted/failed/resultPresent, uriMatchesSaved, hierarchy/root identity, drawable visibility/alpha/filter/bounds and image tint/filter. Require actual original account frame after close and first/final screenshots + CP_HOME_AVATAR_RESTORED_DIAGNOSTIC firstPixels/finalPixels, diagnostic independent witness (not parity), original mounted failure retained code0, one account tap/fixture tap/save, unmount requests1, cleanup and input removal. No raw URI or credentials. If restored natural original pixels become positive and controller attaches/result loads only after restore, distinguish hidden lifecycle from render invalidation. If both still zero with result present inspect root/actual drawable visibility/tint and dimensions; if controller not requesting exact URI or failed investigate original H0/Fresco chain before touching Compose. Do not manually trigger extra refresh/setImageURI or copy a second owner; minimal reversible fix only after evidence. If new run actually passes, require all original identity/grid8/strict frame/picker/save/JPEG/owner>=100/Compose>=100/rollback>=100/screenshot/cleanup/witness gates and independent artifact verification. Retain exact signed candidate15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 and rollback15301782873. Previous actual Home mount/lifecycle guest proofs retained; no repeats except prerequisite one-time actual local avatar flow for changed diagnostic. Next local avatar dock proof, nested reselect/all nine routes, motion/reduced motion/performance, actual ARM64/phone. No default activation, removal or final APK before parity; closed delete/UNKNOWN/Material RTL preserved; CL/Html/feature/download-stability read-only."
+  },
+  "native_compose_ui_rollout_168": {
+    "entry_head": "92661f07b1aae682342ce55e0dfd804a4db78c48",
+    "qa_head": "854fc7ba492e19e53ba78538243cbe3cff879686",
+    "prior_source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+    "source": "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e",
+    "actual_mount_verified_on_prior": true,
+    "lifecycle_verified_on_prior": true,
+    "local_picker_save_verified_on_prior": true,
+    "local_avatar_verified": false,
+    "root_cause_verified": true,
+    "diagnostic": {
+      "id": 46255295740,
+      "source": "854fc7ba492e19e53ba78538243cbe3cff879686",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "prepare_job": 141322422882,
+      "contract_job": 141322521266,
+      "diagnostic_witness_pass": true,
+      "mounted_failure_retained": true,
+      "artifact": 15308151620,
+      "bytes": 819595,
+      "sha256": "d36fcf13ac4df762da998ac3ae80679caa81197e3e9c0692384e992ff29262f8",
+      "entries": 29,
+      "crc_clean": true,
+      "png": 10,
+      "all_png_reviewed": true,
+      "home_id": 123492159,
+      "avatar_id": 230219829,
+      "controller_id": 61199843,
+      "uri_matches_saved": true,
+      "physical_account_taps": 1,
+      "requests": 1,
+      "acks": 1,
+      "grid_assertions": 8,
+      "file_taps": 1,
+      "sample_pixels": 256,
+      "preview_pixels": 86436,
+      "save_actions": 1,
+      "picker_results": 1,
+      "stored_jpeg": [
+        96,
+        96
+      ],
+      "content_hash_verified": true,
+      "hidden": {
+        "legacy_visibility": 4,
+        "root_visible": false,
+        "holder_view_attached": true,
+        "holder_attached": false,
+        "controller_attached": false,
+        "submitted": false,
+        "failed": false,
+        "result_present": false,
+        "owner_pixels": 0,
+        "compose_pixels": 0
+      },
+      "restored": {
+        "legacy_visibility": 0,
+        "same_home_avatar_controller": true,
+        "root_visible": true,
+        "holder_attached": true,
+        "controller_attached": true,
+        "submitted": true,
+        "failed": false,
+        "result_present": true,
+        "first_live_pixels": 0,
+        "final_pixels": 3069,
+        "restored_png_sha256": "e035838ae68d7f9090255c5bfaa5137b7c0e546ec09fd6421071fea54cd00452",
+        "extra_inputs": 0,
+        "explicit_refresh": false
+      },
+      "unmount_requests": 1,
+      "cleanup_before_finish": true,
+      "input_cleanup": true,
+      "app_anr": 0,
+      "crash_buffer_empty": true
+    },
+    "source_fix": {
+      "commit": "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e",
+      "scope": "foreground exact original RootDrawable visibility lease and chained owner callback, event-driven draw-phase revision, release on pause/stop/close/replacement; original legacy invisible, no duplicate URI/controller or automatic activation",
+      "files": [
+        "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/HomeDockMount.kt",
+        "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/DockAvatarDrawableLease.kt",
+        "patches/compose-lab/app/src/androidTest/java/com/alwansan/cinemana/composelab/HomeDockTest.kt",
+        "patches/compose-lab/run-android-test.sh",
+        ".github/workflows/native-compose-owner-ui.yml"
+      ],
+      "runtime_verified": false
+    },
+    "runs": [
+      {
+        "id": 46256131445,
+        "source": "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e",
+        "job": 141325028871,
+        "attempt": 1,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46256131366,
+        "source": "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e",
+        "job": 141325028705,
+        "attempt": 1,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "app_code_changed": true,
+    "adopted_intermediate": {
+      "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+      "artifact": 15305477508,
+      "source_run_id": 46248740983,
+      "run_attempt": 1,
+      "zip_sha256": "8a20bb177ed95b77e8c72619eb8e49772342b0fe566c8d6defdb37a56ddd88d6",
+      "zip_bytes": 58346644,
+      "apk_sha256": "a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
+    },
+    "next": "Inspect both exact source 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e runs before any write/retry: owner UI46256131445 job141325028871 and standalone lab46256131366 job141325028705, attempt1 in_progress. Require actual isolated compiler/resource/DEX/ART/startup/owner IPC/real owner UI/pressure/remux/actual Home mount and final signature gates, actual report and signed candidate artifact; lab must pass all existing seven tests, including CP_COMPOSE_AVATAR_LEASE_PASS singleOwner=true invalidation=forwarded schedule=forwarded pause=restored replacement=verified close=preserved foreign=rejected and previous controlled dock/RTL/motion/pressure assertions. Prior gates on different source cannot prove new binary; no arbitrary repeated runs. If compile/runtime failure diagnose exact stage and retain artifact; no bypass. Only if both gates pass, download and independently verify new candidate ZIP/CRC/SOURCE_COMMIT/SHA256SUMS and APK SHA256/ABI/certificate; update isolated QA candidate-lock.json, exact pinned source/observer checkout/hash in derive/build scripts/workflow as required (audit overlay unchanged; do not assume new artifact identity). Keep adopted old c6b01ef27f4f737b5cafe7e27f2297a607856825 artifact15305477508 APK a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 until new candidate verified, plus prior rollback15301782873. On new exact candidate run strict actual local avatar test once: same original real Home + one account request, exact grid guard8, one physical file tap outside preview, original picker result/preview/save, exact stored 96x96 JPEG/hash/name, mounted owner and Compose pixels >=100 each, natural original rollback >=100, exact same owner/Controller and original URI equality, screenshots, cleanup before finish and input removal, full CP_HOME_LOCAL_AVATAR_PASS and CP_HOME_AVATAR_WITNESS_PASS. Existing read-only diagnostic remains if fail. Extend scoped lifecycle/rollback witness with actual loaded local avatar background/resume/recreate/lease release, no duplicate request or stale callback, no periodic draw/poll, no second owner. Full parity still open; nested reselect/all nine routes, motion/reduced-motion/performance, actual ARM64/phone. No default activation, removal of old UI, final release/APK. CL/Html/feature/download-stability read-only; QA isolated."
   }
 }
