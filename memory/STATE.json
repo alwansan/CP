@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "font_accessibility_strict_bounds_failed_geometry_diagnosis_active",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-font-geometry-229.md",
+  "status": "font_accessibility_failed_geometry_origin_proven_text_layout_width_blocked_no_retry",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-font-geometry-230.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect 46321340877 exact QA 958140d6074bd45cd802b769ba8d6b153714062c, prepare141529919897 in_progress at observation. No duplicate. Verify artifact ZIP/CRC/identity/boot/offline, exact five General raw geometry observations per sample, original attempted key and strict predicate, bounded ancestors, if fault first-fault PNG and 7 fixed observation-only samples, no input or mount, preserve code0; if pass both unchanged checkers and complete diagnostic + independent PNG review required. Correct only proved QA measurement defect; stop repeated genuine failures. No third search IME comparison or Guest Seek retry. Physical ARM64/phone/full parity open.",
+  "next": "Both enlarged-font runs FAILED (46320403639,46321340877); diagnostic closure only. No replay of existing workflow. Full View geometry scroll-origin mismatch proved for five General controls, but unchanged layoutW<=contentW+1 independently rejects all four Chips (1048576 vs 81/114/90/73). Raw per-line extents and actual text draw origin/clip not recorded; visual legibility insufficient. Before any new run design/source-verify fail-closed QA-only proof of actual text coverage (normal and virtual-width layouts, exact measured line extents within actual padded draw viewport, complete text/zero ellipsis, height, verified transformations/clipping and negative cases; retain ordinary width gate unless strict equivalent proved). For bounds require exact local minus scroll full dimensions, global+offset agreement, root/screen mapping, identity transforms and existing guards. If real clipping or unprovable mapping keep blocked. Preserve original two failures. Search/Home IME no third retry, Guest Seek blocked, full parity/performance/physical ARM64/phone open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "f75fe6fab6a6cb64b6ea69dfdd781e1e94de8209",
+  "last_verified_head": "653c202fa65781e23f790eec0d9a88786cafc5cc",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -33247,5 +33247,70 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Inspect 46321340877 exact QA 958140d6074bd45cd802b769ba8d6b153714062c, prepare141529919897 in_progress at observation. No duplicate. Verify artifact ZIP/CRC/identity/boot/offline, exact five General raw geometry observations per sample, original attempted key and strict predicate, bounded ancestors, if fault first-fault PNG and 7 fixed observation-only samples, no input or mount, preserve code0; if pass both unchanged checkers and complete diagnostic + independent PNG review required. Correct only proved QA measurement defect; stop repeated genuine failures. No third search IME comparison or Guest Seek retry. Physical ARM64/phone/full parity open."
+  },
+  "native_compose_ui_rollout_230": {
+    "entry_head": "653c202fa65781e23f790eec0d9a88786cafc5cc",
+    "entry_qa": "958140d6074bd45cd802b769ba8d6b153714062c",
+    "qa": "958140d6074bd45cd802b769ba8d6b153714062c",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "geometry_failed": {
+      "run": 46321340877,
+      "prepare_job": 141529919897,
+      "job": 141530043286,
+      "artifact": 15334545761,
+      "zip_bytes": 778042,
+      "zip_sha256": "a17db36cbd0a1668abfd312fe6c97584885ed6414a2d7c2852da8ac93af92fc6",
+      "entries": 82,
+      "crc": "pass",
+      "conclusion": "failure",
+      "instrumentation_code": 0,
+      "first_failure": "actual fully visible bounds",
+      "failed_role": "legacy-general/language_chip_arabic",
+      "raw_samples": 40,
+      "raw_parents": 240,
+      "post_fault_samples": 7,
+      "min_post_gap_ms": 101.133481,
+      "all_child_local_normalized_full": true,
+      "all_child_global_translation_matches": true,
+      "all_ancestor_global_contains_child": true,
+      "layout_width_blocker": {
+        "chip_layout_width": 1048576,
+        "chip_content_widths": [
+          81,
+          114,
+          90,
+          73
+        ],
+        "seek_layout_and_content_width": 996,
+        "all_five_text_complete_and_nonellipsized": true,
+        "actual_draw_line_extents_logged": false,
+        "actual_glyph_clipping_proven": false
+      },
+      "diagnostic_only": true,
+      "png_files": 4,
+      "distinct_pngs": 3,
+      "visual_review": true,
+      "font_scale": 1.3,
+      "config_records": 8,
+      "dock_targets": 10,
+      "text_views": 3,
+      "taps": 3,
+      "backs": 0,
+      "mounts": 0,
+      "crash_anr": "clean",
+      "parity": false
+    },
+    "previous_font_failed_run": 46320403639,
+    "new_gate": null,
+    "new_qa_run_triggered": false,
+    "qa_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Both enlarged-font runs FAILED (46320403639,46321340877); diagnostic closure only. No replay of existing workflow. Full View geometry scroll-origin mismatch proved for five General controls, but unchanged layoutW<=contentW+1 independently rejects all four Chips (1048576 vs 81/114/90/73). Raw per-line extents and actual text draw origin/clip not recorded; visual legibility insufficient. Before any new run design/source-verify fail-closed QA-only proof of actual text coverage (normal and virtual-width layouts, exact measured line extents within actual padded draw viewport, complete text/zero ellipsis, height, verified transformations/clipping and negative cases; retain ordinary width gate unless strict equivalent proved). For bounds require exact local minus scroll full dimensions, global+offset agreement, root/screen mapping, identity transforms and existing guards. If real clipping or unprovable mapping keep blocked. Preserve original two failures. Search/Home IME no third retry, Guest Seek blocked, full parity/performance/physical ARM64/phone open."
   }
 }
