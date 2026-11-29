@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "synthetic_detail_test_permission_classifier_corrected_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-synthetic-detail-test-permission-207.md",
+  "status": "synthetic_detail_android_and_catalog_host_contract_closed_owner_discovery_open",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-synthetic-detail-closed-catalog-read-contract-208.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Inspect run46295743342 at QA 54ff2b8ee9c3d4143c53ae09fe9532a10eda4892 first, job141449188878 in_progress at checkpoint. No duplicate/retry during active work. Verify exact artifact ZIP SHA/size/CRC, main/test APK SHA and CRC, exact separate package permission records including only own receiver permission in main and REORDER_TASKS in test, no additional or network/storage/account permission, manifest merger provenance if emitted, same isolated debug certificate distinct from production, source QA and fresh/final package absence witnesses and API35 x86_64. Verify all three original tests localFixtureUniqueIds, selectedEpisodeAndSeasonSurviveRecreationAndBack, populatedCatalogueScrollRestoredAcrossDetailAndRecreation, exact instrumentation -1 and runtime0, empty crash and no ANR. On failure preserve first observed predicate/artifact, correct only proven QA defect; no weakened UI assertions. Synthetic only: no actual app parity, service, playback or downloads claim. Categories/Home offline ABBA CLOSED run46294010929/15323297763; account/Home motion ON/OFF and earlier offline search/editor/tabs/filter Back/avatar/nested/read-only settings gates remain CLOSED/no repeats. Guest seek BLOCKED, no identity change, SQL writes, guard relaxation or injection. Connected loaded content, all nine full renderers, real-load performance, phone and actual ARM64 OPEN. Physical ARM64 requires authorized device and owned/synthetic media on original exporter; no production code, new candidate, legacy removal, final release or network/protection bypass. Only Native-Compose and isolated QA writes.",
+  "next": "Continue exact-candidate read-only discovery of actual detail/catalog owner path: original physical navigation, fragment lifecycle, argument/model mapper and existing owner read entry/callback, verify scope and authorization without exposing remote endpoints, user data, credentials or invoking remote access; source-only evidence until actual authorized loaded content available. Identify original fragment/pager/episode selection and batch controls; do not assume nb alone globally unique, rootSeries parent relation for all data, or use formatted season/episode or mutable equals as action identity. If owner resolution blocked, work on a separately isolated nonproduction synthetic selection/filter state contract with real UI witnesses; no production integration or guessed adapter. Synthetic catalog detail Android gate CLOSED run46295743342/artifact15324126433; separate host catalog read contract CLOSED run46296855994/artifact15324402947 (34 cases, 8 pinned source blobs), no repeat. Actual owner read/real loaded service/production renderer remain OPEN. Earlier categories/Home offline ABBA and account/Home motion ON/OFF/search/editor/tabs/filter Back/avatar/nested/read-only settings CLOSED/no repeat. Guest seek BLOCKED; never change identity, SQL, guard or inject. All nine full renderers, real-load performance, phone and actual ARM64 OPEN; physical ARM64 original exporter requires authorized device and owned/synthetic media. Check live heads/actions before writes; no production code/activation/new candidate/legacy removal/final release/network or protection bypass. Only Native-Compose and isolated QA writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "9b8351be37eae6a303d7c368ca8b057fc5728527",
+  "last_verified_head": "5b84e219c732a853d2e3cd1999c4d37753885371",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -31868,5 +31868,76 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Inspect run46295743342 at QA 54ff2b8ee9c3d4143c53ae09fe9532a10eda4892 first, job141449188878 in_progress at checkpoint. No duplicate/retry during active work. Verify exact artifact ZIP SHA/size/CRC, main/test APK SHA and CRC, exact separate package permission records including only own receiver permission in main and REORDER_TASKS in test, no additional or network/storage/account permission, manifest merger provenance if emitted, same isolated debug certificate distinct from production, source QA and fresh/final package absence witnesses and API35 x86_64. Verify all three original tests localFixtureUniqueIds, selectedEpisodeAndSeasonSurviveRecreationAndBack, populatedCatalogueScrollRestoredAcrossDetailAndRecreation, exact instrumentation -1 and runtime0, empty crash and no ANR. On failure preserve first observed predicate/artifact, correct only proven QA defect; no weakened UI assertions. Synthetic only: no actual app parity, service, playback or downloads claim. Categories/Home offline ABBA CLOSED run46294010929/15323297763; account/Home motion ON/OFF and earlier offline search/editor/tabs/filter Back/avatar/nested/read-only settings gates remain CLOSED/no repeats. Guest seek BLOCKED, no identity change, SQL writes, guard relaxation or injection. Connected loaded content, all nine full renderers, real-load performance, phone and actual ARM64 OPEN. Physical ARM64 requires authorized device and owned/synthetic media on original exporter; no production code, new candidate, legacy removal, final release or network/protection bypass. Only Native-Compose and isolated QA writes."
+  },
+  "native_compose_ui_rollout_208": {
+    "entry_head": "5b84e219c732a853d2e3cd1999c4d37753885371",
+    "entry_qa": "54ff2b8ee9c3d4143c53ae09fe9532a10eda4892",
+    "qa": "2607ccc69c1debe8fc07814db4bc4a4f259974c3",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "seek_guest_status": "blocked",
+    "categories_home_perf_status": "closed",
+    "synthetic_catalog_detail": {
+      "status": "closed",
+      "run": {
+        "id": 46295743342,
+        "attempt": 1,
+        "job": 141449188878,
+        "conclusion": "success"
+      },
+      "artifact": {
+        "id": 15324126433,
+        "bytes": 9192169,
+        "entries": 21,
+        "sha256": "611fefd96cf53c9c1dc622e6e4101ebe77a21fabe09608f02df455ca9e75a1db",
+        "crc_verified": true,
+        "main_apk": {
+          "bytes": 8723566,
+          "entries": 139,
+          "sha256": "2dc659cf8f39d483b298c8fd1275f09cd710e6ff2af0482d915d3444fbc5e73b"
+        },
+        "test_apk": {
+          "bytes": 989846,
+          "entries": 87,
+          "sha256": "25b444cb994612d2f9c469dfa678cda7fc48c0164d7ae80578827b6793d0f616"
+        }
+      },
+      "tests": 3,
+      "seconds": 15.362,
+      "permissions_verified": true,
+      "debug_cert": "7c7b94175261cba1f3ce36863caab5a7e64e8e7d46b3b5afb0b792ae0adfb2be",
+      "main_permission_origin": "androidx.core:core:1.13.1",
+      "test_permission_origin_verified": false,
+      "production_absent": true,
+      "crash": false,
+      "anr": false,
+      "production_parity": false
+    },
+    "catalog_read_contract": {
+      "status": "closed",
+      "run": {
+        "id": 46296855994,
+        "attempt": 1,
+        "job": 141452687592,
+        "conclusion": "success"
+      },
+      "artifact": {
+        "id": 15324402947,
+        "bytes": 12628,
+        "entries": 13,
+        "sha256": "0cfaa57c2625b41ff2a804817e6f3d86e7b2654b936e7d0cbf710f150d46c023",
+        "crc_verified": true
+      },
+      "source_blobs": 8,
+      "assertions": 34,
+      "host_only": true,
+      "actual_catalog_owner_resolved": false,
+      "production_runtime": false
+    },
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Continue exact-candidate read-only discovery of actual detail/catalog owner path: original physical navigation, fragment lifecycle, argument/model mapper and existing owner read entry/callback, verify scope and authorization without exposing remote endpoints, user data, credentials or invoking remote access; source-only evidence until actual authorized loaded content available. Identify original fragment/pager/episode selection and batch controls; do not assume nb alone globally unique, rootSeries parent relation for all data, or use formatted season/episode or mutable equals as action identity. If owner resolution blocked, work on a separately isolated nonproduction synthetic selection/filter state contract with real UI witnesses; no production integration or guessed adapter. Synthetic catalog detail Android gate CLOSED run46295743342/artifact15324126433; separate host catalog read contract CLOSED run46296855994/artifact15324402947 (34 cases, 8 pinned source blobs), no repeat. Actual owner read/real loaded service/production renderer remain OPEN. Earlier categories/Home offline ABBA and account/Home motion ON/OFF/search/editor/tabs/filter Back/avatar/nested/read-only settings CLOSED/no repeat. Guest seek BLOCKED; never change identity, SQL, guard or inject. All nine full renderers, real-load performance, phone and actual ARM64 OPEN; physical ARM64 original exporter requires authorized device and owned/synthetic media. Check live heads/actions before writes; no production code/activation/new candidate/legacy removal/final release/network or protection bypass. Only Native-Compose and isolated QA writes."
   }
 }
