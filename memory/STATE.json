@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "search_original_query_editor_tab_ime_witness_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-original-search-query-ime-tab-witness-190.md",
+  "status": "search_original_editor_clear_ime_bounds_correction_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-original-query-editor-bounds-separate-tabs-191.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Same intermediate candidate15311175135. Strict original offline filter pair closed at 189. New isolated original query/tab/IME QA 9922c7760067c68fe253a5ef02d01dee67a77423; initial prepare failed duplicate derivative anchor, corrected; run46280121996 attempt1 in_progress/pending; prepare 141400170523 completed/success, contract (legacy) 141400273060 in_progress/pending [Build separate same-signed instrumentation], contract (compose) 141400273182 in_progress/pending [Build separate same-signed instrumentation]. No new runtime verification.",
-  "next": "Inspect exact new query editor/tab/IME run 46280121996 at QA 9922c7760067c68fe253a5ef02d01dee67a77423; run46280121996 attempt1 in_progress/pending; prepare 141400170523 completed/success, contract (legacy) 141400273060 in_progress/pending [Build separate same-signed instrumentation], contract (compose) 141400273182 in_progress/pending [Build separate same-signed instrumentation] at checkpoint. First run46280045187 at 2147479831c7b02826a4288bbca9c2fb0abb7f77 failed only in prepare141399921145: derivative anchor matched twice in inherited generated class, no emulator/contract/artifact; corrected context-unique anchor in derive.py only, preserve the failure. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Review static compile/lock then actual two fresh offline API35 x86_64 mode results, download exact artifact IDs (attempt-qualified names), verify SHA/CRC/identity/signature/raw preflight/startup and all phase samples, actual physical control bounds/inputs and 9+9 screenshots plus Compose rollback. No success claim from source or compile alone. Original query fixed synthetic cpqaquery, actual SearchView/SearchAutoComplete/hz3.v and all measured filter fields; before/focus/typed/typed-back/tab1/tab2/tab0/clear/clear-back, tab model/pager/selection and labels, real IME visible before each physical Back, 7 physical taps including dock, two Back, one text input, exact measured state restored, x/y status/payload-presence snapshots, no filter opened, submit, injection or network bypass. Independent compare includes natural startup and exact observed query/tab/IME/result snapshots. Source-derived visibility and focus/IME hypotheses not runtime proven; if missing clipped control, legitimate async result change, keyboard difference, or state mismatch, diagnose raw artifacts and original source before changing QA, never force state or loosen a closed gate. If prior mode retained from another attempt, exact-ID/SHA replay, not ambiguous name or needless rerun. Strict original offline filter Back pair remains CLOSED via replay46279008758/15316034879 (Legacy15317130331, Compose15316293643); do not repeat. Previous avatar46262861394/15311451214, nested46266210090/15312527049, settings read-only46268096037/15313261150, motion ON46269005199/15313731600 and OFF46269811049/15312974859 stay CLOSED. Connected result/loaded filters, filter apply, all nine actual renderers, persisted settings, phone and actual ARM64 production remux remain OPEN. No final/default/legacy removal or production write; CL/Html/feature/download-stability read-only.",
+  "build_note": "Same intermediate candidate. Old query test failed before input; editor bound predicate correction only, separate physical tab switch gate remains open. run46280900072 attempt1 in_progress/pending; prepare 141402593835 completed/success; contract (legacy) 141402679514 in_progress/pending [Observe original physical query editing clear and IME from fresh install]; contract (compose) 141402679624 in_progress/pending [Build separate same-signed instrumentation].",
+  "next": "Inspect run46280900072 attempt1 in_progress/pending; prepare 141402593835 completed/success; contract (legacy) 141402679514 in_progress/pending [Observe original physical query editing clear and IME from fresh install]; contract (compose) 141402679624 in_progress/pending [Build separate same-signed instrumentation] on QA a6bcb9714e47441222978299a267f2ed99253c68 before any new QA run or app write. Verify prepare selftest/derivative/javac/lock, then exact same-attempt fresh offline API35 x86_64 artifacts Legacy/Compose by ID/SHA/CRC/identity/raw preflight/startup; inspect old editorStrict vs new editorHit/flags and actual physical focus, 6+6 phase screenshots plus rollback, 4 taps/2 Back/1 text, real editor/model synchronization, original clear and exact restoration, actual x/y and source-derived tab visibility, exact pair checker. If any failure, preserve raw evidence and diagnose exact predicate; no blind retry or forcing. Editor and tab-switch gates remain separate, tab switch NOT_TESTED even if naturally visible; later only physical switching on real accessible state and explicit evidence. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Strict original offline filter Back CLOSED 46279008758/15316034879, avatar46262861394/15311451214, nested46266210090/15312527049, settings read-only46268096037/15313261150, motion ON46269005199/15313731600 and OFF46269811049/15312974859 CLOSED, do not repeat. Connected/loaded search and filter apply, nine actual renderers, persisted settings, phone and actual production ARM64 remux OPEN. No final/default/legacy removal. CL/Html/feature/download-stability read-only.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -19006,6 +19006,613 @@
       "source_verified": true,
       "runtime_verified": false,
       "strict_pair_verified": false
+    }
+  },
+  "native_compose_ui_rollout_191": {
+    "entry_head": "6f1cde0940c8fdb85f99c68dc4404fe7a34bc04f",
+    "entry_qa_head": "9922c7760067c68fe253a5ef02d01dee67a77423",
+    "qa_head": "a6bcb9714e47441222978299a267f2ed99253c68",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-29_cp-dl-original-query-editor-bounds-separate-tabs-191.md",
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact": 15311175135,
+      "source_run_id": 46261076787,
+      "run_attempt": 1,
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "zip_bytes": 58346644,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate actual guest dock and loaded local avatar lifecycle on API35 x86_64; no default/final/actual ARM64"
+    },
+    "loaded_avatar_lifecycle_verified": true,
+    "loaded_lifecycle_run": 46262861394,
+    "loaded_lifecycle_artifact": 15311451214,
+    "nested_reselect_verified": true,
+    "nested_reselect_run": 46266210090,
+    "nested_reselect_artifact": 15312527049,
+    "settings_route_verified": true,
+    "settings_route_run": 46268096037,
+    "settings_route_artifact": 15313261150,
+    "motion_on_measurement_closed": true,
+    "motion_on_run": 46269005199,
+    "motion_on_artifact": 15313731600,
+    "motion_off": {
+      "run": 46269811049,
+      "attempt": 1,
+      "qa_source": "0522f7b40dca958812b5ce65d638bbaa6b3d8ce7",
+      "prepare_job": 141367951525,
+      "contract_job": 141368057882,
+      "conclusion": "success",
+      "artifact": 15312974859,
+      "bytes": 44415,
+      "zip_sha256": "6b1525803ae714c4518dac9dba9c7fb2469639f42d8fe425ac1bfefe166670ab",
+      "entries": 29,
+      "crc_clean": true,
+      "identity_verified": true,
+      "witness_checks": 62,
+      "preflight_verified": true,
+      "preflight_to_invocation_ns": 20885953,
+      "home": 260339914,
+      "pid": 2989,
+      "scales_before": [
+        0,
+        0,
+        0
+      ],
+      "scales_after": [
+        0,
+        0,
+        0
+      ],
+      "early_animator_enabled": true,
+      "main_thread_ready_samples": 3,
+      "policy_checks": 14,
+      "actual_mount_motion": false,
+      "all_block_motion": false,
+      "startup_samples": 5,
+      "original_later_actions": 0,
+      "physical_taps": 32,
+      "measured_taps": 24,
+      "warmup_taps": 8,
+      "compose_requests": 16,
+      "compose_acks": 16,
+      "atomic_close_verified": true,
+      "raw_callbacks": 198,
+      "valid_frames": 198,
+      "unavailable": 0,
+      "outside": 0,
+      "first_draw": 0,
+      "reported_drops": 0,
+      "overflow": false,
+      "metrics_recomputed_match": true,
+      "blocks": [
+        {
+          "block": 1,
+          "mode": "legacy",
+          "raw": 48,
+          "valid": 48,
+          "frame_ms": [
+            66.889,
+            119.372,
+            150.152
+          ],
+          "over_deadline": 37,
+          "settle_ms": [
+            147.666,
+            173.558,
+            173.558
+          ],
+          "cpu_ms": 568,
+          "pss_kib": [
+            99783,
+            77972
+          ]
+        },
+        {
+          "block": 2,
+          "mode": "compose",
+          "raw": 43,
+          "valid": 43,
+          "frame_ms": [
+            72.894,
+            100.166,
+            103.025
+          ],
+          "over_deadline": 30,
+          "settle_ms": [
+            91.628,
+            156.87,
+            156.87
+          ],
+          "cpu_ms": 671,
+          "pss_kib": [
+            88250,
+            72920
+          ]
+        },
+        {
+          "block": 3,
+          "mode": "compose",
+          "raw": 50,
+          "valid": 50,
+          "frame_ms": [
+            52.815,
+            101.185,
+            104.644
+          ],
+          "over_deadline": 31,
+          "settle_ms": [
+            114.137,
+            165.866,
+            165.866
+          ],
+          "cpu_ms": 706,
+          "pss_kib": [
+            78810,
+            72776
+          ]
+        },
+        {
+          "block": 4,
+          "mode": "legacy",
+          "raw": 57,
+          "valid": 57,
+          "frame_ms": [
+            72.93,
+            116.871,
+            121.893
+          ],
+          "over_deadline": 44,
+          "settle_ms": [
+            135.347,
+            156.619,
+            156.619
+          ],
+          "cpu_ms": 784,
+          "pss_kib": [
+            64330,
+            71079
+          ]
+        }
+      ],
+      "pooled": {
+        "legacy": {
+          "valid": 105,
+          "frame_ms": [
+            70.181,
+            116.871,
+            128.611
+          ],
+          "over_deadline": 81,
+          "settle_ms": [
+            141.067,
+            173.558,
+            173.558
+          ]
+        },
+        "compose": {
+          "valid": 93,
+          "frame_ms": [
+            66.869,
+            101.161,
+            104.644
+          ],
+          "over_deadline": 61,
+          "settle_ms": [
+            107.658,
+            165.866,
+            165.866
+          ]
+        }
+      },
+      "final_same_home": true,
+      "final_motion": false,
+      "final_optout": false,
+      "cleanup_before_finish": true,
+      "no_recording": true,
+      "crash_empty": true,
+      "no_anr_since_boot": true,
+      "instrumentation_code": -1,
+      "measurement_closed": true,
+      "prior_failure_artifact": 15313017229
+    },
+    "search_filter": {
+      "verified": true,
+      "prior_failed_run": 46270962928,
+      "prior_failed_artifact": 15314376464,
+      "artifact_sha256": "0dec3746472d22c33ffd32db9b6b18616ebfaa1fbc47ac25bf15c7c1460433f0",
+      "reconstructed_delta": {
+        "n": [
+          0,
+          -1
+        ],
+        "p": [
+          0,
+          1
+        ]
+      },
+      "raw_fields_directly_logged": false,
+      "run": 46272550806,
+      "run_status": "completed",
+      "jobs": [
+        {
+          "id": 141378930014,
+          "name": "contract (compose)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 141378930997,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141378965908,
+          "name": "contract (legacy)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "fresh_pair": true,
+      "legacy_verified": true,
+      "legacy_run": 46272550806,
+      "legacy_attempt": 1,
+      "legacy_job": 141376562735,
+      "legacy_artifact": 15314866328,
+      "legacy_artifact_sha256": "d9582c97c09f2e23af567a7683a7fae708d4059fc344907f543c0ab36df03253",
+      "legacy_exact_delta": {
+        "n": [
+          0,
+          -1
+        ],
+        "p": [
+          0,
+          1
+        ]
+      },
+      "compose_preflight_blocked": {
+        "attempt": 1,
+        "job": 141376562787,
+        "artifact": 15315275429,
+        "artifact_sha256": "64013da3d621c7ac3a524b2b37ec3494311cdba4c292b02b7efe8b50a34b0c60",
+        "instrumentation_started": false,
+        "reason": "actual Pixel Launcher ANR before app launch"
+      },
+      "attempt": 2,
+      "compose_delta_verified": true,
+      "compose_run": 46272550806,
+      "compose_attempt": 2,
+      "compose_job": 141378930014,
+      "compose_artifact": 15315625443,
+      "compose_artifact_sha256": "09792a00a19f32f25e539fd24f5942ad348368d64a14fd2f7b688f5505fc035f",
+      "compare_failed_artifact": 15314519871,
+      "compare_failed_sha256": "58c0ff96113d707d9a76875cda37e69d231222a507e8585db8159f7d40807037",
+      "strict_pair_verified": true,
+      "old_tuple_difference": "startup deferred true/false",
+      "visual_difference": "loading+IME vs error/no visible IME",
+      "new_surface_run": 46274316676,
+      "new_surface_status": "completed/failure",
+      "new_surface_jobs": [
+        {
+          "id": 141382005597,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141382113589,
+          "name": "contract (legacy)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 141382113576,
+          "name": "contract (compose)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 141383110033,
+          "name": "compare",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ],
+      "failed_surface_artifacts": {
+        "legacy": {
+          "id": 15315547818,
+          "bytes": 121283,
+          "sha256": "2f034d1d1949972815f37ea0d96f31a82927c1be986d99ab9caaa45ab66233c2"
+        },
+        "compose": {
+          "id": 15315418180,
+          "bytes": 132421,
+          "sha256": "8dcfe48163efb31f744954d6e3d8b05314a71dd604be849af9fe3b2817c2420e"
+        },
+        "raw_crc_review": "previous interrupted session per handoff; current metadata corroborated"
+      },
+      "source_corrected_witness": {
+        "run": 46277040498,
+        "qa": "1e6ea3edd291d26710a88a57cb2b632b8b2aac3d",
+        "attempt": 1,
+        "status": "verified_strict_pair_exact_id_replay_success",
+        "prepare": {
+          "id": 141390509380,
+          "conclusion": "success"
+        },
+        "legacy": {
+          "id": 141390629152,
+          "status": "in_progress"
+        },
+        "compose": {
+          "id": 141390629178,
+          "status": "in_progress"
+        },
+        "required": [
+          "category EMPTY",
+          "binding ERROR",
+          "view ERROR",
+          "IME false",
+          "mask3"
+        ],
+        "source_blobs": [
+          "138b328fb53b9162ec793de1ea02998516fac84d",
+          "eeb2667762082d60a7c061c67c0c73c1d3ee0168",
+          "d009c0478368b635c532067a512bb193c8b16ec1"
+        ],
+        "runtime_verified": true,
+        "attempt1": {
+          "run": 46277040498,
+          "attempt": 1,
+          "status": "completed",
+          "conclusion": "failure",
+          "prepare": {
+            "id": 141390509380,
+            "conclusion": "success"
+          },
+          "legacy": {
+            "id": 141390629152,
+            "conclusion": "success",
+            "artifact": 15317130331,
+            "bytes": 185817,
+            "entries": 26,
+            "sha256": "999ca80a3100cba8e6bfc0d1e46f597576c87d6401c4635d3e9ed2851ee9dcbf",
+            "crc_verified": true,
+            "preflight_verified": true,
+            "generated_java_sha256": "b3fbf7f31763471b702a1291d2d96fae1e7e5b52b2681c1070d203439e712144",
+            "startup_deferred": true,
+            "raw_surface_samples": 176,
+            "rechecked_surface_observations": 178,
+            "ready_samples": 3,
+            "surface_digest": "0b54b0948d518789fd58ab85cd49eec05ceea5024887094d643cc32095423a51",
+            "state_before_open": "7dc81e653ce9447aa648de2b6c1b64431f8d386208f7877b14f9fb7a47f4a230",
+            "state_after": "7350371cd289c412e60d92b7ce60cdb467533b9760572c570dac8b44c7dd7cac",
+            "delta": {
+              "n": [
+                0,
+                -1
+              ],
+              "p": [
+                0,
+                1
+              ]
+            },
+            "checker_true": 584,
+            "screens_reviewed": 3,
+            "verified": true
+          },
+          "compose": {
+            "id": 141390629178,
+            "conclusion": "failure",
+            "artifact": 15317036020,
+            "bytes": 571565,
+            "entries": 19,
+            "sha256": "7dba6ee82e22369ff72e6163c7273ce08db8dc0bdaebcbccc2e3227aff38e1fb",
+            "crc_verified": true,
+            "preflight_blocked": true,
+            "reason": "actual Pixel Launcher ANR / no focused window before app launch",
+            "instrumentation_started": false,
+            "screenshot_reviewed": true
+          },
+          "compare": {
+            "id": 141391714576,
+            "conclusion": "skipped"
+          }
+        },
+        "retry": {
+          "attempt": 2,
+          "status": "completed",
+          "conclusion": "failure",
+          "only_failed_job": true,
+          "prepare": {
+            "id": 141393542951,
+            "conclusion": "success"
+          },
+          "legacy": {
+            "id": 141393543618,
+            "conclusion": "success",
+            "retained_artifact": 15317130331
+          },
+          "compose": {
+            "id": 141393542199,
+            "status": "completed",
+            "conclusion": "success",
+            "artifact": 15316293643,
+            "bytes": 238834,
+            "entries": 27,
+            "sha256": "e81841a41f9d303ea46c5ac3d43ac30afa4dccad78f2bf91e5de40910f11fd7d",
+            "crc_verified": true,
+            "preflight_verified": true,
+            "startup_deferred": true,
+            "raw_surface_samples": 160,
+            "rechecked_surface_observations": 162,
+            "ready_samples": 3,
+            "surface_digest": "0b54b0948d518789fd58ab85cd49eec05ceea5024887094d643cc32095423a51",
+            "checker_true": 538,
+            "screens_reviewed": 4,
+            "verified": true
+          },
+          "compare": {
+            "id": 141394555573,
+            "conclusion": "failure",
+            "artifact": 15316818896,
+            "bytes": 1263,
+            "sha256": "6d94dc7816511203a2ceaeb17c073377bf2542c4ce6e247b0cd8b4e32a7cb421",
+            "crc_verified": true,
+            "reason": "duplicate name selected old blocked artifact 15317036020; missing preflight/witness.txt, no tuple comparison"
+          }
+        },
+        "legacy_surface_verified": true,
+        "compose_surface_verified": true,
+        "strict_pair_verified": true,
+        "strict_replay": {
+          "run": 46279008758,
+          "qa": "2e10611515e2314bfbd0953814c24de96e2d42d2",
+          "original_qa": "1e6ea3edd291d26710a88a57cb2b632b8b2aac3d",
+          "job": 141396684578,
+          "conclusion": "success",
+          "artifact": 15316034879,
+          "bytes": 2572,
+          "sha256": "7715844ac47fb8bf82a1d35549d8781e6fb42f82b750bb177197c747d5317652",
+          "crc_verified": true,
+          "entries": 2,
+          "legacy": 15317130331,
+          "compose": 15316293643,
+          "checker_true": 1131,
+          "strict_fields_equal": 8,
+          "original_checker_unchanged": true,
+          "emulator_rerun": false
+        },
+        "independent_review": {
+          "surface_observations": 340,
+          "raw_launcher_samples": 6,
+          "raw_startup_samples": 12,
+          "screens_reviewed": 7,
+          "strict_fields_equal": 8
+        }
+      },
+      "scope": "original offline filter open/Back only, exact settled equivalent natural startup and surface; not connected/loaded filter or query parity",
+      "connected_results_verified": false,
+      "query_typing_verified": false,
+      "filter_apply_verified": false
+    },
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect run46280900072 attempt1 in_progress/pending; prepare 141402593835 completed/success; contract (legacy) 141402679514 in_progress/pending [Observe original physical query editing clear and IME from fresh install]; contract (compose) 141402679624 in_progress/pending [Build separate same-signed instrumentation] on QA a6bcb9714e47441222978299a267f2ed99253c68 before any new QA run or app write. Verify prepare selftest/derivative/javac/lock, then exact same-attempt fresh offline API35 x86_64 artifacts Legacy/Compose by ID/SHA/CRC/identity/raw preflight/startup; inspect old editorStrict vs new editorHit/flags and actual physical focus, 6+6 phase screenshots plus rollback, 4 taps/2 Back/1 text, real editor/model synchronization, original clear and exact restoration, actual x/y and source-derived tab visibility, exact pair checker. If any failure, preserve raw evidence and diagnose exact predicate; no blind retry or forcing. Editor and tab-switch gates remain separate, tab switch NOT_TESTED even if naturally visible; later only physical switching on real accessible state and explicit evidence. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Strict original offline filter Back CLOSED 46279008758/15316034879, avatar46262861394/15311451214, nested46266210090/15312527049, settings read-only46268096037/15313261150, motion ON46269005199/15313731600 and OFF46269811049/15312974859 CLOSED, do not repeat. Connected/loaded search and filter apply, nine actual renderers, persisted settings, phone and actual production ARM64 remux OPEN. No final/default/legacy removal. CL/Html/feature/download-stability read-only.",
+    "qa_code_changed": true,
+    "search_query": {
+      "verified": false,
+      "scope": "original editor clear IME, observe source-derived tab visibility; physical tab switching separate OPEN",
+      "text": "cpqaquery",
+      "source_debounce_ms": 800,
+      "phases": [
+        "before",
+        "focus",
+        "typed",
+        "typed-back",
+        "clear",
+        "clear-back"
+      ],
+      "expected_inputs": {
+        "taps_including_dock": 4,
+        "backs": 2,
+        "text": 1
+      },
+      "initial_qa": "2147479831c7b02826a4288bbca9c2fb0abb7f77",
+      "initial_run": {
+        "id": 46280045187,
+        "prepare": 141399921145,
+        "conclusion": "failure",
+        "reason": "nonunique derivative anchor matched twice",
+        "contract": "skipped",
+        "compare": "skipped",
+        "artifacts": 0
+      },
+      "qa": "a6bcb9714e47441222978299a267f2ed99253c68",
+      "correction": "safe visible actual editor intersection with 24dp minimum and exact geometry witness; source-derived visibility; distinct tab switch gate",
+      "run": {
+        "id": 46280900072,
+        "attempt": 1,
+        "status": "in_progress",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 141402593835,
+            "name": "prepare",
+            "status": "completed",
+            "conclusion": "success",
+            "active": []
+          },
+          {
+            "id": 141402679514,
+            "name": "contract (legacy)",
+            "status": "in_progress",
+            "conclusion": null,
+            "active": [
+              "Observe original physical query editing clear and IME from fresh install"
+            ]
+          },
+          {
+            "id": 141402679624,
+            "name": "contract (compose)",
+            "status": "in_progress",
+            "conclusion": null,
+            "active": [
+              "Build separate same-signed instrumentation"
+            ]
+          }
+        ]
+      },
+      "candidate_artifact": 15311175135,
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact_names": "attempt qualified",
+      "source_verified": true,
+      "runtime_verified": false,
+      "strict_pair_verified": false,
+      "failed_run": {
+        "id": 46280121996,
+        "attempt": 1,
+        "qa": "9922c7760067c68fe253a5ef02d01dee67a77423",
+        "prepare": 141400170523,
+        "legacy_job": 141400273060,
+        "compose_job": 141400273182,
+        "status": "completed",
+        "conclusion": "failure",
+        "phase": "before",
+        "samples_per_mode": 79,
+        "physical_editor_input": false,
+        "legacy_artifact": {
+          "id": 15317324100,
+          "bytes": 87996,
+          "sha256": "e8ad145cfe265bf645fcbb4248f37c81d3560b0592be363d1a159f99fae06673",
+          "entries": 24
+        },
+        "compose_artifact": {
+          "id": 15317364023,
+          "bytes": 97626,
+          "sha256": "2516caf25fc58e4dabbe3bde3722b9dba06f6ea850ca467e22fd7c2070363418",
+          "entries": 24
+        },
+        "crc_verified": true,
+        "screenshots_reviewed": true,
+        "editor_bounds_null_by_elimination": true,
+        "exact_subpredicate_known": false,
+        "tab_pager_hidden": true,
+        "anr": false
+      },
+      "tab_switch_verified": false,
+      "tab_switch_status": "NOT_TESTED_OPEN"
     }
   }
 }
