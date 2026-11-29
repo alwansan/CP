@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "compose_dock_private_window_input_ready_builds_running",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-private-window-input-ready-157.md",
+  "status": "compose_dock_all_merged_gates_pass_lab_launcher_retry_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-owner-ui-pass-lab-launcher-retry-158.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": true,
-  "new_build_triggered": true,
+  "app_code_changed": false,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Four of five previous gates passed including real dock fresh direction; Owner UI failed first tap before preview focus=true. Preview-specific focus readiness and actual callback evidence plus diagnostic contrast fixed; five new exact-source runs, no candidate.",
-  "next": "Before any write/retry inspect exact-source fcbb48742fe397f4b85c5c73b43543abb5c57e5c lab 46239960443, startup 46239960449, renderer 46239960421, IPC 46239960427, owner UI 46239960429. Require all previous lab 7 tests, internal and actual Android geometry, leaf/action/selected checks and fresh direction markers; actual private dock focus-ready marker CP_PRIVATE_COMPOSE_DOCK_FOCUS_READY_PASS previewWindow=verified taps=6 contrast=verified, preview-specific focus=true and same-root readiness before physical taps, exactly six single tap logs and six actual callback logs with ordered keys categories,search,account,home,downloads,account and counts1..6, stable RTL/LTR, motion, close, focus/PID and four screenshots. All mandatory original ART/startup/owner IPC/UI/pressure/remux/group/membership regressions. Download artifacts, verify ZIP SHA/CRC/PNG, if owner UI succeeds verify exact signed APK source, SHA/signature/ABI before adopting new intermediate. Failure: preserve actual evidence, no retap, do not loosen ANR guard or private activity protection, distinguish focus timing from genuine delivery/callback failure or build/rate limit. No random reruns of prior source. After evidence continue reversible actual Home host bridge with original route dispatch/selection/back/reselect/authenticated avatar and no duplicate active UI, remaining nine paths, motion, performance, ARM64/phone. Old retained until parity. No final APK, no replay closed Material/delete/UNKNOWN, no SQL/storage bypass.",
+  "build_note": "Four merged gates passed exact fcbb4874 including Owner UI full regressions. Candidate artifact15301782873 independently SHA/CRC/source/ABI/cert checked; CI v1/v2/v3 verified; pending Lab only. Lab attempt1 pre-test NexusLauncher no focused window ANR and two focus failures; one controlled rerun same source, not source change.",
+  "next": "Inspect exact-source fcbb48742fe397f4b85c5c73b43543abb5c57e5c Lab 46239960443 attempt2 before writing source. It is the only controlled rerun, of failed job141274281746 after actual pre-instrumentation NexusLauncher ANR evidence. Preserve attempt1 artifact15301387349. Do not repeat Startup46239960449, Renderer46239960421, IPC46239960427, Owner UI46239960429 (all passed); no duplicate jobs. Require lab 7 tests and all prior geometry/9 frames/focus/pressure/startup markers, actual artifact CRC/SHA and successful fresh direction. If attempt2 fails, classify actual evidence and implement narrowly justified correction (e.g. emulator startup focus diagnostic/preflight only for proven system ANR, not broad recovery/skip). If passes, adopt exact intermediate candidate source fcbb48742fe397f4b85c5c73b43543abb5c57e5c artifact15301782873 APK SHA256 0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a verified ZIP/CRC/source/ABI/CI apksigner. It is not final. Then implement reversible actual Home host route bridge, inspect Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/home_activity/HomeActivity.smali, scripts/test_home_dock_order.py, HomeDock.kt and original listener/callback map. Original route dispatch, acknowledgement/selected/back/reselect/authenticated avatar; no duplicate active UI, preserve original Home/legacy rollback until parity; nine routes, motion and perf gates, ARM64 runtime and physical phone evidence. Do not infer real Compose Home integration from private preview or original Material dock tests. No SQL/storage bypass, export or replay of closed delete/UNKNOWN/Material RTL baseline. No final APK until all gates.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c",
+  "last_verified_head": "3cca39357a0658e2cef95de4bf67f839ff40e3d4",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -13006,5 +13006,85 @@
       "apk_sha256": "8dba336b6a375e36df3104d0d34a319af572114a395469bf796ca1771f13cf32"
     },
     "next": "Before any write/retry inspect exact-source fcbb48742fe397f4b85c5c73b43543abb5c57e5c lab 46239960443, startup 46239960449, renderer 46239960421, IPC 46239960427, owner UI 46239960429. Require all previous lab 7 tests, internal and actual Android geometry, leaf/action/selected checks and fresh direction markers; actual private dock focus-ready marker CP_PRIVATE_COMPOSE_DOCK_FOCUS_READY_PASS previewWindow=verified taps=6 contrast=verified, preview-specific focus=true and same-root readiness before physical taps, exactly six single tap logs and six actual callback logs with ordered keys categories,search,account,home,downloads,account and counts1..6, stable RTL/LTR, motion, close, focus/PID and four screenshots. All mandatory original ART/startup/owner IPC/UI/pressure/remux/group/membership regressions. Download artifacts, verify ZIP SHA/CRC/PNG, if owner UI succeeds verify exact signed APK source, SHA/signature/ABI before adopting new intermediate. Failure: preserve actual evidence, no retap, do not loosen ANR guard or private activity protection, distinguish focus timing from genuine delivery/callback failure or build/rate limit. No random reruns of prior source. After evidence continue reversible actual Home host bridge with original route dispatch/selection/back/reselect/authenticated avatar and no duplicate active UI, remaining nine paths, motion, performance, ARM64/phone. Old retained until parity. No final APK, no replay closed Material/delete/UNKNOWN, no SQL/storage bypass."
+  },
+  "native_compose_ui_rollout_158": {
+    "entry_head": "3cca39357a0658e2cef95de4bf67f839ff40e3d4",
+    "qa_head": "a0800d7fbace0ef592a233f549bfa148bf40e1cf",
+    "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c",
+    "runs": [
+      {
+        "id": 46239960427,
+        "name": "CP Native Compose private real owner IPC gate",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c"
+      },
+      {
+        "id": 46239960421,
+        "name": "CP Native Compose actual same-package renderer gate",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c"
+      },
+      {
+        "id": 46239960449,
+        "name": "CP Native Compose same-package private startup gate",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c"
+      },
+      {
+        "id": 46239960429,
+        "name": "CP Native Compose real owner UI data binding gate",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c"
+      },
+      {
+        "id": 46239960443,
+        "name": "CP Jetpack Compose standalone lab",
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 2,
+        "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c"
+      }
+    ],
+    "lab_attempt1": {
+      "run": 46239960443,
+      "job": 141274281746,
+      "artifact": 15301387349,
+      "result": "7 tests 2 focus failures, NexusLauncher pre-test ANR 07:56:11"
+    },
+    "lab_retry": {
+      "run": 46239960443,
+      "attempt": 2,
+      "reason": "actual pre-instrumentation system focus incident; single targeted retry"
+    },
+    "artifact_validation": "6 ZIP SHA256/CRC verified; 61 PNG decoded; all merged crash buffers empty; owner baseline LTR screenshot visually checked",
+    "pending_intermediate": {
+      "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c",
+      "artifact": 15301782873,
+      "apk_sha256": "0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "signature": "CI apksigner v1/v2/v3, local cert matches; no local full crypto verify",
+      "status": "pending exact source Lab; not final"
+    },
+    "last_intermediate": {
+      "source": "c88528789c02cf267f2db646e23ebd9360a959f0",
+      "artifact": 15298264467,
+      "apk_sha256": "8dba336b6a375e36df3104d0d34a319af572114a395469bf796ca1771f13cf32"
+    },
+    "next": "Inspect exact-source fcbb48742fe397f4b85c5c73b43543abb5c57e5c Lab 46239960443 attempt2 before writing source. It is the only controlled rerun, of failed job141274281746 after actual pre-instrumentation NexusLauncher ANR evidence. Preserve attempt1 artifact15301387349. Do not repeat Startup46239960449, Renderer46239960421, IPC46239960427, Owner UI46239960429 (all passed); no duplicate jobs. Require lab 7 tests and all prior geometry/9 frames/focus/pressure/startup markers, actual artifact CRC/SHA and successful fresh direction. If attempt2 fails, classify actual evidence and implement narrowly justified correction (e.g. emulator startup focus diagnostic/preflight only for proven system ANR, not broad recovery/skip). If passes, adopt exact intermediate candidate source fcbb48742fe397f4b85c5c73b43543abb5c57e5c artifact15301782873 APK SHA256 0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a verified ZIP/CRC/source/ABI/CI apksigner. It is not final. Then implement reversible actual Home host route bridge, inspect Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/home_activity/HomeActivity.smali, scripts/test_home_dock_order.py, HomeDock.kt and original listener/callback map. Original route dispatch, acknowledgement/selected/back/reselect/authenticated avatar; no duplicate active UI, preserve original Home/legacy rollback until parity; nine routes, motion and perf gates, ARM64 runtime and physical phone evidence. Do not infer real Compose Home integration from private preview or original Material dock tests. No SQL/storage bypass, export or replay of closed delete/UNKNOWN/Material RTL baseline. No final APK until all gates."
   }
 }
