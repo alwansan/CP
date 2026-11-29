@@ -26,8 +26,12 @@ for stage in stages:
         values=icons.split(", ")
         ok &= len(values)==5 and values[3:]==["true","true"]
         counts=views.split(", ")
-        ok &= len(counts)==5 and all(n.isdigit() for n in counts)
+        ok &= counts==["1"]*5
         # The actual visual icon needs independent screenshot review.
+    owners=re.findall(r"CP_DOCK_ICON_OWNER stage="+stage+r" classes=\[([^\]]+)\] originalAttached=\[([^\]]+)\]",log)
+    print("attached_icon_owner",stage,owners)
+    expected=", ".join(["androidx.appcompat.widget.AppCompatImageView"]*4+["com.facebook.drawee.view.SimpleDraweeView"])
+    ok &= owners==[(expected,"true, true, true, true, false")]
 for stage in [*stages,"downloads"]:
     p=root/"screens"/("cp-parity-dock-"+stage+".png")
     if not p.is_file(): print("missing screenshot",stage);ok=False;continue

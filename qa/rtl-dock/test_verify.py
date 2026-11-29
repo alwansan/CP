@@ -16,7 +16,7 @@ class LockTest(unittest.TestCase):
                   "workflow_run":{"id":v.TARGET_RUN,"head_sha":v.TARGET_SOURCE}}
     def test_lock(self):
         self.assertEqual(v.check_lock(self.c),self.c)
-        for k,x in [("source_commit","0"*40),("source_commit","b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"),("source_run_id",46219424413),("run_attempt",2),
+        for k,x in [("source_commit","0"*40),("source_commit","b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"),("source_run_id",46219424413),("source_commit","556c1896f6b9569fee56313b92a3c8ef0ac36955"),("source_run_id",46229612871),("run_attempt",2),
                     ("artifact_id",0),("zip_sha256","x"),("apk_sha256","0"*63),("schema",2)]:
             bad={**self.c,k:x}
             with self.assertRaises(ValueError):v.check_lock(bad)

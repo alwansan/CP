@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "source_commit": "556c1896f6b9569fee56313b92a3c8ef0ac36955",
-  "source_run_id": 46229612871,
+  "source_commit": "c88528789c02cf267f2db646e23ebd9360a959f0",
+  "source_run_id": 46231726365,
   "run_attempt": 1,
-  "artifact_id": 15297009182,
-  "zip_sha256": "f6afcb06d963827c325e5481b4638fbaf7901370cef18f20ce4f8ac694a84e48",
-  "apk_sha256": "3bce683b13abfcdf27f117b15a8ae02bbcba8d15babf75ba8b049e47488a94e6"
+  "artifact_id": 15298264467,
+  "zip_sha256": "bcad8f757ecf3b309c935035f1e91e0a14aebed72a3feddf9d6a1fe38f38fac8",
+  "apk_sha256": "8dba336b6a375e36df3104d0d34a319af572114a395469bf796ca1771f13cf32"
 }

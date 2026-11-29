@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 556c1896f6b9569fee56313b92a3c8ef0ac36955
+          ref: c88528789c02cf267f2db646e23ebd9360a959f0
           path: pinned
           sparse-checkout: patches/native-compose-active-startup
           persist-credentials: false
@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 556c1896f6b9569fee56313b92a3c8ef0ac36955
+          ref: c88528789c02cf267f2db646e23ebd9360a959f0
           path: pinned
           sparse-checkout: |
             patches/native-compose-active-startup

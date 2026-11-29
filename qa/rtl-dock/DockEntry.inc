@@ -20,6 +20,8 @@
         final int[] menuRanks=new int[5];
         final boolean[] itemIcon=new boolean[5];
         final int[] visibleDrawables=new int[5];
+        final String[] attachedIconClasses=new String[5];
+        final boolean[] originalIconAttached=new boolean[5];
     }
     // Diagnostic only: an ImageView drawable is not proof of visible pixels or
     // authenticated avatar correctness. Retain all screenshots for review.
@@ -55,6 +57,8 @@
                 DockFrame frame=new DockFrame();
                 frame.rtl=nav.getLayoutDirection()==android.view.View.LAYOUT_DIRECTION_RTL;
                 int checked=0;
+                int iconId=a.getResources().getIdentifier("navigation_bar_item_icon_view","id",PKG);
+                require(iconId!=0,"original Material icon resource");
                 int[] loc=new int[2];nav.getLocationOnScreen(loc);
                 Rect dock=new Rect(loc[0],loc[1],loc[0]+nav.getWidth(),loc[1]+nav.getHeight());
                 for(int i=0;i<menu.size();i++){
@@ -71,6 +75,22 @@
                     frame.menuRanks[k]=item.getOrder();
                     frame.itemIcon[k]=item.getIcon()!=null;
                     frame.visibleDrawables[k]=dockDrawableViews(v,b,0);
+                    // Inspect the actual attached child, not only menu drawable or
+                    // a detached ImageView reference retained by a pooled item.
+                    require(v instanceof android.view.ViewGroup,"dock item container "+DOCK_KEYS[k]);
+                    android.view.ViewGroup group=(android.view.ViewGroup)v;
+                    android.widget.ImageView icon=null;
+                    int images=0;
+                    for(int j=0;j<group.getChildCount();j++){
+                        android.view.View child=group.getChildAt(j);
+                        if(child instanceof android.widget.ImageView){icon=(android.widget.ImageView)child;images++;}
+                    }
+                    require(images==1&&icon!=null&&icon.getDrawable()!=null&&icon.isShown()&&frame.visibleDrawables[k]==1,"one attached visible drawable "+DOCK_KEYS[k]);
+                    frame.attachedIconClasses[k]=icon.getClass().getName();
+                    frame.originalIconAttached[k]=group.findViewById(iconId)==icon;
+                    boolean avatar="com.facebook.drawee.view.SimpleDraweeView".equals(frame.attachedIconClasses[k]);
+                    require(avatar==(k==4),"wrong avatar owner "+DOCK_KEYS[k]);
+                    if(k!=4)require(frame.originalIconAttached[k]&&"androidx.appcompat.widget.AppCompatImageView".equals(frame.attachedIconClasses[k]),"original icon not attached "+DOCK_KEYS[k]);
                     if(item.isChecked()){checked++;frame.selected=k;require(selectedId==item.getItemId(),"selected menu identity");}
                 }
                 require(checked==1,"one selected real item");
@@ -93,6 +113,7 @@
         }
         Log.i(TAG,"CP_DOCK_FRAME stage="+label+" rtl="+frame.rtl+" selected="+DOCK_KEYS[frame.selected]+" rightToLeft="+frame.order+" bounds="+Arrays.toString(frame.bounds));
         Log.i(TAG,"CP_DOCK_ICON_OBS stage="+label+" ranks="+Arrays.toString(frame.menuRanks)+" menuIcons="+Arrays.toString(frame.itemIcon)+" drawableViews="+Arrays.toString(frame.visibleDrawables));
+        Log.i(TAG,"CP_DOCK_ICON_OWNER stage="+label+" classes="+Arrays.toString(frame.attachedIconClasses)+" originalAttached="+Arrays.toString(frame.originalIconAttached));
         return frame;
     }
     private DockFrame dockCapture(String stage,int selected)throws Exception{
