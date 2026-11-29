@@ -12,9 +12,9 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "batch_pure_art_gate_running_source_admission_boundary_audited",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-batch-pure-art-222.md",
-  "verified_at": "2026-11-29",
+  "status": "batch_pure_art_closed_detached_handoff_art_running_or_awaiting_artifact",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-batch-handoff-art-223.md",
+  "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Inspect run46310916550 attempt1/job141496856892 at QA 3f684e1a370df1499cb36409b067f2a000e1b5a1 first; latest observed candidate verification and separate compile/sign SUCCESS, cold boot/ART in_progress. Do not duplicate or rerun while active. When complete independently download exact artifact by ID and verify ZIP SHA256/CRC/bytes, exact QA/source 17 blobs/helper 6 locks, candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, separate test APK hash/signature/no permissions/single original signer, CP_BATCH_PURE_AAPT_PASS and BUILD_PASS, actual fresh API35 x86_64 boot/preflight and offline before install/after runtime, actual target app offline before/after. Require exactly seven ordered CP_BATCH_PURE_STAGE records: cached-list-reference cases=1, episode-dedup-sort cases=6, episode-defaults cases=5, height-parser cases=6, quality-choice cases=9, query-exact cases=5, mixed-order-cycle cases=4; exact CP_BATCH_PURE_PASS stages=7 dispatch=false screen=false offline=before_after, instrumentation -1, matching complete raw Logcat transcript, CP_BATCH_PURE_WITNESS_PASS stages=7 fixture_only=true dispatch=false actual_screen=false, empty crash/no ANR. If failed retain artifact/first predicate, fix only proven QA defect or choose a distinct safe gate; do not relax guards. This is original pure methods on detached fixtures only, no real batch UI/handoff callback/owner/quality fetch, collection chooser, actual file folder, permission or native admission/cancel/persistence. Source shows exact nb last-wins dedup then sort, numeric comparator aliases/fallback; above-cap lowest positive quality fallback, manual index priority; source-only mixed numeric/text comparator cycle hypothesis. No production behavior change based on fixture cases. Keep original selected data/quality/folder/owner/engine actions, no direct begin/show/loadEpisode/probe/prepare/enqueue, no NativeBatchScope or Delete94/Fresh121 calls/ADMITTED mutation, no injected production data. Further trace actual folder/collection and native admission/callback/close boundary and only use authorized non-mutating real observation or a truly separate fixture gate; do not claim submitted/skip as durable queue receipt. Actual loaded detail route/child replacement/u15/fresh correlation still unverified; original display/owner preserved. Closed46308907058/art15329107481, 46307319302/art15328751609, 46305082370/art15327038885 not repeated; failed46308108120/art15328309577 preserved; Guest seek BLOCKED. No new candidate, release, default activation, legacy disable, no ARM64 or phone proof. Native-Compose and isolated QA only writable; CL/Html/feature/download-stability read-only, no secrets, force push, identity/network bypass. Verify heads and runs before writes.",
+  "build_note": "Pure batch 46310916550/15329688472 CLOSED detached only. New isolated QA 53fa901f2d634ec8b6571879fda9cf2be928aa1a, 46315548235/141511493829 in_progress/pending; candidate completed/success, compile/sign completed/success, ART in_progress/pending. No candidate change or runtime artifact closure.",
+  "next": "Inspect run46315548235 attempt1/job141511493829 at QA 53fa901f2d634ec8b6571879fda9cf2be928aa1a first. Last observed in_progress/pending; candidate verification completed/success, separate compile/sign completed/success, cold boot/ART in_progress/pending. Never duplicate an active run. On completion independently download exact artifact by ID; verify ZIP SHA256/CRC/size, QA/source 37 blob and 6 helper locks, candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, test APK hash/signature/no permissions, same original signer, AAPT/BUILD PASS, fresh API35 x86_64 and offline before install/after runtime, target before/after offline. Require exactly three ordered CP_BATCH_HANDOFF_STAGE records: wrapper-null-path cases=7, computed-path-string cases=6, detached-listener-registration cases=2, exact CP_BATCH_HANDOFF_PASS stages=3 dispatch=false screen=false offline=before_after, instrumentation -1, raw matching Logcat and CP_BATCH_HANDOFF_WITNESS_PASS stages=3 fixture_only=true dispatch=false actual_screen=false actual_path=false, empty crash/no ANR. If fail retain first predicate and evidence; correct only a proven QA defect or choose a distinct gate. Detached proxies/null scope and computed strings do not prove actual manager, callback delivery, storage access, picker, collection commit, durable acceptance or download. Do not call actual manager/queue/task, callbacks, native batch begin, permission or service/account writes. Preserve original owner, storage and route; do not add second owner/queue. Run46310916550/art15329688472 CLOSED only pure fixture scope, no rerun; 46308907058/art15329107481, 46307319302/art15328751609, 46305082370/art15327038885 remain CLOSED; failed46308108120/art15328309577 preserved. Guest Seek BLOCKED. Real loaded route/child replacement/fresh correlation, actual file destination and persistence, actual owner/dispatch, all renderer parity, phone/performance and ARM64 production remux OPEN. If further useful offline gate is possible choose distinct authorized read-only or detached scope; otherwise record blocked, never bypass network/identity/permission. No new candidate, final APK, legacy disable/default activation. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only; no secrets/force push. Verify heads and all active statuses before writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "7c6b8981fade05187e971056a96ae75d61cb7fbe",
+  "last_verified_head": "93d7d1ef2a7bcb7dd50a6272b1a3df1b695f43a8",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -32771,5 +32771,92 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Inspect run46310916550 attempt1/job141496856892 at QA 3f684e1a370df1499cb36409b067f2a000e1b5a1 first; latest observed candidate verification and separate compile/sign SUCCESS, cold boot/ART in_progress. Do not duplicate or rerun while active. When complete independently download exact artifact by ID and verify ZIP SHA256/CRC/bytes, exact QA/source 17 blobs/helper 6 locks, candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, separate test APK hash/signature/no permissions/single original signer, CP_BATCH_PURE_AAPT_PASS and BUILD_PASS, actual fresh API35 x86_64 boot/preflight and offline before install/after runtime, actual target app offline before/after. Require exactly seven ordered CP_BATCH_PURE_STAGE records: cached-list-reference cases=1, episode-dedup-sort cases=6, episode-defaults cases=5, height-parser cases=6, quality-choice cases=9, query-exact cases=5, mixed-order-cycle cases=4; exact CP_BATCH_PURE_PASS stages=7 dispatch=false screen=false offline=before_after, instrumentation -1, matching complete raw Logcat transcript, CP_BATCH_PURE_WITNESS_PASS stages=7 fixture_only=true dispatch=false actual_screen=false, empty crash/no ANR. If failed retain artifact/first predicate, fix only proven QA defect or choose a distinct safe gate; do not relax guards. This is original pure methods on detached fixtures only, no real batch UI/handoff callback/owner/quality fetch, collection chooser, actual file folder, permission or native admission/cancel/persistence. Source shows exact nb last-wins dedup then sort, numeric comparator aliases/fallback; above-cap lowest positive quality fallback, manual index priority; source-only mixed numeric/text comparator cycle hypothesis. No production behavior change based on fixture cases. Keep original selected data/quality/folder/owner/engine actions, no direct begin/show/loadEpisode/probe/prepare/enqueue, no NativeBatchScope or Delete94/Fresh121 calls/ADMITTED mutation, no injected production data. Further trace actual folder/collection and native admission/callback/close boundary and only use authorized non-mutating real observation or a truly separate fixture gate; do not claim submitted/skip as durable queue receipt. Actual loaded detail route/child replacement/u15/fresh correlation still unverified; original display/owner preserved. Closed46308907058/art15329107481, 46307319302/art15328751609, 46305082370/art15327038885 not repeated; failed46308108120/art15328309577 preserved; Guest seek BLOCKED. No new candidate, release, default activation, legacy disable, no ARM64 or phone proof. Native-Compose and isolated QA only writable; CL/Html/feature/download-stability read-only, no secrets, force push, identity/network bypass. Verify heads and runs before writes."
+  },
+  "native_compose_ui_rollout_223": {
+    "entry_head": "93d7d1ef2a7bcb7dd50a6272b1a3df1b695f43a8",
+    "entry_qa": "3f684e1a370df1499cb36409b067f2a000e1b5a1",
+    "qa": "53fa901f2d634ec8b6571879fda9cf2be928aa1a",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "batch_pure_art_closed": {
+      "run": 46310916550,
+      "job": 141496856892,
+      "artifact": 15329688472,
+      "status": "success",
+      "zip_bytes": 371170,
+      "zip_sha256": "298ec897186da0856cec986d86df5d19967f48d1b4dbdca75fdcdd110566e3ee",
+      "crc": "pass_independent_review_reported_in_handoff_222",
+      "raw_ci_rechecked": true,
+      "redownloaded_this_session": false,
+      "stage_cases": [
+        1,
+        6,
+        5,
+        6,
+        9,
+        5,
+        4
+      ],
+      "fixture_only": true,
+      "actual_screen": false,
+      "actual_owner": false,
+      "dispatch": false
+    },
+    "source_observations": {
+      "path_null_wrapper": true,
+      "path_creator_original": true,
+      "application_installs_l91_then_cu": true,
+      "computed_work_path_not_actual_destination": true,
+      "collection_id_separate": true,
+      "listener_registration_not_callback_delivery": true,
+      "admitted_before_map_and_dlstart": true,
+      "enqueue_result_discarded": true,
+      "submitted_not_durable_receipt": true,
+      "source_only": true
+    },
+    "batch_handoff_art_gate": {
+      "run": 46315548235,
+      "job": 141511493829,
+      "attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "candidate_verification": "completed/success",
+      "compile_and_sign": "completed/success",
+      "cold_boot_art": "in_progress/pending",
+      "source_locks": 37,
+      "helper_locks": 6,
+      "expected_stages": 3,
+      "stage_cases": [
+        7,
+        6,
+        2
+      ],
+      "fixture_only": true,
+      "dispatch": false,
+      "actual_screen": false,
+      "actual_owner": false,
+      "actual_path": false,
+      "callback_delivery": false,
+      "artifact_reviewed": false
+    },
+    "closed_not_repeated": [
+      46310916550,
+      46308907058,
+      46307319302,
+      46305082370
+    ],
+    "preserved_failed_gate": {
+      "run": 46308108120,
+      "artifact": 15328309577
+    },
+    "guest_seek_status": "blocked",
+    "actual_owner_identity_verified": false,
+    "actual_child_replacement_verified": false,
+    "actual_fresh_correlation_verified": false,
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Inspect run46315548235 attempt1/job141511493829 at QA 53fa901f2d634ec8b6571879fda9cf2be928aa1a first. Last observed in_progress/pending; candidate verification completed/success, separate compile/sign completed/success, cold boot/ART in_progress/pending. Never duplicate an active run. On completion independently download exact artifact by ID; verify ZIP SHA256/CRC/size, QA/source 37 blob and 6 helper locks, candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, test APK hash/signature/no permissions, same original signer, AAPT/BUILD PASS, fresh API35 x86_64 and offline before install/after runtime, target before/after offline. Require exactly three ordered CP_BATCH_HANDOFF_STAGE records: wrapper-null-path cases=7, computed-path-string cases=6, detached-listener-registration cases=2, exact CP_BATCH_HANDOFF_PASS stages=3 dispatch=false screen=false offline=before_after, instrumentation -1, raw matching Logcat and CP_BATCH_HANDOFF_WITNESS_PASS stages=3 fixture_only=true dispatch=false actual_screen=false actual_path=false, empty crash/no ANR. If fail retain first predicate and evidence; correct only a proven QA defect or choose a distinct gate. Detached proxies/null scope and computed strings do not prove actual manager, callback delivery, storage access, picker, collection commit, durable acceptance or download. Do not call actual manager/queue/task, callbacks, native batch begin, permission or service/account writes. Preserve original owner, storage and route; do not add second owner/queue. Run46310916550/art15329688472 CLOSED only pure fixture scope, no rerun; 46308907058/art15329107481, 46307319302/art15328751609, 46305082370/art15327038885 remain CLOSED; failed46308108120/art15328309577 preserved. Guest Seek BLOCKED. Real loaded route/child replacement/fresh correlation, actual file destination and persistence, actual owner/dispatch, all renderer parity, phone/performance and ARM64 production remux OPEN. If further useful offline gate is possible choose distinct authorized read-only or detached scope; otherwise record blocked, never bypass network/identity/permission. No new candidate, final APK, legacy disable/default activation. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only; no secrets/force push. Verify heads and all active statuses before writes."
   }
 }
