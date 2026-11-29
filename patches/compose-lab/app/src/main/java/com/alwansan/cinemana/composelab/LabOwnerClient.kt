@@ -36,6 +36,27 @@ private const val CONFIRM_MUTATION=18
 private const val MUTATION_RESULT=19
 private const val CANCEL_MUTATION=20
 private const val MUTATION_CANCELED=21
+private const val ATTACH_ITEMS=22
+private const val OPEN_DESTINATIONS=23
+private const val READ_DESTINATIONS=24
+private const val DESTINATION_PAGE=25
+private const val LEAVE_DESTINATIONS=26
+private const val DESTINATIONS_LEFT=27
+private const val PREPARE_ITEM=28
+private const val ITEM_PREPARED=29
+private const val CONFIRM_ITEM=30
+private const val ITEM_RESULT=31
+private const val CANCEL_ITEM=32
+private const val ITEM_CANCELED=33
+private const val ITEMS_ATTACHED=34
+private val itemHandlePattern=Regex("u:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+private val rootHandlePattern=Regex("r:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+@Immutable
+internal data class OwnerDestination(val title:String,val displayKey:String,val handle:String,val root:Boolean=false)
+@Immutable
+internal data class OwnerItemPrompt(val token:String,val title:String,val sourceTitle:String?,val destinationTitle:String?,
+    val sourceRoot:Boolean,val destinationRoot:Boolean)
+private data class ItemExpectation(val title:String,val memberTitle:String?,val destination:OwnerDestination)
 @Immutable
 internal data class OwnerMutationPrompt(val token:String,val action:OwnerGroupMutation.Action,val title:String,
     val name:String?,val memberCount:Int)
@@ -45,11 +66,13 @@ internal data class OwnerScreen(val state: String = "connecting", val pid: Int =
     val responseSerial: Int = 0, val groupRows: List<OwnerGroupRow> = emptyList(), val createStatus: String = "",
     val memberRoute: Boolean = false, val memberOpening: Boolean = false, val memberReturning: Boolean = false,
     val memberTitle: String = "", val memberNotice: String = "",
-    val mutationPrompt: OwnerMutationPrompt? = null, val mutationStatus: String = "")
-internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12000L, private val autoRefresh: Boolean = false, private val groupMode: Boolean = false) {
+    val mutationPrompt: OwnerMutationPrompt? = null, val mutationStatus: String = "",
+    val itemCapabilities: Map<String,String> = emptyMap(), val itemTitle:String = "", val destinations:List<OwnerDestination> = emptyList(),
+    val destinationPage:Int = 0, val destinationMore:Boolean = false, val itemPrompt:OwnerItemPrompt? = null, val itemStatus:String = "")
+internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12000L, private val autoRefresh: Boolean = false, private val groupMode: Boolean = false, private val itemMode:Boolean=false) {
     private val app = context.applicationContext
     private val realOwner = app.packageName == "com.cinemana.pro"
-    init { check(!groupMode || (realOwner && !autoRefresh)) { "groups are manual real-owner reads only" } }
+    init { check(!groupMode || (realOwner && !autoRefresh)) { "groups are manual real-owner reads only" };check(!itemMode||realOwner) { "items require real owner" } }
     private val component = if(realOwner) ComponentName("com.cinemana.pro","cp.realowner.RealOwnerService")
         else ComponentName(app,LabOwnerService::class.java)
     private val ui = Handler(Looper.getMainLooper())
@@ -62,6 +85,9 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
     private var transportGeneration = 0L
     private var pending: OwnerClientEpoch.Request? = null
     private var mutationExpectation: MutationExpectation? = null
+    private var itemExpectation:ItemExpectation?=null
+    private var itemMemberTitle:String?=null
+    private val itemBackRequested=AtomicBoolean()
     private var snapshot = OwnerScreen()
     private val queued = AtomicBoolean()
     // The UI Back invalidates already queued render callbacks immediately;
@@ -99,7 +125,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             worker.post {
                 if (!closed && gate.phase()==OwnerClientEpoch.Phase.CONNECTING && remote==null) {
                     remote=Messenger(binder)
-                    if (!send(LabOwnerService.ATTACH,0,0)) terminal("unavailable")
+                    if (!send(if(itemMode) ATTACH_ITEMS else LabOwnerService.ATTACH,0,0)) terminal("unavailable")
                 }
             }
         }
@@ -126,8 +152,8 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
     private fun publish(next: OwnerScreen) {
         snapshot=next
         val revision=renderRevision.get()
-        if(!backRequested.get()||(!next.memberRoute&&!next.memberOpening))
-            ui.post { if (!closed&&renderRevision.get()==revision&&(!backRequested.get()||(!next.memberRoute&&!next.memberOpening))) screen=next }
+        if((!backRequested.get()||(!next.memberRoute&&!next.memberOpening))&&(!itemBackRequested.get()||!next.state.startsWith("item-picker")))
+            ui.post { if (!closed&&renderRevision.get()==revision&&(!backRequested.get()||(!next.memberRoute&&!next.memberOpening))&&(!itemBackRequested.get()||!next.state.startsWith("item-picker"))) screen=next }
         scheduleAuto()
     }
     private fun send(what: Int,s: Int,nav: Int,fixtureDelayMs: Int=0,createName: String?=null,
@@ -152,7 +178,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             if(what!=OPEN_MEMBERS && selectionHandle!=null) return false
         }
         if(what in READ_MEMBERS..MEMBERS_LEFT && (!realOwner||!groupMode)) return false
-        if(!realOwner || what!=LabOwnerService.ATTACH) {
+        if(!realOwner || (what!=LabOwnerService.ATTACH&&what!=ATTACH_ITEMS)) {
             m.data=Bundle().apply {
                 putLong("generation",transportGeneration)
                 if(fixtureDelayMs!=0)putInt("fixtureDelayMs",fixtureDelayMs)
@@ -168,7 +194,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         worker.removeCallbacks(deadline)
         worker.removeCallbacks(autoTick)
         if (transportGeneration>0) send(LabOwnerService.DETACH,0,0)
-        transportGeneration=0L; pending=null; mutationExpectation=null; remote=null
+        transportGeneration=0L; pending=null; mutationExpectation=null; itemExpectation=null;itemMemberTitle=null;remote=null
         if (bound) { try { app.unbindService(connection) } catch (_: IllegalArgumentException) {} }
         bound=false
     }
@@ -182,9 +208,14 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             OwnerClientEpoch.MutationStep.PREPARE,OwnerClientEpoch.MutationStep.CANCEL->"UNAVAILABLE"
             else->if(snapshot.mutationPrompt!=null) "UNAVAILABLE" else snapshot.mutationStatus
         }
+        val itemOutcome=when(pending?.item){
+            OwnerClientEpoch.ItemStep.CONFIRM->"UNKNOWN"
+            null->if(snapshot.itemPrompt!=null) "UNAVAILABLE" else snapshot.itemStatus
+            else->"UNAVAILABLE"
+        }
         gate.disconnect(epoch); releaseTransport()
-        renderRevision.incrementAndGet();backRequested.set(false)
-        publish(OwnerScreen(if(reason=="unavailable") "unavailable-terminal" else reason,busy=false,createStatus=outcome,mutationStatus=mutationOutcome))
+        renderRevision.incrementAndGet();backRequested.set(false);itemBackRequested.set(false)
+        publish(OwnerScreen(if(reason=="unavailable") "unavailable-terminal" else reason,busy=false,createStatus=outcome,mutationStatus=mutationOutcome,itemStatus=itemOutcome))
     }
     fun request(nav: Int, fixtureDelayMs: Int=0) {
         if (closed || !queued.compareAndSet(false,true)) return
@@ -222,7 +253,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         if(q==null){terminal("unavailable");return}
         pending=q
         publish(snapshot.copy(state="returning",page=groupPageBefore,busy=true,rows=emptyList(),more=false,
-            memberRoute=false,memberOpening=false,memberReturning=true,memberNotice=if(manuallyRetired)"" else notice))
+            memberRoute=false,memberOpening=false,memberReturning=true,memberNotice=if(manuallyRetired)"" else notice,itemCapabilities=emptyMap()))
         android.util.Log.i("CPOwnerAuto","CP_OWNER_MEMBER_BACK_BEGIN session="+autoTag+" serial="+q.serial)
         armDeadline()
         if(!send(LEAVE_MEMBERS,q.serial,0)){gate.sendFailed(q);terminal("unavailable")}
@@ -284,8 +315,190 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             }
         })queued.set(false)
     }
+    private fun sendItem(q:OwnerClientEpoch.Request,handle:String?=null):Boolean {
+        if(!itemMode||!realOwner)return false
+        val step=q.item?:return false
+        val target=remote?:return false
+        val what=when(step){
+            OwnerClientEpoch.ItemStep.OPEN->OPEN_DESTINATIONS
+            OwnerClientEpoch.ItemStep.NEXT,OwnerClientEpoch.ItemStep.REFRESH->READ_DESTINATIONS
+            OwnerClientEpoch.ItemStep.BACK->LEAVE_DESTINATIONS
+            OwnerClientEpoch.ItemStep.PREPARE->PREPARE_ITEM
+            OwnerClientEpoch.ItemStep.CONFIRM->CONFIRM_ITEM
+            OwnerClientEpoch.ItemStep.CANCEL->CANCEL_ITEM
+        }
+        val field=when(step){
+            OwnerClientEpoch.ItemStep.OPEN->"itemHandle"
+            OwnerClientEpoch.ItemStep.PREPARE->"destinationHandle"
+            OwnerClientEpoch.ItemStep.CONFIRM,OwnerClientEpoch.ItemStep.CANCEL->"token"
+            else->null
+        }
+        val valid=when(step){
+            OwnerClientEpoch.ItemStep.OPEN->handle!=null&&itemHandlePattern.matches(handle)
+            OwnerClientEpoch.ItemStep.PREPARE->handle!=null&&(rootHandlePattern.matches(handle)||Regex("m:[0-9a-f]{64}").matches(handle))
+            OwnerClientEpoch.ItemStep.CONFIRM,OwnerClientEpoch.ItemStep.CANCEL->OwnerClientEpoch.itemTokenShape(handle)
+            else->handle==null
+        }
+        if(!valid||q.generation!=transportGeneration)return false
+        val nav=when(step){OwnerClientEpoch.ItemStep.NEXT->2;OwnerClientEpoch.ItemStep.REFRESH->3;else->0}
+        val m=Message.obtain(null,what,q.serial,nav);m.replyTo=inbox
+        m.data=Bundle().apply{putLong("generation",transportGeneration);if(field!=null)putString(field,handle)}
+        return try{target.send(m);true}catch(_:Exception){false}
+    }
+    private fun dispatchItem(q:OwnerClientEpoch.Request,handle:String?=null){
+        pending=q
+        armDeadline()
+        android.util.Log.i("CPOwnerAuto","CP_OWNER_ITEM_BEGIN session="+autoTag+" serial="+q.serial+" step="+q.item?.name)
+        if(!sendItem(q,handle)){gate.sendFailed(q);terminal("unavailable")}
+    }
+    fun openItemDestinations(row:OwnerRow,handle:String){
+        if(closed||!itemMode||!itemHandlePattern.matches(handle)||!queued.compareAndSet(false,true))return
+        if(!worker.post{
+            queued.set(false)
+            if(closed||snapshot.busy||snapshot.state!="observed"||snapshot.itemStatus=="UNKNOWN"||
+                snapshot.itemCapabilities[row.displayKey]!=handle||!snapshot.rows.contains(row)||
+                row.observation!="OBSERVED"||row.transport!="COMPLETED")return@post
+            val q=gate.beginItemOpen(SystemClock.elapsedRealtime())?:return@post
+            worker.removeCallbacks(autoTick)
+            itemMemberTitle=if(snapshot.memberRoute)snapshot.memberTitle else null
+            publish(snapshot.copy(state="item-picker-reading",busy=true,more=false,itemTitle=row.title,itemCapabilities=emptyMap(),
+                destinations=emptyList(),destinationPage=0,destinationMore=false,itemPrompt=null,itemStatus=""))
+            dispatchItem(q,handle)
+        })queued.set(false)
+    }
+    fun itemDestinationPage(next:Boolean){
+        if(closed||!itemMode||itemBackRequested.get()||!queued.compareAndSet(false,true))return
+        if(!worker.post{
+            queued.set(false)
+            if(closed||snapshot.state!="item-picker"||snapshot.busy||itemBackRequested.get())return@post
+            val q=gate.beginItemPage(if(next)OwnerClientEpoch.Move.NEXT else OwnerClientEpoch.Move.REFRESH,SystemClock.elapsedRealtime())?:return@post
+            publish(snapshot.copy(state="item-picker-reading",busy=true,destinations=emptyList(),destinationMore=false))
+            dispatchItem(q)
+        })queued.set(false)
+    }
+    fun leaveItemDestinations(){
+        if(closed||!itemMode||!screen.state.startsWith("item-picker")||!itemBackRequested.compareAndSet(false,true))return
+        renderRevision.incrementAndGet()
+        screen=screen.copy(state="item-returning",busy=true,destinations=emptyList(),destinationMore=false)
+        if(!worker.post{
+            if(closed)return@post
+            val q=gate.beginItemBack(SystemClock.elapsedRealtime())
+            if(q==null){terminal("unavailable");return@post}
+            publish(snapshot.copy(state="item-returning",busy=true,destinations=emptyList(),destinationMore=false))
+            dispatchItem(q)
+        })close()
+    }
+    fun prepareItem(destination:OwnerDestination){
+        if(closed||!itemMode||destination.handle.isEmpty()||itemBackRequested.get()||!queued.compareAndSet(false,true))return
+        if(!worker.post{
+            queued.set(false)
+            if(closed||snapshot.busy||snapshot.state!="item-picker"||itemBackRequested.get()||
+                !snapshot.destinations.contains(destination))return@post
+            val q=gate.beginItemPrepare(SystemClock.elapsedRealtime())?:return@post
+            itemExpectation=ItemExpectation(snapshot.itemTitle,itemMemberTitle,destination)
+            publish(snapshot.copy(state="item-preparing",busy=true,destinations=emptyList(),destinationMore=false))
+            dispatchItem(q,destination.handle)
+        })queued.set(false)
+    }
+    fun confirmItem(prompt:OwnerItemPrompt)=decideItem(prompt,true)
+    fun cancelItem(prompt:OwnerItemPrompt)=decideItem(prompt,false)
+    private fun decideItem(prompt:OwnerItemPrompt,confirm:Boolean){
+        if(closed||!itemMode||!queued.compareAndSet(false,true))return
+        if(!worker.post{
+            queued.set(false)
+            if(closed||snapshot.busy||snapshot.state!="item-confirmation"||snapshot.itemPrompt!=prompt)return@post
+            val q=gate.beginItemDecision(prompt.token,confirm,SystemClock.elapsedRealtime())?:return@post
+            itemExpectation=null;renderRevision.incrementAndGet()
+            publish(snapshot.copy(state=if(confirm)"item-committing" else "item-canceling",busy=true,itemPrompt=null,itemStatus=""))
+            dispatchItem(q,prompt.token)
+        })queued.set(false)
+    }
+    private fun itemSettled(q:OwnerClientEpoch.Request,pid:Int,status:String){
+        pending=null;itemExpectation=null;itemMemberTitle=null;worker.removeCallbacks(deadline)
+        renderRevision.incrementAndGet();itemBackRequested.set(false)
+        android.util.Log.i("CPOwnerAuto","CP_OWNER_ITEM_RESULT session="+autoTag+" serial="+q.serial+" step="+q.item?.name+" status="+status)
+        if(status=="UNKNOWN"){
+            releaseTransport()
+            publish(OwnerScreen("unavailable-terminal",busy=false,itemStatus="UNKNOWN"));return
+        }
+        // Exactly one new FIRST on the existing root tab, not a write retry.
+        publish(OwnerScreen("reading",pid,busy=false,responseSerial=q.serial,itemStatus=status))
+        startRead(1)
+    }
+    private fun receiveItem(m:Message,q:OwnerClientEpoch.Request,g:Long,pid:Int){
+        val b=m.data
+        val now=SystemClock.elapsedRealtime()
+        val step=q.item?:return
+        val reject=m.what==LabOwnerService.REJECTED
+        if(step==OwnerClientEpoch.ItemStep.BACK){
+            if(!gate.finishItemBack(epoch,g,pid,q.serial,m.what==DESTINATIONS_LEFT,now)){terminal("unavailable");return}
+            itemSettled(q,pid,"CANCELED");return
+        }
+        if(step in setOf(OwnerClientEpoch.ItemStep.OPEN,OwnerClientEpoch.ItemStep.NEXT,OwnerClientEpoch.ItemStep.REFRESH)){
+            if(itemBackRequested.get())return
+            if(reject){
+                if(!gate.finishItemPage(epoch,g,pid,q.serial,OwnerClientEpoch.Outcome.REJECTED,false,now)){terminal("invalid");return}
+                itemSettled(q,pid,"REJECTED");return
+            }
+            if(m.what!=DESTINATION_PAGE||b.get("status") !is String||b.get("more") !is Boolean){terminal("invalid");return}
+            val titles=b.getStringArray("titles");val keys=b.getStringArray("displayKeys");val handles=b.getStringArray("destinationHandles")
+            val root=b.get("rootHandle");val more=b.getBoolean("more");val n=titles?.size?:-1
+            if(n !in 0..24||keys?.size!=n||handles?.size!=n||(more&&n!=24)||
+                (root!=null&&(root !is String||!rootHandlePattern.matches(root)))){terminal("invalid");return}
+            val status=b.getString("status")
+            if(status=="CHANGED"||status=="UNAVAILABLE"){
+                if(n!=0||more||root!=null){terminal("invalid");return}
+                val outcome=if(status=="CHANGED")OwnerClientEpoch.Outcome.CHANGED else OwnerClientEpoch.Outcome.UNAVAILABLE
+                if(!gate.finishItemPage(epoch,g,pid,q.serial,outcome,false,now)){terminal("invalid");return}
+                itemSettled(q,pid,status);return
+            }
+            if(status!="OBSERVED"){terminal("invalid");return}
+            val destinations=ArrayList<OwnerDestination>(n+1);val seenKeys=HashSet<String>();val seenHandles=HashSet<String>()
+            val keyPattern=Regex("[0-9a-f]{64}");val capability=Regex("m:[0-9a-f]{64}")
+            for(i in 0 until n){
+                val title=titles!![i];val key=keys!![i];val handle=handles!![i]
+                if(title==null||title!=OwnerPageRead.safeTitle(title)||key==null||!keyPattern.matches(key)||!seenKeys.add(key)||
+                    handle==null||(handle.isNotEmpty()&&(!capability.matches(handle)||!seenHandles.add(handle)))){terminal("invalid");return}
+                destinations.add(OwnerDestination(title,key,if(OwnerGroupCreate.validName(title))handle else ""))
+            }
+            if(root is String)destinations.add(OwnerDestination("","root",root,true))
+            if(!gate.finishItemPage(epoch,g,pid,q.serial,OwnerClientEpoch.Outcome.OBSERVED,more,now)){terminal("invalid");return}
+            pending=null;worker.removeCallbacks(deadline)
+            publish(snapshot.copy(state="item-picker",busy=false,responseSerial=q.serial,destinations=destinations.toList(),
+                destinationPage=gate.itemPage(),destinationMore=gate.itemMore()))
+            return
+        }
+        val outcome=when{
+            reject->OwnerClientEpoch.MutationOutcome.REJECTED
+            m.what==ITEM_CANCELED&&step==OwnerClientEpoch.ItemStep.CANCEL->OwnerClientEpoch.MutationOutcome.CANCELED
+            (m.what==ITEM_PREPARED&&step==OwnerClientEpoch.ItemStep.PREPARE)||(m.what==ITEM_RESULT&&step==OwnerClientEpoch.ItemStep.CONFIRM)->
+                OwnerClientEpoch.MutationOutcome.values().firstOrNull{it.name==b.get("status")}?:OwnerClientEpoch.MutationOutcome.MALFORMED
+            else->OwnerClientEpoch.MutationOutcome.MALFORMED
+        }
+        if((outcome==OwnerClientEpoch.MutationOutcome.CANCELED&&m.what!=ITEM_CANCELED)||
+            (outcome==OwnerClientEpoch.MutationOutcome.REJECTED&&!reject)){terminal("invalid");return}
+        var prompt:OwnerItemPrompt?=null
+        if(outcome==OwnerClientEpoch.MutationOutcome.PREPARED){
+            val expected=itemExpectation
+            val token=b.get("token");val title=b.get("title");val source=b.get("sourceTitle");val dest=b.get("destinationTitle")
+            val sourceRoot=b.get("sourceRoot");val destRoot=b.get("destinationRoot")
+            if(expected==null||token !is String||!OwnerClientEpoch.itemTokenShape(token)||title !is String||
+                !OwnerGroupCreate.validName(title)||title!=expected.title||sourceRoot !is Boolean||destRoot !is Boolean||
+                (if(sourceRoot)source!=null else source !is String||!OwnerGroupCreate.validName(source))||
+                (if(destRoot)dest!=null else dest !is String||!OwnerGroupCreate.validName(dest))||
+                (sourceRoot&&destRoot)||destRoot!=expected.destination.root||
+                (!destRoot&&dest!=expected.destination.title)||
+                (expected.memberTitle!=null&&(sourceRoot||source!=expected.memberTitle))){terminal("invalid");return}
+            prompt=OwnerItemPrompt(token,title,source as String?,dest as String?,sourceRoot,destRoot)
+        }
+        if(!gate.finishItemMutation(epoch,g,pid,q.serial,outcome,prompt?.token,now)){terminal("invalid");return}
+        if(prompt!=null){
+            pending=null;itemExpectation=null;worker.removeCallbacks(deadline)
+            publish(snapshot.copy(state="item-confirmation",busy=false,responseSerial=q.serial,itemPrompt=prompt,itemStatus="PREPARED"))
+        }else itemSettled(q,pid,outcome.name)
+    }
     private fun startRead(nav: Int, fixtureDelayMs: Int=0, automatic: Boolean=false) {
-        if (closed||backRequested.get()) return
+        if (closed||backRequested.get()||itemBackRequested.get()) return
         val move=when(nav){1->OwnerClientEpoch.Move.FIRST;2->OwnerClientEpoch.Move.NEXT;3->OwnerClientEpoch.Move.REFRESH;else->return}
         val members=gate.memberMode()
         if(members&&(automatic||fixtureDelayMs!=0||!snapshot.memberRoute))return
@@ -295,7 +508,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         pending=q
         // Keep the last successful snapshot visible during automatic reads;
         // a failed reply still marks it stale and hides progress.
-        publish(snapshot.copy(state=if(automatic && snapshot.state=="observed") "observed" else "reading",busy=true))
+        publish(snapshot.copy(state=if(automatic && snapshot.state=="observed") "observed" else "reading",busy=true,itemCapabilities=emptyMap()))
         if(automatic) android.util.Log.i("CPOwnerAuto","CP_OWNER_AUTO_BEGIN session="+autoTag+" serial="+q.serial)
         armDeadline()
         if(members)android.util.Log.i("CPOwnerAuto","CP_OWNER_MEMBER_BEGIN session="+autoTag+" serial="+q.serial+" move="+move.name)
@@ -358,6 +571,13 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
     private fun receiveChecked(m: Message) {
         val b=m.data
         if(realOwner) {
+            val itemReply=m.what in setOf(DESTINATION_PAGE,DESTINATIONS_LEFT,ITEM_PREPARED,ITEM_RESULT,ITEM_CANCELED)
+            if(itemReply){
+                val q=pending?:return
+                if(!itemMode||q.item==null||m.arg1!=q.serial)return
+                if(b.get("generation") !is Long||b.get("ownerPid") !is Int||m.arg2!=0){terminal("invalid");return}
+                if(b.getLong("generation")!=q.generation||b.getInt("ownerPid")!=q.pid)return
+            }
             // A retired mutation response cannot invalidate a newer request
             // or reopen a confirmation. Validate the current identity first.
             if(m.what==MUTATION_PREPARED||m.what==MUTATION_RESULT||m.what==MUTATION_CANCELED){
@@ -367,10 +587,12 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
                 if(b.getLong("generation")!=q.generation||b.getInt("ownerPid")!=q.pid)return
             }
             val expected=when(m.what) {
-                LabOwnerService.ATTACHED,LabOwnerService.REJECTED->setOf("generation","ownerPid")
+                LabOwnerService.ATTACHED->if(!itemMode)setOf("generation","ownerPid")else emptySet()
+                ITEMS_ATTACHED->if(itemMode)setOf("generation","ownerPid")else emptySet()
+                LabOwnerService.REJECTED->setOf("generation","ownerPid")
                 MEMBERS_LEFT->if(groupMode)setOf("generation","ownerPid")else emptySet()
-                MEMBER_PAGE->if(groupMode)setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")else emptySet()
-                LabOwnerService.PAGE->if(groupMode) emptySet() else setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")
+                MEMBER_PAGE->if(groupMode)setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")+(if(itemMode)setOf("itemHandles")else emptySet())else emptySet()
+                LabOwnerService.PAGE->if(groupMode) emptySet() else setOf("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys")+(if(itemMode)setOf("itemHandles")else emptySet())
                 GROUP_PAGE->if(groupMode) setOf("generation","ownerPid","status","more","titles","displayKeys","selectionHandles") else emptySet()
                 CREATE_RESULT->if(groupMode) setOf("generation","ownerPid","status") else emptySet()
                 MUTATION_PREPARED->if(groupMode){
@@ -381,6 +603,13 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
                 }else emptySet()
                 MUTATION_RESULT->if(groupMode)setOf("generation","ownerPid","status")else emptySet()
                 MUTATION_CANCELED->if(groupMode)setOf("generation","ownerPid")else emptySet()
+                DESTINATION_PAGE->if(itemMode)setOf("generation","ownerPid","status","more","titles","displayKeys","destinationHandles","rootHandle")else emptySet()
+                DESTINATIONS_LEFT,ITEM_CANCELED->if(itemMode)setOf("generation","ownerPid")else emptySet()
+                ITEM_PREPARED->if(itemMode){
+                    if(b.get("status")=="PREPARED")setOf("generation","ownerPid","status","token","title","sourceTitle","destinationTitle","sourceRoot","destinationRoot")
+                    else setOf("generation","ownerPid","status")
+                }else emptySet()
+                ITEM_RESULT->if(itemMode)setOf("generation","ownerPid","status")else emptySet()
                 else->emptySet()
             }
             if(expected.isEmpty()||b.keySet()!=expected||b.get("generation") !is Long||b.get("ownerPid") !is Int||m.arg2!=0){
@@ -389,7 +618,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         }
         val g=b.getLong("generation",-1)
         val pid=b.getInt("ownerPid",0)
-        if (m.what==LabOwnerService.ATTACHED && m.arg1==0 && remote!=null && gate.phase()==OwnerClientEpoch.Phase.CONNECTING) {
+        if (m.what==(if(itemMode)ITEMS_ATTACHED else LabOwnerService.ATTACHED) && m.arg1==0 && remote!=null && gate.phase()==OwnerClientEpoch.Phase.CONNECTING) {
             if (gate.attach(epoch,g,pid,SystemClock.elapsedRealtime())) {
                 worker.removeCallbacks(deadline)
                 transportGeneration=g
@@ -399,6 +628,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         }
         val q=pending ?: return
         if (g!=q.generation || pid!=q.pid || m.arg1!=q.serial) return
+        if(q.item!=null){receiveItem(m,q,g,pid);return}
         if(q.mutation!=null){receiveMutation(m,q,g,pid);return}
         if(q.leaving){
             if(!gate.finishMemberBack(epoch,g,pid,q.serial,m.what==MEMBERS_LEFT,SystemClock.elapsedRealtime())){
@@ -492,15 +722,16 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
             if(finish(OwnerClientEpoch.Outcome.OBSERVED,more)){
                 val page=gate.page()
                 val stable=if(snapshot.page==page&&snapshot.groupRows==rows)snapshot.groupRows else rows.toList()
-                publish(OwnerScreen("observed",pid,page,emptyList(),gate.more(),false,q.serial,stable,snapshot.createStatus,memberNotice=snapshot.memberNotice,mutationStatus=snapshot.mutationStatus))
+                publish(OwnerScreen("observed",pid,page,emptyList(),gate.more(),false,q.serial,stable,snapshot.createStatus,memberNotice=snapshot.memberNotice,mutationStatus=snapshot.mutationStatus,itemStatus=snapshot.itemStatus))
             }
             return
         }
         val indices=b.getIntArray("indices");val progress=b.getLongArray("progress");val total=b.getLongArray("total")
         val states=b.getStringArray("states");val observations=b.getStringArray("observations");val titles=if(realOwner)b.getStringArray("titles") else null
         val keys=if(realOwner)b.getStringArray("displayKeys") else null
+        val itemHandles=if(itemMode)b.getStringArray("itemHandles")else null
         val n=indices?.size ?: -1;val more=b.getBoolean("more")
-        if(n !in 0..24||progress?.size!=n||total?.size!=n||states?.size!=n||observations?.size!=n||(realOwner&&(titles?.size!=n||keys?.size!=n))||(more&&n!=24)){
+        if(n !in 0..24||progress?.size!=n||total?.size!=n||states?.size!=n||observations?.size!=n||(realOwner&&(titles?.size!=n||keys?.size!=n))||(itemMode&&itemHandles?.size!=n)||(more&&n!=24)){
             finish(OwnerClientEpoch.Outcome.INVALID,false);return
         }
         if(status=="CHANGED"||status=="UNAVAILABLE"){
@@ -515,6 +746,7 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         if(status!="OBSERVED"){finish(OwnerClientEpoch.Outcome.INVALID,false);return}
         val rows=ArrayList<OwnerRow>(n)
         val seenKeys=HashSet<String>(n)
+        val capabilities=LinkedHashMap<String,String>();val seenItemHandles=HashSet<String>()
         val keyPattern=Regex("[0-9a-f]{64}")
         for(i in 0 until n){
             val pr=progress!![i];val all=total!![i];val state=states!![i];val obs=observations!![i]
@@ -525,6 +757,14 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
                 (obs=="OBSERVED"&&(pr<0||all==0L||all< -1||all>0&&pr>all))||
                 (obs!="OBSERVED"&&(pr!= -1L||all!= -1L||state!="UNKNOWN"))){
                 finish(OwnerClientEpoch.Outcome.INVALID,false);return
+            }
+            if(itemMode){
+                val h=itemHandles!![i]
+                if(h==null||(h.isNotEmpty()&&(!itemHandlePattern.matches(h)||!seenItemHandles.add(h)||
+                    state!="COMPLETED"||obs!="OBSERVED"||!OwnerGroupCreate.validName(title)))){
+                    finish(OwnerClientEpoch.Outcome.INVALID,false);return
+                }
+                if(h.isNotEmpty())capabilities[key]=h
             }
             rows.add(OwnerRow(i,pr,all,state,obs,title,key))
         }
@@ -537,8 +777,8 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
                 android.util.Log.i("CPOwnerAuto","CP_OWNER_MEMBER_OBSERVED session="+autoTag+" serial="+q.serial+" rows="+n+" page="+page)
                 if(q.move==OwnerClientEpoch.Move.FIRST&&n==0){startMemberBack("empty");return}
                 publish(snapshot.copy(state="observed",pid=pid,page=page,rows=nextRows,more=gate.more(),busy=false,
-                    responseSerial=q.serial,memberRoute=true,memberOpening=false,memberReturning=false,memberNotice=""))
-            }else publish(OwnerScreen("observed",pid,page,nextRows,gate.more(),false,q.serial))
+                    responseSerial=q.serial,memberRoute=true,memberOpening=false,memberReturning=false,memberNotice="",itemCapabilities=capabilities.toMap()))
+            }else publish(OwnerScreen("observed",pid,page,nextRows,gate.more(),false,q.serial,itemCapabilities=capabilities.toMap(),itemStatus=snapshot.itemStatus))
         }
     }
     fun close() {
