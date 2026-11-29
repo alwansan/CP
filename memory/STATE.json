@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "rtl_fix_signed_candidate_verified_independent_dock_qa_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-rtl-fix-candidate-verified-150.md",
+  "status": "rtl_order_verified_account_route_regression_avatar_pool_fix_builds_running",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-avatar-recycling-account-regression-151.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": false,
-  "new_build_triggered": false,
+  "app_code_changed": true,
+  "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "All four source regressions successful, actual RTL before/after passed. New intermediate signed candidate independently downloaded/hash/CRC checked. Dedicated strict dock QA on changed APK running.",
-  "next": "Verify existing 46230941698 attempt1 on QA effebc9567d108b01c8d51cc5249772740cac258, independent evidence ZIP/CRC/signature/identity, six frames/five taps/seven actual PNGs, exact RTL/order/rank/icon and visible profile/download icon review. Do not retry old source or alter membership/delete lock. New signed intermediate 556c1896f6b9569fee56313b92a3c8ef0ac36955 artifact15297009182 APK 3bce683b13abfcdf27f117b15a8ae02bbcba8d15babf75ba8b049e47488a94e6 verified source/hash/CRC/v1 local, v1/v2/v3 CI; four source regressions pass. Then scoped reversible actual Compose dock migration preserving routes/IDs/avatar/navigation with same-task evidence, RTL/LTR/animations/performance, nine paths/ARM64/phone. Shared deletion blocked before dispatch; do not rerun without proven scoped authorized bootstrap, no destructive wiring. Legacy retained, no final APK.",
+  "build_note": "Actual corrected candidate strict RTL QA failed at account selection; visual home avatar recycling evidenced. Scoped init timing fix and stricter build gate pushed, four builds running; account tap cause not yet proven.",
+  "next": "Verify existing four source c88528789c02cf267f2db646e23ebd9360a959f0 builds 46231726365/46231726313/46231726325/46231726356, new fifth static test and real account route/attached avatar ownership marker, old mandatory regressions. If failure diagnose exact stage, no unchanged sample replay. Only after successful new owner build independently verify exact candidate and update isolated RTL-only lock, strict six frames/five taps and actual icon identity/PNG review. Previous 46230941698 is retained FAIL (correct order, account tap remains search, wrong home icon); do not accept it as parity. Move menu initialization before avatar fix addresses evidenced pooling defect; account tap root cause remains unproven. No full Compose migration until reliable route baseline. Shared delete blocked, legacy retained; no final APK.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "cb11ba959b2c4a4ed58dfb93d9caf5a117af771b",
+  "last_verified_head": "c88528789c02cf267f2db646e23ebd9360a959f0",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -12299,6 +12299,105 @@
     "compose_item_delete_implemented": false,
     "legacy_retained": true,
     "app_code_changed": false,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false
+  },
+  "native_compose_ui_rollout_151": {
+    "status": "rtl_order_verified_account_route_regression_avatar_pool_fix_builds_running",
+    "entry_main": "936c6d9a132ee451aa37efba4b0fdade4ac12edd",
+    "qa_head": "effebc9567d108b01c8d51cc5249772740cac258",
+    "session": "memory/sessions/2026-11-29_cp-dl-dock-avatar-recycling-account-regression-151.md",
+    "prior_source": "556c1896f6b9569fee56313b92a3c8ef0ac36955",
+    "prior_apk_sha256": "3bce683b13abfcdf27f117b15a8ae02bbcba8d15babf75ba8b049e47488a94e6",
+    "baseline_run": {
+      "id": 46230941698,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 141246356669,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141246414992,
+          "name": "contract",
+          "conclusion": "failure"
+        }
+      ],
+      "artifact": 15298530229,
+      "artifact_sha256": "eca0484e6a2acd8112c695f5f06122394e3ca1b9c2533783ec2cb68006da5c14",
+      "artifact_bytes": 265961,
+      "entries": 20,
+      "crc_clean": true,
+      "independently_verified": true,
+      "pngs": 5,
+      "instrumentation_code": 0,
+      "frames": 4,
+      "taps": 3,
+      "rtl": true,
+      "actual_order": [
+        "home",
+        "categories",
+        "search",
+        "downloads",
+        "account"
+      ],
+      "account_selected": false,
+      "last_selected": "search",
+      "downloads_reached": false,
+      "home_icon_wrong": true,
+      "crash": false,
+      "anr": false
+    },
+    "source": "c88528789c02cf267f2db646e23ebd9360a959f0",
+    "fix_files": 6,
+    "runs": [
+      {
+        "id": 46231726365,
+        "name": "owner UI and candidate",
+        "job": 141248788220,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      },
+      {
+        "id": 46231726313,
+        "name": "owner IPC",
+        "job": 141248788121,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      },
+      {
+        "id": 46231726325,
+        "name": "startup",
+        "job": 141248788060,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      },
+      {
+        "id": 46231726356,
+        "name": "renderer",
+        "job": 141248788113,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      }
+    ],
+    "static_tests_verified": false,
+    "new_candidate_verified": false,
+    "account_tap_cause_proven": false,
+    "rtl_dock_verified": false,
+    "compose_dock_migrated": false,
+    "avatar_parity_verified": false,
+    "shared_delete_blocked": true,
+    "compose_item_delete_implemented": false,
+    "legacy_retained": true,
+    "app_code_changed": true,
     "arm64_runtime_verified": false,
     "phone_verified": false,
     "final_apk": false
