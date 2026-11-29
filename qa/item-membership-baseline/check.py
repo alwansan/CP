@@ -10,7 +10,7 @@ assert all(s[1]=="850001, 850002, 850003" for s in states)
 assert len({s[3] for s in states})==1
 assert {s[4] for s in states}=={"12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68"}
 assert len({s[5] for s in states})==1 and int(states[0][5])>0
-assert text.count("CP_LEGACY_ITEM_COMPLETED_GUARD ordinal=2 exactTask=true state=COMPLETED")==5
+assert text.count("CP_LEGACY_ITEM_COMPLETED_GUARD ordinal=2 exactTask=true state=COMPLETED predicate=c callback=C route=3 binding=exact")==5
 assert re.findall(r"CP_LEGACY_ITEM_ACTION label=(.*?) depth=\d+",text)==["حذف من المجموعة","اضف لمجموعة","اضف لمجموعة","CP membership destination"]
 assert "CP_LEGACY_ITEM_BASELINE_PASS menuCancel=verified unassign=verified pickerCancel=verified assign=verified exactId=verified file=stable retained=true" in text
 for label in ("item-root-before","item-assigned-menu","item-menu-canceled","item-remove-menu","item-unassigned","item-add-menu","item-picker-cancel","item-picker-canceled","item-add-menu-again","item-picker-destination","item-destination","item-destination-menu","item-return"):

@@ -40,10 +40,28 @@
                     require(f.row.isInstance(transfer)&&f.id(2).equals(f.row.getField("s").get(transfer))&&f.task(2)==f.row.getField("r").getInt(transfer),"exact live transport identity");
                     Object state=f.row.getField("z").get(transfer);
                     if(!(state instanceof Enum)||!"COMPLETED".equals(((Enum<?>)state).name()))return;
-                    require(Boolean.TRUE.equals(f.row.getMethod("d").invoke(transfer))&&target.getClass().getField("D").get(target)!=null,"original completed-only callback");
+                    // Status.kt: xc4.y is COMPLETED; xc4.x is PAUSED.
+                    // pv0 routes d()/D to PAUSED, c()/C to COMPLETED.
+                    require(state==f.status.getField("y").get(null)&&Boolean.TRUE.equals(f.row.getMethod("c").invoke(transfer))
+                        &&Boolean.FALSE.equals(f.row.getMethod("a").invoke(transfer))
+                        &&Boolean.FALSE.equals(f.row.getMethod("b").invoke(transfer))
+                        &&Boolean.FALSE.equals(f.row.getMethod("d").invoke(transfer)),"original completed-only predicate, not pause/error/active");
+                    require("التحميل اكتمل".contentEquals(target.getContentDescription()),"drawn completed button description");
+                    Object callback=target.getClass().getField("C").get(target);
+                    Class<?> wrapper=f.type("st2$d"),listenerType=f.type("i63"),bindingType=f.type("o42"),rowBinding=f.type("n42");
+                    require(wrapper.isInstance(callback)&&wrapper.getField("s").get(callback)==target,"exact completed view callback wrapper");
+                    Object listener=wrapper.getField("r").get(callback);
+                    require(listenerType.isInstance(listener)&&listenerType.getField("s").getInt(listener)==3,"completed listener route 3 only");
+                    Object binding=listenerType.getField("r").get(listener);
+                    require(bindingType.isInstance(binding)&&bindingType.getField("W").get(binding)==listener
+                        &&rowBinding.getField("M").get(binding)==target,"same original completed row binding");
+                    Object item=rowBinding.getField("S").get(binding);
+                    require(f.item.isInstance(item)&&f.id(2).equals(f.item.getField("id").get(item))
+                        &&f.task(2)==f.item.getField("downloadTaskId").getInt(item)
+                        &&f.type("bx0").isInstance(rowBinding.getField("T").get(binding)),"exact bound item and original downloads fragment");
                     // Actual original View click, not invoking a callback/DAO directly. Guard
                     // and dispatch share one main-thread turn. No repeat after attempted click.
-                    Log.i(TAG,"CP_LEGACY_ITEM_COMPLETED_GUARD ordinal=2 exactTask=true state=COMPLETED bounds="+rect);
+                    Log.i(TAG,"CP_LEGACY_ITEM_COMPLETED_GUARD ordinal=2 exactTask=true state=COMPLETED predicate=c callback=C route=3 binding=exact bounds="+rect);
                     clicked[0]=true;
                     require(target.performClick(),"original completed view click rejected");
                 }catch(Throwable t){failure[0]=t;}
