@@ -8,11 +8,12 @@ package com.shabakaty.cinemana.htmlbridge.model;
  * This gate does not cancel or release the owner's active read.
  */
 public final class OwnerClientEpoch {
-    public enum Phase { IDLE, CONNECTING, READY, READING, CREATING, LEAVING_MEMBERS, PREPARING_MUTATION, CONFIRMATION_READY, CONFIRMING_MUTATION, CANCELING_MUTATION, LOST, CLOSED }
+    public enum Phase { IDLE, CONNECTING, READY, READING, CREATING, LEAVING_MEMBERS, PREPARING_MUTATION, CONFIRMATION_READY, CONFIRMING_MUTATION, CANCELING_MUTATION, ITEM_PICKER_READING, ITEM_PICKER_READY, ITEM_PICKER_LEAVING, ITEM_PREPARING, ITEM_CONFIRMATION_READY, ITEM_CONFIRMING, ITEM_CANCELING, LOST, CLOSED }
     public enum Move { FIRST, NEXT, REFRESH }
     public enum Outcome { OBSERVED, REJECTED, CHANGED, UNAVAILABLE, INVALID }
     public enum CreateOutcome { COMMITTED, INVALID, UNAVAILABLE, ROLLED_BACK, UNKNOWN, REJECTED, MALFORMED }
     public enum MutationStep { PREPARE, CONFIRM, CANCEL }
+    public enum ItemStep { OPEN, NEXT, REFRESH, BACK, PREPARE, CONFIRM, CANCEL }
     public enum MutationOutcome { PREPARED, COMMITTED, INVALID, STALE, UNSUPPORTED, UNAVAILABLE, ROLLED_BACK, UNKNOWN, CANCELED, REJECTED, MALFORMED }
     public static final class Request {
         public final long epoch,generation;
@@ -20,20 +21,25 @@ public final class OwnerClientEpoch {
         public final Move move;
         public final boolean create,members,leaving;
         public final MutationStep mutation;
+        public final ItemStep item;
         private Request(long e,long g,int p,int s,Move m){this(e,g,p,s,m,false,false);}
         private Request(long e,long g,int p,int s,Move m,boolean members,boolean leaving){
             this(e,g,p,s,m,members,leaving,null);
         }
         private Request(long e,long g,int p,int s,Move m,boolean members,boolean leaving,MutationStep mutation){
+            this(e,g,p,s,m,members,leaving,mutation,null);
+        }
+        private Request(long e,long g,int p,int s,Move m,boolean members,boolean leaving,MutationStep mutation,ItemStep item){
             epoch=e;generation=g;pid=p;serial=s;move=m;
-            create=m==null&&!leaving&&mutation==null;this.members=members;this.leaving=leaving;this.mutation=mutation;
+            create=m==null&&!leaving&&mutation==null&&item==null;this.members=members;this.leaving=leaving;this.mutation=mutation;this.item=item;
         }
     }
     private final long timeoutMs;
     private final int localPid;
     private long epoch,generation,started,lastTime=-1;
     private int pid,serial,page,groupPage;
-    private boolean more,groupMore,memberMode;
+    private boolean more,groupMore,memberMode,itemMore;
+    private int itemPage;
     private Phase phase=Phase.IDLE;
     private Request active;
     private String confirmationToken;
@@ -45,11 +51,14 @@ public final class OwnerClientEpoch {
         if(now<0||now<lastTime)throw new IllegalArgumentException("monotonic time");
         lastTime=now;
     }
-    private void clear(){generation=0;pid=0;serial=0;page=0;more=false;active=null;groupPage=0;groupMore=false;memberMode=false;confirmationToken=null;}
+    private void clear(){generation=0;pid=0;serial=0;page=0;more=false;active=null;groupPage=0;groupMore=false;memberMode=false;confirmationToken=null;itemPage=0;itemMore=false;}
     private void lose(){clear();phase=Phase.LOST;}
     private boolean mutationInFlight(){return phase==Phase.PREPARING_MUTATION||phase==Phase.CONFIRMING_MUTATION||phase==Phase.CANCELING_MUTATION;}
-    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING||phase==Phase.CREATING||phase==Phase.LEAVING_MEMBERS||mutationInFlight())&&now-started>=timeoutMs;}
+    private boolean due(long now){return (phase==Phase.CONNECTING||phase==Phase.READING||phase==Phase.CREATING||phase==Phase.LEAVING_MEMBERS||mutationInFlight()||itemInFlight())&&now-started>=timeoutMs;}
+    private boolean itemInFlight(){return phase==Phase.ITEM_PICKER_READING||phase==Phase.ITEM_PICKER_LEAVING||phase==Phase.ITEM_PREPARING||phase==Phase.ITEM_CONFIRMING||phase==Phase.ITEM_CANCELING;}
     public Phase phase(){return phase;}
+    public int itemPage(){return itemPage;}
+    public boolean itemMore(){return itemMore;}
     public long epoch(){return epoch;}
     public int page(){return page;}
     public boolean more(){return more;}
@@ -172,6 +181,83 @@ public final class OwnerClientEpoch {
         // Require FIRST, never retry a write or use an earlier cursor.
         confirmationToken=null;page=0;more=false;phase=Phase.READY;return true;
     }
+    // Item authority is distinct from the group mutation token and uses the
+    // same serial sequence, timer and active request. No second owner lane.
+    public static boolean itemTokenShape(String token){
+        return token!=null&&token.matches("i:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    }
+    private Request beginItem(ItemStep step,Phase next,long now){
+        active=new Request(epoch,generation,pid,++serial,null,false,false,null,step);
+        started=now;phase=next;return active;
+    }
+    public Request beginItemOpen(long now){
+        time(now);
+        if(phase!=Phase.READY||page==0||serial==Integer.MAX_VALUE)return null;
+        itemPage=0;itemMore=false;
+        return beginItem(ItemStep.OPEN,Phase.ITEM_PICKER_READING,now);
+    }
+    public Request beginItemPage(Move move,long now){
+        time(now);
+        if(phase!=Phase.ITEM_PICKER_READY||itemPage==0||serial==Integer.MAX_VALUE||
+            (move!=Move.REFRESH&&move!=Move.NEXT)||(move==Move.NEXT&&(!itemMore||itemPage==Integer.MAX_VALUE)))return null;
+        return beginItem(move==Move.NEXT?ItemStep.NEXT:ItemStep.REFRESH,Phase.ITEM_PICKER_READING,now);
+    }
+    public Request beginItemBack(long now){
+        time(now);
+        if(phase!=Phase.ITEM_PICKER_READY&&phase!=Phase.ITEM_PICKER_READING)return null;
+        if(due(now)||serial==Integer.MAX_VALUE){lose();return null;}
+        return beginItem(ItemStep.BACK,Phase.ITEM_PICKER_LEAVING,now);
+    }
+    private boolean matchesItem(long e,long g,int ownerPid,int s){
+        return active!=null&&active.item!=null&&e==epoch&&g==generation&&ownerPid==pid&&s==active.serial;
+    }
+    private void itemSettled(){
+        // The owner reset its root/member routes when it opened the picker.
+        // Re-enter the original root tab via FIRST; never reuse old handles.
+        itemPage=0;itemMore=false;page=0;more=false;groupPage=0;groupMore=false;
+        memberMode=false;confirmationToken=null;active=null;phase=Phase.READY;
+    }
+    public boolean finishItemPage(long e,long g,int ownerPid,int s,Outcome outcome,boolean hasMore,long now){
+        time(now);
+        if(phase!=Phase.ITEM_PICKER_READING||!matchesItem(e,g,ownerPid,s))return false;
+        if(due(now)||outcome==null||outcome==Outcome.INVALID||(outcome!=Outcome.OBSERVED&&hasMore)){lose();return false;}
+        if(outcome!=Outcome.OBSERVED){itemSettled();return true;}
+        if(active.item==ItemStep.OPEN)itemPage=1;
+        else if(active.item==ItemStep.NEXT)itemPage++;
+        itemMore=hasMore;active=null;phase=Phase.ITEM_PICKER_READY;return true;
+    }
+    public boolean finishItemBack(long e,long g,int ownerPid,int s,boolean acknowledged,long now){
+        time(now);
+        if(phase!=Phase.ITEM_PICKER_LEAVING||!matchesItem(e,g,ownerPid,s))return false;
+        if(due(now)||!acknowledged){lose();return false;}
+        itemSettled();return true;
+    }
+    public Request beginItemPrepare(long now){
+        time(now);
+        if(phase!=Phase.ITEM_PICKER_READY||itemPage==0||serial==Integer.MAX_VALUE)return null;
+        confirmationToken=null;
+        return beginItem(ItemStep.PREPARE,Phase.ITEM_PREPARING,now);
+    }
+    public Request beginItemDecision(String token,boolean confirm,long now){
+        time(now);
+        if(phase!=Phase.ITEM_CONFIRMATION_READY||serial==Integer.MAX_VALUE||
+            confirmationToken==null||!confirmationToken.equals(token)||!itemTokenShape(token))return null;
+        confirmationToken=null;
+        return beginItem(confirm?ItemStep.CONFIRM:ItemStep.CANCEL,confirm?Phase.ITEM_CONFIRMING:Phase.ITEM_CANCELING,now);
+    }
+    public boolean finishItemMutation(long e,long g,int ownerPid,int s,MutationOutcome outcome,String token,long now){
+        time(now);
+        if(!matchesItem(e,g,ownerPid,s)||(phase!=Phase.ITEM_PREPARING&&phase!=Phase.ITEM_CONFIRMING&&phase!=Phase.ITEM_CANCELING))return false;
+        MutationStep step=active.item==ItemStep.PREPARE?MutationStep.PREPARE:active.item==ItemStep.CONFIRM?MutationStep.CONFIRM:MutationStep.CANCEL;
+        if(due(now)||!allowed(step,outcome)||(outcome==MutationOutcome.PREPARED?!itemTokenShape(token):token!=null)){
+            lose();return false;
+        }
+        if(outcome==MutationOutcome.UNKNOWN){lose();return true;}
+        if(outcome==MutationOutcome.PREPARED){
+            active=null;confirmationToken=token;phase=Phase.ITEM_CONFIRMATION_READY;return true;
+        }
+        itemSettled();return true;
+    }
     /** Call only after envelope & payload validation on serialized delivery worker.
      * INVALID poisons the session, since remote cursor advancement is unknowable.
      * REJECTED/CHANGED/UNAVAILABLE must be explicit owner outcomes known not to advance.
@@ -191,7 +277,7 @@ public final class OwnerClientEpoch {
     }
     /** Send failure is ambiguous; do not assume no dispatch. */
     public boolean sendFailed(Request r){
-        if(r==null||r!=active||(phase!=Phase.READING&&phase!=Phase.CREATING&&phase!=Phase.LEAVING_MEMBERS&&!mutationInFlight()))return false;
+        if(r==null||r!=active||(phase!=Phase.READING&&phase!=Phase.CREATING&&phase!=Phase.LEAVING_MEMBERS&&!mutationInFlight()&&!itemInFlight()))return false;
         lose();return true;
     }
     public boolean expire(long now){
