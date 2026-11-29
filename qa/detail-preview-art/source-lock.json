@@ -1,0 +1,21 @@
+{
+  "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "blobs": {
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d41.smali": "6b1d756bea4cc4147543cf35801d2252c348647a",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ej.smali": "d26e62619f0af9cc97c007610160cffb5a80b463",
+    "Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/ry4.smali": "827203c250432303098519c6101f86f6460b5648",
+    "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Enhancements.smali": "4e0687bdbfccbda1aef1740a387f5e255be32e84",
+    "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Enhancements$State.smali": "65f97fe94280800eb70345d3470a547995d7baa3",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/domain/models/local/VideoModel.smali": "404fb8c5d7fa5f712c0352f796dd99efafefba1f",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/c41.smali": "1707d2268d787bc933df7432fa697b2e409c6fcd",
+    "patches/native-compose-active-startup/test-manifest.xml": "dddc316ec62dcbc0128fc8fc11c48a0326e761c1"
+  },
+  "qa_helpers": {
+    "qa/home-compose-settings-seek/cold-boot.sh": "a17b77d3f4ec995e1c56221dbad7b2715361a655",
+    "qa/home-compose-avatar-lifecycle/verify.py": "31885f85c2a1b85a998f09d06f14006073b80189",
+    "qa/home-compose-avatar-lifecycle/candidate-lock.json": "6af14aef32a5240c76013fe5d34842a75f897ac9",
+    "qa/home-compose-search-query-settled/boot.py": "d70940ba745e7c445d3fbd51889f74d4dc0b7d86",
+    "qa/home-compose-search-query-settled/offline.py": "e71d03475d9ac9c58dfb27836e8d2f8d7cf0f4e4",
+    "qa/home-compose-nested-reselect/preflight.py": "4f08d3f741e9b582991f7305d1f856e543868be8"
+  }
+}
