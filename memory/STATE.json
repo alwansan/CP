@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "settings_startup_no_optional_sheet_observed_state_gate_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-settings-startup-state-observation-180.md",
+  "status": "settings_route_closed_dock_abba_motion_performance_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-settings-route-closed-dock-performance-181.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Same candidate15311175135. Nested parity and loaded lifecycle closed. Settings run46267194495 preflight pass but optional sheet absent before input; independent artifact15312970114. Read-only original StartupUpdate160 readiness QA46268096037 pending.",
-  "next": "Inspect exact settings QA46268096037 at edef3e67cd6a04d446b3f7a4cd4bc2556d0ce0dd, attempt1 (in_progress, prepare141362532760 completed/success, contract141362620849 in_progress/pending at checkpoint) before any write/retry. Same signed candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2 and actual nested account/notification reselection parity46266210090 CLOSED, never repeat without distinct requirement. Settings run46267194495 failed before any input because actual optional sheet was absent within prior strict startup condition; independently verified artifact15312970114 retained. New read-only state observation scoped to exact four-label StartupUpdate160, not all updaters. Require original launcher preflight and independent witness, three actual consecutive fresh unobstructed focused Home samples on same instance, original pending=false running=false started>0 optout=false read-only fields, CP_HOME_SETTINGS_STARTUP_SETTLED before any input, zero Later if no sheet or exactly one original guarded Later before input if actual active sheet/running with unchecked checkbox. No app-field writes, executor intervention, forced completion, manual update, optout, network changes, delayed/window action after input. Final same Home settled/optout=false marker after rollback. Require original profile settings row0x7f0a0351, separate original SettingsActivity each same task, original k0 controller/host and b34(6101 depth1)->jb(6103 depth2)->b34(6101 depth1) via physical row tap and actual system Back, two settings created/destroyed, same Home/profile graph, equal hashes of measured displayed download-count label/speed progress/language/theme/seek-period, no preference mutation actions. Eight physical taps plus four system Back inputs, exact two Compose requests/acks, atomic seven-field rollback, 14 unobstructed PNGs, cleanup, both independent CP_HOME_SETTINGS_ROUTE_WITNESS_PASS and CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, code-1 no crash/ANR. Download exact attempt artifact independently verify ZIP/SHA/CRC/identity/raw samples/logs/screens. If failure preserve first exact cause before revision, no arbitrary retries. Continue nine routes, RTL, motion/reduced motion and performance without screen recording, actual ARM64 conversion and physical phone. Keep prior15309165409 and15305477508/15301782873. No default activation, old removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only, Native-Compose and isolated QA only.",
+  "build_note": "Same candidate15311175135. Settings original read-only route46268096037 independently verified closed, artifact15313261150; new actual dock ABBA on/off no-recording measurement46269005199 pending.",
+  "next": "Inspect exact QA46269005199 at 722108d26ba1c491cb6f827361a8115a51395f6c, attempt1 (in_progress, prepare 141365419732 completed/success, contract (off) 141365518846 in_progress/pending, contract (on) 141365518852 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150 CLOSED; never repeat except distinct requirement. Performance/motion new QA has independent fresh disposable API35 x86_64 emulators for on/off system animation scales 1/0, refuse existing app, exact signed candidate lock, actual ValueAnimator.areAnimatorsEnabled and matching HomeDockMount motion log. Same actual Home/PID within each emulator, three launcher raw preflight readiness samples and independent witness, actual StartupUpdate160 three settled read-only frames and zero or one guarded Later before input, no optout. Four counterbalanced ABBA blocks legacy/compose/compose/legacy, each 2 warmup taps and 6 measured physical taps alternating account/home (32 total, 24 measured, 8 warmup, 16 exact Compose requests/acks), actual original visible selected fragment two observations same 50ms cadence, strict original and Compose dock geometry/semantics frames after each tap, actual atomic seven-field rollback before last original block and final same Home/motion/startup state. No recording or screenshot in successful measurements. Require raw Window FrameMetrics intended vsync, total duration, deadline, first draw, callback count/sequence and interval boundaries, no reported callback drops or overflow, at least six valid measured frames per block, count unavailable/outside interval, independent per-block p50/p95/p99 and over-deadline fraction; observed settle latency includes shell + polling, not touch-to-photon. PSS/CPU from target process including probe, not isolated renderer. Metrics valid only if code-1, independent CP_HOME_DOCK_PERF_WITNESS_PASS plus CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, final no app/system ANR/crash and cleanup. Download exact on/off artifacts independently verify ZIP/SHA/CRC/identity/scale/raw samples and recompute metrics.json; report each block and variability, do not compare different emulator hosts as controlled policy effect or call over-deadline Android jank classification. No preset superiority threshold; evidence collection pass isn't performance superiority or proof of every intermediate animation frame. If one matrix job fails preserve successful peer, diagnose earliest exact cause and retain partial evidence; no blind rerun or weaker gate. Still open full nine routes/renderer and persisted settings mutations, end-to-end motion quality, populated production content, engine throughput under equal load, actual ARM64 conversion/physical phone. Keep15309165409 and15305477508/15301782873. No default activation, old removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only, writes only Native-Compose/isolated QA.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -15546,5 +15546,147 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Inspect exact settings QA46268096037 at edef3e67cd6a04d446b3f7a4cd4bc2556d0ce0dd, attempt1 (in_progress, prepare141362532760 completed/success, contract141362620849 in_progress/pending at checkpoint) before any write/retry. Same signed candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2 and actual nested account/notification reselection parity46266210090 CLOSED, never repeat without distinct requirement. Settings run46267194495 failed before any input because actual optional sheet was absent within prior strict startup condition; independently verified artifact15312970114 retained. New read-only state observation scoped to exact four-label StartupUpdate160, not all updaters. Require original launcher preflight and independent witness, three actual consecutive fresh unobstructed focused Home samples on same instance, original pending=false running=false started>0 optout=false read-only fields, CP_HOME_SETTINGS_STARTUP_SETTLED before any input, zero Later if no sheet or exactly one original guarded Later before input if actual active sheet/running with unchecked checkbox. No app-field writes, executor intervention, forced completion, manual update, optout, network changes, delayed/window action after input. Final same Home settled/optout=false marker after rollback. Require original profile settings row0x7f0a0351, separate original SettingsActivity each same task, original k0 controller/host and b34(6101 depth1)->jb(6103 depth2)->b34(6101 depth1) via physical row tap and actual system Back, two settings created/destroyed, same Home/profile graph, equal hashes of measured displayed download-count label/speed progress/language/theme/seek-period, no preference mutation actions. Eight physical taps plus four system Back inputs, exact two Compose requests/acks, atomic seven-field rollback, 14 unobstructed PNGs, cleanup, both independent CP_HOME_SETTINGS_ROUTE_WITNESS_PASS and CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, code-1 no crash/ANR. Download exact attempt artifact independently verify ZIP/SHA/CRC/identity/raw samples/logs/screens. If failure preserve first exact cause before revision, no arbitrary retries. Continue nine routes, RTL, motion/reduced motion and performance without screen recording, actual ARM64 conversion and physical phone. Keep prior15309165409 and15305477508/15301782873. No default activation, old removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only, Native-Compose and isolated QA only."
+  },
+  "native_compose_ui_rollout_181": {
+    "entry_head": "66568292385ef74a0a132ed833278a41f2acc04c",
+    "entry_qa_head": "edef3e67cd6a04d446b3f7a4cd4bc2556d0ce0dd",
+    "qa_head": "722108d26ba1c491cb6f827361a8115a51395f6c",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-29_cp-dl-settings-route-closed-dock-performance-181.md",
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact": 15311175135,
+      "source_run_id": 46261076787,
+      "run_attempt": 1,
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "zip_bytes": 58346644,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate actual guest dock and loaded local avatar lifecycle on API35 x86_64; no default/final/actual ARM64"
+    },
+    "loaded_avatar_lifecycle_verified": true,
+    "loaded_lifecycle_run": 46262861394,
+    "loaded_lifecycle_artifact": 15311451214,
+    "nested_reselect_verified": true,
+    "nested_reselect_run": 46266210090,
+    "nested_reselect_artifact": 15312527049,
+    "settings_route_verified": true,
+    "settings_route": {
+      "run": 46268096037,
+      "attempt": 1,
+      "qa_source": "edef3e67cd6a04d446b3f7a4cd4bc2556d0ce0dd",
+      "prepare_job": 141362532760,
+      "contract_job": 141362620849,
+      "conclusion": "success",
+      "artifact": 15313261150,
+      "bytes": 914203,
+      "zip_sha256": "6dfc9122d6fee275d66c002370d4733a0e774a293eed321f440ba33dcf606d72",
+      "entries": 35,
+      "crc_clean": true,
+      "identity_verified": true,
+      "witness_checks": 79,
+      "png_count": 14,
+      "all_png_reviewed": true,
+      "preflight_verified": true,
+      "ready_samples": 3,
+      "preflight_to_invocation_ns": 24954044,
+      "startup_samples": 14,
+      "startup_ready_frames": 3,
+      "original_later_actions": 1,
+      "optout_false_after_close": true,
+      "home": 73541152,
+      "profile_root": 107541409,
+      "profile_controller": 74512838,
+      "profile_leaf": 89709959,
+      "legacy_settings": {
+        "activity": 58926452,
+        "host": 238634542,
+        "controller": 123278799
+      },
+      "compose_settings": {
+        "activity": 10684754,
+        "host": 260318273,
+        "controller": 160787942
+      },
+      "destinations": [
+        6101,
+        6103,
+        6101
+      ],
+      "depths": [
+        1,
+        2,
+        1
+      ],
+      "list_digest": "1f1ee109405e0e720d0ae8060396a1fa5c817556eb92faa09dc379b34c8dbf60",
+      "general_digest": "070ef5c49475dc4fc368e0cef89a5e0c7bd2c863d95c7a73ac41eeeb907fde49",
+      "physical_taps": 8,
+      "physical_backs": 4,
+      "compose_requests": 2,
+      "compose_acks": 2,
+      "atomic_close_verified": true,
+      "cleanup_before_finish": true,
+      "crash_empty": true,
+      "no_anr_since_boot": true,
+      "instrumentation_code": -1,
+      "prior_failure_artifact": 15312970114,
+      "scope": "read-only original settings navigation and measured displayed values; not renderer or full preference parity"
+    },
+    "dock_performance": {
+      "run": 46269005199,
+      "attempt": 1,
+      "qa_source": "722108d26ba1c491cb6f827361a8115a51395f6c",
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141365419732,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141365518846,
+          "name": "contract (off)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 141365518852,
+          "name": "contract (on)",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "actual_verified": false,
+      "matrix": [
+        "on",
+        "off"
+      ],
+      "order": [
+        "legacy",
+        "compose",
+        "compose",
+        "legacy"
+      ],
+      "warmup_taps_per_block": 2,
+      "measured_taps_per_block": 6,
+      "compose_requests_per_emulator": 16,
+      "frame_metrics_raw": true,
+      "no_recording": true,
+      "no_speed_threshold": true
+    },
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact QA46269005199 at 722108d26ba1c491cb6f827361a8115a51395f6c, attempt1 (in_progress, prepare 141365419732 completed/success, contract (off) 141365518846 in_progress/pending, contract (on) 141365518852 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150 CLOSED; never repeat except distinct requirement. Performance/motion new QA has independent fresh disposable API35 x86_64 emulators for on/off system animation scales 1/0, refuse existing app, exact signed candidate lock, actual ValueAnimator.areAnimatorsEnabled and matching HomeDockMount motion log. Same actual Home/PID within each emulator, three launcher raw preflight readiness samples and independent witness, actual StartupUpdate160 three settled read-only frames and zero or one guarded Later before input, no optout. Four counterbalanced ABBA blocks legacy/compose/compose/legacy, each 2 warmup taps and 6 measured physical taps alternating account/home (32 total, 24 measured, 8 warmup, 16 exact Compose requests/acks), actual original visible selected fragment two observations same 50ms cadence, strict original and Compose dock geometry/semantics frames after each tap, actual atomic seven-field rollback before last original block and final same Home/motion/startup state. No recording or screenshot in successful measurements. Require raw Window FrameMetrics intended vsync, total duration, deadline, first draw, callback count/sequence and interval boundaries, no reported callback drops or overflow, at least six valid measured frames per block, count unavailable/outside interval, independent per-block p50/p95/p99 and over-deadline fraction; observed settle latency includes shell + polling, not touch-to-photon. PSS/CPU from target process including probe, not isolated renderer. Metrics valid only if code-1, independent CP_HOME_DOCK_PERF_WITNESS_PASS plus CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, final no app/system ANR/crash and cleanup. Download exact on/off artifacts independently verify ZIP/SHA/CRC/identity/scale/raw samples and recompute metrics.json; report each block and variability, do not compare different emulator hosts as controlled policy effect or call over-deadline Android jank classification. No preset superiority threshold; evidence collection pass isn't performance superiority or proof of every intermediate animation frame. If one matrix job fails preserve successful peer, diagnose earliest exact cause and retain partial evidence; no blind rerun or weaker gate. Still open full nine routes/renderer and persisted settings mutations, end-to-end motion quality, populated production content, engine throughput under equal load, actual ARM64 conversion/physical phone. Keep15309165409 and15305477508/15301782873. No default activation, old removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only, writes only Native-Compose/isolated QA."
   }
 }
