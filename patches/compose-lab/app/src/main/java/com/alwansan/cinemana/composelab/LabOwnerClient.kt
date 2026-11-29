@@ -508,7 +508,8 @@ internal class LabOwnerClient(context: Context, private val timeoutMs: Long = 12
         pending=q
         // Keep the last successful snapshot visible during automatic reads;
         // a failed reply still marks it stale and hides progress.
-        publish(snapshot.copy(state=if(automatic && snapshot.state=="observed") "observed" else "reading",busy=true,itemCapabilities=emptyMap()))
+        publish(snapshot.copy(state=if(automatic && snapshot.state=="observed") "observed" else "reading",busy=true,
+            itemCapabilities=if(automatic)snapshot.itemCapabilities else emptyMap()))
         if(automatic) android.util.Log.i("CPOwnerAuto","CP_OWNER_AUTO_BEGIN session="+autoTag+" serial="+q.serial)
         armDeadline()
         if(members)android.util.Log.i("CPOwnerAuto","CP_OWNER_MEMBER_BEGIN session="+autoTag+" serial="+q.serial+" move="+move.name)

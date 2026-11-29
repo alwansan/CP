@@ -73,7 +73,7 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
     val itemActive=state.state.startsWith("item-")
     val mutationLocked=groupMutationLocked(state)||itemLocked(state)
     var selected by remember(current,state.responseSerial){mutableStateOf<OwnerGroupRow?>(null)}
-    BackHandler(enabled=groups&&mutationLocked&&state.mutationStatus!="UNKNOWN") { /* wait for explicit decision/result */ }
+    BackHandler(enabled=groups&&groupMutationLocked(state)&&state.mutationStatus!="UNKNOWN") { /* wait for explicit decision/result */ }
     BackHandler(enabled=groups&&memberTransition&&!itemActive) { current?.leaveMembers() }
     BackHandler(enabled=itemActive&&state.itemPrompt==null) {
         if(state.state.startsWith("item-picker"))current?.leaveItemDestinations()
@@ -97,9 +97,9 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
         else {
             val fresh=presentation&&state.state=="observed"
             val visible=remember(state.page,state.rows,fresh){OwnerListSlice(state.page,state.rows,fresh)}
-            val actions=if(realOwner&&presentation&&!state.busy&&!mutationLocked&&fresh)state.itemCapabilities else emptyMap()
+            val actions=if(realOwner&&presentation&&!mutationLocked&&fresh)state.itemCapabilities else emptyMap()
             val onItem:((OwnerRow,String)->Unit)?=if(current!=null&&realOwner&&presentation) current::openItemDestinations else null
-            OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed,actions,onItem)
+            OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed,actions,onItem,!state.busy)
         }
     }
     if(realOwner&&presentation&&groups&&!memberTransition&&current!=null) {
@@ -376,7 +376,7 @@ internal fun OwnerReadRows(readSnapshot:()->OwnerScreen,realOwner:Boolean,presen
  * Equal page/rows/freshness skip metadata-only recomposition. */
 @Composable
 private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null,
-    itemActions:Map<String,String> = emptyMap(),onItem:((OwnerRow,String)->Unit)?=null) {
+    itemActions:Map<String,String> = emptyMap(),onItem:((OwnerRow,String)->Unit)?=null,itemEnabled:Boolean=true) {
     if(onComposed!=null) SideEffect { onComposed() }
     LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         // Real owner keys are opaque, reader-local, and stable across shifts.
@@ -385,7 +385,7 @@ private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation
             if(presentation) {
                 val handle=itemActions[row.displayKey]
                 val action:(()->Unit)?=if(handle!=null&&onItem!=null) ({onItem(row,handle)}) else null
-                DownloadObservationCard(row,visible.fresh,action)
+                DownloadObservationCard(row,visible.fresh,action,itemEnabled)
             } else Text("عنصر ${row.index+1} · ${row.progress}/${row.total} · ${row.transport}" +
                 if(realOwner) " · ${row.observation}" else "",Modifier.fillMaxWidth().padding(8.dp))
         }
@@ -394,7 +394,7 @@ private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation
 
 /** Read-only view. Transport completion is never MKV readiness. */
 @Composable
-private fun DownloadObservationCard(row:OwnerRow,fresh:Boolean,itemAction:(()->Unit)?=null) {
+private fun DownloadObservationCard(row:OwnerRow,fresh:Boolean,itemAction:(()->Unit)?=null,itemEnabled:Boolean=true) {
     val observed=fresh && row.observation=="OBSERVED"
     val label=when {
         !fresh -> "بيانات سابقة"
@@ -423,7 +423,7 @@ private fun DownloadObservationCard(row:OwnerRow,fresh:Boolean,itemAction:(()->U
                 Text("${row.progress} بايت · الحجم غير معروف")
             }
             if(itemAction!=null&&observed&&row.transport=="COMPLETED"){
-                TextButton(onClick=itemAction,modifier=Modifier.testTag("item-membership-open")){Text("نقل العنصر بين المجموعات")}
+                TextButton(onClick=itemAction,enabled=itemEnabled,modifier=Modifier.testTag("item-membership-open")){Text("نقل العنصر بين المجموعات")}
             }
         }
     }
