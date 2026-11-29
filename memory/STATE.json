@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "dock_motion_on_off_measurement_closed_search_filter_back_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-motion-off-closed-search-filter-183.md",
+  "status": "original_search_dismiss_delta_diagnosed_fresh_pair_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-search-filter-exact-dismiss-delta-184.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Same candidate15311175135. Motion-on/off measurements closed; corrected OFF46269811049 artifact15312974859 independently verified. New actual original search filter/Back QA46270962928 pending.",
-  "next": "Inspect exact search filter QA46270962928 at 7c3f7c824bcea5254271549f3d4ad59e0e74e1b6, attempt1 (in_progress, prepare 141371542717 completed/success, contract 141371645205 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150, dock ABBA motion-ON46269005199 job141365518852/artifact15313731600 and corrected OFF46269811049/artifact15312974859 CLOSED in their exact scopes; no repeats without distinct requirement. Prior diagnostic OFF artifact15313017229 retained. New search gate: require prepare derivative compilation and exact candidate/signing identity, fresh offline API35 x86_64, original three raw launcher-ready samples and independent witness, actual original StartupUpdate160 pending/running/started and optout read-only startup settlement, zero/one guarded original Later before input only. Actual original Home search dock, du3 root, ek.w original NavHost and kl3.c controller, yy3(3101 depth1) -> actual u4 DialogFragment (3102 depth2, original DialogFragmentNavigator tag androidx-nav-fragment:navigator:dialog:0, original ct0.C focused showing window) -> same yy3(3101 depth1) via actual visible filter button0x7f0a03df and physical system Back each mode; same original Home/root/controller/hz3 model and per-mode same search leaf, separate original dialog instances. Read-only hash of scalar model m/n/o/p/t/u/v and search query/tab/pager/modelTab state stable before/open/after on untouched scenario, equal observed dialog control digests and visibility masks, exact active-window localized filter_results_txt and original control IDs. Original u4.onDismiss may update model if controls differ even without submit; do not claim Back universally cancels, or infer hidden offline controls usable. If failure inspect first exact stage/graph/focus/title/control/model before/after evidence and preserve artifact, no blind rerun or direct graph mutation, injected values, late update action, network bypass, hiding offline failure or relaxing identity. Six physical taps/two Back, exact two Compose requests/acks, original frames, seven focused actual PNGs, atomic seven-field close, final same Home/startup, cleanup, code-1 no crash/ANR, CP_HOME_SEARCH_FILTER_WITNESS_PASS plus CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS. Download exact artifact independently verify ZIP/SHA/CRC/identity/raw preflight/logs/screens. Not full search renderer, query typing, filter application, remote populated results or preferences. Full nine routes/renderer, persisted preference mutations, motion quality, engine throughput under equal load and actual ARM64/physical phone remain open. Keep15309165409 and15305477508/15301782873. No default enable, legacy removal, final APK, secret disclosure, region/security bypass or app state injection. CL/Html/feature/download-stability read-only; write only Native-Compose and isolated QA.",
+  "build_note": "Same candidate15311175135; exact search Legacy failure hashes reconstruct n=0->-1,p=0->1; fresh equivalent pair run46272550806 pending.",
+  "next": "Inspect exact run46272550806 at QA 218872efae584ee8b37e2e584bc0be008c00ecc1, attempt1 (in_progress; prepare 141376468624 completed/success; contract (legacy) 141376562735 in_progress/pending; contract (compose) 141376562787 in_progress/pending) before any write/retry. Prepare compile/lock step succeeded; no runtime parity claimed yet. Exact intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Prior failed run46270962928 artifact15314376464 retained and independently reverified. New QA uses two independent fresh offline API35 x86_64 installs (no resets/seed), one Legacy and one Compose; both must observe actual natural default, same graph/model/leaf within each mode, original dialog 3101->3102->3101 actual controls mask3 and predicted dismiss values, physical Back, exact category n=0->-1 and count p=0->1 only; all other measured scalar/UI fields must match. Cross-job check requires equal initial/open/after hashes, controls, exact identity and startup branch; no object identity claim across processes. Inspect both raw artifacts independently (ZIP SHA/CRC, candidate/probe cert, preflight samples/witness, exact field digests, 3 physical taps+Back per mode, 2 Compose requests/acks, original dock frames, 7 total focused PNGs, atomic rollback only Compose, clean exit/cleanup/no crash or ANR) and aggregate compare artifact. Do not accept partial mode success, alter real model, loosen exact delta, bypass network or rerun blind. If startup branch differs inspect actual conditions before deciding. Closed exact scopes: avatar46262861394 attempt2/15311451214, nested46266210090/15312527049, read-only settings46268096037/15313261150, motion ON46269005199/15313731600 and OFF46269811049/15312974859; no repeats. If pair passes continue distinct search route/next plan gap. Remote loaded filters, query typing, filter application, connected results, all nine route/renderers, persisted preference mutations, phone smoothness and real ARM64 production remux remain open. Keep intermediate only; no default enable, legacy removal, final APK, bypass or writes to CL/Html/feature/download-stability.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -16236,5 +16236,267 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Inspect exact search filter QA46270962928 at 7c3f7c824bcea5254271549f3d4ad59e0e74e1b6, attempt1 (in_progress, prepare 141371542717 completed/success, contract 141371645205 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150, dock ABBA motion-ON46269005199 job141365518852/artifact15313731600 and corrected OFF46269811049/artifact15312974859 CLOSED in their exact scopes; no repeats without distinct requirement. Prior diagnostic OFF artifact15313017229 retained. New search gate: require prepare derivative compilation and exact candidate/signing identity, fresh offline API35 x86_64, original three raw launcher-ready samples and independent witness, actual original StartupUpdate160 pending/running/started and optout read-only startup settlement, zero/one guarded original Later before input only. Actual original Home search dock, du3 root, ek.w original NavHost and kl3.c controller, yy3(3101 depth1) -> actual u4 DialogFragment (3102 depth2, original DialogFragmentNavigator tag androidx-nav-fragment:navigator:dialog:0, original ct0.C focused showing window) -> same yy3(3101 depth1) via actual visible filter button0x7f0a03df and physical system Back each mode; same original Home/root/controller/hz3 model and per-mode same search leaf, separate original dialog instances. Read-only hash of scalar model m/n/o/p/t/u/v and search query/tab/pager/modelTab state stable before/open/after on untouched scenario, equal observed dialog control digests and visibility masks, exact active-window localized filter_results_txt and original control IDs. Original u4.onDismiss may update model if controls differ even without submit; do not claim Back universally cancels, or infer hidden offline controls usable. If failure inspect first exact stage/graph/focus/title/control/model before/after evidence and preserve artifact, no blind rerun or direct graph mutation, injected values, late update action, network bypass, hiding offline failure or relaxing identity. Six physical taps/two Back, exact two Compose requests/acks, original frames, seven focused actual PNGs, atomic seven-field close, final same Home/startup, cleanup, code-1 no crash/ANR, CP_HOME_SEARCH_FILTER_WITNESS_PASS plus CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS. Download exact artifact independently verify ZIP/SHA/CRC/identity/raw preflight/logs/screens. Not full search renderer, query typing, filter application, remote populated results or preferences. Full nine routes/renderer, persisted preference mutations, motion quality, engine throughput under equal load and actual ARM64/physical phone remain open. Keep15309165409 and15305477508/15301782873. No default enable, legacy removal, final APK, secret disclosure, region/security bypass or app state injection. CL/Html/feature/download-stability read-only; write only Native-Compose and isolated QA."
+  },
+  "native_compose_ui_rollout_184": {
+    "entry_head": "d0ce10f2cd834e46dc9a3ab17ca2de8955027abe",
+    "entry_qa_head": "7c3f7c824bcea5254271549f3d4ad59e0e74e1b6",
+    "qa_head": "218872efae584ee8b37e2e584bc0be008c00ecc1",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-29_cp-dl-search-filter-exact-dismiss-delta-184.md",
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact": 15311175135,
+      "source_run_id": 46261076787,
+      "run_attempt": 1,
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "zip_bytes": 58346644,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate actual guest dock and loaded local avatar lifecycle on API35 x86_64; no default/final/actual ARM64"
+    },
+    "loaded_avatar_lifecycle_verified": true,
+    "loaded_lifecycle_run": 46262861394,
+    "loaded_lifecycle_artifact": 15311451214,
+    "nested_reselect_verified": true,
+    "nested_reselect_run": 46266210090,
+    "nested_reselect_artifact": 15312527049,
+    "settings_route_verified": true,
+    "settings_route_run": 46268096037,
+    "settings_route_artifact": 15313261150,
+    "motion_on_measurement_closed": true,
+    "motion_on_run": 46269005199,
+    "motion_on_artifact": 15313731600,
+    "motion_off": {
+      "run": 46269811049,
+      "attempt": 1,
+      "qa_source": "0522f7b40dca958812b5ce65d638bbaa6b3d8ce7",
+      "prepare_job": 141367951525,
+      "contract_job": 141368057882,
+      "conclusion": "success",
+      "artifact": 15312974859,
+      "bytes": 44415,
+      "zip_sha256": "6b1525803ae714c4518dac9dba9c7fb2469639f42d8fe425ac1bfefe166670ab",
+      "entries": 29,
+      "crc_clean": true,
+      "identity_verified": true,
+      "witness_checks": 62,
+      "preflight_verified": true,
+      "preflight_to_invocation_ns": 20885953,
+      "home": 260339914,
+      "pid": 2989,
+      "scales_before": [
+        0,
+        0,
+        0
+      ],
+      "scales_after": [
+        0,
+        0,
+        0
+      ],
+      "early_animator_enabled": true,
+      "main_thread_ready_samples": 3,
+      "policy_checks": 14,
+      "actual_mount_motion": false,
+      "all_block_motion": false,
+      "startup_samples": 5,
+      "original_later_actions": 0,
+      "physical_taps": 32,
+      "measured_taps": 24,
+      "warmup_taps": 8,
+      "compose_requests": 16,
+      "compose_acks": 16,
+      "atomic_close_verified": true,
+      "raw_callbacks": 198,
+      "valid_frames": 198,
+      "unavailable": 0,
+      "outside": 0,
+      "first_draw": 0,
+      "reported_drops": 0,
+      "overflow": false,
+      "metrics_recomputed_match": true,
+      "blocks": [
+        {
+          "block": 1,
+          "mode": "legacy",
+          "raw": 48,
+          "valid": 48,
+          "frame_ms": [
+            66.889,
+            119.372,
+            150.152
+          ],
+          "over_deadline": 37,
+          "settle_ms": [
+            147.666,
+            173.558,
+            173.558
+          ],
+          "cpu_ms": 568,
+          "pss_kib": [
+            99783,
+            77972
+          ]
+        },
+        {
+          "block": 2,
+          "mode": "compose",
+          "raw": 43,
+          "valid": 43,
+          "frame_ms": [
+            72.894,
+            100.166,
+            103.025
+          ],
+          "over_deadline": 30,
+          "settle_ms": [
+            91.628,
+            156.87,
+            156.87
+          ],
+          "cpu_ms": 671,
+          "pss_kib": [
+            88250,
+            72920
+          ]
+        },
+        {
+          "block": 3,
+          "mode": "compose",
+          "raw": 50,
+          "valid": 50,
+          "frame_ms": [
+            52.815,
+            101.185,
+            104.644
+          ],
+          "over_deadline": 31,
+          "settle_ms": [
+            114.137,
+            165.866,
+            165.866
+          ],
+          "cpu_ms": 706,
+          "pss_kib": [
+            78810,
+            72776
+          ]
+        },
+        {
+          "block": 4,
+          "mode": "legacy",
+          "raw": 57,
+          "valid": 57,
+          "frame_ms": [
+            72.93,
+            116.871,
+            121.893
+          ],
+          "over_deadline": 44,
+          "settle_ms": [
+            135.347,
+            156.619,
+            156.619
+          ],
+          "cpu_ms": 784,
+          "pss_kib": [
+            64330,
+            71079
+          ]
+        }
+      ],
+      "pooled": {
+        "legacy": {
+          "valid": 105,
+          "frame_ms": [
+            70.181,
+            116.871,
+            128.611
+          ],
+          "over_deadline": 81,
+          "settle_ms": [
+            141.067,
+            173.558,
+            173.558
+          ]
+        },
+        "compose": {
+          "valid": 93,
+          "frame_ms": [
+            66.869,
+            101.161,
+            104.644
+          ],
+          "over_deadline": 61,
+          "settle_ms": [
+            107.658,
+            165.866,
+            165.866
+          ]
+        }
+      },
+      "final_same_home": true,
+      "final_motion": false,
+      "final_optout": false,
+      "cleanup_before_finish": true,
+      "no_recording": true,
+      "crash_empty": true,
+      "no_anr_since_boot": true,
+      "instrumentation_code": -1,
+      "measurement_closed": true,
+      "prior_failure_artifact": 15313017229
+    },
+    "search_filter": {
+      "verified": false,
+      "prior_failed_run": 46270962928,
+      "prior_failed_artifact": 15314376464,
+      "artifact_sha256": "0dec3746472d22c33ffd32db9b6b18616ebfaa1fbc47ac25bf15c7c1460433f0",
+      "reconstructed_delta": {
+        "n": [
+          0,
+          -1
+        ],
+        "p": [
+          0,
+          1
+        ]
+      },
+      "raw_fields_directly_logged": false,
+      "run": 46272550806,
+      "run_status": "in_progress",
+      "jobs": [
+        {
+          "id": 141376468624,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141376562735,
+          "name": "contract (legacy)",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 141376562787,
+          "name": "contract (compose)",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "fresh_pair": true
+    },
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact run46272550806 at QA 218872efae584ee8b37e2e584bc0be008c00ecc1, attempt1 (in_progress; prepare 141376468624 completed/success; contract (legacy) 141376562735 in_progress/pending; contract (compose) 141376562787 in_progress/pending) before any write/retry. Prepare compile/lock step succeeded; no runtime parity claimed yet. Exact intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Prior failed run46270962928 artifact15314376464 retained and independently reverified. New QA uses two independent fresh offline API35 x86_64 installs (no resets/seed), one Legacy and one Compose; both must observe actual natural default, same graph/model/leaf within each mode, original dialog 3101->3102->3101 actual controls mask3 and predicted dismiss values, physical Back, exact category n=0->-1 and count p=0->1 only; all other measured scalar/UI fields must match. Cross-job check requires equal initial/open/after hashes, controls, exact identity and startup branch; no object identity claim across processes. Inspect both raw artifacts independently (ZIP SHA/CRC, candidate/probe cert, preflight samples/witness, exact field digests, 3 physical taps+Back per mode, 2 Compose requests/acks, original dock frames, 7 total focused PNGs, atomic rollback only Compose, clean exit/cleanup/no crash or ANR) and aggregate compare artifact. Do not accept partial mode success, alter real model, loosen exact delta, bypass network or rerun blind. If startup branch differs inspect actual conditions before deciding. Closed exact scopes: avatar46262861394 attempt2/15311451214, nested46266210090/15312527049, read-only settings46268096037/15313261150, motion ON46269005199/15313731600 and OFF46269811049/15312974859; no repeats. If pair passes continue distinct search route/next plan gap. Remote loaded filters, query typing, filter application, connected results, all nine route/renderers, persisted preference mutations, phone smoothness and real ARM64 production remux remain open. Keep intermediate only; no default enable, legacy removal, final APK, bypass or writes to CL/Html/feature/download-stability."
   }
 }
