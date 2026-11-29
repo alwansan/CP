@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_postcommit_fixture_isolation_retry_started",
+  "status": "item_membership_unknown_both_scopes_verified_original_delete_baseline_started",
   "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-unknown-140.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
@@ -11392,7 +11392,7 @@
     "final_apk": false
   },
   "native_compose_ui_rollout_143": {
-    "status": "postcommit_fixture_isolation_retry_started",
+    "status": "postcommit_ack_deadline_verified",
     "entry_main": "5fa2672272d448d32b879503f130917cc9dd156b",
     "entry_qa": "67ee0c3965324dec0457412ec0dc7d517dded8a3",
     "qa_head": "76a2900d2b00b2c81528bded320eecf01bf9f644",
@@ -11403,7 +11403,7 @@
     "intermediate_candidate_artifact": 15292909564,
     "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
     "preexecution_actual_unknown_verified": true,
-    "postcommit_actual_unknown_verified": false,
+    "postcommit_actual_unknown_verified": true,
     "postcommit_ack_loss_verified": false,
     "failed_run": {
       "id": 46223023174,
@@ -11491,23 +11491,277 @@
     "run": {
       "id": 46223819010,
       "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 141224249040,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141224348573,
+          "name": "contract",
+          "conclusion": "success"
+        }
+      ],
+      "artifact_id": 15295201286,
+      "artifact_bytes": 540236,
+      "artifact_zip_sha256": "a744c649fa66adc0a52f0336bf26bddeffc05aec0d941fe581c4fe763b989fbe",
+      "entries": 22,
+      "zip_crc_verified": true,
+      "identity_verified": true,
+      "android_result_code": -1,
+      "owner_pid": 3115,
+      "ui_pid": 3219,
+      "startup_attempts": 2,
+      "legacy_window": {
+        "pass": 8,
+        "delay_ms": 119995,
+        "observed_ms": 158266
+      },
+      "serial": 4,
+      "generation": 1,
+      "commit_elapsed_ms": 1222,
+      "timeout_elapsed_ms": 12146,
+      "no_replay_ms": 12115,
+      "post_close_ms": 11529,
+      "ordered_stages": [
+        "seed",
+        "visible",
+        "prepared",
+        "committed",
+        "timeout",
+        "drained",
+        "closed",
+        "reconciled"
+      ],
+      "binding_sequence": [
+        "A",
+        "A",
+        "A",
+        "B",
+        "B",
+        "B",
+        "B",
+        "B"
+      ],
+      "binding_values": {
+        "A": [
+          850001,
+          850001,
+          850002,
+          0
+        ],
+        "B": [
+          850001,
+          850002,
+          850002,
+          0
+        ]
+      },
+      "other_data_sha256": "df3ff22c8c9371d95de6226d1d6221ede9cd6c6962f0c30a74af0c734ac43e92",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_length": 4096,
+      "file_mtime": 1795925903196,
+      "raw_transfer_rows": [
+        "1:1:PROGRESS:250:1000",
+        "2:2:COMPLETED:1000:1000",
+        "3:3:PROGRESS:400:1000",
+        "3:5:PROGRESS:900:1000"
+      ],
+      "commands": {
+        "OPEN": 1,
+        "PREPARE": 1,
+        "CONFIRM": 1
+      },
+      "reconciliation": {
+        "generation": 2,
+        "source": [
+          1
+        ],
+        "destination": [
+          2,
+          3
+        ],
+        "read_only": true
+      },
+      "screenshots": 7,
+      "cleanup": [
+        0,
+        0,
+        0
+      ],
+      "crash": false,
+      "target_anr": false,
+      "launcher_anr_before_target": true,
+      "abi": "x86_64",
+      "offline": true
+    },
+    "legacy_retained": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false,
+    "postcommit_ack_deadline_verified": true,
+    "postcommit_scope": "committed acknowledgement unavailable through client deadline, not packet-level loss"
+  },
+  "native_compose_ui_rollout_144": {
+    "status": "original_delete_cancellation_baseline_started",
+    "entry_main": "75f3340654846940cddfc98e64881726ca4870a1",
+    "entry_qa": "76a2900d2b00b2c81528bded320eecf01bf9f644",
+    "qa_head": "dce9a39d8e2c15778ae5348611f18abce75d2598",
+    "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "session": "memory/sessions/2026-11-29_cp-dl-postcommit-closed-delete-baseline-144.md",
+    "app_code_changed": false,
+    "candidate_modified": false,
+    "intermediate_candidate_artifact": 15292909564,
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+    "preexecution_actual_unknown_verified": true,
+    "postcommit_actual_unknown_verified": true,
+    "postcommit_ack_deadline_verified": true,
+    "postcommit_ack_loss_verified": false,
+    "postcommit_evidence": {
+      "id": 46223819010,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 141224249040,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141224348573,
+          "name": "contract",
+          "conclusion": "success"
+        }
+      ],
+      "artifact_id": 15295201286,
+      "artifact_bytes": 540236,
+      "artifact_zip_sha256": "a744c649fa66adc0a52f0336bf26bddeffc05aec0d941fe581c4fe763b989fbe",
+      "entries": 22,
+      "zip_crc_verified": true,
+      "identity_verified": true,
+      "android_result_code": -1,
+      "owner_pid": 3115,
+      "ui_pid": 3219,
+      "startup_attempts": 2,
+      "legacy_window": {
+        "pass": 8,
+        "delay_ms": 119995,
+        "observed_ms": 158266
+      },
+      "serial": 4,
+      "generation": 1,
+      "commit_elapsed_ms": 1222,
+      "timeout_elapsed_ms": 12146,
+      "no_replay_ms": 12115,
+      "post_close_ms": 11529,
+      "ordered_stages": [
+        "seed",
+        "visible",
+        "prepared",
+        "committed",
+        "timeout",
+        "drained",
+        "closed",
+        "reconciled"
+      ],
+      "binding_sequence": [
+        "A",
+        "A",
+        "A",
+        "B",
+        "B",
+        "B",
+        "B",
+        "B"
+      ],
+      "binding_values": {
+        "A": [
+          850001,
+          850001,
+          850002,
+          0
+        ],
+        "B": [
+          850001,
+          850002,
+          850002,
+          0
+        ]
+      },
+      "other_data_sha256": "df3ff22c8c9371d95de6226d1d6221ede9cd6c6962f0c30a74af0c734ac43e92",
+      "file_sha256": "12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68",
+      "file_length": 4096,
+      "file_mtime": 1795925903196,
+      "raw_transfer_rows": [
+        "1:1:PROGRESS:250:1000",
+        "2:2:COMPLETED:1000:1000",
+        "3:3:PROGRESS:400:1000",
+        "3:5:PROGRESS:900:1000"
+      ],
+      "commands": {
+        "OPEN": 1,
+        "PREPARE": 1,
+        "CONFIRM": 1
+      },
+      "reconciliation": {
+        "generation": 2,
+        "source": [
+          1
+        ],
+        "destination": [
+          2,
+          3
+        ],
+        "read_only": true
+      },
+      "screenshots": 7,
+      "cleanup": [
+        0,
+        0,
+        0
+      ],
+      "crash": false,
+      "target_anr": false,
+      "launcher_anr_before_target": true,
+      "abi": "x86_64",
+      "offline": true
+    },
+    "legacy_delete_source_trace": "bx0.D0 -> vw0 -> bx0.l2; positive qh0 route2 -> hx0 -> bx0.h2; negative sw0.dismiss",
+    "legacy_delete_cancellation_verified": false,
+    "legacy_delete_commit_verified": false,
+    "compose_item_delete_implemented": false,
+    "expected_delete_cancellations": [
+      "negative",
+      "back"
+    ],
+    "expected_witnesses": 5,
+    "expected_pngs": 7,
+    "positive_delete_allowed": false,
+    "run": {
+      "id": 46224657315,
+      "attempt": 1,
       "status": "in_progress",
       "conclusion": null,
       "jobs": [
         {
-          "id": 141224249040,
+          "id": 141226880784,
           "name": "prepare",
           "status": "completed",
           "conclusion": "success",
           "steps": []
         },
         {
-          "id": 141224348573,
+          "id": 141226955606,
           "name": "contract",
           "status": "in_progress",
           "conclusion": null,
           "steps": [
-            "Run android-actions/setup-android@v3"
+            "Verify original item deletion dialog cancellation on fresh emulator"
           ]
         }
       ]
