@@ -10,4 +10,8 @@ subprocess.run([sys.executable,str(base/"derive.py"),str(out)],check=True)
 text=out.read_text(encoding="utf-8")
 marker="    @Override public void onStart(){"
 assert text.count(marker)==1
-out.write_text(text.split(marker,1)[0]+(here/"PerformanceEntry.inc").read_text(encoding="utf-8")+"\n}\n",encoding="utf-8")
+prefix=text.split(marker,1)[0]
+anchor='remuxUi="true".equals(args.getString("remux_ui"));start();}'
+assert prefix.count(anchor)==1
+prefix=prefix.replace(anchor,'remuxUi="true".equals(args.getString("remux_ui"));perfMotionArg=args.getString("perf_motion");start();}')
+out.write_text(prefix+(here/"PerformanceEntry.inc").read_text(encoding="utf-8")+"\n}\n",encoding="utf-8")

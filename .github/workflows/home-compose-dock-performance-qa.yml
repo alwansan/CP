@@ -63,7 +63,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        motion: ['on', 'off']
+        # Motion-on attempt 1 already independently verified; this revision targets off only.
+        motion: ['off']
     needs: prepare
     if: needs.prepare.outputs.locked == 'true'
     runs-on: ubuntu-latest

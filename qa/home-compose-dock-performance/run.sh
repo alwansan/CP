@@ -48,6 +48,9 @@ collect(){
     timeout 20 adb logcat -d -b crash > evidence/logs/crash.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 activity lastanr > evidence/logs/last-anr.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 window displays > evidence/logs/window.txt || rc=1
+    for key in animator_duration_scale window_animation_scale transition_animation_scale; do
+        timeout 10 adb shell settings get global "$key" | tr -d '\r' > "evidence/logs/$key.final.txt" || rc=1
+    done
     if [[ -f evidence/preflight/instrumentation-start.txt ]]; then
         python3 qa/home-compose-nested-reselect/preflight.py verify > evidence/preflight/witness.txt || rc=1
     else
@@ -75,7 +78,7 @@ collect(){
 trap collect EXIT
 python3 qa/home-compose-nested-reselect/preflight.py observe
 python3 -c 'import time; print(time.monotonic_ns())' > evidence/preflight/instrumentation-start.txt
-timeout --kill-after=10s 420 adb shell am instrument -w -r cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
+timeout --kill-after=10s 420 adb shell am instrument -w -r -e perf_motion "$motion" cp.nativegate.test/.GateInstrumentation | tee evidence/instrumentation.txt
 grep -F 'CP_HOME_DOCK_PERF_PASS blocks=4 measuredTaps=24 warmupTaps=8 composeRequests=16 rollback=verified' evidence/instrumentation.txt
 grep -Fx 'INSTRUMENTATION_CODE: -1' evidence/instrumentation.txt
 if grep -Eq 'CP_HOME_(DOCK_PERF_FAIL|PERF_CLEANUP_FAIL)|INSTRUMENTATION_FAILED|Process crashed' evidence/instrumentation.txt; then exit 1; fi

@@ -3,6 +3,46 @@
     // ABBA blocks. No screenshot or recording in this measurement.
     private static final String PERF_PASS="CP_HOME_DOCK_PERF_PASS blocks=4 measuredTaps=24 warmupTaps=8 composeRequests=16 rollback=verified";
     private static final int[] PERF_KEYS={4,0,4,0,4,0};
+
+    // The application process can report the default animator state before
+    // the window/session policy is delivered. The runner's explicit requested
+    // policy, NOT that early sample, is the invariant. Observe only.
+    private String perfMotionArg;
+    private boolean perfExpectedMotion;
+    private boolean perfMainMotion()throws Exception{
+        final boolean[] result={false};
+        onMainChecked(()->result[0]=android.animation.ValueAnimator.areAnimatorsEnabled());
+        return result[0];
+    }
+    private void perfRequireMotion(String phase)throws Exception{
+        boolean actual=perfMainMotion();
+        Log.i(TAG,"CP_HOME_PERF_POLICY phase="+phase+" expected="+perfExpectedMotion+" actual="+actual);
+        require(actual==perfExpectedMotion,"actual animator policy drift "+phase);
+    }
+    private void perfAwaitMotion(HomeDockObserver observer,Activity initial)throws Exception{
+        long deadline=SystemClock.elapsedRealtime()+10000;
+        int stable=0,seq=0;
+        do{
+            final boolean[] observed={false,false};
+            onMainChecked(()->{
+                observed[0]=observer.resumed.get()==initial&&!initial.isDestroyed()&&!initial.isFinishing()&&initial.hasWindowFocus();
+                observed[1]=android.animation.ValueAnimator.areAnimatorsEnabled();
+            });
+            boolean ready=observed[0]&&observed[1]==perfExpectedMotion;
+            Log.i(TAG,"CP_HOME_PERF_POLICY_SAMPLE seq="+(++seq)+" home="+nestedId(initial)+" focused="+observed[0]+" expected="+perfExpectedMotion+" actual="+observed[1]+" ready="+ready);
+            stable=ready?stable+1:0;
+            if(stable==3){
+                avatarRequireUnobstructedFirstTap();requireFocused(HOME_DOCK_ACTIVITY);
+                perfRequireMotion("settled");
+                Log.i(TAG,"CP_HOME_PERF_MOTION enabled="+perfExpectedMotion);
+                Log.i(TAG,"CP_HOME_PERF_POLICY_SETTLED home="+nestedId(initial)+" expected="+perfExpectedMotion+" stableFrames=3");
+                return;
+            }
+            SystemClock.sleep(200);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("requested animator policy not delivered to actual focused Home before input");
+    }
+
     private static final class PerfFrames implements android.view.Window.OnFrameMetricsAvailableListener{
         final List<long[]> rows=new ArrayList<>();
         int dropped;
@@ -72,11 +112,13 @@
     private void perfBlock(HomeDockObserver o,Activity home,MountedHome h,int block,int baseRequests)throws Exception{
         String mode=h==null?"legacy":"compose";
         setStage("perf-block-"+block+"-"+mode);
+        perfRequireMotion("block-"+block+"-before-warmup");
         Rect[] bounds=perfDock(o,h,0,baseRequests,"perf-"+block+"-initial");
         for(int i=0;i<2;i++)bounds=perfTap(o,home,h,bounds,block,"warmup",i+1,PERF_KEYS[i],baseRequests+i+1);
         // One equally bounded trailing observation interval per measured block.
         // PSS/CPU describe the actual target process including instrumentation;
         // neither is asserted to isolate the renderer from the engine.
+        perfRequireMotion("block-"+block+"-before-measure");
         long pssBefore=android.os.Debug.getPss();
         long cpuBefore=android.os.Process.getElapsedCpuTime();
         android.os.HandlerThread thread=new android.os.HandlerThread("CPDockFrameMetrics");
@@ -114,6 +156,7 @@
             require(!frames.overflow&&frames.dropped==0&&inRange>=6,"complete usable frame metrics sample (minimum six per block)");
         }
         avatarRequireUnobstructedFirstTap();requireFocused(HOME_DOCK_ACTIVITY);
+        perfRequireMotion("block-"+block+"-after-measure");
     }
     @Override public void onStart(){
         Bundle result=new Bundle();int code=Activity.RESULT_CANCELED;
@@ -128,8 +171,14 @@
                 "x86_64".equals(shell("getprop ro.product.cpu.abi").trim())&&"1".equals(shell("settings get global airplane_mode_on").trim()),"fresh offline emulator only");
             app=(Application)ctx.getApplicationContext();
             require("com.shabakaty.cinemana.CinemanaApplication".equals(app.getClass().getName()),"actual owner Application");
-            boolean motion=android.animation.ValueAnimator.areAnimatorsEnabled();
-            Log.i(TAG,"CP_HOME_PERF_MOTION enabled="+motion);
+            require("on".equals(perfMotionArg)||"off".equals(perfMotionArg),"explicit requested test motion policy");
+            perfExpectedMotion="on".equals(perfMotionArg);
+            for(String key:new String[]{"animator_duration_scale","window_animation_scale","transition_animation_scale"}){
+                String value=shell("settings get global "+key).trim();
+                require(Float.parseFloat(value)==(perfExpectedMotion?1f:0f),"requested system scale "+key);
+                Log.i(TAG,"CP_HOME_PERF_SYSTEM_SCALE key="+key+" value="+value);
+            }
+            Log.i(TAG,"CP_HOME_PERF_POLICY_EARLY expected="+perfExpectedMotion+" actual="+android.animation.ValueAnimator.areAnimatorsEnabled());
             guardSelfTest();
             Application tracked=app;
             onMainChecked(()->tracked.registerActivityLifecycleCallbacks(observer));registered=true;
@@ -137,6 +186,7 @@
             settingsOpenHome(ctx,observer);
             Activity initial=observer.resumed.get();
             require(initial!=null,"actual original Home");
+            perfAwaitMotion(observer,initial);
             perfBlock(observer,initial,null,1,0);
             setStage("perf-compose-mount");
             mounted=mountActualHome(observer);final MountedHome h=mounted;
@@ -153,9 +203,15 @@
             awaitHomeDock(observer,0,"perf-restored");
             perfBlock(observer,initial,null,4,0);
             SettingsStartupState state=settingsStartupState(observer);
-            require(state!=null&&state.home==initial&&state.focused&&!state.pending&&!state.running&&state.started>0&&!state.optout&&
-                recoveries==0&&motion==android.animation.ValueAnimator.areAnimatorsEnabled(),"same actual Home, settled startup and unchanged motion");
-            Log.i(TAG,"CP_HOME_PERF_FINAL home="+nestedId(initial)+" motion="+motion+" pending=false running=false optout=false");
+            Log.i(TAG,"CP_HOME_PERF_FINAL_OBSERVED home="+(state==null?"absent":nestedId(state.home))+
+                " sameHome="+(state!=null&&state.home==initial)+" focused="+(state!=null&&state.focused)+
+                " pending="+(state!=null&&state.pending)+" running="+(state!=null&&state.running)+
+                " started="+(state==null?-1:state.started)+" optout="+(state!=null&&state.optout)+" recoveries="+recoveries);
+            require(state!=null&&state.home==initial,"same actual Home after restored block");
+            require(state.focused&&!state.pending&&!state.running&&state.started>0&&!state.optout,"actual final startup settled and focused");
+            require(recoveries==0,"no recovery");
+            perfRequireMotion("final");
+            Log.i(TAG,"CP_HOME_PERF_FINAL home="+nestedId(initial)+" motion="+perfExpectedMotion+" pending=false running=false optout=false");
             Log.i(TAG,PERF_PASS);result.putString("stream",PERF_PASS+"\n");code=Activity.RESULT_OK;
         }catch(Throwable t){
             try{diagnose();}catch(Throwable ignored){}

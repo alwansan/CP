@@ -18,7 +18,15 @@ marker="CP_HOME_DOCK_PERF_PASS blocks=4 measuredTaps=24 warmupTaps=8 composeRequ
 req(log.count(marker)==inst.count(marker)==1 and "INSTRUMENTATION_CODE: -1" in inst,"exact runtime pass")
 for fail in ("CP_HOME_DOCK_PERF_FAIL","CP_HOME_PERF_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","CP_NATIVE_GATE_LAUNCHER_ANR_RECOVERED","INSTRUMENTATION_FAILED","Process crashed"):
     req(fail not in log+inst,"absent "+fail)
-req(log.count("CP_HOME_PERF_MOTION enabled="+enabled)==1,"actual system motion policy")
+req(log.count("CP_HOME_PERF_MOTION enabled="+enabled)==1,"actual system motion policy after focused Home settled")
+scale=1 if motion=="on" else 0
+keys=("animator_duration_scale","window_animation_scale","transition_animation_scale")
+for key in keys:
+    req(float((root/"logs"/(key+".txt")).read_text().strip())==scale and float((root/"logs"/(key+".final.txt")).read_text().strip())==scale,"runner requested scale unchanged "+key)
+raw_scales=re.findall(r"CP_HOME_PERF_SYSTEM_SCALE key=(\w+) value=([0-9.]+)",log)
+req([(k,float(v)) for k,v in raw_scales]==[(k,float(scale)) for k in keys],"actual process reads requested system scales")
+early=list(re.finditer(r"CP_HOME_PERF_POLICY_EARLY expected=(true|false) actual=(true|false)",log))
+req(len(early)==1 and early[0].group(1)==enabled,"early sample diagnostic only, not invariant")
 req(log.count("CP_HOME_HOST_MOUNTED legacy=hidden owner=original motion="+enabled)==1,"actual mounted motion policy")
 modes=["legacy","compose","compose","legacy"]
 begins=list(re.finditer(r"CP_HOME_PERF_BEGIN block=(\d+) mode=(\w+) home=(\d+) pid=(\d+) motion=(true|false) startNs=(\d+)",log))
@@ -42,6 +50,20 @@ if count:req(log.index(sheet)<log.index(later)<settled[0].start(),"Later strictl
 taps=list(re.finditer(r"CP_HOME_PERF_TAP block=(\d+) phase=(\w+) index=(\d+) mode=(\w+) key=(\w+) x=(\d+) y=(\d+) once=true",log))
 expected=[(str(b+1),phase,str(i+1),m,"account" if i%2==0 else "home") for b,m in enumerate(modes) for phase,num in (("warmup",2),("measure",6)) for i in range(num)]
 req([t.groups()[:5] for t in taps]==expected and settled[0].start()<taps[0].start(),"32 exact physical taps in ABBA order")
+policy=list(re.finditer(r"CP_HOME_PERF_POLICY_SAMPLE seq=(\d+) home=(\d+) focused=(true|false) expected=(true|false) actual=(true|false) ready=(true|false)",log))
+policy_settled=list(re.finditer(r"CP_HOME_PERF_POLICY_SETTLED home=(\d+) expected=(true|false) stableFrames=3",log))
+req(len(policy_settled)==1 and policy_settled[0].groups()==(home,enabled),"requested motion settled on same actual Home")
+req(len(policy)>=3 and [int(p.group(1)) for p in policy]==list(range(1,len(policy)+1)),"ordered raw motion samples")
+req(all(p.group(2)==home and p.group(4)==enabled and (p.group(6)=="true")==(p.group(3)=="true" and p.group(5)==enabled) and settled[0].start()<p.start()<policy_settled[0].start() for p in policy),"independent main-thread policy sample reclassification")
+req(all(p.group(6)=="true" for p in policy[-3:]) and early[0].start()<settled[0].start()<policy[0].start()<policy_settled[0].start()<taps[0].start(),"three matching focused main-thread samples before first input")
+checks=list(re.finditer(r"CP_HOME_PERF_POLICY phase=([\w-]+) expected=(true|false) actual=(true|false)",log))
+phases=["settled"]+[f"block-{i}-{phase}" for i in range(1,5) for phase in ("before-warmup","before-measure","after-measure")]+["final"]
+req([c.groups() for c in checks]==[(phase,enabled,enabled) for phase in phases],"actual expected policy at all block boundaries and final")
+req(policy[-1].start()<checks[0].start()<policy_settled[0].start(),"final main-thread startup policy check")
+for i,(b,e) in enumerate(zip(begins,ends)):
+    c1,c2,c3=checks[1+3*i:4+3*i]
+    block_taps=[t for t in taps if t.group(1)==str(i+1)]
+    req(c1.start()<block_taps[0].start()<block_taps[1].start()<c2.start()<b.start()<block_taps[2].start()<e.start()<c3.start(),"policy checks bracket identical block "+str(i+1))
 lat=list(re.finditer(r"CP_HOME_PERF_LATENCY block=(\d+) phase=(\w+) index=(\d+) elapsedNs=(\d+)",log))
 req([x.groups()[:3] for x in lat]==[x[:3] for x in expected] and all(int(x.group(4))>0 for x in lat),"actual latency per input")
 req(all(t.start()<v.start() and (i==len(taps)-1 or v.start()<taps[i+1].start()) for i,(t,v) in enumerate(zip(taps,lat))),"each latency after matching input")
@@ -57,7 +79,9 @@ close="CP_HOME_HOST_CLOSE_STATE parentNull=true attached=false childIndex=-1 tra
 req(log.count(close)==1 and re.findall(r"CP_HOME_HOST_UNMOUNTED legacy=restored requests=(\d+)",log)==["16"],"atomic rollback")
 req(ends[0].start()<log.index("CP_HOME_HOST_MOUNTED")<begins[1].start()<ends[1].start()<begins[2].start()<ends[2].start()<log.index(close)<begins[3].start()<ends[3].start()<log.index(marker),"counterbalanced measure/mount/close order")
 final="CP_HOME_PERF_FINAL home="+home+" motion="+enabled+" pending=false running=false optout=false"
-req(log.count(final)==1 and log.index(final)<log.index(marker)<log.index("CP_HOME_PERF_CLEANUP_COMPLETE beforeFinish=true"),"final state and cleanup")
+final_observed=re.findall(r"CP_HOME_PERF_FINAL_OBSERVED home=(\d+) sameHome=true focused=true pending=false running=false started=(\d+) optout=false recoveries=0",log)
+req(len(final_observed)==1 and final_observed[0][0]==home and int(final_observed[0][1])>0,"actual final same Home and startup state")
+req(log.count(final)==1 and ends[-1].start()<checks[-2].start()<log.index("CP_HOME_PERF_FINAL_OBSERVED")<checks[-1].start()<log.index(final)<log.index(marker)<log.index("CP_HOME_PERF_CLEANUP_COMPLETE beforeFinish=true"),"final state and cleanup")
 frame_rows=list(re.finditer(r"CP_HOME_PERF_FRAME block=(\d+) seq=(\d+) vsyncNs=(-?\d+) totalNs=(-?\d+) deadlineNs=(-?\d+) firstDraw=(-?\d+)",log))
 reports=[]
 for b,e in zip(begins,ends):
