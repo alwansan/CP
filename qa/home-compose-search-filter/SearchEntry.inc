@@ -9,10 +9,13 @@
         Rect row;
         int dest,depth,visibleMask;
         String state,controls,raw,dismissRaw;
+        String modelStatus="NONE",viewStatus="NONE",ime="unknown",surface="-";
+        boolean statusShown,progress,error,secondary,retry,labels;
+        boolean errorReady(){return "ERROR".equals(modelStatus)&&"ERROR".equals(viewStatus)&&statusShown&&!progress&&error&&secondary&&retry&&labels&&"false".equals(ime)&&visibleMask==3;}
         int year;
         boolean same(SearchFrame f){
             return f!=null&&home==f.home&&root==f.root&&ctrl==f.ctrl&&leaf==f.leaf&&vm==f.vm&&fragment==f.fragment&&dialog==f.dialog&&
-                dest==f.dest&&depth==f.depth&&visibleMask==f.visibleMask&&Objects.equals(row,f.row)&&Objects.equals(state,f.state)&&Objects.equals(controls,f.controls)&&Objects.equals(dismissRaw,f.dismissRaw)&&year==f.year;
+                dest==f.dest&&depth==f.depth&&visibleMask==f.visibleMask&&Objects.equals(row,f.row)&&Objects.equals(state,f.state)&&Objects.equals(controls,f.controls)&&Objects.equals(dismissRaw,f.dismissRaw)&&year==f.year&&Objects.equals(surface,f.surface);
         }
     }
     private String filterScalar(Object v){
@@ -61,6 +64,54 @@
         int n=(Integer)spinner.getClass().getMethod("getSelectedIndex").invoke(spinner);
         int o=((Number)rating.getClass().getMethod("getValue").invoke(rating)).intValue();
         return "m="+filterScalar(input.getText().toString())+";n="+filterScalar(n)+";o="+filterScalar(o)+";t="+filterScalar(years[first.getValue()])+";u="+filterScalar(years[last.getValue()])+";";
+    }
+    // Observe the actual original dialog surface, not just hidden control values.
+    // No calls to setStatus, network retry, focus or IME mutation.
+    private String searchStatusName(Object value){
+        if(value==null)return "NONE";
+        require(value instanceof Enum&&"com.shabakaty.downloader.tj$a".equals(value.getClass().getName()),"exact original status enum");
+        String name=((Enum<?>)value).name();
+        require(Arrays.asList("SUCCESS","ERROR","LOADING","EMPTY").contains(name),"bounded status");
+        return name;
+    }
+    private void searchSurface(SearchFrame f,android.view.View panel,Activity a)throws Exception{
+        require(panel instanceof android.view.ViewGroup,"actual original filter root");
+        android.view.ViewGroup group=(android.view.ViewGroup)panel;
+        android.view.View status=null;
+        for(int j=0;j<group.getChildCount();j++){
+            android.view.View child=group.getChildAt(j);
+            if("com.shabakaty.cinemana.utils.StatusView".equals(child.getClass().getName())){
+                require(status==null,"unique original status view");status=child;
+            }
+        }
+        require(status!=null,"actual original filter StatusView");
+        Object live=f.vm.getClass().getField("w").get(f.vm);
+        Object result=live.getClass().getMethod("getValue").invoke(live);
+        if(result!=null){
+            require("com.shabakaty.downloader.tj".equals(result.getClass().getName()),"actual original category result");
+            f.modelStatus=searchStatusName(result.getClass().getField("a").get(result));
+        }
+        f.viewStatus=searchStatusName(status.getClass().getMethod("getStatus").invoke(status));
+        android.view.View progress=status.findViewById(settingsId(a,"status_progress_bar","id"));
+        android.view.View error=status.findViewById(settingsId(a,"status_error_text","id"));
+        android.view.View secondary=status.findViewById(settingsId(a,"status_error_text_secondary","id"));
+        android.view.View retry=status.findViewById(settingsId(a,"status_retry_button","id"));
+        f.statusShown=status.isShown();
+        if(progress!=null&&error instanceof android.widget.TextView&&secondary instanceof android.widget.TextView&&retry instanceof android.widget.TextView){
+            f.progress=progress.isShown();f.error=error.isShown();f.secondary=secondary.isShown();
+            f.retry=retry.isShown()&&retry.isEnabled()&&retry.isClickable();
+            f.labels=a.getString(settingsId(a,"connection_problem_txt","string")).equals(((android.widget.TextView)error).getText().toString())&&
+                a.getString(settingsId(a,"please_check_your_internet_and_try_again_txt","string")).equals(((android.widget.TextView)secondary).getText().toString())&&
+                a.getString(settingsId(a,"retry_txt","string")).equals(((android.widget.TextView)retry).getText().toString());
+        }
+        android.view.WindowInsets insets=f.dialog.getWindow().getDecorView().getRootWindowInsets();
+        f.ime=insets==null?"unknown":String.valueOf(insets.isVisible(android.view.WindowInsets.Type.ime()));
+        f.surface=settingsHash(f.modelStatus+"|"+f.viewStatus+"|"+f.statusShown+"|"+f.progress+"|"+f.error+"|"+f.secondary+"|"+f.retry+"|"+f.labels+"|"+f.ime);
+    }
+    private void searchSurfaceLog(String marker,String mode,SearchFrame f){
+        Log.i(TAG,marker+" mode="+mode+" home="+nestedId(f.home)+" root="+nestedId(f.root)+" controller="+nestedId(f.ctrl)+" leaf="+nestedId(f.leaf)+" vm="+nestedId(f.vm)+
+            " dialog="+nestedId(f.fragment)+" state="+f.state+" mask="+f.visibleMask+" model="+f.modelStatus+" status="+f.viewStatus+" shown="+f.statusShown+" progress="+f.progress+
+            " error="+f.error+" secondary="+f.secondary+" retry="+f.retry+" labels="+f.labels+" ime="+f.ime+" digest="+f.surface+" ready="+f.errorReady());
     }
     private SearchFrame searchInspect(HomeDockObserver o,int expected)throws Exception{
         final SearchFrame[] out={null};
@@ -130,7 +181,7 @@
                     }
                 }
                 require((f.visibleMask&1)!=0,"actual visible dialog close control");
-                f.fragment=fragment;f.dialog=dialog;f.controls=settingsHash(controls.toString());f.dismissRaw=searchDismissValues(vm,panel,a);
+                f.fragment=fragment;f.dialog=dialog;f.controls=settingsHash(controls.toString());f.dismissRaw=searchDismissValues(vm,panel,a);searchSurface(f,panel,a);
             }
             out[0]=f;
         });
@@ -153,11 +204,25 @@
         }
     }
     private SearchFrame searchAwait(HomeDockObserver o,int expected,String mode,String phase)throws Exception{
-        long deadline=SystemClock.elapsedRealtime()+15000;SearchFrame last=null;
+        return searchAwait(o,expected,mode,phase,null);
+    }
+    private SearchFrame searchAwait(HomeDockObserver o,int expected,String mode,String phase,SearchFrame entry)throws Exception{
+        boolean filter=expected==SEARCH_FILTER;
+        long deadline=SystemClock.elapsedRealtime()+(filter?45000:15000);SearchFrame last=null,firstDialog=null;
+        int stable=0;
         do{
             SearchFrame f=searchInspect(o,expected);
-            if(f!=null&&f.same(last)){
+            if(filter&&f!=null){
+                require(entry!=null&&entry.home==f.home&&entry.root==f.root&&entry.ctrl==f.ctrl&&entry.leaf==f.leaf&&entry.vm==f.vm&&entry.raw.equals(f.raw),"same original untouched entry throughout natural category settlement");
+                if(firstDialog==null)firstDialog=f;
+                require(firstDialog.fragment==f.fragment&&firstDialog.dialog==f.dialog,"same actual original dialog throughout settlement");
+                searchSurfaceLog("CP_HOME_SEARCH_SURFACE_SAMPLE",mode,f);
+            }
+            boolean ready=f!=null&&(!filter||f.errorReady());
+            stable=ready?(f.same(last)?stable+1:1):0;
+            if(ready&&stable>=(filter?3:2)){
                 searchWindowGuard(f);
+                if(filter)searchSurfaceLog("CP_HOME_SEARCH_SURFACE_SETTLED",mode,f);
                 Log.i(TAG,"CP_HOME_SEARCH_FRAME mode="+mode+" phase="+phase+" home="+nestedId(f.home)+" root="+nestedId(f.root)+" controller="+nestedId(f.ctrl)+
                     " leaf="+nestedId(f.leaf)+" vm="+nestedId(f.vm)+" dialog="+(f.fragment==null?0:nestedId(f.fragment))+" dest="+f.dest+" depth="+f.depth+
                     " state="+f.state+" controls="+f.controls+" visibleMask="+f.visibleMask+" stableFrames=2");
@@ -181,13 +246,16 @@
         searchWindowGuard(before);
         Log.i(TAG,"CP_HOME_SEARCH_TAP mode="+mode+" target=originalFilter bounds="+before.row+" once=true");
         shell("input tap "+before.row.centerX()+" "+before.row.centerY());
-        SearchFrame opened=searchAwait(o,SEARCH_FILTER,mode,"filter");
+        SearchFrame opened=searchAwait(o,SEARCH_FILTER,mode,"filter",before);
         searchCapture(mode+"-filter",opened);
         require(before.year==opened.year&&before.raw.equals(opened.raw)&&opened.visibleMask==3,"untouched state at actual offline dialog open");
         String expectedControls="m="+filterScalar("")+";n="+filterScalar(-1)+";o="+filterScalar(0)+";t="+filterScalar("1900")+";u="+filterScalar(String.valueOf(before.year))+";";
         require(expectedControls.equals(opened.dismissRaw),"actual original hidden controls predict category -1 with unchanged years/rating/text");
         Log.i(TAG,"CP_HOME_SEARCH_DISMISS_INPUT mode="+mode+" category=-1 rating=0 textEmpty=true firstYear=1900 lastYear="+before.year+" digest="+settingsHash(opened.dismissRaw));
         searchWindowGuard(opened);
+        SearchFrame preBack=searchInspect(o,SEARCH_FILTER);
+        require(preBack!=null&&preBack.same(opened)&&preBack.errorReady(),"same actual settled original error surface and no IME immediately before Back");
+        searchSurfaceLog("CP_HOME_SEARCH_SURFACE_PRE_BACK",mode,preBack);
         Log.i(TAG,"CP_HOME_SEARCH_BACK mode="+mode+" once=true");
         shell("input keyevent 4");
         SearchFrame after=searchAwait(o,SEARCH_START,mode,"after");

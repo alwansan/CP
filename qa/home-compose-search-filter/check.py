@@ -50,6 +50,20 @@ def check(mode,root):
     input_line=f"CP_HOME_SEARCH_DISMISS_INPUT mode={mode} category=-1 rating=0 textEmpty=true firstYear=1900 lastYear={year} digest={dismiss(year)}"
     ret=f"CP_HOME_SEARCH_RETURN mode={mode} sameGraph=true sameModel=true originalDialogDismissed=true exactDismissDelta=true category=0:-1 count=0:1"
     req(log.count(input_line)==log.count(ret)==1,"specific original dismiss witnessed")
+    # Explicit original status/IME witness in addition to the unchanged full state checks.
+    surface_pattern=r" mode=(\w+) home=(\d+) root=(\d+) controller=(\d+) leaf=(\d+) vm=(\d+) dialog=(\d+) state=([a-f0-9]{64}) mask=(\d+) model=(NONE|SUCCESS|ERROR|LOADING|EMPTY) status=(NONE|SUCCESS|ERROR|LOADING|EMPTY) shown=(true|false) progress=(true|false) error=(true|false) secondary=(true|false) retry=(true|false) labels=(true|false) ime=(true|false|unknown) digest=([a-f0-9]{64}) ready=(true|false)"
+    surface_samples=list(re.finditer("CP_HOME_SEARCH_SURFACE_SAMPLE"+surface_pattern,log))
+    surface_settled=list(re.finditer("CP_HOME_SEARCH_SURFACE_SETTLED"+surface_pattern,log))
+    surface_back=list(re.finditer("CP_HOME_SEARCH_SURFACE_PRE_BACK"+surface_pattern,log))
+    req(len(surface_samples)>=3 and len(surface_settled)==len(surface_back)==1,"actual original surface samples, settled and pre-Back witness")
+    for f in surface_samples+surface_settled+surface_back:
+        req(f.group(1)==mode and f.group(2,3,4,5,6,7)==b.group(3,4,5,6,7,8) and f.group(8)==expected[0],"same actual original dialog and untouched state throughout natural settlement")
+        req(f.group(19)==digest("|".join(f.group(i) for i in range(10,19))),"recompute status/IME digest")
+        ready=f.group(9)=="3" and f.group(10,11,12,13,14,15,16,17,18)==("ERROR","ERROR","true","false","true","true","true","true","false")
+        req((f.group(20)=="true")==ready,"reclassify actual original error/IME sample")
+    sf=surface_settled[0]; sb=surface_back[0]
+    req(all(f.groups()==sf.groups() for f in surface_samples[-3:]) and sf.group(20)=="true" and sb.groups()==sf.groups(),"three consecutive same settled ERROR/no-IME samples and unchanged pre-Back")
+    req(all(f.start()<sf.start() for f in surface_samples) and sf.start()<b.start()<sb.start(),"surface evidence before Back")
     home=a.group(3)
     settled=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_SETTLED home=(\d+) deferred=(true|false) pending=false running=false optout=false stableFrames=3",log))
     req(len(settled)==1 and settled[0].group(1)==home,"actual startup settled on same Home")
@@ -79,6 +93,7 @@ def check(mode,root):
     close="CP_HOME_HOST_CLOSE_STATE parentNull=true attached=false childIndex=-1 transitionRestored=true compositionDisposed=true ownerDestroyed=true scopeCancelled=true"
     req(log.count(close)==int(compose) and re.findall(r"CP_HOME_HOST_UNMOUNTED legacy=restored requests=(\d+)",log)==(["2"] if compose else []),"exact atomic rollback only if mounted")
     req(log.count("CP_HOME_HOST_MOUNTED")==int(compose) and log.count("CP_HOME_SEARCH_LEGACY_INTACT noMount=true")==int(not compose),"isolated mode")
+    req(rows[0].start()<surface_samples[0].start()<sf.start()<b.start()<log.index(input_line)<sb.start()<backs[0].start(),"actual surface observations between physical filter tap and Back")
     taps=cp if compose else dock
     end=log.index(close if compose else "CP_HOME_SEARCH_LEGACY_INTACT noMount=true")
     req(settled[0].start()<taps[0].start()<a.start()<rows[0].start()<b.start()<log.index(input_line)<backs[0].start()<c.start()<log.index(ret)<taps[1].start()<end<log.index("CP_HOME_SEARCH_FINAL home="+home+" pending=false running=false optout=false")<log.index(marker)<log.index("CP_HOME_SEARCH_CLEANUP_COMPLETE beforeFinish=true"),"ordered actual inputs/dialog/rollback/final")
@@ -91,7 +106,7 @@ def check(mode,root):
     req(not (root/"logs/crash.txt").read_text(errors="replace").strip(),"empty crash buffer")
     req("<no ANR has occurred since boot>" in (root/"logs/last-anr.txt").read_text(errors="replace") and not re.search(r"ANR in\s+com\.cinemana\.pro",log),"no app or system ANR")
     print("CP_HOME_SEARCH_FILTER_MODE_WITNESS_PASS",mode)
-    return (ident,(root/"qa-commit.txt").read_text().strip(),year,expected,b.group(12,13),dismiss(year),count)
+    return (ident,(root/"qa-commit.txt").read_text().strip(),year,expected,b.group(12,13),dismiss(year),sf.group(19),count)
 
 if __name__=="__main__":
     mode=sys.argv[1]
@@ -99,7 +114,10 @@ if __name__=="__main__":
     if mode=="compare":
         left=check("legacy",root/"CP-QA-home-compose-search-filter-api35-legacy")
         right=check("compose",root/"CP-QA-home-compose-search-filter-api35-compose")
-        req(left==right,"identical candidate/QA, natural initial state, exact controls, exact after state, startup branch")
+        keys=("identity","QA","year","state sequence","controls/mask","dismiss digest","settled surface digest","startup branch")
+        for k,x,y in zip(keys,left,right):
+            req(x==y,"pair identical "+k)
+        req(left==right,"identical candidate/QA, natural initial state, exact controls, exact after state, settled surface and startup branch")
         print("CP_HOME_SEARCH_FILTER_WITNESS_PASS exactDismissDelta=true freshEquivalentStarts=true")
     else:
         check(mode,root)
