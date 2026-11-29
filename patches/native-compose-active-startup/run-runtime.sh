@@ -54,9 +54,20 @@ if [[ "${CP_RENDERER_GATE:-0}" == 1 ]]; then
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true' "$OUT/report/instrumentation.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true' "$OUT/report/instrumentation.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared' "$OUT/report/instrumentation.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_FOCUS_READY_PASS previewWindow=verified taps=6 contrast=verified' "$OUT/report/instrumentation.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true' "$OUT/report/live-gate-logcat.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true' "$OUT/report/live-gate-logcat.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared' "$OUT/report/live-gate-logcat.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_FOCUS_READY_PASS previewWindow=verified taps=6 contrast=verified' "$OUT/report/live-gate-logcat.txt"
+    test "$(grep -c 'CP_DOCK_PREVIEW_REQUEST key=' "$OUT/report/live-gate-logcat.txt")" -eq 6
+    test "$(grep -c 'CP_PRIVATE_COMPOSE_DOCK_TAP key=' "$OUT/report/live-gate-logcat.txt")" -eq 6
+    grep -F 'CP_DOCK_PREVIEW_WINDOW_FOCUS focused=true' "$OUT/report/live-gate-logcat.txt"
+    grep -F 'CP_DOCK_PREVIEW_REQUEST key=categories requests=1' "$OUT/report/live-gate-logcat.txt"
+    grep -F 'CP_DOCK_PREVIEW_REQUEST key=search requests=2' "$OUT/report/live-gate-logcat.txt"
+    grep -F 'CP_DOCK_PREVIEW_REQUEST key=account requests=3' "$OUT/report/live-gate-logcat.txt"
+    grep -F 'CP_DOCK_PREVIEW_REQUEST key=home requests=4' "$OUT/report/live-gate-logcat.txt"
+    grep -F 'CP_DOCK_PREVIEW_REQUEST key=downloads requests=5' "$OUT/report/live-gate-logcat.txt"
+    grep -F 'CP_DOCK_PREVIEW_REQUEST key=account requests=6' "$OUT/report/live-gate-logcat.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/instrumentation.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/live-gate-logcat.txt"
     for image in rtl-home rtl-search rtl-downloads ltr-account; do

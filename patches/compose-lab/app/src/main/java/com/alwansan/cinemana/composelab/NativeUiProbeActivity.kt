@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 class NativeUiProbeActivity : ComponentActivity() {
     private var foreground by mutableStateOf(false)
     private var samePackageGate = false
+    private var dockPreview = false
+    private var dockWindowFocused by mutableStateOf(false)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (packageName == "com.cinemana.pro") {
@@ -31,7 +33,8 @@ class NativeUiProbeActivity : ComponentActivity() {
             // Explicit private renderer preview only. No legacy route action
             // until the original host bridge has a verified acknowledgement.
             if (intent.getBooleanExtra("cp_dock_preview",false)) {
-                setContent { DockPreview { finish() } }
+                dockPreview = true
+                setContent { DockPreview(foreground && dockWindowFocused) { finish() } }
                 return
             }
             val realOwner = intent.getBooleanExtra("cp_real_owner",false)
@@ -62,7 +65,15 @@ class NativeUiProbeActivity : ComponentActivity() {
         }
     }
     override fun onResume(){super.onResume();foreground=true;if (!samePackageGate) { LabStartupEvidence.uiResume(true) };android.util.Log.i("CPNativeUi","CP_NATIVE_UI_RESUME pid="+android.os.Process.myPid())}
-    override fun onWindowFocusChanged(hasFocus:Boolean){super.onWindowFocusChanged(hasFocus);if (!samePackageGate) LabStartupEvidence.uiFocus(hasFocus);android.util.Log.i("CPNativeUi","focus="+hasFocus)}
+    override fun onWindowFocusChanged(hasFocus:Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!samePackageGate) LabStartupEvidence.uiFocus(hasFocus)
+        android.util.Log.i("CPNativeUi","focus="+hasFocus)
+        if (dockPreview) {
+            dockWindowFocused = hasFocus
+            android.util.Log.i("CPNativeUi","CP_DOCK_PREVIEW_WINDOW_FOCUS focused="+hasFocus+" instance="+System.identityHashCode(this))
+        }
+    }
     override fun onPause(){foreground=false;if (!samePackageGate) { LabStartupEvidence.uiResume(false) };super.onPause()}
 }
 
@@ -110,16 +121,21 @@ private fun SamePackageRendererGate(realOwner:Boolean,foreground:Boolean,present
 /** Installed in the original package's isolated :nativeui process, not the
  * actual HomeActivity. UI-only controlled selection, no real route dispatch. */
 @Composable
-private fun DockPreview(close: () -> Unit) {
+private fun DockPreview(inputReady: Boolean, close: () -> Unit) {
     var selected by remember { mutableStateOf(HomeDockRoute.HOME) }
     var rtl by remember { mutableStateOf(true) }
     var motion by remember { mutableStateOf(true) }
     var requests by remember { mutableIntStateOf(0) }
     MaterialTheme(colorScheme=darkColorScheme(background=Color(0xff090a0d),onBackground=Color(0xfff8f4ee))) {
-        CompositionLocalProvider(LocalLayoutDirection provides if(rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        CompositionLocalProvider(
+            LocalLayoutDirection provides if(rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            LocalContentColor provides MaterialTheme.colorScheme.onBackground
+        ) {
             Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
                 .windowInsetsPadding(WindowInsets.safeDrawing).padding(12.dp)) {
-                Text("CP_DOCK_PREVIEW_READY")
+                // Both renderer tasks have the same component name; the preview's
+                // own resumed + focused window must acknowledge input readiness.
+                Text(if(inputReady) "CP_DOCK_PREVIEW_READY" else "CP_DOCK_PREVIEW_WAITING_FOR_WINDOW")
                 Text("PID: "+android.os.Process.myPid())
                 Text("معاينة الشريط فقط · لا انتقال إلى المسارات الأصلية")
                 Text("CP_DOCK_PREVIEW_SELECTED "+selected.key+" requests="+requests)
@@ -130,7 +146,11 @@ private fun DockPreview(close: () -> Unit) {
                 }
                 TextButton(onClick=close) { Text("CP_DOCK_CLOSE") }
                 Spacer(Modifier.weight(1f))
-                HomeDock(selected,{ route -> requests++;selected=route },motion=motion)
+                HomeDock(selected,{ route ->
+                    requests++
+                    selected=route
+                    android.util.Log.i("CPNativeUi","CP_DOCK_PREVIEW_REQUEST key="+route.key+" requests="+requests)
+                },motion=motion)
             }
         }
     }

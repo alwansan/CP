@@ -3140,6 +3140,15 @@ public final class GateInstrumentation extends Instrumentation {
         require(root!=null,"missing actual Compose dock root");
         try{
             require(PKG.equals(str(root.getPackageName())),"wrong active Compose root");
+            // The old renderer and the preview are separate tasks of the same
+            // Activity class. Match the preview's actual focus acknowledgement
+            // inside this very root, not just a component-name focus check.
+            AccessibilityNodeInfo ready=walk(root,"CP_DOCK_PREVIEW_READY",0,new int[]{512});
+            require(ready!=null,"private dock window not input-ready");
+            try {
+                require(ready.getWindowId()==root.getWindowId(),"private dock readiness window mismatch");
+                Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_INPUT_READY windowId="+root.getWindowId()+" selected="+selected);
+            } finally {ready.recycle();}
             collectNamedComposeTabs(root,0,new int[]{512},hits);
             for(int i=0;i<5;i++){
                 require(hits.get(i).size()==1,"unique named Compose tab "+COMPOSE_DOCK_LABELS[i]+" count="+hits.get(i).size());
@@ -3218,14 +3227,19 @@ public final class GateInstrumentation extends Instrumentation {
         find("CP_DOCK_PREVIEW_SELECTED home requests=0",15000).recycle();
         // Preserve the actual first frame even if a semantic assertion fails.
         shell("screencap -p /data/local/tmp/cp-private-dock-rtl-home.png");
+        requireLightTextOnDarkBackground("CP_DOCK_PREVIEW_READY");
         Rect[] b=inspectComposeDock(true,0);
-        int count=0;
+        int count=0,current=0;
         for(int i:new int[]{1,2,4,0,3}){
-            Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_TAP key="+keys[i]+" once=true");
+            // Fresh focused preview and the previous acknowledged state just
+            // before each real tap; never resend a missed tap.
+            b=inspectComposeDock(true,current);
+            Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_TAP key="+keys[i]+" x="+b[i].centerX()+" y="+b[i].centerY()+" once=true");
             shell("input tap "+b[i].centerX()+" "+b[i].centerY());
             count++;
             find("CP_DOCK_PREVIEW_SELECTED "+keys[i]+" requests="+count,15000).recycle();
             b=inspectComposeDock(true,i);
+            current=i;
             if(i==2||i==3){
                 SystemClock.sleep(250); // capture after the bounded 180 ms indicator animation
                 shell("screencap -p /data/local/tmp/cp-private-dock-rtl-"+keys[i]+".png");
@@ -3237,7 +3251,7 @@ public final class GateInstrumentation extends Instrumentation {
         clickText("CP_DOCK_MOTION");
         find("CP_DOCK_PREVIEW_LAYOUT LTR motion=off",15000).recycle();
         b=inspectComposeDock(false,3);
-        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_TAP key=account once=true");
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_TAP key=account x="+b[4].centerX()+" y="+b[4].centerY()+" once=true");
         shell("input tap "+b[4].centerX()+" "+b[4].centerY());
         find("CP_DOCK_PREVIEW_SELECTED account requests=6",15000).recycle();
         inspectComposeDock(false,4);
@@ -3249,6 +3263,7 @@ public final class GateInstrumentation extends Instrumentation {
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared");
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_FOCUS_READY_PASS previewWindow=verified taps=6 contrast=verified");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true");
     }
 
@@ -3309,6 +3324,7 @@ public final class GateInstrumentation extends Instrumentation {
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true\n";
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true\n";
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_DIRECTION_FRESH_PASS transitions=1 stableFrames=2 cache=cleared\n";
+                markerResult+="CP_PRIVATE_COMPOSE_DOCK_FOCUS_READY_PASS previewWindow=verified taps=6 contrast=verified\n";
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true\n";
             }
             if(ownerUi){
