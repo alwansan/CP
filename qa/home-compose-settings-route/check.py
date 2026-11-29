@@ -35,8 +35,28 @@ close="CP_HOME_HOST_CLOSE_STATE parentNull=true attached=false childIndex=-1 tra
 req(log.count(close)==1 and re.findall(r"CP_HOME_HOST_UNMOUNTED legacy=restored requests=(\d+)",log)==["2"],"atomic double-close")
 later="CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"
 sheet="CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4"
-settled="CP_HOME_NESTED_STARTUP_UPDATE_SETTLED deferred=true originalHomeFocused=true"
-req(log.count(later)==log.count(sheet)==log.count(settled)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==1,"exact guarded startup Later only")
+settled_matches=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_SETTLED home=(\d+) deferred=(true|false) pending=false running=false optout=false stableFrames=3",log))
+req(len(settled_matches)==1,"exact read-only original startup settled marker")
+settled=settled_matches[0]
+home=profile[0][2]
+req(settled.group(1)==home,"same actual Home startup and profile")
+samples=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_SAMPLE home=(\d+) pending=(true|false) running=(true|false) started=(\d+) optout=(true|false) focused=(true|false) visibleDownloads=(true|false) sheet=(true|false) ready=(true|false)",log))
+req(len(samples)>=3 and all(s.group(1)==home and s.group(5)=="false" and s.start()<settled.start() for s in samples),"actual raw startup observations same Home, optout false, before settled")
+for s in samples:
+    _,pending,running,started,optout,focused,visible,sheet_visible,ready=s.groups()
+    req((ready=="true")==(pending=="false" and running=="false" and int(started)>0 and focused=="true" and visible=="true" and sheet_visible=="false"),"independent startup sample reclassification")
+req(all(s.group(9)=="true" for s in samples[-3:]),"three consecutive actual settled Home samples")
+deferred=settled.group(2)=="true"
+count=int(deferred)
+req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==count,"zero or one exact original guarded startup Later only")
+prompts=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_PROMPT home=(\d+) pending=false running=true optout=false",log))
+if deferred:
+    req(bool(prompts) and all(p.group(1)==home and p.start()<log.index(sheet) for p in prompts),"actual original active prompt observed before guarded action")
+    req(log.index(sheet)<log.index(later)<log.index("CP_HOME_AVATAR_UPDATE_DEFERRED phase=life-initial-legacy")<settled.start(),"single guarded Later before settled")
+else:
+    req(not prompts and all(s.group(8)=="false" for s in samples),"no observed sheet or action on no-prompt branch")
+final="CP_HOME_SETTINGS_STARTUP_FINAL home="+home+" pending=false running=false optout=false"
+req(log.count(final)==1 and log.index(close)<log.index(final)<log.index(marker),"original startup still settled and optout false after rollback")
 def offsets(pattern):
     return [m.start() for m in re.finditer(pattern,log)]
 dock=offsets(r"CP_HOME_DOCK_ROUTE_TAP key=")
@@ -45,7 +65,7 @@ rows=offsets(r"CP_HOME_SETTINGS_ROW_TAP mode=")
 backs=offsets(r"CP_HOME_SETTINGS_BACK mode=")
 fs=offsets(r"CP_HOME_SETTINGS_FRAME mode=")
 exits=offsets(r"CP_HOME_SETTINGS_EXIT mode=")
-req(log.index(sheet)<log.index(later)<log.index(settled)<dock[0]<rows[0]<fs[0]<rows[1]<fs[1]<backs[0]<fs[2]<backs[1]<exits[0]<dock[1]<log.index("CP_HOME_HOST_MOUNTED")<compose[0]<rows[2]<fs[3]<rows[3]<fs[4]<backs[2]<fs[5]<backs[3]<exits[1]<compose[1]<log.index(close)<log.index(marker)<log.index("CP_HOME_SETTINGS_CLEANUP_COMPLETE"),"exact ordered physical input and graph/rollback evidence")
+req(settled.start()<dock[0]<rows[0]<fs[0]<rows[1]<fs[1]<backs[0]<fs[2]<backs[1]<exits[0]<dock[1]<log.index("CP_HOME_HOST_MOUNTED")<compose[0]<rows[2]<fs[3]<rows[3]<fs[4]<backs[2]<fs[5]<backs[3]<exits[1]<compose[1]<log.index(close)<log.index(marker)<log.index("CP_HOME_SETTINGS_CLEANUP_COMPLETE"),"exact ordered physical input and graph/rollback evidence")
 req(log.count("CP_HOME_SETTINGS_CLEANUP_COMPLETE beforeFinish=true")==1,"cleanup before finish")
 labels=["legacy-profile","legacy-list","legacy-general","legacy-list-return","legacy-account-return","legacy-home-return","mounted","compose-profile","compose-list","compose-general","compose-list-return","compose-account-return","compose-home-return","rollback"]
 req(re.findall(r"CP_HOME_SETTINGS_CAPTURE_CLEAR label=(\S+)",log)==labels,"fourteen clear actual captures")

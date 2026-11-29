@@ -4,6 +4,89 @@
     private static final String SETTINGS_ACTIVITY="com.shabakaty.cinemana.ui.settings.SettingsActivity";
     private static final int SETTINGS_LIST=0x17d5, SETTINGS_GENERAL=0x17d7;
     private static final String SETTINGS_PASS="CP_HOME_SETTINGS_ROUTE_PASS legacy=verified compose=verified values=equal taps=8 backs=4 requests=2 rollback=verified";
+
+    // The exact four-label optional sheet comes from StartupUpdate160, not
+    // proof of completion of every other updater. Read its actual state only:
+    // ThemeEngine142$1 calls lifecycleStarted/Resumed on main; lifecycleResumed
+    // consumes pending before check(), which sets running before submitting.
+    // Worker finishes on error/no-new-release; a real prompt keeps running
+    // true until the original Later/Update callback. Never write any field.
+    private static final class SettingsStartupState{
+        Activity home;
+        boolean pending,running,optout,focused;
+        int started;
+    }
+    private SettingsStartupState settingsStartupState(HomeDockObserver observer)throws Exception{
+        final SettingsStartupState[] result={null};
+        onMainChecked(()->{
+            Activity a=observer.resumed.get();
+            if(a==null||a.isDestroyed()||a.isFinishing())return;
+            Class<?> type=Class.forName("com.shabakaty.cinemana.ca1.StartupUpdate160",false,a.getClassLoader());
+            java.lang.reflect.Field pending=type.getDeclaredField("pending"),running=type.getDeclaredField("running"),started=type.getDeclaredField("started");
+            require(pending.getType()==boolean.class&&running.getType()==java.util.concurrent.atomic.AtomicBoolean.class&&started.getType()==int.class&&
+                java.lang.reflect.Modifier.isStatic(pending.getModifiers())&&java.lang.reflect.Modifier.isStatic(running.getModifiers())&&java.lang.reflect.Modifier.isStatic(started.getModifiers()),"exact original startup state fields");
+            pending.setAccessible(true);running.setAccessible(true);started.setAccessible(true);
+            SettingsStartupState state=new SettingsStartupState();
+            state.home=a;state.pending=pending.getBoolean(null);state.running=((java.util.concurrent.atomic.AtomicBoolean)running.get(null)).get();
+            state.started=started.getInt(null);state.focused=a.hasWindowFocus();
+            state.optout=a.getSharedPreferences("ca1_startup_update160",Context.MODE_PRIVATE).getBoolean("never_show",false);
+            require(!state.optout,"original startup optout must remain false");
+            result[0]=state;
+        });
+        return result[0];
+    }
+    private void settingsOpenHome(Context ctx,HomeDockObserver observer)throws Exception{
+        ctx.startActivity(new Intent().setClassName(PKG,HOME_DOCK_ACTIVITY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        long deadline=SystemClock.elapsedRealtime()+45000;
+        boolean deferred=false;
+        Activity initial=null;
+        int stable=0;
+        do{
+            SettingsStartupState state=settingsStartupState(observer);
+            if(state==null){stable=0;SystemClock.sleep(250);continue;}
+            if(initial==null)initial=state.home;
+            require(initial==state.home,"same actual startup Home");
+            require(getUiAutomation().clearCache(),"fresh startup tree");
+            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+            boolean sheet=false,visible=false,ownRoot=false;
+            if(root!=null)try{
+                ownRoot=PKG.equals(str(root.getPackageName()));
+                sheet=ownRoot&&lifeOptionalUpdateVisible(root);
+                if(sheet){
+                    if(!deferred){
+                        require(!state.pending&&state.running&&state.started>0,"actual active optional startup prompt");
+                        AccessibilityNodeInfo opt=avatarUnique(root,PKG,"لا تعرض ثانية");
+                        try{
+                            require(opt!=null&&opt.isCheckable()&&!opt.isChecked(),"original optout visibly unchecked");
+                        }finally{if(opt!=null)opt.recycle();}
+                        Log.i(TAG,"CP_HOME_SETTINGS_STARTUP_PROMPT home="+nestedId(state.home)+" pending=false running=true optout=false");
+                        if(deferLifeOptionalUpdate(observer,root,"life-initial-legacy"))deferred=true;
+                    }
+                    // A still-visible dismissing window is not readiness. Observe
+                    // until it naturally disappears; never send another action.
+                    stable=0;
+                }else if(ownRoot){
+                    AccessibilityNodeInfo hit=walk(root,"التنزيلات",0,new int[]{1024});
+                    if(hit!=null)try{observed(hit,"التنزيلات","settings-startup-home-tree");visible=true;}finally{hit.recycle();}
+                }
+            }finally{root.recycle();}
+            boolean ready=ownRoot&&!sheet&&visible&&state.focused&&!state.pending&&!state.running&&state.started>0;
+            Log.i(TAG,"CP_HOME_SETTINGS_STARTUP_SAMPLE home="+nestedId(state.home)+" pending="+state.pending+" running="+state.running+
+                " started="+state.started+" optout="+state.optout+" focused="+state.focused+" visibleDownloads="+visible+" sheet="+sheet+" ready="+ready);
+            stable=ready?stable+1:0;
+            if(stable==3){
+                requireFocused(HOME_DOCK_ACTIVITY);
+                avatarRequireUnobstructedFirstTap();
+                SettingsStartupState end=settingsStartupState(observer);
+                require(end!=null&&end.home==initial&&end.focused&&!end.pending&&!end.running&&end.started>0&&!end.optout,"final original startup settled read-only");
+                Log.i(TAG,"CP_HOME_SETTINGS_STARTUP_SETTLED home="+nestedId(end.home)+" deferred="+deferred+" pending=false running=false optout=false stableFrames=3");
+                return;
+            }
+            SystemClock.sleep(250);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("actual StartupUpdate160 state and original Home not settled before input");
+    }
+
     private static final class SettingsObserver implements Application.ActivityLifecycleCallbacks{
         final java.util.concurrent.atomic.AtomicReference<Activity> resumed=new java.util.concurrent.atomic.AtomicReference<>();
         final java.util.concurrent.atomic.AtomicInteger created=new java.util.concurrent.atomic.AtomicInteger(),destroyed=new java.util.concurrent.atomic.AtomicInteger();
@@ -213,7 +296,7 @@
             onMainChecked(()->tracked.registerActivityLifecycleCallbacks(observer));registered=true;
             onMainChecked(()->tracked.registerActivityLifecycleCallbacks(settings));settingsRegistered=true;
             setStage("settings-startup");
-            openSurfaceHome(ctx,observer);
+            settingsOpenHome(ctx,observer);
             HomeDockState old=awaitHomeDock(observer,0,"settings-legacy-home");
             Activity initial=observer.resumed.get();
             avatarRequireUnobstructedFirstTap();tapHomeDock(old,4);
@@ -254,6 +337,9 @@
             awaitHomeDock(observer,0,"settings-restored");
             settingsCapture("rollback",HOME_DOCK_ACTIVITY);
             require(recoveries==0&&settings.created.get()==2&&settings.destroyed.get()==2,"no recovery and exact settings lifecycle");
+            SettingsStartupState end=settingsStartupState(observer);
+            require(end!=null&&end.home==initial&&end.focused&&!end.pending&&!end.running&&end.started>0&&!end.optout,"original startup remains settled and optout false");
+            Log.i(TAG,"CP_HOME_SETTINGS_STARTUP_FINAL home="+nestedId(end.home)+" pending=false running=false optout=false");
             Log.i(TAG,SETTINGS_PASS);result.putString("stream",SETTINGS_PASS+"\n");code=Activity.RESULT_OK;
         }catch(Throwable t){
             try{settingsCapture("failure","");diagnose();}catch(Throwable ignored){}
