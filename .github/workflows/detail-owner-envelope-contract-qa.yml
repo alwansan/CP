@@ -1,0 +1,62 @@
+name: CP original detail envelope source audit and synthetic policy
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/detail-owner-envelope-contract/**', '.github/workflows/detail-owner-envelope-contract-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cp-detail-owner-envelope-contract-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa/detail-owner-envelope-contract
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/mj.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xv2.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/tj.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/tj$a.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/zi2.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/o15.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/sk.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xk.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/u15.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d15.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/r15.smali
+            Cinemana_PATCH252_Project/app/smali/androidx/lifecycle/LiveData.smali
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify exact source and synthetic projection
+        run: |
+          set -euo pipefail
+          P=qa/detail-owner-envelope-contract
+          OUT="$RUNNER_TEMP/cp-detail-owner-envelope-contract"
+          mkdir -p "$OUT"
+          printf '%s\n' "$GITHUB_SHA" > "$OUT/qa-commit.txt"
+          python3 -m py_compile "$P/source_audit.py" "$P/envelope_contract.py"
+          python3 "$P/source_audit.py" pinned | tee "$OUT/source-audit.txt"
+          python3 "$P/envelope_contract.py" | tee "$OUT/policy.txt"
+          grep -Fx 'CP_QA_DETAIL_ENVELOPE_SOURCE_PASS blobs=12 checks=21' "$OUT/source-audit.txt"
+          grep -Fx 'CP_QA_DETAIL_ENVELOPE_POLICY_PASS checks=126' "$OUT/policy.txt"
+          cp "$P/source-lock.json" "$OUT/"
+          sha256sum "$P/"*.py "$P/source-lock.json" > "$OUT/source-sha256.txt"
+          printf 'source_only=true\nhost_synthetic_policy=true\nproduction_binding=false\nactual_runtime=false\n' > "$OUT/scope.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-detail-owner-envelope-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cp-detail-owner-envelope-contract/
+          if-no-files-found: warn
+          retention-days: 14

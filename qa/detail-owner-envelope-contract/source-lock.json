@@ -1,0 +1,254 @@
+{
+  "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "blobs": {
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/mj.smali": "72b0221f9406d8864092c5cd07ba957749181efa",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xv2.smali": "99df8520e6854190081b55ec3da3f8468807b7f3",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/tj.smali": "a00b9845404a9b0a68de1d0a1762c8fa22dfa9a6",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/tj$a.smali": "ca58d94b326a192776473c5752863277c6227c52",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/zi2.smali": "b43a1ba856f809083b3c23889aaf2b4dc90b06cd",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/o15.smali": "44ca6ebf320dfbe6def958b5cacc75abc0d5ac26",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/sk.smali": "322e6a5dde1c9d775e065c44469fa37dda0eb17b",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xk.smali": "eeb2667762082d60a7c061c67c0c73c1d3ee0168",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/u15.smali": "47c61790d41412e1134857b59b42f58dd14c83e5",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d15.smali": "29b40a2b95548923d0215335a5d2f99b6355eb49",
+    "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/r15.smali": "0cfe4a30acff640901569a4f754f3b55db459b6f",
+    "Cinemana_PATCH252_Project/app/smali/androidx/lifecycle/LiveData.smali": "3a32d2466608e99a8dc52a45ba64f7842d7cda84"
+  },
+  "checks": [
+    [
+      "status_enum",
+      "tj$a",
+      "<clinit>()V",
+      [
+        "\"SUCCESS\"",
+        "tj$a;->r:",
+        "\"ERROR\"",
+        "tj$a;->s:",
+        "\"LOADING\"",
+        "tj$a;->t:",
+        "\"EMPTY\"",
+        "tj$a;->u:"
+      ]
+    ],
+    [
+      "mutable_wrapper",
+      "tj",
+      null,
+      [
+        ".field public a:Lcom/shabakaty/downloader/tj$a;",
+        ".field public b:Ljava/lang/Object;",
+        ".field public c:Ljava/lang/String;"
+      ]
+    ],
+    [
+      "initial_empty_or_success",
+      "mj",
+      "<init>(Ljava/lang/Object;)V",
+      [
+        "if-nez p1, :cond_0",
+        "tj$a;->u:",
+        "tj$a;->r:",
+        "xv2;-><init>",
+        "mj;->a:"
+      ]
+    ],
+    [
+      "read_current_not_cache",
+      "mj",
+      "a()Ljava/lang/Object;",
+      [
+        "LiveData;->getValue()",
+        "tj;->b:",
+        "return-object"
+      ]
+    ],
+    [
+      "cache_after_observer_dispatch",
+      "mj",
+      "c(Lcom/shabakaty/downloader/tj;)V",
+      [
+        "xv2;->setValue(",
+        "tj;->b:",
+        "iput-object p1, p0, Lcom/shabakaty/downloader/mj;->a:"
+      ]
+    ],
+    [
+      "mutable_livedata_dispatch",
+      "xv2",
+      "setValue(Ljava/lang/Object;)V",
+      [
+        "invoke-super {p0, p1}, Landroidx/lifecycle/LiveData;->setValue("
+      ]
+    ],
+    [
+      "original_dispatch_version",
+      "@LiveData",
+      "setValue(Ljava/lang/Object;)V",
+      [
+        "->assertMainThread(",
+        "LiveData;->mVersion:I",
+        "add-int/lit8",
+        "LiveData;->mVersion:I",
+        "LiveData;->mData:",
+        "LiveData;->dispatchingValue("
+      ]
+    ],
+    [
+      "original_callback",
+      "@LiveData",
+      "considerNotify(Landroidx/lifecycle/LiveData$c;)V",
+      [
+        "LiveData;->mVersion:I",
+        "LiveData;->mData:",
+        "r53;->onChanged("
+      ]
+    ],
+    [
+      "republish_same_wrapper",
+      "zi2",
+      "f(Lcom/shabakaty/downloader/xv2;)V",
+      [
+        "LiveData;->getValue()",
+        "xv2;->setValue("
+      ]
+    ],
+    [
+      "loading_may_retain_payload",
+      "zi2",
+      "h(Lcom/shabakaty/downloader/mj;Ljava/lang/Object;)V",
+      [
+        "LiveData;->getValue()",
+        "tj;->b:",
+        "tj$a;->t:",
+        "tj;-><init>",
+        "xv2;->postValue("
+      ]
+    ],
+    [
+      "error_may_retain_payload",
+      "zi2",
+      "m(Lcom/shabakaty/downloader/mj;Ljava/lang/Throwable;)V",
+      [
+        "mj;->a()",
+        "tj$a;->s:",
+        "tj;-><init>",
+        "xv2;->postValue("
+      ]
+    ],
+    [
+      "success_may_retain_payload",
+      "zi2",
+      "n(Lcom/shabakaty/downloader/mj;Ljava/lang/Object;)V",
+      [
+        "LiveData;->getValue()",
+        "tj;->b:",
+        "tj$a;->r:",
+        "tj;-><init>",
+        "xv2;->postValue("
+      ]
+    ],
+    [
+      "empty_list_can_be_explicit",
+      "zi2",
+      "a(Lcom/shabakaty/downloader/mj;Ljava/util/List;)V",
+      [
+        "new-instance v3, Ljava/util/ArrayList;",
+        "->addAll(",
+        "->addAll(",
+        "->isEmpty()",
+        "tj$a;->u:",
+        "tj$a;->r:",
+        "mj;->c("
+      ]
+    ],
+    [
+      "actual_subscription_loading_retains_payload",
+      "o15",
+      "accept(Ljava/lang/Object;)V",
+      [
+        "LiveData;->getValue()",
+        "tj;->b:",
+        "tj$a;->t:",
+        "tj;-><init>",
+        "xv2;->postValue("
+      ]
+    ],
+    [
+      "actual_subscription_error_null_payload",
+      "sk",
+      "accept(Ljava/lang/Object;)V",
+      [
+        "const/4 v9, 0x0",
+        "tj$a;->s:",
+        "tj;-><init>",
+        "xv2;->postValue("
+      ]
+    ],
+    [
+      "actual_subscription_result_wrapper",
+      "sk",
+      "accept(Ljava/lang/Object;)V",
+      [
+        "check-cast p1, Lcom/shabakaty/downloader/tj;",
+        "xv2;->postValue("
+      ]
+    ],
+    [
+      "original_subscription_wiring",
+      "xk",
+      "c(Lcom/shabakaty/downloader/f74;Lcom/shabakaty/downloader/xv2;)Lcom/shabakaty/downloader/mu0;",
+      [
+        "o15;-><init>",
+        "sk;-><init>",
+        "sk;-><init>",
+        "f74;->a("
+      ]
+    ],
+    [
+      "initial_owner_distinct_streams",
+      "u15",
+      null,
+      [
+        "mj;-><init>(Ljava/lang/Object;)V",
+        "iput-object p1, p0, Lcom/shabakaty/downloader/u15;->t:",
+        "mj;-><init>(Ljava/lang/Object;)V",
+        "iput-object p3, p0, Lcom/shabakaty/downloader/u15;->v:"
+      ]
+    ],
+    [
+      "original_model_accessor",
+      "u15",
+      "v()Lcom/shabakaty/cinemana/domain/models/local/VideoModel;",
+      [
+        "u15;->t:",
+        "LiveData;->getValue()",
+        "tj;->b:"
+      ]
+    ],
+    [
+      "argument_mutates_then_republishes",
+      "d15",
+      "k2()V",
+      [
+        "\"VideoModelArg\"",
+        "u15;->t:",
+        "LiveData;->getValue()",
+        "iput-object v0, v2, Lcom/shabakaty/downloader/tj;->b:",
+        "zi2;->f(",
+        "zi2;->f("
+      ]
+    ],
+    [
+      "owner_callback_reselects_model",
+      "r15",
+      "accept(Ljava/lang/Object;)V",
+      [
+        "iput-object p1, v0, Lcom/shabakaty/downloader/u15;->B:",
+        "u15;->t:",
+        "LiveData;->getValue()",
+        "iput-object v5, p1, Lcom/shabakaty/downloader/tj;->b:",
+        "u15;->p()V"
+      ]
+    ]
+  ]
+}
