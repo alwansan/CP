@@ -40,8 +40,12 @@ public final class OwnerPageRead {
         public final List<Row> rows;
         // Native only. No serializer or accessor for WebView.
         final String nextNativeCursor;
-        private Page(Status s,boolean more,List<Row> rows,String cursor){
+        // Owner-only aligned app observations; never parcel, never use displayKey as authority.
+        final List<BoundedDownloadRead.AppRow> nativeRows;
+        private Page(Status s,boolean more,List<Row> rows,String cursor){this(s,more,rows,cursor,Collections.emptyList());}
+        private Page(Status s,boolean more,List<Row> rows,String cursor,List<BoundedDownloadRead.AppRow> nativeRows){
             status=s;hasMore=more;this.rows=Collections.unmodifiableList(new ArrayList<>(rows));nextNativeCursor=cursor;
+            this.nativeRows=Collections.unmodifiableList(new ArrayList<>(nativeRows));
         }
     }
     private final Source source;
@@ -162,7 +166,7 @@ public final class OwnerPageRead {
             if(first.size()!=second.size())return empty(Status.CHANGED);
             for(int i=0;i<first.size();i++)if(!first.get(i).same(second.get(i)))return empty(Status.CHANGED);
             boolean more=first.size()>PAGE;
-            return new Page(Status.OBSERVED,more,rows,more?first.get(n-1).id:null);
+            return new Page(Status.OBSERVED,more,rows,more?first.get(n-1).id:null,first.subList(0,n));
         }catch(InterruptedException e){Thread.currentThread().interrupt();throw e;}
         catch(Exception e){return empty(Status.UNAVAILABLE);}
     }

@@ -13,14 +13,21 @@ public final class OwnerPageSession {
         public final boolean hasMore, groups, members;
         public final List<OwnerPageRead.Row> rows;
         public final List<OwnerGroupRead.Row> groupRows;
+        // Dormant native core envelopes only; existing IPC never serializes these.
+        public final List<String> itemHandles;
+        public final boolean destinations;
+        public final String rootHandle;
         private View(long g,long s,OwnerPageRead.Page p){this(g,s,p,false);}
-        private View(long g,long s,OwnerPageRead.Page p,boolean members){
+        private View(long g,long s,OwnerPageRead.Page p,boolean members){this(g,s,p,members,Collections.emptyList());}
+        private View(long g,long s,OwnerPageRead.Page p,boolean members,List<String> itemHandles){
             generation=g;serial=s;status=p.status;hasMore=p.hasMore;groups=false;this.members=members;
-            rows=p.rows;groupRows=Collections.emptyList();
+            rows=p.rows;groupRows=Collections.emptyList();this.itemHandles=itemHandles;destinations=false;rootHandle=null;
         }
-        private View(long g,long s,OwnerGroupRead.Page p){
+        private View(long g,long s,OwnerGroupRead.Page p){this(g,s,p,false,null);}
+        private View(long g,long s,OwnerGroupRead.Page p,boolean destinations,String rootHandle){
             generation=g;serial=s;status=OwnerPageRead.Status.valueOf(p.status.name());
             hasMore=p.hasMore;groups=true;members=false;rows=Collections.emptyList();groupRows=p.rows;
+            this.destinations=destinations;this.rootHandle=rootHandle;itemHandles=Collections.emptyList();
         }
     }
     public static final class CreateView {
@@ -43,6 +50,24 @@ public final class OwnerPageSession {
             memberCount=p==null?0:p.snapshot.members.size();
         }
     }
+    public static final class ItemMutationView {
+        public final long generation,serial;
+        public final OwnerGroupMutation.Status status;
+        public final String token,title,sourceTitle,destinationTitle;
+        public final boolean sourceRoot,destinationRoot;
+        private ItemMutationView(long g,long s,OwnerGroupMutation.Status status,OwnerItemMembership.Prepared p){
+            generation=g;serial=s;this.status=status;
+            token=p==null?null:p.token;title=p==null?null:p.before.item.title;
+            sourceRoot=p!=null&&p.from==0;destinationRoot=p!=null&&p.to==0;
+            sourceTitle=p==null||p.before.from==null?null:p.before.from.group.name;
+            destinationTitle=p==null||p.before.to==null?null:p.before.to.group.name;
+        }
+    }
+    private static final class ItemRoute {
+        final BoundedDownloadRead.AppRow item;
+        final OwnerGroupRead.NativeRow member;
+        ItemRoute(BoundedDownloadRead.AppRow item,OwnerGroupRead.NativeRow member){this.item=item;this.member=member;}
+    }
     public static final class Ticket {
         private final OwnerPageSession owner;
         private final long generation,serial;
@@ -56,6 +81,10 @@ public final class OwnerPageSession {
         private OwnerGroupMutation.Action mutationAction;
         private String mutationName;
         private OwnerGroupMutation.Prepared confirmation;
+        private ItemRoute destinations;
+        private OwnerItemMembership.Selection itemSelection;
+        private OwnerItemMembership.Prepared itemConfirmation;
+        private boolean itemMutation(){return itemSelection!=null||itemConfirmation!=null;}
         private boolean mutation(){return mutationTarget!=null||confirmation!=null;}
         private Ticket(OwnerPageSession o,long g,long s,String c,Integer gc,boolean groups){
             this(o,g,s,c,gc,groups,null);
@@ -72,6 +101,14 @@ public final class OwnerPageSession {
     private final OwnerGroupCreate groupCreate;
     private final OwnerGroupMutation groupMutation;
     private OwnerGroupMutation.Prepared pendingMutation;
+    private final OwnerItemMembership itemMutation;
+    private OwnerItemMembership.Prepared pendingItem;
+    private Map<String,ItemRoute> itemSelections=Collections.emptyMap();
+    private ItemRoute itemRoute;
+    private Map<String,OwnerGroupRead.NativeRow> destinationSelections=Collections.emptyMap();
+    private String rootHandle;
+    private Integer destinationCurrent,destinationNext;
+    private boolean destinationLoaded,destinationMore;
     private long generation,lastSerial;
     private boolean attached,loaded,hasMore,groupLoaded,groupMore;
     // An ambiguous transaction release may leave this worker inside an outer
@@ -95,7 +132,11 @@ public final class OwnerPageSession {
         this(read,groupRead,groupCreate,null);
     }
     public OwnerPageSession(OwnerPageRead read,OwnerGroupRead groupRead,OwnerGroupCreate groupCreate,OwnerGroupMutation groupMutation){
+        this(read,groupRead,groupCreate,groupMutation,null);
+    }
+    OwnerPageSession(OwnerPageRead read,OwnerGroupRead groupRead,OwnerGroupCreate groupCreate,OwnerGroupMutation groupMutation,OwnerItemMembership itemMutation){
         this.read=Objects.requireNonNull(read);this.groupRead=groupRead;this.groupCreate=groupCreate;this.groupMutation=groupMutation;
+        this.itemMutation=itemMutation;
     }
     public synchronized boolean attach(long g){
         if(g<=generation||g<=0)return false;
@@ -109,8 +150,13 @@ public final class OwnerPageSession {
         groupLoaded=false;groupMore=false;groupCurrent=null;groupNext=null;
         clearMember();
     }
+    private void clearItem(){
+        if(pendingItem!=null){itemMutation.cancel(pendingItem);pendingItem=null;}
+        itemSelections=Collections.emptyMap();itemRoute=null;destinationSelections=Collections.emptyMap();
+        rootHandle=null;destinationCurrent=null;destinationNext=null;destinationLoaded=false;destinationMore=false;
+    }
     private void clearMember(){
-        selections=Collections.emptyMap();member=null;pendingMutation=null;
+        clearItem();selections=Collections.emptyMap();member=null;pendingMutation=null;
         memberCurrent=null;memberNext=null;memberLoaded=false;memberMore=false;
     }
     public synchronized boolean leaveMembers(long g){
@@ -135,7 +181,7 @@ public final class OwnerPageSession {
     public synchronized Ticket beginMemberPage(long g,long serial,Move move){
         if(writeUncertain||!attached||g!=generation||serial<=lastSerial||serial<=0||active!=null||member==null||
             !memberLoaded||move==null||move==Move.FIRST||(move==Move.NEXT&&!memberMore))return null;
-        lastSerial=serial;
+        clearItem();lastSerial=serial;
         active=new Ticket(this,g,serial,move==Move.NEXT?memberNext:memberCurrent,null,false,null,member);return active;
     }
     public synchronized Ticket begin(long g,long serial,Move move){return begin(g,serial,move,false);}
@@ -231,19 +277,121 @@ public final class OwnerPageSession {
         return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial&&
             (v.status!=OwnerGroupMutation.Status.PREPARED||(pendingMutation!=null&&pendingMutation.token.equals(v.token)));
     }
+    // Separate per-page item capability, issued only for an observed completed
+    // transfer with exact native metadata. None of this is exposed via IPC yet.
+    private List<String> observeItems(OwnerPageRead.Page p,OwnerGroupRead.NativeRow member){
+        itemSelections=Collections.emptyMap();
+        if(itemMutation==null||p.status!=OwnerPageRead.Status.OBSERVED)return Collections.emptyList();
+        List<String> handles=new ArrayList<>();Map<String,ItemRoute> map=new HashMap<>();
+        for(int i=0;i<p.rows.size();i++){
+            OwnerPageRead.Row row=p.rows.get(i);BoundedDownloadRead.AppRow a=p.nativeRows.get(i);
+            String handle="";
+            if(row.result==BoundedDownloadRead.Result.OBSERVED&&row.transport==DownloadModel.Transport.COMPLETED&&
+                OwnerItemMembership.exactItem(a)){
+                handle="u:"+UUID.randomUUID().toString();
+                if(map.put(handle,new ItemRoute(a,member))!=null)throw new IllegalStateException("item capability collision");
+            }
+            handles.add(handle);
+        }
+        itemSelections=Collections.unmodifiableMap(map);return Collections.unmodifiableList(handles);
+    }
+    private boolean itemAdmission(long g,long serial){
+        return !writeUncertain&&itemMutation!=null&&groupRead!=null&&attached&&g==generation&&serial>0&&serial>lastSerial&&active==null;
+    }
+    public synchronized Ticket beginItemDestinations(long g,long serial,String handle){
+        if(!itemAdmission(g,serial)||handle==null||!handle.matches("u:[0-9a-f-]{36}"))return null;
+        ItemRoute selected=itemSelections.get(handle);
+        if(selected==null)return null;
+        reset();itemRoute=selected;lastSerial=serial;
+        active=new Ticket(this,g,serial,null,null,true);active.destinations=selected;return active;
+    }
+    public synchronized Ticket beginItemDestinationPage(long g,long serial,Move move){
+        if(!itemAdmission(g,serial)||itemRoute==null||!destinationLoaded||move==null||move==Move.FIRST||
+            (move==Move.NEXT&&!destinationMore))return null;
+        destinationSelections=Collections.emptyMap();rootHandle=null;lastSerial=serial;
+        active=new Ticket(this,g,serial,null,move==Move.NEXT?destinationNext:destinationCurrent,true);
+        active.destinations=itemRoute;return active;
+    }
+    public synchronized boolean leaveItemDestinations(long g,long serial){
+        if(!attached||g!=generation||serial<=0||serial<=lastSerial||itemRoute==null)return false;
+        // Even during an in-flight destination read, retire route but keep active ticket.
+        reset();lastSerial=serial;return true;
+    }
+    public synchronized Ticket beginItemMutation(long g,long serial,String destination){
+        if(!itemAdmission(g,serial)||itemRoute==null||!destinationLoaded||destination==null)return null;
+        OwnerGroupRead.NativeRow to=destinationSelections.get(destination);
+        if(to==null&&(rootHandle==null||!rootHandle.equals(destination)))return null;
+        OwnerItemMembership.Selection selection=OwnerItemMembership.Selection.observed(itemRoute.item,itemRoute.member,to);
+        if(!selection.valid())return null;
+        reset();lastSerial=serial;
+        active=new Ticket(this,g,serial,null,null,false);active.itemSelection=selection;return active;
+    }
+    public synchronized Ticket beginConfirmItem(long g,long serial,String token){
+        if(!itemAdmission(g,serial)||pendingItem==null||token==null||!pendingItem.token.equals(token))return null;
+        OwnerItemMembership.Prepared p=pendingItem;pendingItem=null;
+        reset();lastSerial=serial;active=new Ticket(this,g,serial,null,null,false);active.itemConfirmation=p;return active;
+    }
+    public synchronized boolean cancelItem(long g,long serial,String token){
+        if(!itemAdmission(g,serial)||pendingItem==null||token==null||!pendingItem.token.equals(token))return false;
+        reset();lastSerial=serial;return true;
+    }
+    public ItemMutationView executeItemMutation(Ticket t){
+        synchronized(this){
+            if(t==null||t.owner!=this||t!=active||t.started||!t.itemMutation())return null;
+            if(!attached||t.generation!=generation){
+                if(t.itemConfirmation!=null)itemMutation.cancel(t.itemConfirmation);
+                active=null;return null;
+            }
+            t.started=true;
+        }
+        try{
+            OwnerItemMembership.Preparation observation=t.itemConfirmation==null?itemMutation.prepare(t.itemSelection):null;
+            OwnerGroupMutation.Status status=observation==null?itemMutation.commit(t.itemConfirmation):observation.status;
+            synchronized(this){
+                if(status==OwnerGroupMutation.Status.UNKNOWN)writeUncertain=true;
+                if(!attached||t.generation!=generation){
+                    if(observation!=null&&observation.prepared!=null)itemMutation.cancel(observation.prepared);
+                    return null;
+                }
+                if(observation!=null)pendingItem=observation.prepared;
+                return new ItemMutationView(t.generation,t.serial,status,pendingItem);
+            }
+        }catch(RuntimeException|Error e){
+            synchronized(this){writeUncertain=true;}
+            throw e;
+        }finally{synchronized(this){if(active==t)active=null;}}
+    }
+    public synchronized boolean isCurrentItem(ItemMutationView v){
+        return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial&&
+            (v.status!=OwnerGroupMutation.Status.PREPARED||(pendingItem!=null&&pendingItem.token.equals(v.token)));
+    }
     // Only abandon a ticket that never reached the worker.
     public synchronized boolean abandon(Ticket t){
         if(t==null||t!=active||t.started)return false;
-        if(t.member!=null)clearMember();
+        if(t.member!=null||t.destinations!=null)clearMember();
+        if(t.itemConfirmation!=null)itemMutation.cancel(t.itemConfirmation);
         active=null;return true;
     }
     public View execute(Ticket t)throws Exception{
         synchronized(this){
-            if(t==null||t.owner!=this||t!=active||t.started||t.createName!=null||t.mutation())return null;
-            if(!attached||t.generation!=generation||(t.member!=null&&member!=t.member)){active=null;return null;}
+            if(t==null||t.owner!=this||t!=active||t.started||t.createName!=null||t.mutation()||t.itemMutation())return null;
+            if(!attached||t.generation!=generation||(t.member!=null&&member!=t.member)||(t.destinations!=null&&itemRoute!=t.destinations)){active=null;return null;}
             t.started=true;
         }
         try{
+            if(t.destinations!=null){
+                OwnerGroupRead.Page result=groupRead.read(t.groupCursor);
+                synchronized(this){
+                    if(!attached||t.generation!=generation||itemRoute!=t.destinations)return null;
+                    destinationLoaded=result.status==OwnerGroupRead.Status.OBSERVED;
+                    destinationMore=destinationLoaded&&result.hasMore;
+                    destinationCurrent=destinationLoaded?t.groupCursor:null;
+                    destinationNext=destinationLoaded?result.nextNativeCursor:null;
+                    destinationSelections=destinationLoaded?result.selections:Collections.emptyMap();
+                    rootHandle=destinationLoaded&&itemRoute.item.collection!=0?"r:"+UUID.randomUUID().toString():null;
+                    return new View(t.generation,t.serial,result,true,rootHandle);
+                }
+            }
             if(t.member!=null){
                 OwnerPageRead.Page result=read.readMembers(t.member,t.cursor);
                 synchronized(this){
@@ -252,7 +400,7 @@ public final class OwnerPageSession {
                     memberMore=memberLoaded&&result.hasMore;
                     memberCurrent=memberLoaded?t.cursor:null;
                     memberNext=memberLoaded?result.nextNativeCursor:null;
-                    return new View(t.generation,t.serial,result,true);
+                    return new View(t.generation,t.serial,result,true,observeItems(result,member));
                 }
             }
             if(t.groups){
@@ -272,13 +420,13 @@ public final class OwnerPageSession {
                 if(result.status==OwnerPageRead.Status.OBSERVED){
                     current=t.cursor;next=result.nextNativeCursor;hasMore=result.hasMore;loaded=true;
                 }
-                return new View(t.generation,t.serial,result);
+                return new View(t.generation,t.serial,result,false,observeItems(result,null));
             }
         }finally{
             synchronized(this){if(active==t)active=null;}
         }
     }
     public synchronized boolean isCurrent(View v){
-        return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial&&(!v.members||member!=null);
+        return v!=null&&attached&&generation==v.generation&&lastSerial==v.serial&&(!v.members||member!=null)&&(!v.destinations||itemRoute!=null);
     }
 }

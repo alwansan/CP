@@ -14,7 +14,11 @@ public final class ExistingOwnerGroupMutationSource implements OwnerGroupMutatio
     private Thread ownerThread;
     public ExistingOwnerGroupMutationSource(Object app){this.app=Objects.requireNonNull(app);}
     private static Class<?> type(String name)throws ClassNotFoundException{return Class.forName("com.shabakaty.downloader."+name);}
-    @Override public OwnerGroupMutation.Transaction begin()throws Exception{
+    @Override public OwnerGroupMutation.Transaction begin()throws Exception{return beginInternal(false);}
+    // Both actions share the same cached original DAO, worker affinity and
+    // independent outer transaction implementation. Never open a second app DB.
+    OwnerItemMembership.Source itemSource(){return ()->beginInternal(true);}
+    private Tx beginInternal(boolean item)throws Exception{
         Class<?> context=Class.forName("android.content.Context"),application=Class.forName("android.app.Application"),looper=Class.forName("android.os.Looper");
         if(looper.getMethod("getMainLooper").invoke(null)==looper.getMethod("myLooper").invoke(null)||
             !application.isInstance(app)||context.getMethod("getApplicationContext").invoke(app)!=app||
@@ -30,7 +34,9 @@ public final class ExistingOwnerGroupMutationSource implements OwnerGroupMutatio
         Object dao=Class.forName("com.shabakaty.cinemana.ca1.DownloadStore263").getMethod("appDao",context).invoke(null,app);
         Object db=daoType.getField("a").get(dao);
         if(!room.isInstance(db)||Boolean.TRUE.equals(room.getMethod("h").invoke(db)))throw new IllegalStateException("independent original outer transaction required");
-        Tx tx=new Tx(dao,db,daoType,room);
+        ExistingDaoSource transfer=item?new ExistingDaoSource(app):null;
+        if(transfer!=null)transfer.checkWorker();
+        Tx tx=new Tx(dao,db,daoType,room,transfer);
         try{
             room.getMethod("i").invoke(db);
             tx.check();return tx;
@@ -41,7 +47,7 @@ public final class ExistingOwnerGroupMutationSource implements OwnerGroupMutatio
         }
     }
     private interface CursorRead<T>{T read(Object c)throws Exception;}
-    private static final class Tx implements OwnerGroupMutation.Transaction {
+    private static final class Tx implements OwnerGroupMutation.Transaction,OwnerItemMembership.Transaction {
         private final Thread worker=Thread.currentThread();
         private final Object dao,db,writable;
         private final Class<?> query,cursor,statement,program;
@@ -49,7 +55,9 @@ public final class ExistingOwnerGroupMutationSource implements OwnerGroupMutatio
         private final Method execute,mark,end,inTransaction,compile,acquire,bindText,bindLong,release,close,
             count,first,next,getLong,getString,getBlob,getType;
         private boolean ended,markAttempted;
-        Tx(Object dao,Object db,Class<?> daoType,Class<?> room)throws Exception{
+        private final ExistingDaoSource transfer;
+        Tx(Object dao,Object db,Class<?> daoType,Class<?> room,ExistingDaoSource transfer)throws Exception{
+            this.transfer=transfer;
             this.dao=dao;this.db=db;query=type("yt3");cursor=Class.forName("android.database.Cursor");
             Class<?> e=type("gz0"),sqlDb=type("yh4");
             statement=type("ci4");program=type("ai4");
@@ -120,6 +128,59 @@ public final class ExistingOwnerGroupMutationSource implements OwnerGroupMutatio
             if(group==null)return null;
             if(!OwnerGroupCreate.validName(group[0]))throw new OwnerGroupMutation.UnsupportedWitness();
             return new OwnerGroupMutation.Snapshot(new OwnerGroupRead.NativeRow(id,group[0]),group[1],members(id));
+        }
+        private void checkItem()throws Exception{
+            check();if(transfer==null)throw new IllegalStateException("item transaction required");
+        }
+        private String optionalText(Object c,int typeIndex,int valueIndex)throws Exception{
+            String kind=(String)getString.invoke(c,typeIndex);
+            if("null".equals(kind))return null;
+            if(!"text".equals(kind))throw new OwnerGroupMutation.UnsupportedWitness();
+            return exactText(c,valueIndex,OwnerItemMembership.MAX_TEXT_BYTES);
+        }
+        private int exactInt(Object c,int index)throws Exception{
+            long n=number(c,index);
+            if(n<Integer.MIN_VALUE||n>Integer.MAX_VALUE)throw new OwnerGroupMutation.UnsupportedWitness();
+            return (int)n;
+        }
+        @Override public OwnerItemMembership.Snapshot snapshot(String id,int from,int to)throws Exception{
+            checkItem();
+            if(id==null||!id.matches("[A-Za-z0-9_.:-]{1,128}")||from<0||to<0||from==to)
+                throw new IllegalArgumentException("exact item membership identity");
+            // Bound bytes in SQLite before cursor allocation; distinguish genuine
+            // NULL from wrong type/oversize. Never use truncated display text.
+            BoundedDownloadRead.AppRow row=read("SELECT CASE WHEN length(CAST(id AS BLOB)) <= 128 AND typeof(id)='text' THEN CAST(id AS BLOB) END,downloadTaskId,collectionID,"+
+                "typeof(qualityName),CASE WHEN length(CAST(qualityName AS BLOB)) <= 4096 AND typeof(qualityName)='text' THEN CAST(qualityName AS BLOB) END,"+
+                "typeof(path),CASE WHEN length(CAST(path AS BLOB)) <= 4096 AND typeof(path)='text' THEN CAST(path AS BLOB) END,"+
+                "CASE WHEN length(CAST(title AS BLOB)) <= 4096 AND typeof(title)='text' THEN CAST(title AS BLOB) END "+
+                "FROM CinemanaDownloadItem WHERE id = ? LIMIT 2",c->{
+                    if(rows(c)==0)return null;
+                    if(rows(c)!=1||!step(c)||!id.equals(exactText(c,0,128)))throw new OwnerGroupMutation.UnsupportedWitness();
+                    return new BoundedDownloadRead.AppRow(id,exactInt(c,1),exactInt(c,2),
+                        optionalText(c,3,4),optionalText(c,5,6),exactText(c,7,4096));
+                },id);
+            if(row==null)return null;
+            OwnerGroupMutation.Snapshot source=from==0?null:snapshot(from),destination=to==0?null:snapshot(to);
+            // Separate read-only transport observation; not a global transaction.
+            BoundedDownloadRead.TransferRow observed=row.taskId==0?null:transfer.transfer(row.taskId);
+            return new OwnerItemMembership.Snapshot(row,observed,source,destination);
+        }
+        @Override public int compareAndSet(String id,int task,int from,int to)throws Exception{
+            checkItem();
+            if(id==null||!id.matches("[A-Za-z0-9_.:-]{1,128}")||task==0||from<0||to<0||from==to)
+                throw new IllegalArgumentException("exact item membership identity");
+            Object stmt=compile.invoke(writable,
+                "UPDATE CinemanaDownloadItem SET collectionID = ? WHERE id = ? AND downloadTaskId = ? AND collectionID = ? "+
+                "AND (? = 0 OR EXISTS (SELECT 1 FROM DownloadsCollectionItem WHERE id = ?)) "+
+                "AND (? = 0 OR EXISTS (SELECT 1 FROM DownloadsCollectionItem WHERE id = ?))");
+            try{
+                Method bind=program.getMethod("h0",int.class,long.class);
+                bind.invoke(stmt,1,(long)to);program.getMethod("I",int.class,String.class).invoke(stmt,2,id);
+                bind.invoke(stmt,3,(long)task);bind.invoke(stmt,4,(long)from);
+                bind.invoke(stmt,5,(long)from);bind.invoke(stmt,6,(long)from);
+                bind.invoke(stmt,7,(long)to);bind.invoke(stmt,8,(long)to);
+                return (Integer)statement.getMethod("P").invoke(stmt);
+            }finally{((java.io.Closeable)stmt).close();}
         }
         private int changes()throws Exception{
             return read("SELECT changes()",c->{

@@ -27,10 +27,20 @@ final class OwnerItemMembership {
     static final class Selection {
         final BoundedDownloadRead.AppRow item;
         final OwnerGroupRead.NativeRow from,to;
+        private final boolean observedOrigin;
         Selection(BoundedDownloadRead.AppRow item,OwnerGroupRead.NativeRow from,OwnerGroupRead.NativeRow to){
-            this.item=item;this.from=from;this.to=to;
+            this(item,from,to,false);
         }
-        int fromId(){return from==null?0:(int)from.id;}
+        private Selection(BoundedDownloadRead.AppRow item,OwnerGroupRead.NativeRow from,OwnerGroupRead.NativeRow to,boolean observedOrigin){
+            this.item=item;this.from=from;this.to=to;this.observedOrigin=observedOrigin;
+        }
+        // Root item page knows the exact observed collection ID but not its
+        // group name. Resolve that name only inside PREPARE and show it in full
+        // confirmation; member-route selections retain their exact group name.
+        static Selection observed(BoundedDownloadRead.AppRow item,OwnerGroupRead.NativeRow member,OwnerGroupRead.NativeRow to){
+            return new Selection(item,member,to,member==null);
+        }
+        int fromId(){return observedOrigin?item.collection:from==null?0:(int)from.id;}
         int toId(){return to==null?0:(int)to.id;}
         boolean valid(){
             return exactItem(item)&&validGroup(from)&&validGroup(to)&&item.collection==fromId()&&fromId()!=toId();
@@ -80,7 +90,7 @@ final class OwnerItemMembership {
         byte[] bytes=value.getBytes(StandardCharsets.UTF_8);
         return bytes.length<=MAX_TEXT_BYTES&&value.equals(new String(bytes,StandardCharsets.UTF_8));
     }
-    private static boolean exactItem(BoundedDownloadRead.AppRow a){
+    static boolean exactItem(BoundedDownloadRead.AppRow a){
         return a!=null&&a.id!=null&&a.id.matches("[A-Za-z0-9_.:-]{1,128}")&&a.taskId!=0&&a.collection>=0&&
             OwnerGroupCreate.validName(a.title)&&bounded(a.quality)&&bounded(a.path);
     }
@@ -105,7 +115,8 @@ final class OwnerItemMembership {
     }
     private static boolean selected(Selection s,Snapshot current)throws OwnerGroupMutation.UnsupportedWitness{
         if(current==null||!current.completed()||!s.item.same(current.item)||
-            !selectedGroup(s.from,current.from)||!selectedGroup(s.to,current.to))return false;
+            !(s.observedOrigin?(s.fromId()==0?current.from==null:current.from!=null&&current.from.group.id==s.fromId()):selectedGroup(s.from,current.from))||
+            !selectedGroup(s.to,current.to))return false;
         OwnerGroupMutation.Member m=new OwnerGroupMutation.Member(current.item.id,current.item.taskId);
         if(current.from!=null&&!current.from.members.contains(m))return false;
         if(containsId(current.to,m.id))return false;
