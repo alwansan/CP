@@ -36,6 +36,7 @@
     // can hold a bounded task on the existing owner executor. Read private app
     // fields solely for ticket/lease witnesses; do not change them or log tokens.
     private void itemMembershipUnknown(Context ctx)throws Exception{
+        setStage("item-unknown-fixture");
 /* FIXTURE_SETUP */
         ctx.startActivity(new Intent().setClassName(PKG,UNKNOWN_COMPONENT).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra("cp_real_owner",true).putExtra("cp_download_presentation",true));
@@ -185,10 +186,31 @@
             require(PKG.equals(ctx.getPackageName())&&"com.shabakaty.cinemana.CinemanaApplication".equals(ctx.getApplicationContext().getClass().getName()),"original owner application");
             setStage("item-unknown-startup");
             Uri uri=Uri.parse("content://com.cinemana.pro.cp-nativeui-gate");
-            Bundle b=ctx.getContentResolver().call(uri,"snapshot",null,null);
-            require(b!=null&&b.getBoolean("ready")&&b.getInt("pid")>0&&b.getInt("pid")!=android.os.Process.myPid()&&
-                "cp.nativegate.NativeGateApplication".equals(b.getString("application")),"isolated actual UI process");
-            Log.i(TAG,"CP_REAL_OWNER_ITEM_UNKNOWN_PROCESS_PASS owner="+android.os.Process.myPid()+" ui="+b.getInt("pid"));
+            // Provider publication may precede Application.onCreate.
+            // Use the existing proven bounded startup gate, never bypass readiness.
+            Bundle b=null;
+            int attempts=0;
+            long readyDeadline=SystemClock.elapsedRealtime()+10000;
+            do{
+                b=ctx.getContentResolver().call(uri,"snapshot",null,null);
+                attempts++;
+                if(b!=null&&b.getBoolean("ready"))break;
+                SystemClock.sleep(100);
+            }while(SystemClock.elapsedRealtime()<readyDeadline);
+            Log.i(TAG,"CP_ITEM_UNKNOWN_STARTUP_SNAPSHOT attempts="+attempts+" ready="+(b!=null&&b.getBoolean("ready"))+
+                " pid="+(b==null?0:b.getInt("pid"))+" application="+(b==null?"none":b.getString("application")));
+            require(b!=null&&b.getBoolean("ready"),"startup order");
+            require("cp.nativegate.NativeGateApplication".equals(b.getString("application")),"wrong UI Application");
+            int owner=android.os.Process.myPid(),ui=b.getInt("pid");
+            require(ui>0&&ui!=owner,"UI PID not independent");
+            setStage("item-unknown-diagnostic-activity");
+            ctx.startActivity(new Intent().setClassName(PKG,"cp.nativegate.NativeGateActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            find("CP_SAME_PACKAGE_NATIVEUI_READY "+ui,45000).recycle();
+            requireFocused("cp.nativegate.NativeGateActivity");
+            Bundle after=ctx.getContentResolver().call(uri,"snapshot",null,null);
+            require(after!=null&&after.getBoolean("ready")&&after.getInt("pid")==ui&&
+                "cp.nativegate.NativeGateApplication".equals(after.getString("application")),"UI process changed before fixture");
+            Log.i(TAG,"CP_REAL_OWNER_ITEM_UNKNOWN_PROCESS_PASS owner="+owner+" ui="+ui);
             itemMembershipUnknown(ctx);
             result.putString("stream","CP_REAL_OWNER_ITEM_UNKNOWN_MODE_PASS actualClient=verified admitted=verified timeout=verified retired=verified noReplay=verified cleanup=verified\n");
             finish(Activity.RESULT_OK,result);

@@ -22,7 +22,7 @@ collect() {
     rc=$?
     trap - EXIT
     set +e
-    timeout 20 adb logcat -d -v threadtime -s CPNativeGate:I CPOwnerAuto:I CPNativeUi:I ActivityTaskManager:I AndroidRuntime:E '*:S' > evidence/logs/logcat.txt || rc=1
+    timeout 20 adb logcat -d -v threadtime -s CPNativeGate:I CPOwnerAuto:I CPNativeUi:I ActivityManager:I ActivityTaskManager:I AndroidRuntime:E '*:S' > evidence/logs/logcat.txt || rc=1
     timeout 20 adb logcat -d -b crash > evidence/logs/crash.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 activity lastanr > evidence/logs/last-anr.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 window displays > evidence/logs/window.txt || rc=1
@@ -34,7 +34,12 @@ collect() {
     {
         echo '# Exact APK actual Compose client no-reply test (test-only)'
         echo "Runtime exit: $rc"
-        echo 'Fresh offline API35 x86_64. Actual admitted confirmation delayed before owner worker starts, real default client deadline, retired ticket drained, no retry or fallback before explicit close, stable synthetic data.'
+        echo 'Fresh offline API35 x86_64; unchanged locked candidate and separate instrumentation.'
+        if [[ "$rc" = 0 ]]; then
+            echo 'Actual admitted confirmation delayed before owner worker starts; real default client deadline, retired ticket drained, no retry or fallback before explicit close, stable synthetic data.'
+        else
+            echo 'Gate failed: inspect instrumentation, stage markers, exact witnesses and available screenshots. Do not infer a passed timeout/retirement/cleanup test.'
+        fi
         echo 'Does not prove post-commit lost reply, ARM64 runtime, phone or final release. Candidate is not modified or re-signed.'
     } > evidence/REPORT.md
     exit "$rc"

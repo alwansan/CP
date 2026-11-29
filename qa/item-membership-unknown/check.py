@@ -10,7 +10,11 @@ def require(ok,message):
     if not ok: raise ValueError(message)
 for marker in ("PROCESS_PASS","ADMITTED_PASS","TIMEOUT_PASS","NO_REPLAY_PASS","CLOSE_PASS","CLEANUP_PASS"):
     require(s.count("CP_REAL_OWNER_ITEM_UNKNOWN_"+marker)==1,marker)
-require(re.search(r"CP_REAL_OWNER_ITEM_UNKNOWN_ADMITTED_PASS serial=\d+ generation=\d+ ownerPid=\d+ started=false",s),"admission")
+process=re.search(r"CP_REAL_OWNER_ITEM_UNKNOWN_PROCESS_PASS owner=(\d+) ui=(\d+)",s)
+require(process and int(process[1])>0 and int(process[2])>0 and process[1]!=process[2],"isolated actual process")
+admission=re.search(r"CP_REAL_OWNER_ITEM_UNKNOWN_ADMITTED_PASS serial=(\d+) generation=(\d+) ownerPid=(\d+) started=false",s)
+require(admission and int(admission[1])>0 and int(admission[2])>0 and admission[3]==process[1],"admission bound to original owner")
+require(not re.search(r"\bANR in com\.cinemana\.pro(?=[:\s]|$)",s),"target app ANR")
 t=re.search(r"CP_REAL_OWNER_ITEM_UNKNOWN_TIMEOUT_PASS elapsedMs=(\d+) detached=verified noReply=verified",s)
 require(t and 11000<=int(t[1])<=35000,"actual default deadline")
 t=re.search(r"CP_REAL_OWNER_ITEM_UNKNOWN_NO_REPLAY_PASS commands=\{CONFIRM=1, OPEN=1, PREPARE=1\} observedMs=(\d+) noFallback=verified",s)
