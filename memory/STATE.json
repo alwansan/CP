@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "offline_physical_tabs_strict_closed_guest_seek_commit_reentry_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-physical-tabs-closed-seek-setting-203.md",
+  "status": "guest_seek_blocked_arm64_static_preflight_verified",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-seek-guest-blocked-arm64-static-204.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Inspect [run46291587100](https://github.com/alwansan/CP/actions/runs/46291587100) at QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf before writes/retries; last run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting]. No duplicate active jobs. On completion verify exact artifact ID/SHA256/size/ZIP CRC, same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe cert e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee; generated seek Java 2d046d074a9c9a7d18f99a51a590267eba56fc9a49bc37b447e698c27182e2c8 base settings Java 4f7c69b32341012aab1bdd58294d74c7043946ce11dce1209bee8c42550bfa9e. Verify real cold boot/offline/preflight, guest-only original settings database already-open connection, actual original source-defined seek choices; baseline/change/reopened/restored actual stored SQL/model/UI values, unchanged digest of other 12 columns, exact selected and target dialog rows and bounds, stable same capture witnesses; 18 total taps including dock and 6 Back, original list/general graph, new general leaf on reentry, exact original value restored via physical UI in each mode, strict pair measured values/geometry, 26 PNGs (14 base+12 new), actual runtime0/instrumentation -1, Compose rollback and empty unfiltered crash/no ANR including final cold boot witness. Do not count within-process reentry as restart persistence or player behavior. On failure preserve exact first predicate and raw evidence; no forced dialog, direct setters/DAO mutation, SQL UPDATE, seed, network/protection bypass, clearing or relaxed acceptance. Guest test only; no authenticated user. Offline original editor/clear/IME CLOSED 46289162154/15321875007 and physical tabs CLOSED 46290273742/15321529372; no repeats. Offline filter Back CLOSED 46279008758/15316034879; avatar46262861394/15311451214, nested46266210090/15312527049, settings read-only46268096037/15313261150, motion ON46269005199/15313731600 OFF46269811049/15312974859 remain CLOSED/no repeats. Connected/loaded search/filter apply cannot be inferred from offline errors; await authorized accessible service or separate synthetic nonproduction UI fixture with separate evidence. All nine actual renderers, full persisted settings, broader performance/phone and production ARM64 remux OPEN. No app/new candidate/default/final/legacy removal. CL/Html/feature/download-stability read-only.",
+  "next": "Keep guest seek BLOCKED: do not retry, relax its guard, change identity, read a non-guest row or write SQL/DAO. Original application default local UI login-state source cannot establish anonymous guest. No settings save/re-entry/rollback or player behavior proved. Continue independent plan work: authorized physical ARM64 Android test with owned/synthetic media and exact existing signed candidate, original production exporter route only, actual input/output stream and duration checks, three-worker/lease/cleanup/recovery and no duplicate work; no runtime claim until device available. In parallel, a separately isolated nonproduction synthetic UI fixture or an authorized connected environment for outstanding loaded-content routes and same-task performance without screen recording. Do not repeat closed offline editor/tabs/filter Back, avatar/nested/account/read-only settings/motion ON/OFF gates. All nine actual renderers, broader performance, phone and production ARM64 remain OPEN. Check live heads/actions first. No app change, network/protection bypass, legacy removal or final APK. Write Native-Compose and isolated QA only; CL/Html/feature/download-stability read-only.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "last_verified_head": "51924e2b3749cd2a6d07fd743c10ea23c040507b",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -31570,5 +31570,61 @@
       "process_restart_verified": false,
       "player_behavior_verified": false
     }
+  },
+  "native_compose_ui_rollout_204": {
+    "entry_head": "51924e2b3749cd2a6d07fd743c10ea23c040507b",
+    "qa": "7cae7658605ab46ecbcea71ee92943f03a4d59cf",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "active_runs_at_entry": 0,
+    "seek_setting_contract": {
+      "status": "blocked",
+      "run": {
+        "id": 46291587100,
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "failure",
+        "prepare_job": 141436176717,
+        "contract_job": 141436259248
+      },
+      "artifact": {
+        "id": 15322720458,
+        "bytes": 662533,
+        "entries": 53,
+        "sha256": "8a99b90efcecdd9b660590dd47faf4a3b2dcc32edddb470ad43549c7d2d156d8",
+        "crc_verified": true
+      },
+      "first_predicate": "original anonymous guest only",
+      "instrumentation_code": 0,
+      "runtime_exit": 1,
+      "seek_markers": 0,
+      "anonymous_guest_verified": false,
+      "source_login_state_blob": "3484387f998e36d50cd445a1124df60f2b359db2",
+      "save_verified": false,
+      "reopen_verified": false,
+      "restore_verified": false,
+      "compose_seek_verified": false,
+      "guard_preserved": true,
+      "crash_empty": true,
+      "no_anr": true
+    },
+    "arm64_static_preflight": {
+      "artifact": 15311175135,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "crc_verified": true,
+      "apk_entries": 2699,
+      "elf_counts": {
+        "arm64_v8a": 14,
+        "armeabi_v7a": 13,
+        "x86": 13,
+        "x86_64": 13
+      },
+      "ffmpeg_sha256": "480defd776199b5434008565974de5bf99822371c3cd9c1f130fda2c57de6439",
+      "asset_matches_arm64_lib": true,
+      "host": "x86_64",
+      "actual_arm64_verified": false
+    },
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Keep guest seek BLOCKED: do not retry, relax its guard, change identity, read a non-guest row or write SQL/DAO. Original application default local UI login-state source cannot establish anonymous guest. No settings save/re-entry/rollback or player behavior proved. Continue independent plan work: authorized physical ARM64 Android test with owned/synthetic media and exact existing signed candidate, original production exporter route only, actual input/output stream and duration checks, three-worker/lease/cleanup/recovery and no duplicate work; no runtime claim until device available. In parallel, a separately isolated nonproduction synthetic UI fixture or an authorized connected environment for outstanding loaded-content routes and same-task performance without screen recording. Do not repeat closed offline editor/tabs/filter Back, avatar/nested/account/read-only settings/motion ON/OFF gates. All nine actual renderers, broader performance, phone and production ARM64 remain OPEN. Check live heads/actions first. No app change, network/protection bypass, legacy removal or final APK. Write Native-Compose and isolated QA only; CL/Html/feature/download-stability read-only."
   }
 }
