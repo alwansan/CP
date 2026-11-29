@@ -12,10 +12,10 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "legacy_completed_item_membership_baseline_closed",
+  "status": "legacy_baseline_closed_item_membership_model_prepared",
   "last_session": "memory/sessions/2026-11-29_cp-dl-legacy-item-membership-closed-135.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": false,
+  "app_code_changed": true,
   "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Legacy completed item membership baseline 46210828469 passed, actual artifact verified, immutable APK unchanged.",
-  "next": "Implement bounded dormant owner item membership core against exact original Room CAS and shared ticket/confirmation with JVM+ART gates. Do not repeat closed contract or legacy/group tests; no new IPC/UI before core proof.",
+  "build_note": "Dormant JVM model source prepared, no app runtime call or APK change; model test not yet run.",
+  "next": "Verify live refs and no active runs; push dormant item model + docs checkpoint; capture model CI run ID. Require model assertions before Room adapter/session/ART.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -10567,7 +10567,7 @@
     "lock_step": "success"
   },
   "native_compose_ui_rollout_135": {
-    "status": "legacy_baseline_closed",
+    "status": "model_prepared_not_started",
     "entry_main": "85f16a391cd77241d4aa32414bfa5201600dbd3f",
     "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
     "run_id": 46210828469,
@@ -10592,6 +10592,14 @@
     "retained": true,
     "destination_group_route_verified": false,
     "app_code_changed": false,
-    "session": "memory/sessions/2026-11-29_cp-dl-legacy-item-membership-closed-135.md"
+    "session": "memory/sessions/2026-11-29_cp-dl-legacy-item-membership-closed-135.md",
+    "model_code_commit": "fc956884cfa1357dcb47dd028bc161fd3bf43015",
+    "model_run": null,
+    "model_tests_verified": false,
+    "dormant_source_changed": true,
+    "runtime_wired": false,
+    "room_adapter_implemented": false,
+    "shared_ticket_implemented": false,
+    "apk_changed": false
   }
 }
