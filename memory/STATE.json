@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "actual_home_compose_mount_pass_intermediate_adopted_lifecycle_qa_running",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-actual-home-mount-pass-lifecycle-qa-162.md",
+  "status": "actual_home_mount_pass_lifecycle_qa_late_optional_update_corrected",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-home-lifecycle-late-update-observer-163.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Owner UI46248740983 exact c6b01ef2 success, all prior mandatory markers and real Home mount six physical taps/requests/acks and eight frames, original rollback. Actual diagnostic and candidate ZIP independently verified. Adopt candidate15305477508 intermediate only. Dedicated QA46251333007 exact lock on same APK, lifecycle not yet verified.",
-  "next": "Inspect exact QA 46251333007 at 97616e281c8b0decc378aefee743c688bcb3b511 attempt1 before any write/retry. Require compile and exact source/run/artifact lock, actual candidate CRC/SHA/signature/ABI, CP_HOME_LIFECYCLE_PASS background=stopped resume=sameInstance recreate=newInstance remount=explicit originalRestored=true taps=3 motion=enabled avatar=guest-source in stream/live, instrumentation -1, CP_HOME_LIFECYCLE_WITNESS_PASS, exact two mounts/unmounts counts2,1, three physical tap/request/ack sequences search,home,account, six actual selection frames, lifecycle pause/stop/same-task/same-instance resume and destroyed/saved/new Activity, nine PNGs and no app ANR/crash/rollback failure. Download exact artifacts, verify identity/CRC/SHA/screens; if failure diagnose, no blind retry/reclick/weakening. New actual Home mount six taps/8 frames/rollback already proven on c6b01ef2 Owner UI; no repeat closed gates. Adopted intermediate c6b01ef27f4f737b5cafe7e27f2297a607856825 artifact15305477508 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 (previous 15301782873 retained). After lifecycle pass, documented original authenticated avatar refresh/logout without credentials/bypass or fake auth, nested reselect and nine actual route content, motion/reduced motion/performance, actual ARM64 and physical phone. No default opt-in activation or old removal/final APK until parity. Preserve closed delete/UNKNOWN/Material RTL and read-only CL/Html/feature/download-stability. QA isolated.",
+  "build_note": "Exact lifecycle QA46251333007 compiled and verified signed APK then failed before any dock input due to observed original optional update sheet occlusion; no ANR/crash. QA-only correction ac04a14b retains candidate and strict gates, tracks one pre-input Later per instance, cleanup before finish. New QA46252033953 pending.",
+  "next": "Inspect exact QA 46252033953 at ac04a14bf26a802458d68cb3c345ab743f488269 attempt1 before any write/retry. Require compile+exact candidate identity, CP_HOME_LIFECYCLE_PASS background=stopped resume=sameInstance recreate=newInstance remount=explicit originalRestored=true taps=3 motion=enabled avatar=guest-source in stream/live, instrumentation -1, CP_HOME_LIFECYCLE_WITNESS_PASS, CP_HOME_LIFECYCLE_CLEANUP_COMPLETE beforeFinish=true, optional Later action evidence if present only once per created instance/count-zero before first dispatch with optout untouched. Exact two motion-enabled mounts/unmounts counts2,1, three real physical taps/requests/acks search,home,account, six actual selection frames, pause/stop/resume same instance/task and saved/destroyed/new instance, nine actual screenshots, no app ANR/crash/rollback. Download and verify actual artifact identity/CRC/SHA/screens. If blocked diagnose from evidence without repeat taps or arbitrary rerun. Previous actual Home mount six taps/eight frames/rollback already verified. Retain adopted intermediate artifact15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993. Later documented original authenticated avatar refresh/logout without credentials/fake auth/bypass, nested reselect and all nine route content, motion/performance, actual ARM64/phone. No default activation or legacy removal/final APK before parity. Closed delete/UNKNOWN/Material RTL preserved, CL/Html/feature/download-stability read-only; QA isolated.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -13470,5 +13470,79 @@
     "lifecycle_verified": false,
     "app_code_changed": false,
     "next": "Inspect exact QA 46251333007 at 97616e281c8b0decc378aefee743c688bcb3b511 attempt1 before any write/retry. Require compile and exact source/run/artifact lock, actual candidate CRC/SHA/signature/ABI, CP_HOME_LIFECYCLE_PASS background=stopped resume=sameInstance recreate=newInstance remount=explicit originalRestored=true taps=3 motion=enabled avatar=guest-source in stream/live, instrumentation -1, CP_HOME_LIFECYCLE_WITNESS_PASS, exact two mounts/unmounts counts2,1, three physical tap/request/ack sequences search,home,account, six actual selection frames, lifecycle pause/stop/same-task/same-instance resume and destroyed/saved/new Activity, nine PNGs and no app ANR/crash/rollback failure. Download exact artifacts, verify identity/CRC/SHA/screens; if failure diagnose, no blind retry/reclick/weakening. New actual Home mount six taps/8 frames/rollback already proven on c6b01ef2 Owner UI; no repeat closed gates. Adopted intermediate c6b01ef27f4f737b5cafe7e27f2297a607856825 artifact15305477508 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 (previous 15301782873 retained). After lifecycle pass, documented original authenticated avatar refresh/logout without credentials/bypass or fake auth, nested reselect and nine actual route content, motion/reduced motion/performance, actual ARM64 and physical phone. No default opt-in activation or old removal/final APK until parity. Preserve closed delete/UNKNOWN/Material RTL and read-only CL/Html/feature/download-stability. QA isolated."
+  },
+  "native_compose_ui_rollout_163": {
+    "entry_head": "f6c105dce5f548370e16d4acc2a121b7edf9aab2",
+    "entry_qa_head": "97616e281c8b0decc378aefee743c688bcb3b511",
+    "qa_head": "ac04a14bf26a802458d68cb3c345ab743f488269",
+    "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+    "failed_lifecycle": {
+      "id": 46251333007,
+      "source": "97616e281c8b0decc378aefee743c688bcb3b511",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "prepare_job": 141310009297,
+      "prepare_conclusion": "success",
+      "contract_job": 141310120964,
+      "candidate_identity_verified": true,
+      "probe_signature_match": true,
+      "artifact": 15306276850,
+      "bytes": 55076,
+      "sha256": "7a3d24be4fff7620d77b171b70d93f1059d58c1255e4ffb4e14b483146cdb3b4",
+      "entries": 16,
+      "crc_clean": true,
+      "png": 1,
+      "png_sha256": "9bb296c87fc1dfc76b0125215d8f10ea41005b39218db9e9c1a6d96d373e1cf4",
+      "stage": "home-life-initial",
+      "mount_motion_enabled": 1,
+      "frames": 0,
+      "physical_taps": 0,
+      "requests": 0,
+      "acks": 0,
+      "unmount_observed": 0,
+      "anr": 0,
+      "crash_buffer_empty": true,
+      "reason": "actual original optional update sheet occluded four dock tabs; exact four labels and focused Home in diagnostics, no Later action; lifecycle not reached"
+    },
+    "qa_correction": {
+      "commit": "ac04a14bf26a802458d68cb3c345ab743f488269",
+      "files": [
+        "qa/home-compose-lifecycle/derive.py",
+        "qa/home-compose-lifecycle/LifecycleEntry.inc",
+        "qa/home-compose-lifecycle/check.py",
+        "qa/home-compose-lifecycle/README.md"
+      ],
+      "scope": "one original guarded Later per Home instance during startup/count-zero observation only; do not accept obstructed frame, no deadline extension; cleanup before finish; all mandatory gates intact"
+    },
+    "new_qa_run": {
+      "id": 46252033953,
+      "source": "ac04a14bf26a802458d68cb3c345ab743f488269",
+      "attempt": 1,
+      "status": "queued",
+      "conclusion": null
+    },
+    "actual_mount_verified": true,
+    "lifecycle_verified": false,
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+      "artifact": 15305477508,
+      "source_run_id": 46248740983,
+      "run_attempt": 1,
+      "zip_sha256": "8a20bb177ed95b77e8c72619eb8e49772342b0fe566c8d6defdb37a56ddd88d6",
+      "zip_bytes": 58346644,
+      "apk_sha256": "a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
+    },
+    "next": "Inspect exact QA 46252033953 at ac04a14bf26a802458d68cb3c345ab743f488269 attempt1 before any write/retry. Require compile+exact candidate identity, CP_HOME_LIFECYCLE_PASS background=stopped resume=sameInstance recreate=newInstance remount=explicit originalRestored=true taps=3 motion=enabled avatar=guest-source in stream/live, instrumentation -1, CP_HOME_LIFECYCLE_WITNESS_PASS, CP_HOME_LIFECYCLE_CLEANUP_COMPLETE beforeFinish=true, optional Later action evidence if present only once per created instance/count-zero before first dispatch with optout untouched. Exact two motion-enabled mounts/unmounts counts2,1, three real physical taps/requests/acks search,home,account, six actual selection frames, pause/stop/resume same instance/task and saved/destroyed/new instance, nine actual screenshots, no app ANR/crash/rollback. Download and verify actual artifact identity/CRC/SHA/screens. If blocked diagnose from evidence without repeat taps or arbitrary rerun. Previous actual Home mount six taps/eight frames/rollback already verified. Retain adopted intermediate artifact15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993. Later documented original authenticated avatar refresh/logout without credentials/fake auth/bypass, nested reselect and all nine route content, motion/performance, actual ARM64/phone. No default activation or legacy removal/final APK before parity. Closed delete/UNKNOWN/Material RTL preserved, CL/Html/feature/download-stability read-only; QA isolated."
   }
 }
