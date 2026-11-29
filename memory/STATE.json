@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "collection_observer_art_closed_download_metadata_art_in_progress_actual_boundaries_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-download-metadata-art-225.md",
+  "status": "download_metadata_art_closed_actual_boundaries_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-metadata-closure-226.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect existing run 46317614157/job 141518020609 at QA aaef3572a0e8000bbb3dd62c6b086dfbcb771557; never duplicate active run. On completion inspect raw log and artifact API, independently download ZIP and verify SHA256/CRC, exact candidate/source/probe identity, 32 source/manifest and 6 helper locks, fresh offline API35 x86_64 and strict ordered 3/6/3 stages, raw instrumentation and Logcat, crash/ANR. Require CP_DOWNLOAD_METADATA_STAGE 1 metadata-identity cases=3, stage 2 path-projection cases=6, stage 3 local-parcel cases=3; CP_DOWNLOAD_METADATA_PASS stages=3 dispatch=false screen=false offline=before_after; -1; CP_DOWNLOAD_METADATA_WITNESS_PASS stages=3 fixture_only=true dispatch=false actual_screen=false actual_owner=false actual_path=false local_parcel=true. Close only detached original model-to-row/string projection/local Parcel if independently verified; otherwise diagnose first failing predicate without relaxing guards. No actual IPC, path/destination, selected collection, screen, owner, dispatch or durable receipt. Do not replay closed gates including 46316653002/15331939645, 46315548235/15332052041, 46310916550; preserve failed evidence. Guest Seek BLOCKED. Live detail/child replacement/fresh correlation, actual collection selection/receipt, actual destination/dispatch, all renderer parity, performance/phone and ARM64 production remux OPEN. No actual owner writes, network/identity/permission bypass, new owner or queue, new candidate/final APK/default activation/legacy disable. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify heads and active statuses before writes.",
+  "next": "Select an independent actual interface or same-task no-recording performance gate; no detached replay, Guest Seek remains blocked, no final activation. Check heads/active statuses.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "3d1c3ac1215c643fba95aa28328d607e0f360d3d",
+  "last_verified_head": "1eb0045d8191502010e516553ebeecb4ac11d32a",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -33046,5 +33046,33 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Inspect existing run 46317614157/job 141518020609 at QA aaef3572a0e8000bbb3dd62c6b086dfbcb771557; never duplicate active run. On completion inspect raw log and artifact API, independently download ZIP and verify SHA256/CRC, exact candidate/source/probe identity, 32 source/manifest and 6 helper locks, fresh offline API35 x86_64 and strict ordered 3/6/3 stages, raw instrumentation and Logcat, crash/ANR. Require CP_DOWNLOAD_METADATA_STAGE 1 metadata-identity cases=3, stage 2 path-projection cases=6, stage 3 local-parcel cases=3; CP_DOWNLOAD_METADATA_PASS stages=3 dispatch=false screen=false offline=before_after; -1; CP_DOWNLOAD_METADATA_WITNESS_PASS stages=3 fixture_only=true dispatch=false actual_screen=false actual_owner=false actual_path=false local_parcel=true. Close only detached original model-to-row/string projection/local Parcel if independently verified; otherwise diagnose first failing predicate without relaxing guards. No actual IPC, path/destination, selected collection, screen, owner, dispatch or durable receipt. Do not replay closed gates including 46316653002/15331939645, 46315548235/15332052041, 46310916550; preserve failed evidence. Guest Seek BLOCKED. Live detail/child replacement/fresh correlation, actual collection selection/receipt, actual destination/dispatch, all renderer parity, performance/phone and ARM64 production remux OPEN. No actual owner writes, network/identity/permission bypass, new owner or queue, new candidate/final APK/default activation/legacy disable. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify heads and active statuses before writes."
+  },
+  "native_compose_ui_rollout_226": {
+    "entry_head": "1eb0045d8191502010e516553ebeecb4ac11d32a",
+    "entry_qa": "aaef3572a0e8000bbb3dd62c6b086dfbcb771557",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "closed_download_metadata_art": {
+      "run": 46317614157,
+      "job": 141518020609,
+      "artifact": 15332376695,
+      "zip_bytes": 436951,
+      "zip_sha256": "a2432384f4ba6f2bd2fdaf298da65240c267fe21469180cd5d2157f974f3d34b",
+      "scope": "detached model-to-row identity / string projection / local Parcel only",
+      "review": "CI log and metadata rechecked, ZIP/CRC/raw artifact verified in 225 handoff, not redownloaded",
+      "source_locks": 32,
+      "helper_locks": 6,
+      "cases": [
+        3,
+        6,
+        3
+      ]
+    },
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Select an independent actual interface or same-task no-recording performance gate; no detached replay, Guest Seek remains blocked, no final activation. Check heads/active statuses."
   }
 }
