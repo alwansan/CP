@@ -5,7 +5,7 @@ OUT="$RUNNER_TEMP/cp-detail-preview-art"
 BT="$ANDROID_HOME/build-tools/35.0.0"
 SDK="$ANDROID_HOME/platforms/android-35/android.jar"
 APK=candidate/Cinemana-Pro-Native-Compose-Candidate.apk
-mkdir -p "$OUT"/{classes,dex,assets} evidence
+mkdir -p "$OUT"/{classes,dex,manifest,assets} evidence
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 python3 "$P/prepare.py" "$OUT/cold-boot.sh" | tee evidence/pinned.txt
 bash -n "$OUT/cold-boot.sh" "$P/run.sh"
@@ -15,7 +15,12 @@ sha256sum "$P/"*.py "$P/"*.sh "$P/GateInstrumentation.java" "$P/source-lock.json
 javac -encoding UTF-8 -source 8 -target 8 -cp "$SDK" -d "$OUT/classes" "$P/GateInstrumentation.java"
 jar cf "$OUT/probe.jar" -C "$OUT/classes" .
 "$BT/d8" --min-api 28 --lib "$SDK" --output "$OUT/dex" "$OUT/probe.jar"
-"$BT/aapt" package -f -M pinned/patches/native-compose-active-startup/test-manifest.xml -I "$SDK" -A "$OUT/assets" -F "$OUT/unsigned.apk"
+# aapt v1 keys the supplied manifest by its basename, then looks up AndroidManifest.xml.
+cp pinned/patches/native-compose-active-startup/test-manifest.xml "$OUT/manifest/AndroidManifest.xml"
+cmp pinned/patches/native-compose-active-startup/test-manifest.xml "$OUT/manifest/AndroidManifest.xml"
+echo CP_DETAIL_ART_AAPT_BEGIN manifest=AndroidManifest.xml
+"$BT/aapt" package -f -M "$OUT/manifest/AndroidManifest.xml" -I "$SDK" -A "$OUT/assets" -F "$OUT/unsigned.apk"
+echo CP_DETAIL_ART_AAPT_PASS
 (cd "$OUT/dex" && zip -q "$OUT/unsigned.apk" classes.dex)
 "$BT/zipalign" -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 # Existing project test signing configuration only; never re-sign candidate.
