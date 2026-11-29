@@ -12,10 +12,10 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "actual_home_compose_opt_in_mount_gate_builds_running",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-actual-home-mount-first-gate-159.md",
+  "status": "actual_home_compose_mount_blocked_three_exact_failed_job_retries",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-home-mount-gate-failure-triage-160.md",
   "verified_at": "2026-11-29",
-  "app_code_changed": true,
+  "app_code_changed": false,
   "new_build_triggered": true,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact fcbb4874 all 5 gates passed, Lab attempt2 artifact checked same APK; adopted candidate15301782873. First actual Home mount signed-test opt-in source e4953b4c, six new gates pending. Original default untouched; no authenticated avatar proof or final APK.",
-  "next": "Before writing or retry inspect exact-source e4953b4c51144a535d404f3091c450bdbb518136 lab46243244234, R8 feasibility46243244207, startup46243244265, renderer46243244261, IPC46243244213, owner UI46243244208. All six runs must be evaluated; do not duplicate. New first opt-in mount is NOT runtime verified yet. Require prior lab7 tests, all private preview markers, original ART/startup/IPC/full UI/group/membership/pressure/remux regressions, actual new CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source in stream+live log; CP_HOME_HOST_MOUNTED/UNMOUNTED, exact six physical tap/request/ack logs ordered categories,search,search,account,home,downloads; eight real original fragment/selection/accessibility frames home/categories/search/reselect-search/account/back-search/home-return/downloads-return, same legacy controller + account icon restored, six PNGs and failure PNG if needed. Download artifacts and verify ZIP/CRC/SHA/screens/signature/ABI as usual. If fail, preserve evidence and diagnose actual R8 keep/isolated lifecycle/savedstate/recomposer initialization, layout parent, real original menu/fragment acknowledgement or focus timing; no synthetic clicks, fake selected state, skip or arbitrary retries. Important review risks: own AndroidX owner types vs original tree; explicit parent recomposer scope; invisible original menu may impact authenticated Fresco avatar visibility/update; guest-only proof not auth parity. Mount is instrumentation-only, original smali/manifest/default launch untouched. Verify actual runtime before introducing reversible user opt-in hook, authenticated avatar refresh/logout, configuration/lifecycle recreation, full nine routes/motion/perf/ARM64 physical phone. No legacy removal or final APK until parity; no SQL/storage bypass, private activity export, replay closed delete/UNKNOWN/Material RTL proof. Adopted exact intermediate is now fcbb48742fe397f4b85c5c73b43543abb5c57e5c artifact15301782873 APK sha256 0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a; do not replace unless new batch passes.",
+  "build_note": "Exact e4953b4c attempt1 Lab/Startup/Renderer passed; Owner UI observer NPE before actual mount, IPC system ANR, R8 Launcher ANR. Three failure ZIPs independently verified; only failed jobs rerun attempt2. No source/QA changes. Actual Home mount unproven.",
+  "next": "Inspect exact-source attempt2 Owner UI 46243244208, IPC 46243244213, R8 46243244207 before any write/retry; already running. Do not repeat successful Lab46243244234, Startup46243244265, Renderer46243244261. Download attempt2 artifacts and verify CRC/SHA256/source/signature/ABI and actual logs/screens. If observer NPE repeats, narrowly fix proven Accessibility query fault (guard actual Android dialog root and reobserve within existing deadline, fail closed) without repeating clicks/writes, skipping checks, weakening gates or broadening ANR recovery. Actual Home mount unproven: require CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source in stream+live, CP_HOME_HOST_MOUNTED/UNMOUNTED, six one-shot real taps/request/ack ordered categories,search,search,account,home,downloads, eight real original route/fragment/selection frames, back/reselect/close/rollback and no duplicate active dock. Preserve original regression gates, closed delete/UNKNOWN/Material RTL, protection and legacy default. After mount pass verify lifecycle/recreation, authenticated avatar, nine routes, nested reselect, motion/performance and actual ARM64/phone. No final APK or disabling old UI before parity; read-only CL/Html/feature/download-stability; QA isolated. Retain adopted fcbb48742fe397f4b85c5c73b43543abb5c57e5c artifact15301782873 APK SHA256 0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "e4953b4c51144a535d404f3091c450bdbb518136",
+  "last_verified_head": "ef3956d73622a7d64f499be2156c886f9c9d8f7d",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -13166,5 +13166,128 @@
     },
     "mount_scope": "actual original HomeActivity, signed instrumentation-only opt-in, original menu dispatch, guest avatar source, reversible; new runtime not yet proven",
     "next": "Before writing or retry inspect exact-source e4953b4c51144a535d404f3091c450bdbb518136 lab46243244234, R8 feasibility46243244207, startup46243244265, renderer46243244261, IPC46243244213, owner UI46243244208. All six runs must be evaluated; do not duplicate. New first opt-in mount is NOT runtime verified yet. Require prior lab7 tests, all private preview markers, original ART/startup/IPC/full UI/group/membership/pressure/remux regressions, actual new CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source in stream+live log; CP_HOME_HOST_MOUNTED/UNMOUNTED, exact six physical tap/request/ack logs ordered categories,search,search,account,home,downloads; eight real original fragment/selection/accessibility frames home/categories/search/reselect-search/account/back-search/home-return/downloads-return, same legacy controller + account icon restored, six PNGs and failure PNG if needed. Download artifacts and verify ZIP/CRC/SHA/screens/signature/ABI as usual. If fail, preserve evidence and diagnose actual R8 keep/isolated lifecycle/savedstate/recomposer initialization, layout parent, real original menu/fragment acknowledgement or focus timing; no synthetic clicks, fake selected state, skip or arbitrary retries. Important review risks: own AndroidX owner types vs original tree; explicit parent recomposer scope; invisible original menu may impact authenticated Fresco avatar visibility/update; guest-only proof not auth parity. Mount is instrumentation-only, original smali/manifest/default launch untouched. Verify actual runtime before introducing reversible user opt-in hook, authenticated avatar refresh/logout, configuration/lifecycle recreation, full nine routes/motion/perf/ARM64 physical phone. No legacy removal or final APK until parity; no SQL/storage bypass, private activity export, replay closed delete/UNKNOWN/Material RTL proof. Adopted exact intermediate is now fcbb48742fe397f4b85c5c73b43543abb5c57e5c artifact15301782873 APK sha256 0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a; do not replace unless new batch passes."
+  },
+  "native_compose_ui_rollout_160": {
+    "entry_head": "ef3956d73622a7d64f499be2156c886f9c9d8f7d",
+    "qa_head": "a0800d7fbace0ef592a233f549bfa148bf40e1cf",
+    "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+    "passed_attempt1": [
+      {
+        "id": 46243244234,
+        "job": 141284555723,
+        "artifact": 15303565226,
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46243244265,
+        "job": 141284555707,
+        "artifact": 15303202480,
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46243244261,
+        "job": 141284555415,
+        "artifact": 15303232182,
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "failed_attempt1": [
+      {
+        "id": 46243244208,
+        "job": 141284555475,
+        "artifact": 15302739245,
+        "bytes": 2451789,
+        "sha256": "bc5c9d339433ef9e496cbb4062e0377fd65a771128e1d263eb1c5bc5f00d3c8e",
+        "entries": 68,
+        "png": 26,
+        "cause": "Framework AccessibilityInteractionClient null List.size via recoverLauncher/find/groupCreateUi; focused NativeUiProbeActivity, no ANR, before Home mount",
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "failure",
+        "crc_clean": true
+      },
+      {
+        "id": 46243244213,
+        "job": 141284555382,
+        "artifact": 15302754142,
+        "bytes": 108116,
+        "sha256": "31c42c42cb88da78ca49082a0df792e5cca32298042ed693c3a148792d022133",
+        "entries": 31,
+        "cause": "system ANR ImmersiveModeConfirmation FocusEvent, system dialog foreground, missing READY",
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "failure",
+        "crc_clean": true
+      },
+      {
+        "id": 46243244207,
+        "job": 141284555437,
+        "artifact": 15303052590,
+        "bytes": 1970246,
+        "sha256": "9bb5a1ee9d68482398de81c3b0918daee15b8cc340b31e8f75c81fcf701650b8",
+        "entries": 20,
+        "cause": "static factory pass, ComposeLabActivity displayed, Pixel Launcher ANR dialog",
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 1,
+        "status": "completed",
+        "conclusion": "failure",
+        "crc_clean": true
+      }
+    ],
+    "retries": [
+      {
+        "id": 46243244208,
+        "prior_job": 141284555475,
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 2,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46243244213,
+        "prior_job": 141284555382,
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 2,
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46243244207,
+        "prior_job": 141284555437,
+        "source": "e4953b4c51144a535d404f3091c450bdbb518136",
+        "attempt": 2,
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "actual_mount_verified": false,
+    "source_changed": false,
+    "qa_changed": false,
+    "adopted_intermediate": {
+      "source": "fcbb48742fe397f4b85c5c73b43543abb5c57e5c",
+      "artifact": 15301782873,
+      "apk_sha256": "0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "adopted intermediate only; 5 exact-source gates pass; no final/ARM64 runtime/phone parity"
+    },
+    "next": "Inspect exact-source attempt2 Owner UI 46243244208, IPC 46243244213, R8 46243244207 before any write/retry; already running. Do not repeat successful Lab46243244234, Startup46243244265, Renderer46243244261. Download attempt2 artifacts and verify CRC/SHA256/source/signature/ABI and actual logs/screens. If observer NPE repeats, narrowly fix proven Accessibility query fault (guard actual Android dialog root and reobserve within existing deadline, fail closed) without repeating clicks/writes, skipping checks, weakening gates or broadening ANR recovery. Actual Home mount unproven: require CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source in stream+live, CP_HOME_HOST_MOUNTED/UNMOUNTED, six one-shot real taps/request/ack ordered categories,search,search,account,home,downloads, eight real original route/fragment/selection frames, back/reselect/close/rollback and no duplicate active dock. Preserve original regression gates, closed delete/UNKNOWN/Material RTL, protection and legacy default. After mount pass verify lifecycle/recreation, authenticated avatar, nine routes, nested reselect, motion/performance and actual ARM64/phone. No final APK or disabling old UI before parity; read-only CL/Html/feature/download-stability; QA isolated. Retain adopted fcbb48742fe397f4b85c5c73b43543abb5c57e5c artifact15301782873 APK SHA256 0c9e85590fbecc9a8116622420d4c647938a917971b28971b57cb7fc0ace5e9a."
   }
 }
