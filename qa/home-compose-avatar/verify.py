@@ -10,8 +10,8 @@ import subprocess
 import zipfile
 
 REPO = "alwansan/CP"
-TARGET_SOURCE = "c6b01ef27f4f737b5cafe7e27f2297a607856825"
-TARGET_RUN = 46248740983
+TARGET_SOURCE = "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e"
+TARGET_RUN = 46256131445
 ARTIFACT_NAME = "CP-Native-Compose-Phone-Candidate"
 APK = "Cinemana-Pro-Native-Compose-Candidate.apk"
 LOCK = Path("qa/home-compose-avatar/candidate-lock.json")

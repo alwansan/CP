@@ -6,7 +6,7 @@ from pathlib import Path
 import hashlib
 import subprocess
 import sys
-PIN = "c6b01ef27f4f737b5cafe7e27f2297a607856825"
+PIN = "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e"
 PATCH = "patches/native-compose-owner-ui/observer-readiness.patch"
 ORIG = Path("pinned/patches/native-compose-active-startup/GateInstrumentation.java")
 assert subprocess.check_output(["git","-C","pinned","rev-parse","HEAD"],text=True).strip() == PIN

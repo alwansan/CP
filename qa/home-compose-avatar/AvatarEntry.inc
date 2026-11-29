@@ -326,7 +326,7 @@
     }
     private void avatarOwnerSnapshot(MountedHome h,String phase)throws Exception{
         require(Arrays.asList("mounted-guest","account-guest","returned-before-draw","mounted-timeout",
-            "restored-first","restored-final","rollback-success").contains(phase),"fixed avatar diagnostic phase");
+            "restored-first","restored-final","mounted-success","rollback-success").contains(phase),"fixed avatar diagnostic phase");
         final String expected=localProfileValue("avatar");
         onMainChecked(()->{
             require(h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"same original avatar diagnostic owner");
@@ -367,6 +367,59 @@
                 " holderViewAttached="+avatarOwnerField(holder,holderType,"b")+
                 " holderDrawableVisible="+avatarOwnerField(holder,holderType,"c")+
                 " viewDrawable="+avatarDrawableState(viewDrawable)+" "+detail);
+        });
+    }
+    // Session 169: real success must prove the original loaded image owner
+    // as well as pixels. Retain references only for this short observation,
+    // never mutate or invoke the controller. Compare real identity, not hash.
+    private Object loadedAvatarController, loadedAvatarResult;
+    private android.graphics.drawable.Drawable loadedAvatarRoot, loadedAvatarActual;
+    private void avatarLoadedOwnerWitness(MountedHome h,boolean restored)throws Exception{
+        final String expected=localProfileValue("avatar");
+        require(!expected.isEmpty(),"saved synthetic profile only");
+        onMainChecked(()->{
+            require(h.requests==1&&h.avatar.getParent()==h.nav.findViewById(h.ids[4])&&
+                h.avatar.isAttachedToWindow()&&h.avatar.getWindowVisibility()==android.view.View.VISIBLE,
+                "same attached original avatar and one route request");
+            require(h.nav.getChildCount()==(restored?1:2)&&h.legacy.getVisibility()==
+                (restored?android.view.View.VISIBLE:android.view.View.INVISIBLE)&&
+                h.avatar.isShown()==restored,"exact original visibility boundary");
+            String holderType="com.facebook.drawee.view.DraweeHolder";
+            String controllerType="com.facebook.drawee.controller.AbstractDraweeController";
+            Object holder=avatarOwnerField(h.avatar,"com.facebook.drawee.view.DraweeView","t");
+            Object hierarchy=avatarOwnerField(holder,holderType,"d");
+            Object controller=avatarOwnerField(holder,holderType,"e");
+            android.graphics.drawable.Drawable root=(android.graphics.drawable.Drawable)
+                avatarOwnerField(hierarchy,"com.facebook.drawee.generic.GenericDraweeHierarchy","d");
+            require(root!=null&&root==h.avatar.getDrawable()&&root.isVisible()&&controller!=null&&
+                avatarOwnerField(controller,controllerType,"h")==hierarchy,"actual visible original root/hierarchy");
+            for(String f:Arrays.asList("a","b","c"))
+                require(Boolean.TRUE.equals(avatarOwnerField(holder,holderType,f)),"actual holder "+f);
+            require(Boolean.TRUE.equals(avatarOwnerField(controller,controllerType,"l"))&&
+                Boolean.TRUE.equals(avatarOwnerField(controller,controllerType,"m"))&&
+                Boolean.FALSE.equals(avatarOwnerField(controller,controllerType,"n")),"original attached submitted successful controller");
+            Object request=avatarOwnerField(controller,"com.facebook.drawee.backends.pipeline.PipelineDraweeController","I");
+            Object uri=avatarOwnerField(request,"com.facebook.imagepipeline.request.ImageRequest","b");
+            require(uri instanceof Uri&&Uri.parse(expected).equals(uri),"original request exact saved URI");
+            Object result=avatarOwnerField(controller,controllerType,"r");
+            android.graphics.drawable.Drawable actual=(android.graphics.drawable.Drawable)avatarOwnerField(controller,controllerType,"t");
+            require(result!=null&&actual!=null&&actual.isVisible(),"original decoded image present");
+            require(root.getCallback()!=null&&(root.getCallback()==h.avatar)==restored,
+                "mounted callback chained, restored callback direct original ImageView");
+            if(restored){
+                require(controller==loadedAvatarController&&root==loadedAvatarRoot&&result==loadedAvatarResult&&actual==loadedAvatarActual,
+                    "same loaded controller, root, result and drawable after foreground close");
+            }else{
+                require(loadedAvatarController==null&&loadedAvatarResult==null&&loadedAvatarRoot==null&&loadedAvatarActual==null,
+                    "one mounted loaded owner witness");
+                loadedAvatarController=controller;loadedAvatarRoot=root;loadedAvatarResult=result;loadedAvatarActual=actual;
+            }
+            Log.i(TAG,"CP_HOME_AVATAR_LOADED_OWNER phase="+(restored?"restored":"mounted")+
+                " homeId="+System.identityHashCode(h.activity)+" avatarId="+System.identityHashCode(h.avatar)+
+                " controllerId="+System.identityHashCode(controller)+" rootId="+System.identityHashCode(root)+
+                " resultId="+System.identityHashCode(result)+" actualId="+System.identityHashCode(actual)+
+                " requests=1 uriMatchesSaved=true attached=true submitted=true resultPresent=true callback="+
+                (restored?"original":"chained")+" legacyVisibility="+h.legacy.getVisibility());
         });
     }
     // Only after the original mounted pixel gate has failed: restore the
@@ -483,6 +536,8 @@
             observeFailedRollback=true;
             awaitMountedAvatarPixels(h,bounds[4]);
             observeFailedRollback=false;
+            avatarOwnerSnapshot(h,"mounted-success");
+            avatarLoadedOwnerWitness(h,false);
             avatarCapture("mounted-avatar");
             setStage("avatar-rollback");
             onMainChecked(()->h.handle.close());
@@ -493,6 +548,7 @@
             do{pixels=screenAvatarPixels(restored.bounds[4]);if(pixels>=100)break;SystemClock.sleep(250);}while(SystemClock.elapsedRealtime()<end);
             require(pixels>=100,"original restored avatar visible");
             avatarOwnerSnapshot(h,"rollback-success");
+            avatarLoadedOwnerWitness(h,true);
             Log.i(TAG,"CP_HOME_AVATAR_ROLLBACK_PIXELS_PASS pixels="+pixels);
             avatarCapture("rollback");
             Log.i(TAG,AVATAR_PASS);
@@ -509,6 +565,8 @@
             Log.e(TAG,"CP_HOME_LOCAL_AVATAR_FAIL",failure);
             result.putString("stream","CP_HOME_LOCAL_AVATAR_FAIL "+Log.getStackTraceString(failure));
         }finally{
+            // Never retain original decoded image references beyond this witness.
+            loadedAvatarController=null;loadedAvatarResult=null;loadedAvatarRoot=null;loadedAvatarActual=null;
             Throwable cleanup=null;
             final MountedHome h=mounted;
             if(h!=null)try{

@@ -68,6 +68,16 @@ mounted=re.findall(r"CP_HOME_AVATAR_MOUNTED_PIXELS_PASS owner=(\d+) compose=(\d+
 req(len(mounted)==1 and min(map(int,mounted[0]))>=100,"actual original and Compose pixels")
 restored=re.findall(r"CP_HOME_AVATAR_ROLLBACK_PIXELS_PASS pixels=(\d+)",log)
 req(len(restored)==1 and int(restored[0])>=100,"actual original pixels restored")
+# A pixel match alone is insufficient: verify the exact original loaded
+# controller/root/result/actual drawable survived close with its callback.
+loaded=re.findall(r"CP_HOME_AVATAR_LOADED_OWNER phase=(\w+) homeId=(\d+) avatarId=(\d+) controllerId=(\d+) rootId=(\d+) resultId=(\d+) actualId=(\d+) requests=1 uriMatchesSaved=true attached=true submitted=true resultPresent=true callback=(\w+) legacyVisibility=(\d+)",log)
+req(len(loaded)==2 and [s[0] for s in loaded]==["mounted","restored"],"actual loaded original owner before and after close")
+req(loaded[0][1:7]==loaded[1][1:7] and loaded[0][7:]==("chained","4") and loaded[1][7:]==("original","0"),"same loaded owner, result and root; original callback restored")
+req(log.index("CP_HOME_AVATAR_MOUNTED_PIXELS_PASS")<log.index("CP_HOME_AVATAR_LOADED_OWNER phase=mounted")<log.index("CP_HOME_HOST_UNMOUNTED")<log.index("CP_HOME_AVATAR_LOADED_OWNER phase=restored")<log.index("CP_HOME_AVATAR_ROLLBACK_PIXELS_PASS"),"actual load witness ordering")
+states=re.findall(r"CP_HOME_AVATAR_OWNER_STATE phase=(\S+) homeId=(\d+) avatarId=(\d+) requests=(\d+) stored=(\w+) navChildren=(\d+) legacyVisibility=(\d+)",log)
+req([s[0] for s in states]==["mounted-guest","account-guest","returned-before-draw","mounted-success","rollback-success"] and all(s[1:3]==loaded[0][1:3] for s in states),"same Home and original avatar at each success observation")
+req([s[3:] for s in states]==[("0","false","2","4"),("1","false","2","4"),("1","true","2","4"),("1","true","2","4"),("1","true","1","0")],"exact mounted/rollback visibility and requests")
+print("CP_HOME_AVATAR_LOADED_OWNER_WITNESS_PASS sameController=true sameRoot=true sameResult=true callbackRestored=true")
 later="CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"
 sheet="CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4"
 deferred=re.findall(r"CP_HOME_AVATAR_UPDATE_DEFERRED phase=(life-initial-legacy|life-mounted) instance=(\d+) count=1 optout_untouched=true",log)
