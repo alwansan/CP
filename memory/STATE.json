@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_unknown_both_scopes_verified_original_delete_baseline_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-unknown-140.md",
+  "status": "original_delete_cancellation_verified_positive_contract_audited_gate_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-original-delete-contract-145.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Recomposition and actual membership UI closed on exact source b503d8a. All three prior artifacts independently verified. New exact candidate no-reply QA first failed at javac variable collision; isolated fix pushed and new QA run 46221181219 started, Android result not yet verified.",
-  "next": "Check existing 46221181219 attempt1 on QA 7e68d7289d7268f2cf0a9a73f03cb501163ea137. Verify exact candidate and QA SHA, prepare and contract, 5 ordered witnesses/5 PNGs, actual timeout and retire/no replay/no fallback/cleanup. If failure diagnose without weakening. No duplicate, no final APK; continue nine-route parity/performance/ARM64/phone after safe gate.",
+  "build_note": "Exact candidate unchanged. Cancellation run 46224657315 verified independently. Original positive path audit identified asynchronous dispatch and non-authoritative intent/clear result; positive runtime gate not yet executed.",
+  "next": "Do not rerun UNKNOWN 46222248975/46223819010 or cancellation 46224657315. Implement independent isolated one-click positive original deletion observation with exact target identity, read-only full state/file/temp/intent/epoch witnesses and non-target stability. No SQL deletion substitute, no replay, no real data. Continue original engine/recovery/receipt audit before Compose destructive integration. Legacy retained; nine routes, RTL/motion, load, ARM64/phone open; no final APK.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
+  "last_verified_head": "ab51431a7c5d0a07f6b88009f11d64b2f6c444c1",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11769,6 +11769,34 @@
     "legacy_retained": true,
     "arm64_runtime_verified": false,
     "phone_verified": false,
+    "final_apk": false
+  },
+  "native_compose_session_145": {
+    "entry_head": "ab51431a7c5d0a07f6b88009f11d64b2f6c444c1",
+    "qa_head": "dce9a39d8e2c15778ae5348611f18abce75d2598",
+    "source": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "cancellation": {
+      "run": 46224657315,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        141226880784,
+        141226955606
+      ],
+      "artifact": 15295152680,
+      "artifact_sha256": "c9822e76875544aef66191f858fd4e75a1d7621b1a4b77227c560fa0ad07b525",
+      "crc_clean": true,
+      "independently_verified": true,
+      "ordered_witnesses": 5,
+      "pngs": 7,
+      "instrumentation_code": -1,
+      "positive_clicks": 0
+    },
+    "positive_source_audit": "completed initial trace; engine completion ACK not established",
+    "positive_runtime": "not started",
+    "legacy_retained": true,
     "final_apk": false
   }
 }
