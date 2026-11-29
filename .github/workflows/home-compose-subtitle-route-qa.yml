@@ -1,0 +1,139 @@
+name: CP exact APK original subtitle settings route
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/home-compose-subtitle-route/**', '.github/workflows/home-compose-subtitle-route-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-home-compose-subtitle-route-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      locked: ${{ steps.lock.outputs.locked }}
+      java_sha: ${{ steps.derive.outputs.java_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/home-compose-avatar
+            qa/home-compose-avatar-lifecycle
+            qa/home-compose-nested-reselect
+            qa/home-compose-settings-route
+            qa/home-compose-subtitle-route
+            qa/home-compose-search-home-performance
+            qa/home-compose-categories-performance
+            qa/home-compose-dock-performance
+            qa/home-compose-search-query-settled
+            qa/home-compose-search-query-match
+            qa/downloads-surface
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            patches/native-compose-active-startup
+            patches/native-compose-owner-ui
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35'
+      - id: derive
+        name: Compile source-pinned subtitle route derivative
+        run: |
+          python3 -m py_compile qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-subtitle-route/derive.py qa/home-compose-subtitle-route/check.py qa/home-compose-nested-reselect/preflight.py
+          python3 qa/home-compose-search-query-settled/offline.py selftest
+          python3 qa/home-compose-search-query-settled/boot.py selftest
+          python3 qa/home-compose-nested-reselect/preflight.py selftest
+          python3 qa/home-compose-avatar-lifecycle/verify.py status
+          for script in build-probe.sh run.sh cold-boot.sh; do bash -n "qa/home-compose-subtitle-route/$script"; done
+          mkdir -p "$RUNNER_TEMP/cp-home-compose-nested-static"
+          python3 qa/home-compose-subtitle-route/derive.py "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
+          mkdir -p "$RUNNER_TEMP/cp-home-compose-nested-static/classes"
+          javac -encoding UTF-8 -source 8 -target 8 -cp "$ANDROID_HOME/platforms/android-35/android.jar" -d "$RUNNER_TEMP/cp-home-compose-nested-static/classes" "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java"
+          java_sha="$(sha256sum "$RUNNER_TEMP/cp-home-compose-nested-static/GateInstrumentation.java" | cut -d ' ' -f 1)"
+          [[ "$java_sha" =~ ^[0-9a-f]{64}$ ]]
+          echo "java_sha=$java_sha" >> "$GITHUB_OUTPUT"
+          echo CP_HOME_SUBTITLE_STATIC_PASS
+      - id: lock
+        name: Require explicit verified candidate lock before emulator job
+        run: |
+          locked="$(python3 qa/home-compose-avatar-lifecycle/verify.py status)"
+          echo "locked=$locked" >> "$GITHUB_OUTPUT"
+          if [ "$locked" = false ]; then echo 'No candidate lock. Test compiled; emulator intentionally skipped.' >> "$GITHUB_STEP_SUMMARY"; fi
+  contract:
+    needs: prepare
+    if: needs.prepare.outputs.locked == 'true'
+    env:
+      EXPECTED_JAVA_SHA: ${{ needs.prepare.outputs.java_sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/home-compose-avatar
+            qa/home-compose-avatar-lifecycle
+            qa/home-compose-nested-reselect
+            qa/home-compose-settings-route
+            qa/home-compose-subtitle-route
+            qa/home-compose-search-home-performance
+            qa/home-compose-categories-performance
+            qa/home-compose-dock-performance
+            qa/home-compose-search-query-settled
+            qa/home-compose-search-query-match
+            qa/downloads-surface
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            patches/native-compose-active-startup
+            patches/native-compose-owner-ui
+            signing
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - name: Verify source run and download exact artifact by ID, ZIP and APK SHA256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 qa/home-compose-avatar-lifecycle/verify.py download
+      - name: Build separate same-signed instrumentation
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: bash qa/home-compose-subtitle-route/build-probe.sh
+      - name: Enable KVM
+        run: |
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Cold boot and observe actual original subtitle route
+        run: bash qa/home-compose-subtitle-route/cold-boot.sh
+      - name: Publish report
+        if: always()
+        run: |
+          if [[ -f evidence/REPORT.md ]]; then cat evidence/REPORT.md >> "$GITHUB_STEP_SUMMARY"; else echo 'No runtime report; inspect failed setup/identity/build step.' >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-home-compose-subtitle-route-api35-attempt-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

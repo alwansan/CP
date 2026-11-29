@@ -1,0 +1,13 @@
+{
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/settings/SettingsActivity.smali": "a81a5bf9f61422c386e786cb17430770ff559200",
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/b34.smali": "96834c96db530e3209097ccad114625d914d0fee",
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/j34.smali": "ea0b23a99a7130dae75ac7d6f47ea7a17f564bc2",
+  "Cinemana_PATCH252_Project/app/smali_classes4/com/shabakaty/downloader/vg4.smali": "ec15fa780b73ee94d2dc75a484d805847605eb6f",
+  "Cinemana_PATCH252_Project/app/smali_classes4/com/shabakaty/downloader/sg4.smali": "54753eef3a19072e400e9a734b5142afafbf1d78",
+  "Cinemana_PATCH252_Project/app/smali/com/google/android/exoplayer2/ui/SubtitleView.smali": "5c7f967dd3e57f53b710cd700b479b2e23392e5a",
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/vg0.smali": "8899f1aa765bcb90eba68f93347f4384ed23a481",
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/lv.smali": "446519d5be3bb86e034142d28b24f3dc7f0032ac",
+  "Cinemana_PATCH252_Project/app/res/layout/fragment_subtitles_settings.xml": "ebe92ce1b8fe02f9045f3e51d2d9e754a45c7f0c",
+  "Cinemana_PATCH252_Project/app/res/layout-v22/fragment_subtitles_settings.xml": "ef6b3a6f0d380ba5d1aa3af0bc685eb54d655963",
+  "Cinemana_PATCH252_Project/app/res/layout-v22/fragment_settings_list.xml": "ef62c5d160acb245456dc2ee2370fedc5d2a368f"
+}
