@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "settings_route_closed_dock_abba_motion_performance_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-settings-route-closed-dock-performance-181.md",
+  "status": "dock_motion_on_measurement_closed_motion_off_policy_gate_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-performance-motion-policy-182.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Same candidate15311175135. Settings original read-only route46268096037 independently verified closed, artifact15313261150; new actual dock ABBA on/off no-recording measurement46269005199 pending.",
-  "next": "Inspect exact QA46269005199 at 722108d26ba1c491cb6f827361a8115a51395f6c, attempt1 (in_progress, prepare 141365419732 completed/success, contract (off) 141365518846 in_progress/pending, contract (on) 141365518852 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150 CLOSED; never repeat except distinct requirement. Performance/motion new QA has independent fresh disposable API35 x86_64 emulators for on/off system animation scales 1/0, refuse existing app, exact signed candidate lock, actual ValueAnimator.areAnimatorsEnabled and matching HomeDockMount motion log. Same actual Home/PID within each emulator, three launcher raw preflight readiness samples and independent witness, actual StartupUpdate160 three settled read-only frames and zero or one guarded Later before input, no optout. Four counterbalanced ABBA blocks legacy/compose/compose/legacy, each 2 warmup taps and 6 measured physical taps alternating account/home (32 total, 24 measured, 8 warmup, 16 exact Compose requests/acks), actual original visible selected fragment two observations same 50ms cadence, strict original and Compose dock geometry/semantics frames after each tap, actual atomic seven-field rollback before last original block and final same Home/motion/startup state. No recording or screenshot in successful measurements. Require raw Window FrameMetrics intended vsync, total duration, deadline, first draw, callback count/sequence and interval boundaries, no reported callback drops or overflow, at least six valid measured frames per block, count unavailable/outside interval, independent per-block p50/p95/p99 and over-deadline fraction; observed settle latency includes shell + polling, not touch-to-photon. PSS/CPU from target process including probe, not isolated renderer. Metrics valid only if code-1, independent CP_HOME_DOCK_PERF_WITNESS_PASS plus CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, final no app/system ANR/crash and cleanup. Download exact on/off artifacts independently verify ZIP/SHA/CRC/identity/scale/raw samples and recompute metrics.json; report each block and variability, do not compare different emulator hosts as controlled policy effect or call over-deadline Android jank classification. No preset superiority threshold; evidence collection pass isn't performance superiority or proof of every intermediate animation frame. If one matrix job fails preserve successful peer, diagnose earliest exact cause and retain partial evidence; no blind rerun or weaker gate. Still open full nine routes/renderer and persisted settings mutations, end-to-end motion quality, populated production content, engine throughput under equal load, actual ARM64 conversion/physical phone. Keep15309165409 and15305477508/15301782873. No default activation, old removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only, writes only Native-Compose/isolated QA.",
+  "build_note": "Same candidate15311175135. Motion-on run46269005199 job141365518852 independently verified measurement, artifact15313731600; off job141365518846 final compound assertion failure, artifact15313017229 retained; explicit policy correction off-only QA46269811049 pending.",
+  "next": "Inspect exact motion-OFF-only QA46269811049 at 0522f7b40dca958812b5ce65d638bbaa6b3d8ce7, attempt1 (in_progress, prepare 141367951525 completed/success, contract (off) 141368057882 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150 CLOSED. Motion-ON measurement on QA722108d26ba1c491cb6f827361a8115a51395f6c, run46269005199 attempt1 job141365518852 artifact15313731600 independently verified CLOSED for measurement scope; never rerun merely to fix OFF. Prior OFF job141365518846 artifact15313017229 retained diagnostic, code0 despite all four blocks and atomic close; early default true vs actual block/mount false, final compound assertion not decomposed so don't infer every other final predicate. New OFF passes explicit perf_motion=off through instrumentation arguments, exact all three scales0 in runner before/after and actual process reads, early sample diagnostic only; after actual original startup settles, three consecutive focused same-Home main-thread animator policy samples actual=false, independent reclassification and order before all input, no fixed-delay success or forced policy changes inside target. Actual block checks before warmup/before measurement/after measurement and final false, all measured begins and mount false; decomposed final state same Home, focused, pending=false/running=false/started>0/optout=false/recoveries0, actual final main-thread false. Require original launcher preflight/read-only startup guard zero or one exact original Later before input, four ABBA blocks Legacy/Compose/Compose/Legacy, 2 warmup +6 measured taps each, exact 32 physical taps,16 Compose requests/acks, actual original visible destination two observations same 50ms cadence, strict RTL/semantics, atomic seven-field close before last legacy block. Raw Window FrameMetrics and independent per-block p50/p95/p99/over-deadline, callback count/sequence/interval/excluded/first-draw and no drops/overflow, min6 valid frames per block, PSS/CPU target+probe, observed settle includes shell+poll, no recording/capture in successful measurement. Require code-1 and both CP_HOME_DOCK_PERF_WITNESS_PASS and CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, no ANR/crash, cleanup. Download exact artifact verify SHA/CRC/identity/scale/raw/log and independently recompute all block metrics, no superiority threshold or cross-host causal comparison. If failure preserve exact first cause and partial evidence, no blind retry. Then choose remaining nine-route/full renderer/persisted preference/motion-quality/engine load gates, real ARM64 conversion/phone; maintain signed candidate and rollback15309165409/15305477508/15301782873; no default enable, legacy removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only; writes only Native-Compose and isolated QA.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -15688,5 +15688,293 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Inspect exact QA46269005199 at 722108d26ba1c491cb6f827361a8115a51395f6c, attempt1 (in_progress, prepare 141365419732 completed/success, contract (off) 141365518846 in_progress/pending, contract (on) 141365518852 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150 CLOSED; never repeat except distinct requirement. Performance/motion new QA has independent fresh disposable API35 x86_64 emulators for on/off system animation scales 1/0, refuse existing app, exact signed candidate lock, actual ValueAnimator.areAnimatorsEnabled and matching HomeDockMount motion log. Same actual Home/PID within each emulator, three launcher raw preflight readiness samples and independent witness, actual StartupUpdate160 three settled read-only frames and zero or one guarded Later before input, no optout. Four counterbalanced ABBA blocks legacy/compose/compose/legacy, each 2 warmup taps and 6 measured physical taps alternating account/home (32 total, 24 measured, 8 warmup, 16 exact Compose requests/acks), actual original visible selected fragment two observations same 50ms cadence, strict original and Compose dock geometry/semantics frames after each tap, actual atomic seven-field rollback before last original block and final same Home/motion/startup state. No recording or screenshot in successful measurements. Require raw Window FrameMetrics intended vsync, total duration, deadline, first draw, callback count/sequence and interval boundaries, no reported callback drops or overflow, at least six valid measured frames per block, count unavailable/outside interval, independent per-block p50/p95/p99 and over-deadline fraction; observed settle latency includes shell + polling, not touch-to-photon. PSS/CPU from target process including probe, not isolated renderer. Metrics valid only if code-1, independent CP_HOME_DOCK_PERF_WITNESS_PASS plus CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, final no app/system ANR/crash and cleanup. Download exact on/off artifacts independently verify ZIP/SHA/CRC/identity/scale/raw samples and recompute metrics.json; report each block and variability, do not compare different emulator hosts as controlled policy effect or call over-deadline Android jank classification. No preset superiority threshold; evidence collection pass isn't performance superiority or proof of every intermediate animation frame. If one matrix job fails preserve successful peer, diagnose earliest exact cause and retain partial evidence; no blind rerun or weaker gate. Still open full nine routes/renderer and persisted settings mutations, end-to-end motion quality, populated production content, engine throughput under equal load, actual ARM64 conversion/physical phone. Keep15309165409 and15305477508/15301782873. No default activation, old removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only, writes only Native-Compose/isolated QA."
+  },
+  "native_compose_ui_rollout_182": {
+    "entry_head": "2fdb4234e09be1a1822002e1edf15049fd35be98",
+    "entry_qa_head": "722108d26ba1c491cb6f827361a8115a51395f6c",
+    "qa_head": "0522f7b40dca958812b5ce65d638bbaa6b3d8ce7",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-29_cp-dl-dock-performance-motion-policy-182.md",
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact": 15311175135,
+      "source_run_id": 46261076787,
+      "run_attempt": 1,
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "zip_bytes": 58346644,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate actual guest dock and loaded local avatar lifecycle on API35 x86_64; no default/final/actual ARM64"
+    },
+    "loaded_avatar_lifecycle_verified": true,
+    "loaded_lifecycle_run": 46262861394,
+    "loaded_lifecycle_artifact": 15311451214,
+    "nested_reselect_verified": true,
+    "nested_reselect_run": 46266210090,
+    "nested_reselect_artifact": 15312527049,
+    "settings_route_verified": true,
+    "settings_route_run": 46268096037,
+    "settings_route_artifact": 15313261150,
+    "motion_on": {
+      "run": 46269005199,
+      "attempt": 1,
+      "qa_source": "722108d26ba1c491cb6f827361a8115a51395f6c",
+      "job": 141365518852,
+      "conclusion": "success",
+      "artifact": 15313731600,
+      "bytes": 46913,
+      "zip_sha256": "c2d72e140cfb828b98bca33722e17d7757ad43ce52f96a83db2907af51e02275",
+      "entries": 26,
+      "crc_clean": true,
+      "identity_verified": true,
+      "preflight_verified": true,
+      "preflight_to_invocation_ns": 29150037,
+      "home": 182733741,
+      "pid": 3363,
+      "scales": [
+        1,
+        1,
+        1
+      ],
+      "startup_samples": 5,
+      "original_later_actions": 0,
+      "physical_taps": 32,
+      "measured_taps": 24,
+      "warmup_taps": 8,
+      "compose_requests": 16,
+      "compose_acks": 16,
+      "atomic_close_verified": true,
+      "raw_callbacks": 435,
+      "valid_frames": 400,
+      "unavailable": 34,
+      "outside": 1,
+      "reported_drops": 0,
+      "overflow": false,
+      "metrics_recomputed_match": true,
+      "blocks": [
+        {
+          "block": 1,
+          "mode": "legacy",
+          "raw": 109,
+          "valid": 97,
+          "unavailable": 12,
+          "outside": 0,
+          "frame_ms": [
+            71.79,
+            147.148,
+            166.993
+          ],
+          "over_deadline": 84,
+          "settle_ms": [
+            221.294,
+            292.451,
+            292.451
+          ],
+          "cpu_ms": 1775,
+          "pss_kib": [
+            100599,
+            85153
+          ]
+        },
+        {
+          "block": 2,
+          "mode": "compose",
+          "raw": 116,
+          "valid": 107,
+          "unavailable": 8,
+          "outside": 1,
+          "frame_ms": [
+            68.344,
+            133.432,
+            133.681
+          ],
+          "over_deadline": 95,
+          "settle_ms": [
+            234.438,
+            295.918,
+            295.918
+          ],
+          "cpu_ms": 1790,
+          "pss_kib": [
+            72741,
+            82723
+          ]
+        },
+        {
+          "block": 3,
+          "mode": "compose",
+          "raw": 111,
+          "valid": 103,
+          "unavailable": 8,
+          "outside": 0,
+          "frame_ms": [
+            71.698,
+            134.275,
+            150.169
+          ],
+          "over_deadline": 89,
+          "settle_ms": [
+            195.805,
+            310.471,
+            310.471
+          ],
+          "cpu_ms": 1923,
+          "pss_kib": [
+            75104,
+            73627
+          ]
+        },
+        {
+          "block": 4,
+          "mode": "legacy",
+          "raw": 99,
+          "valid": 93,
+          "unavailable": 6,
+          "outside": 0,
+          "frame_ms": [
+            84.453,
+            136.24,
+            150.987
+          ],
+          "over_deadline": 87,
+          "settle_ms": [
+            216.753,
+            315.246,
+            315.246
+          ],
+          "cpu_ms": 1898,
+          "pss_kib": [
+            76810,
+            82942
+          ]
+        }
+      ],
+      "pooled": {
+        "legacy": {
+          "valid": 190,
+          "frame_ms": [
+            80.882,
+            139.829,
+            153.69
+          ],
+          "over_deadline": 171,
+          "settle_ms": [
+            221.294,
+            315.246,
+            315.246
+          ]
+        },
+        "compose": {
+          "valid": 210,
+          "frame_ms": [
+            69.298,
+            133.658,
+            150.169
+          ],
+          "over_deadline": 184,
+          "settle_ms": [
+            234.438,
+            310.471,
+            310.471
+          ]
+        }
+      },
+      "no_recording": true,
+      "crash_empty": true,
+      "no_anr_since_boot": true,
+      "instrumentation_code": -1,
+      "measurement_closed": true
+    },
+    "prior_motion_off": {
+      "run": 46269005199,
+      "attempt": 1,
+      "qa_source": "722108d26ba1c491cb6f827361a8115a51395f6c",
+      "job": 141365518846,
+      "conclusion": "failure",
+      "artifact": 15313017229,
+      "bytes": 42304,
+      "zip_sha256": "0b9a9c7d4136fb1539d240c9d9f9d47269bfdc9cd793ce089806324036573459",
+      "entries": 25,
+      "crc_clean": true,
+      "identity_verified": true,
+      "preflight_verified": true,
+      "preflight_to_invocation_ns": 20112283,
+      "home": 135920482,
+      "pid": 3283,
+      "scales": [
+        0,
+        0,
+        0
+      ],
+      "early_animator_enabled": true,
+      "measured_begin_motion": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual_mount_motion": false,
+      "startup_samples": 5,
+      "original_later_actions": 0,
+      "physical_taps": 32,
+      "compose_requests": 16,
+      "compose_acks": 16,
+      "atomic_close_verified": true,
+      "raw_valid_frames": [
+        50,
+        53,
+        52,
+        58
+      ],
+      "no_reported_drops": true,
+      "final_compound_assertion_failed": true,
+      "final_individual_predicates_not_logged": true,
+      "crash_empty": true,
+      "no_anr_since_boot": true,
+      "instrumentation_code": 0,
+      "diagnostic_only": true
+    },
+    "motion_off_corrected": {
+      "run": 46269811049,
+      "attempt": 1,
+      "qa_source": "0522f7b40dca958812b5ce65d638bbaa6b3d8ce7",
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141367951525,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141368057882,
+          "name": "contract (off)",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "actual_verified": false,
+      "requested_arg": "off",
+      "main_thread_samples": 3,
+      "max_wait_ms": 10000,
+      "policy_boundary_checks": 14,
+      "exact_scale_reads_before_after": true,
+      "early_read_diagnostic": true,
+      "final_predicates_decomposed": true,
+      "workload_unchanged": true
+    },
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact motion-OFF-only QA46269811049 at 0522f7b40dca958812b5ce65d638bbaa6b3d8ce7, attempt1 (in_progress, prepare 141367951525 completed/success, contract (off) 141368057882 in_progress/pending at checkpoint) before any write/retry. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Loaded avatar lifecycle46262861394 attempt2/artifact15311451214, nested reselect46266210090/artifact15312527049, read-only original settings route46268096037/artifact15313261150 CLOSED. Motion-ON measurement on QA722108d26ba1c491cb6f827361a8115a51395f6c, run46269005199 attempt1 job141365518852 artifact15313731600 independently verified CLOSED for measurement scope; never rerun merely to fix OFF. Prior OFF job141365518846 artifact15313017229 retained diagnostic, code0 despite all four blocks and atomic close; early default true vs actual block/mount false, final compound assertion not decomposed so don't infer every other final predicate. New OFF passes explicit perf_motion=off through instrumentation arguments, exact all three scales0 in runner before/after and actual process reads, early sample diagnostic only; after actual original startup settles, three consecutive focused same-Home main-thread animator policy samples actual=false, independent reclassification and order before all input, no fixed-delay success or forced policy changes inside target. Actual block checks before warmup/before measurement/after measurement and final false, all measured begins and mount false; decomposed final state same Home, focused, pending=false/running=false/started>0/optout=false/recoveries0, actual final main-thread false. Require original launcher preflight/read-only startup guard zero or one exact original Later before input, four ABBA blocks Legacy/Compose/Compose/Legacy, 2 warmup +6 measured taps each, exact 32 physical taps,16 Compose requests/acks, actual original visible destination two observations same 50ms cadence, strict RTL/semantics, atomic seven-field close before last legacy block. Raw Window FrameMetrics and independent per-block p50/p95/p99/over-deadline, callback count/sequence/interval/excluded/first-draw and no drops/overflow, min6 valid frames per block, PSS/CPU target+probe, observed settle includes shell+poll, no recording/capture in successful measurement. Require code-1 and both CP_HOME_DOCK_PERF_WITNESS_PASS and CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS, no ANR/crash, cleanup. Download exact artifact verify SHA/CRC/identity/scale/raw/log and independently recompute all block metrics, no superiority threshold or cross-host causal comparison. If failure preserve exact first cause and partial evidence, no blind retry. Then choose remaining nine-route/full renderer/persisted preference/motion-quality/engine load gates, real ARM64 conversion/phone; maintain signed candidate and rollback15309165409/15305477508/15301782873; no default enable, legacy removal, final APK, region/security bypass, secrets or app state injection. CL/Html/feature/download-stability read-only; writes only Native-Compose and isolated QA."
   }
 }
