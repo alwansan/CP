@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "batch_pure_and_detached_handoff_art_closed_actual_boundaries_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-batch-handoff-art-223.md",
+  "status": "collection_observer_source_traced_detached_art_in_progress_actual_boundaries_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-collection-observer-art-224.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Both 46310916550/art15329688472 and 46315548235/art15332052041 are CLOSED only for their stated detached scopes after independent evidence review (first ZIP review supplied in handoff 222; second independently downloaded here). Never rerun these or prior closed 46308907058/15329107481, 46307319302/15328751609, 46305082370/15327038885. Preserve failed 46308108120/15328309577; Guest Seek BLOCKED. Next distinct useful source task: trace collection list/selection and result delivery (DownloadActionsHandlerScope h/ev0, kv0/lv0 and existing observer/presenter) into actual route and original owner boundary; distinguish registered listener, delivery, persistent collection/queue receipt and transfer. Do not execute mutating group callbacks or actual admission, create another owner, fake a picker or destination, inject production data or require an account/network bypass. Only a genuinely new authorized read-only observation or isolated detached gate if source supports it; otherwise record blocked. Real loaded detail/child replacement/fresh correlation, actual screen/owner/storage/collection/dispatch, all renderer parity, performance/phone and ARM64 production remux remain OPEN. Same signed intermediate 15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. No new candidate, final APK, default activation, legacy disable, service/account writes, secrets or force push. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify both heads and all active statuses before writes.",
+  "next": "Check existing run 46316653002/job 141514970022 at QA 34ebc1a071e19cc512ca9dc74ce5ec702cd11efd; never duplicate while active. If completed, inspect raw job log, artifact API and independently downloaded ZIP SHA256/CRC, exact candidate and source/probe identity, 64+6 locks, fresh offline API35 x86_64, exact ordered stages 3/3/2/2 and instrumentation/Logcat, crash/ANR; close only detached projection/capture/observer-forwarding scope if evidence supports it. If failed diagnose first failing predicate without relaxing guards. No actual selected collection, screen, owner, dispatch, durable acceptance or destination claim. All previous closed gates and failed evidence preserved; Guest Seek BLOCKED. Actual live loaded detail/child replacement/fresh correlation, collection selection and persistent receipt, owner, actual destination/dispatch, all renderer parity, performance/phone and ARM64 production remux OPEN. Do not bypass network, identity or permissions; no actual owner writes or new queue/owner, no new candidate/final APK/default activation/legacy disable. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify heads and active statuses before writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "0cd47d0fb02fbb8f63176208486ce7274df4cd79",
+  "last_verified_head": "38d0293a0a4ea63fc398126355ecad5be95f2545",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -32895,5 +32895,58 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Both 46310916550/art15329688472 and 46315548235/art15332052041 are CLOSED only for their stated detached scopes after independent evidence review (first ZIP review supplied in handoff 222; second independently downloaded here). Never rerun these or prior closed 46308907058/15329107481, 46307319302/15328751609, 46305082370/15327038885. Preserve failed 46308108120/15328309577; Guest Seek BLOCKED. Next distinct useful source task: trace collection list/selection and result delivery (DownloadActionsHandlerScope h/ev0, kv0/lv0 and existing observer/presenter) into actual route and original owner boundary; distinguish registered listener, delivery, persistent collection/queue receipt and transfer. Do not execute mutating group callbacks or actual admission, create another owner, fake a picker or destination, inject production data or require an account/network bypass. Only a genuinely new authorized read-only observation or isolated detached gate if source supports it; otherwise record blocked. Real loaded detail/child replacement/fresh correlation, actual screen/owner/storage/collection/dispatch, all renderer parity, performance/phone and ARM64 production remux remain OPEN. Same signed intermediate 15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. No new candidate, final APK, default activation, legacy disable, service/account writes, secrets or force push. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify both heads and all active statuses before writes."
+  },
+  "native_compose_ui_rollout_224": {
+    "entry_head": "38d0293a0a4ea63fc398126355ecad5be95f2545",
+    "entry_qa": "53fa901f2d634ec8b6571879fda9cf2be928aa1a",
+    "qa": "34ebc1a071e19cc512ca9dc74ce5ec702cd11efd",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "source_observations": {
+      "source_only": true,
+      "ev0_logical_id_title": true,
+      "kv0_removal_not_completion": true,
+      "lv0_async_metadata_not_receipt": true,
+      "existing_item_collection_sheet_not_storage_picker": true,
+      "selection_capture_by_object_not_label": true,
+      "collection_projection_distinct_from_relation_display": true,
+      "observer_adapter_distinct_from_actual_owner": true
+    },
+    "collection_observer_art_gate": {
+      "run": 46316653002,
+      "job": 141514970022,
+      "status": "in_progress",
+      "candidate_verification": "completed/success",
+      "compile_sign": "in_progress",
+      "source_locks": 64,
+      "helper_locks": 6,
+      "expected_stages": 4,
+      "stage_cases": [
+        3,
+        3,
+        2,
+        2
+      ],
+      "fixture_only": true,
+      "actual_screen": false,
+      "actual_selection": false,
+      "actual_owner": false,
+      "durable_acceptance": false,
+      "dispatch": false,
+      "artifact_reviewed": false
+    },
+    "closed_not_repeated": [
+      46310916550,
+      46315548235,
+      46308907058,
+      46307319302,
+      46305082370
+    ],
+    "guest_seek_status": "blocked",
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Check existing run 46316653002/job 141514970022 at QA 34ebc1a071e19cc512ca9dc74ce5ec702cd11efd; never duplicate while active. If completed, inspect raw job log, artifact API and independently downloaded ZIP SHA256/CRC, exact candidate and source/probe identity, 64+6 locks, fresh offline API35 x86_64, exact ordered stages 3/3/2/2 and instrumentation/Logcat, crash/ANR; close only detached projection/capture/observer-forwarding scope if evidence supports it. If failed diagnose first failing predicate without relaxing guards. No actual selected collection, screen, owner, dispatch, durable acceptance or destination claim. All previous closed gates and failed evidence preserved; Guest Seek BLOCKED. Actual live loaded detail/child replacement/fresh correlation, collection selection and persistent receipt, owner, actual destination/dispatch, all renderer parity, performance/phone and ARM64 production remux OPEN. Do not bypass network, identity or permissions; no actual owner writes or new queue/owner, no new candidate/final APK/default activation/legacy disable. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify heads and active statuses before writes."
   }
 }
