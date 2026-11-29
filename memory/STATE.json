@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "guest_seek_blocked_categories_home_abba_performance_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-categories-home-performance-205.md",
+  "status": "categories_home_abba_closed_synthetic_catalog_detail_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-categories-perf-closed-synthetic-detail-206.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Inspect run46294010929 at QA 54a1d01e887a3a3a15ac2494f657695fa72f0a59 first. No duplicate/retry while in progress. Verify prepare geometry selftest, boot/offline/preflight selftests and source-pinned Java compile/hash. If completed, independently download exact artifact, verify SHA256/CRC, candidate identity/signature and Java hash, raw boot/AVD/offline/preflight, actual 32 ordered taps/33 app offline samples, 32 original stable route/class and geometry witnesses, 16 Compose requests/acks and atomic rollback, four ABBA blocks with 24 measured taps, complete callbacks (minimum six valid frames/block, zero drops/overflow), per-target counts/quantiles, CPU/PSS and no screen capture during success, no crashes/ANR incl final cold boot witness; no performance superiority/phone/loaded content claim. On failure preserve first predicate and actual evidence; repair only proven QA defects or defer. Guest seek remains BLOCKED; no identity change/read of non-guest, SQL write, injection or guard relaxation. Closed offline editor/tabs/filter Back/avatar/nested/read-only settings/account/motion ON/OFF not repeated. Connected content, all nine full renderers, broader load/performance, phone and native ARM64 remain OPEN; authorized synthetic UI fixture or accessible service, physical ARM64 production exporter owned/synthetic media still required. No app change, new signed candidate, legacy removal, final release or network/protection bypass. Only Native-Compose and isolated QA writes.",
+  "next": "Inspect synthetic catalog detail run46294809855 attempt1 at QA 62d6bc751fb8d15787f40b4b972f600fb018a284 first; job141446254929 was in_progress. No duplicate active run. Verify exact artifact SHA/CRC, both debug APK identities/permissions/signatures and test names/results, no original production package installed, crash/ANR and fixture scope; repair only verified QA errors. Three Android tests required: localFixtureUniqueIds, selectedEpisodeAndSeasonSurviveRecreationAndBack, populatedCatalogueScrollRestoredAcrossDetailAndRecreation. No promotion to actual app parity, production integration, loaded service, playback or downloads. Categories/Home offline ABBA measured gate CLOSED (run46294010929/artifact15323297763), not performance superiority; do not repeat it or previously closed account/Home motion ON/OFF, search/editor/tabs/filter Back/avatar/nested/read-only settings gates. Guest seek BLOCKED; never change identity, relax guard, inject or write SQL. Continue isolated synthetic UI tests then review actual owner read contract separately; connected content, all nine full renderers, performance under real load, phone and native ARM64 remain OPEN. Physical ARM64 production exporter requires owned/synthetic media and actual authorized device. No app source/candidate/default/legacy removal/final release, no network/protection bypass. Only Native-Compose and isolated QA writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "68bd60ae5c3000a83b483a34b089757a91ccd08f",
+  "last_verified_head": "d6d2ec181480b98604c8f154ceb0359e13f4ce4e",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -31673,5 +31673,136 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Inspect run46294010929 at QA 54a1d01e887a3a3a15ac2494f657695fa72f0a59 first. No duplicate/retry while in progress. Verify prepare geometry selftest, boot/offline/preflight selftests and source-pinned Java compile/hash. If completed, independently download exact artifact, verify SHA256/CRC, candidate identity/signature and Java hash, raw boot/AVD/offline/preflight, actual 32 ordered taps/33 app offline samples, 32 original stable route/class and geometry witnesses, 16 Compose requests/acks and atomic rollback, four ABBA blocks with 24 measured taps, complete callbacks (minimum six valid frames/block, zero drops/overflow), per-target counts/quantiles, CPU/PSS and no screen capture during success, no crashes/ANR incl final cold boot witness; no performance superiority/phone/loaded content claim. On failure preserve first predicate and actual evidence; repair only proven QA defects or defer. Guest seek remains BLOCKED; no identity change/read of non-guest, SQL write, injection or guard relaxation. Closed offline editor/tabs/filter Back/avatar/nested/read-only settings/account/motion ON/OFF not repeated. Connected content, all nine full renderers, broader load/performance, phone and native ARM64 remain OPEN; authorized synthetic UI fixture or accessible service, physical ARM64 production exporter owned/synthetic media still required. No app change, new signed candidate, legacy removal, final release or network/protection bypass. Only Native-Compose and isolated QA writes."
+  },
+  "native_compose_ui_rollout_206": {
+    "entry_head": "d6d2ec181480b98604c8f154ceb0359e13f4ce4e",
+    "entry_qa": "54a1d01e887a3a3a15ac2494f657695fa72f0a59",
+    "qa": "62d6bc751fb8d15787f40b4b972f600fb018a284",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "seek_guest_status": "blocked",
+    "categories_home_perf": {
+      "status": "closed",
+      "run": {
+        "id": 46294010929,
+        "status": "completed",
+        "conclusion": "success",
+        "prepare_job": 141443763002,
+        "contract_job": 141443868511
+      },
+      "artifact": {
+        "id": 15323297763,
+        "bytes": 421234,
+        "entries": 60,
+        "sha256": "9136c4aa5c11f926186daf411adbc7b2e1e8ed6c67d141753012d662a7ebd78f",
+        "crc_verified": true
+      },
+      "raw_recomputed": true,
+      "raw_callbacks": 418,
+      "valid_frames": 377,
+      "blocks": [
+        "legacy",
+        "compose",
+        "compose",
+        "legacy"
+      ],
+      "raw_per_block": [
+        103,
+        109,
+        112,
+        94
+      ],
+      "valid_per_block": [
+        89,
+        103,
+        98,
+        87
+      ],
+      "over_deadline": [
+        78,
+        85,
+        80,
+        78
+      ],
+      "cpu_ms": [
+        1201,
+        1558,
+        1447,
+        1145
+      ],
+      "pss_before_kb": [
+        99175,
+        88306,
+        78041,
+        70430
+      ],
+      "pss_after_kb": [
+        106206,
+        73908,
+        78239,
+        76378
+      ],
+      "physical_taps": 32,
+      "measured_taps": 24,
+      "app_offline_samples": 33,
+      "compose_requests": 16,
+      "rollback_verified": true,
+      "no_crash": true,
+      "no_anr": true,
+      "legacy": {
+        "valid": 176,
+        "over": 156,
+        "pct": 88.64,
+        "frame_ms": [
+          66.855,
+          118.774,
+          133.893
+        ],
+        "settle_ms": [
+          216.621,
+          285.288,
+          285.288
+        ],
+        "cpu_ms": 2346
+      },
+      "compose": {
+        "valid": 201,
+        "over": 165,
+        "pct": 82.09,
+        "frame_ms": [
+          66.81,
+          110.103,
+          119.552
+        ],
+        "settle_ms": [
+          199.187,
+          333.689,
+          333.689
+        ],
+        "cpu_ms": 3005
+      },
+      "performance_superiority_verified": false
+    },
+    "synthetic_catalog_detail": {
+      "status": "pending",
+      "package": "com.alwansan.cp.syntheticcatalog",
+      "run": {
+        "id": 46294809855,
+        "attempt": 1,
+        "status": "in_progress",
+        "job": 141446254929
+      },
+      "works": 12,
+      "seasons": 36,
+      "episodes": 144,
+      "required_tests": 3,
+      "production_parity": false,
+      "actual_runtime_verified": false
+    },
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Inspect synthetic catalog detail run46294809855 attempt1 at QA 62d6bc751fb8d15787f40b4b972f600fb018a284 first; job141446254929 was in_progress. No duplicate active run. Verify exact artifact SHA/CRC, both debug APK identities/permissions/signatures and test names/results, no original production package installed, crash/ANR and fixture scope; repair only verified QA errors. Three Android tests required: localFixtureUniqueIds, selectedEpisodeAndSeasonSurviveRecreationAndBack, populatedCatalogueScrollRestoredAcrossDetailAndRecreation. No promotion to actual app parity, production integration, loaded service, playback or downloads. Categories/Home offline ABBA measured gate CLOSED (run46294010929/artifact15323297763), not performance superiority; do not repeat it or previously closed account/Home motion ON/OFF, search/editor/tabs/filter Back/avatar/nested/read-only settings gates. Guest seek BLOCKED; never change identity, relax guard, inject or write SQL. Continue isolated synthetic UI tests then review actual owner read contract separately; connected content, all nine full renderers, performance under real load, phone and native ARM64 remain OPEN. Physical ARM64 production exporter requires owned/synthetic media and actual authorized device. No app source/candidate/default/legacy removal/final release, no network/protection bypass. Only Native-Compose and isolated QA writes."
   }
 }
