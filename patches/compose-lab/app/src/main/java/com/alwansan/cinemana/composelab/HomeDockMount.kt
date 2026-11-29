@@ -65,6 +65,19 @@ class HomeDockMount private constructor(
     private val avatar: ImageView
 ) : AutoCloseable, Application.ActivityLifecycleCallbacks, ViewTreeObserver.OnPreDrawListener {
     companion object {
+        // API 22+ original Home enables LayoutTransition. A disappearing
+        // child can keep its parent after removeView, even across destruction.
+        // Rollback is a synchronous ownership transfer, not a dock animation.
+        // Restore the exact original transition (including its configuration)
+        // before returning; no change to normal navigation or Compose motion.
+        internal inline fun <T> withoutRollbackTransition(nav: FrameLayout, block: () -> T): T {
+            val transition = nav.layoutTransition
+            if (transition == null) return block()
+            nav.layoutTransition = null
+            try { return block() }
+            finally { nav.layoutTransition = transition }
+        }
+
         @JvmStatic fun attach(
             activity: Activity, nav: FrameLayout, legacy: View, menu: Menu,
             ids: IntArray, readSelected: IntSupplier, dispatch: IntConsumer, avatar: ImageView
@@ -251,23 +264,32 @@ class HomeDockMount private constructor(
         if (nav.viewTreeObserver.isAlive) nav.viewTreeObserver.removeOnPreDrawListener(this)
         if (registered) activity.application.unregisterActivityLifecycleCallbacks(this)
         // Restore the same controller and icon, not a rebuilt menu.
-        view.visibility = View.GONE
-        try {
-            avatarLease.release(avatar.drawable, keepVisible = legacyVisibility == View.VISIBLE &&
-                nav.isShown && !activity.isDestroyed && avatar.windowVisibility == View.VISIBLE &&
-                owners.lifecycle.currentState == Lifecycle.State.RESUMED)
-        } finally {
-            try { view.disposeComposition() }
-            finally {
-                if (view.parent === nav) nav.removeView(view)
-                legacy.visibility = legacyVisibility
-                legacy.importantForAccessibility = legacyAccessibility
-                owners.lifecycle.currentState = Lifecycle.State.DESTROYED
-                recomposer.cancel()
-                scope.cancel()
-                Log.i("CPNativeUi","CP_HOME_HOST_UNMOUNTED legacy=restored requests="+requests)
+        val originalTransition = nav.layoutTransition
+        withoutRollbackTransition(nav) {
+            view.visibility = View.GONE
+            try {
+                avatarLease.release(avatar.drawable, keepVisible = legacyVisibility == View.VISIBLE &&
+                    nav.isShown && !activity.isDestroyed && avatar.windowVisibility == View.VISIBLE &&
+                    owners.lifecycle.currentState == Lifecycle.State.RESUMED)
+            } finally {
+                try { view.disposeComposition() }
+                finally {
+                    if (view.parent === nav) nav.removeView(view)
+                    legacy.visibility = legacyVisibility
+                    legacy.importantForAccessibility = legacyAccessibility
+                    owners.lifecycle.currentState = Lifecycle.State.DESTROYED
+                    recomposer.cancel()
+                    scope.cancel()
+                }
             }
         }
+        Log.i("CPNativeUi","CP_HOME_HOST_CLOSE_STATE parentNull="+(view.parent == null)+
+            " attached="+view.isAttachedToWindow+" childIndex="+nav.indexOfChild(view)+
+            " transitionRestored="+(nav.layoutTransition === originalTransition)+
+            " compositionDisposed="+(!view.hasComposition)+
+            " ownerDestroyed="+(owners.lifecycle.currentState == Lifecycle.State.DESTROYED)+
+            " scopeCancelled="+(scope.coroutineContext[kotlinx.coroutines.Job]?.isCancelled == true))
+        Log.i("CPNativeUi","CP_HOME_HOST_UNMOUNTED legacy=restored requests="+requests)
     }
     override fun onActivityCreated(a: Activity, b: Bundle?) {}
     override fun onActivityStarted(a: Activity) {

@@ -88,6 +88,59 @@ class HomeDockTest {
         assertNull(foreign.callback);assertFalse(foreign.isVisible)
         println("CP_COMPOSE_AVATAR_LEASE_PASS singleOwner=true invalidation=forwarded schedule=forwarded pause=restored replacement=verified close=preserved foreign=rejected")
     }
+    // Run on the attached lab window, never mutate the real app hierarchy.
+    // Long animation duration makes the regression deterministic without sleeps.
+    private fun verifyRollbackTransition() {
+        val activity=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+            .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).single()
+        val content=activity.findViewById<android.widget.FrameLayout>(android.R.id.content)
+        for (enabled in listOf(false,true)) {
+            val nav=android.widget.FrameLayout(activity)
+            val legacy=android.view.View(activity)
+            val compose=android.view.View(activity)
+            nav.addView(legacy)
+            nav.addView(compose)
+            content.addView(nav,android.widget.FrameLayout.LayoutParams(120,120))
+            try {
+                assertTrue(nav.isAttachedToWindow)
+                val transition=if(enabled) android.animation.LayoutTransition().apply {
+                    setDuration(10000L)
+                } else null
+                nav.layoutTransition=transition
+                legacy.visibility=android.view.View.INVISIBLE
+                legacy.importantForAccessibility=android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                HomeDockMount.withoutRollbackTransition(nav) {
+                    assertNull(nav.layoutTransition)
+                    compose.visibility=android.view.View.GONE
+                    nav.removeView(compose)
+                    legacy.visibility=android.view.View.VISIBLE
+                    legacy.importantForAccessibility=android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                }
+                assertNull(compose.parent)
+                assertFalse(compose.isAttachedToWindow)
+                assertEquals(-1,nav.indexOfChild(compose))
+                assertEquals(1,nav.childCount)
+                assertSame(legacy,nav.getChildAt(0))
+                assertEquals(android.view.View.VISIBLE,legacy.visibility)
+                assertEquals(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_AUTO,legacy.importantForAccessibility)
+                assertSame(transition,nav.layoutTransition)
+                if(transition!=null) {
+                    assertFalse(transition.isRunning)
+                    assertTrue(transition.isTransitionTypeEnabled(android.animation.LayoutTransition.DISAPPEARING))
+                    assertEquals(10000L,transition.getDuration(android.animation.LayoutTransition.DISAPPEARING))
+                    val expected=IllegalStateException("fixture")
+                    try {
+                        HomeDockMount.withoutRollbackTransition(nav) { throw expected }
+                    } catch (actual: IllegalStateException) { assertSame(expected,actual) }
+                    assertSame(transition,nav.layoutTransition)
+                }
+            } finally {
+                nav.layoutTransition=null
+                content.removeView(nav)
+            }
+        }
+        println("CP_COMPOSE_DOCK_ROLLBACK_TRANSITION_PASS enabled=true disabled=true parentNull=true detached=true sameTransition=true")
+    }
     @Test fun controlledSelectionAndDirection() {
         val routes=HomeDockRoute.values()
         assertEquals(listOf("home","categories","search","downloads","account"),routes.map{it.key})
@@ -225,7 +278,7 @@ class HomeDockTest {
         rule.runOnIdle {direction.value=LayoutDirection.Rtl;largeText.value=true}
         geometry(true);selection(2);platformSelection(2,true,directionTransition=true)
         routes.indices.forEach{node(it).assertContentDescriptionEquals(routes[it].label)}
-        rule.runOnIdle {assertEquals(6,calls.size);verifyAvatarLease()}
+        rule.runOnIdle {assertEquals(6,calls.size);verifyAvatarLease();verifyRollbackTransition()}
         println("CP_COMPOSE_DOCK_CONTROLLED_PASS routes=5 rtl=ltr acknowledgedOnly=true callbacks=6 motionOff=verified")
         println("CP_COMPOSE_DOCK_LARGE_TEXT_PASS scale=1.4 geometry=verified labels=5")
         println("CP_COMPOSE_DOCK_NAMED_TAB_PASS labels=5 unique=true action=verified selected=verified")
