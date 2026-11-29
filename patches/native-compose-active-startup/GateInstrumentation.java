@@ -3095,6 +3095,172 @@ public final class GateInstrumentation extends Instrumentation {
         shell("input tap "+b.centerX()+" "+b.centerY());
     }
 
+    // Actual reversible mount inside the original HomeActivity. The only
+    // route mutations below are one physical tap at a time through Compose,
+    // forwarded by the mount to the existing Material setSelectedItemId path.
+    private final class MountedHome {
+        Activity activity;
+        android.widget.FrameLayout nav;
+        android.view.View legacy;
+        android.view.Menu menu;
+        android.widget.ImageView avatar;
+        int[] ids=new int[5];
+        java.lang.reflect.Method read,dispatch;
+        AutoCloseable handle;
+        int oldAccessibility;
+        int requests;
+        Rect area;
+    }
+    private void onMainChecked(ThrowingAction action)throws Exception{
+        java.util.concurrent.atomic.AtomicReference<Throwable> error=new java.util.concurrent.atomic.AtomicReference<>();
+        runOnMainSync(()->{try{action.run();}catch(Throwable t){error.set(t);}});
+        if(error.get()!=null)throw new AssertionError("Home host main-thread witness",error.get());
+    }
+    private interface ThrowingAction{void run()throws Exception;}
+    private MountedHome mountActualHome(HomeDockObserver observer)throws Exception{
+        MountedHome h=new MountedHome();
+        onMainChecked(()->{
+            h.activity=observer.resumed.get();
+            require(h.activity!=null&&h.activity.hasWindowFocus(),"actual Home window input ready");
+            h.nav=(android.widget.FrameLayout)h.activity.findViewById(h.activity.getResources().getIdentifier("home_bottom_nav","id",PKG));
+            h.menu=(android.view.Menu)h.nav.getClass().getMethod("getMenu").invoke(h.nav);
+            h.legacy=(android.view.View)h.nav.getClass().getMethod("getMenuView").invoke(h.nav);
+            h.read=h.nav.getClass().getMethod("getSelectedItemId");
+            h.dispatch=h.nav.getClass().getMethod("setSelectedItemId",int.class);
+            require(h.menu.size()==5&&h.nav.getChildCount()==1&&h.nav.getChildAt(0)==h.legacy,"one original controller");
+            for(int i=0;i<5;i++){
+                android.view.MenuItem item=h.menu.getItem(i);h.ids[i]=item.getItemId();
+                require(HOME_DOCK_LABELS[i].equals(str(item.getTitle()))&&item.getOrder()==i,"real original menu order");
+                if(HOME_DOCK_IDS[i]!=null)require(h.ids[i]==h.activity.getResources().getIdentifier(HOME_DOCK_IDS[i],"id",PKG),"original stable route identity");
+            }
+            require((Integer)h.read.invoke(h.nav)==h.ids[0],"mount original home selected");
+            android.view.ViewGroup profile=(android.view.ViewGroup)h.nav.findViewById(h.ids[4]);
+            h.avatar=(android.widget.ImageView)profile.getChildAt(0);
+            require("com.facebook.drawee.view.SimpleDraweeView".equals(h.avatar.getClass().getName())&&h.avatar.getDrawable()!=null,"original account icon");
+            h.oldAccessibility=h.legacy.getImportantForAccessibility();
+            java.util.function.IntSupplier reader=()->{try{return (Integer)h.read.invoke(h.nav);}catch(Exception e){throw new IllegalStateException(e);}};
+            java.util.function.IntConsumer requester=id->{
+                try{h.requests++;h.dispatch.invoke(h.nav,id);}
+                catch(Exception e){throw new IllegalStateException(e);}
+            };
+            Class<?> bridge=Class.forName("com.alwansan.cinemana.composelab.HomeDockMount");
+            h.handle=(AutoCloseable)bridge.getMethod("attach",Activity.class,android.widget.FrameLayout.class,
+                android.view.View.class,android.view.Menu.class,int[].class,java.util.function.IntSupplier.class,
+                java.util.function.IntConsumer.class,android.widget.ImageView.class)
+                .invoke(null,h.activity,h.nav,h.legacy,h.menu,h.ids,reader,requester,h.avatar);
+        });
+        return h;
+    }
+    private void collectActualHomeTabs(AccessibilityNodeInfo n,Rect area,int depth,int[] budget,
+            List<List<AccessibilityNodeInfo>> hits){
+        require(depth<=40&&budget[0]-->0,"bounded actual Home accessibility tree");
+        Rect b=new Rect();n.getBoundsInScreen(b);
+        int k=Arrays.asList(HOME_DOCK_LABELS).indexOf(str(n.getContentDescription()));
+        int t=Arrays.asList(HOME_DOCK_LABELS).indexOf(str(n.getText()));
+        if(n.isVisibleToUser()&&!b.isEmpty()&&area.contains(b)&&(k>=0||t>=0))
+            hits.get(k>=0?k:t).add(AccessibilityNodeInfo.obtain(n));
+        for(int i=0;i<n.getChildCount();i++){
+            AccessibilityNodeInfo child=n.getChild(i);
+            if(child!=null)try{collectActualHomeTabs(child,area,depth+1,budget,hits);}finally{child.recycle();}
+        }
+    }
+    private Rect[] awaitMountedHome(MountedHome h,HomeDockObserver observer,int selected,int count,String label)throws Exception{
+        long deadline=SystemClock.elapsedRealtime()+15000;
+        String last="";
+        do{
+            java.util.concurrent.atomic.AtomicBoolean ready=new java.util.concurrent.atomic.AtomicBoolean();
+            onMainChecked(()->{
+                if(observer.resumed.get()!=h.activity||!h.activity.hasWindowFocus())return;
+                if(h.nav.getChildCount()!=2||h.legacy.getVisibility()!=android.view.View.INVISIBLE)return;
+                require(h.legacy.getImportantForAccessibility()==android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS&&!h.legacy.isShown(),"legacy dock not active");
+                require(h.nav.getChildAt(0)==h.legacy&&h.nav.getChildAt(1).isShown(),"one mounted Compose dock");
+                require(h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"original avatar remains account-owned");
+                if((Integer)h.read.invoke(h.nav)!=h.ids[selected])return;
+                require(h.requests==count,"exact original dispatch count");
+                int checked=0;
+                for(int i=0;i<5;i++)if(h.menu.getItem(i).isChecked()){checked++;require(i==selected,"original checked id");}
+                require(checked==1,"original one checked");
+                Object manager=h.activity.getClass().getMethod("getSupportFragmentManager").invoke(h.activity);
+                Object fragment=manager.getClass().getField("u").get(manager);
+                if(fragment==null||!String.valueOf(h.ids[selected]).equals(fragment.getClass().getMethod("getTag").invoke(fragment)))return;
+                android.view.View fragmentView=(android.view.View)fragment.getClass().getMethod("getView").invoke(fragment);
+                if(fragmentView==null||!fragmentView.isShown())return;
+                int[] xy=new int[2];h.nav.getChildAt(1).getLocationOnScreen(xy);
+                android.view.View v=h.nav.getChildAt(1);
+                h.area=new Rect(xy[0],xy[1],xy[0]+v.getWidth(),xy[1]+v.getHeight());
+                ready.set(!h.area.isEmpty());
+            });
+            if(ready.get()){
+                require(getUiAutomation().clearCache(),"fresh actual Home accessibility cache");
+                AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+                List<List<AccessibilityNodeInfo>> hits=new ArrayList<>();
+                for(int i=0;i<5;i++)hits.add(new ArrayList<>());
+                try{
+                    if(root!=null&&PKG.equals(str(root.getPackageName())))collectActualHomeTabs(root,h.area,0,new int[]{2048},hits);
+                    Rect[] b=new Rect[5];boolean exact=true;
+                    for(int i=0;i<5;i++){
+                        if(hits.get(i).size()!=1){exact=false;continue;}
+                        AccessibilityNodeInfo n=hits.get(i).get(0);
+                        boolean active=i==selected;
+                        boolean action=n.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+                        if(!HOME_DOCK_LABELS[i].equals(str(n.getContentDescription()))||!PKG.equals(str(n.getPackageName()))||
+                            !n.isEnabled()||n.getChildCount()!=0||n.isSelected()!=active||n.isClickable()!=!active||action!=!active)exact=false;
+                        b[i]=new Rect();n.getBoundsInScreen(b[i]);
+                    }
+                    last="hits="+Arrays.toString(hits.stream().mapToInt(List::size).toArray())+" bounds="+Arrays.toString(b);
+                    if(exact){
+                        for(int i=1;i<5;i++)require(b[i-1].centerX()>b[i].centerX()&&!Rect.intersects(b[i-1],b[i])&&
+                            Math.max(b[i-1].top,b[i].top)<Math.min(b[i-1].bottom,b[i].bottom),"actual mounted Home RTL geometry");
+                        require(Math.abs(b[2].centerX()-(b[0].centerX()+b[4].centerX())/2)<=3,"actual Home search centered");
+                        requireFocused(HOME_DOCK_ACTIVITY);
+                        Log.i(TAG,"CP_HOME_HOST_FRAME stage="+label+" selected="+HOME_DOCK_KEYS[selected]+" requests="+count+" bounds="+Arrays.toString(b));
+                        return b;
+                    }
+                }finally{if(root!=null)root.recycle();for(List<AccessibilityNodeInfo> list:hits)for(AccessibilityNodeInfo n:list)n.recycle();}
+            }
+            SystemClock.sleep(200);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        throw new AssertionError("actual Home mounted frame "+label+" "+last);
+    }
+    private void tapMountedHome(Rect[] b,int key)throws Exception{
+        requireFocused(HOME_DOCK_ACTIVITY);
+        Log.i(TAG,"CP_HOME_HOST_PHYSICAL_TAP key="+HOME_DOCK_KEYS[key]+" once=true");
+        shell("input tap "+b[key].centerX()+" "+b[key].centerY());
+    }
+    private void actualHomeMountGate(HomeDockObserver observer)throws Exception{
+        setStage("actual-home-compose-dock-mount");
+        MountedHome h=mountActualHome(observer);
+        try{
+            Rect[] b=awaitMountedHome(h,observer,0,0,"home");
+            shell("screencap -p /data/local/tmp/cp-actual-home-dock-home.png");
+            tapMountedHome(b,1);b=awaitMountedHome(h,observer,1,1,"categories");
+            shell("screencap -p /data/local/tmp/cp-actual-home-dock-categories.png");
+            tapMountedHome(b,2);find("التصفية",15000).recycle();b=awaitMountedHome(h,observer,2,2,"search");
+            shell("screencap -p /data/local/tmp/cp-actual-home-dock-search.png");
+            tapMountedHome(b,2);b=awaitMountedHome(h,observer,2,3,"reselect-search");
+            tapMountedHome(b,4);find("الاعدادات",15000).recycle();b=awaitMountedHome(h,observer,4,4,"account");
+            shell("screencap -p /data/local/tmp/cp-actual-home-dock-account.png");
+            shell("input keyevent 4");b=awaitMountedHome(h,observer,2,4,"back-search");
+            tapMountedHome(b,0);b=awaitMountedHome(h,observer,0,5,"home-return");
+            tapMountedHome(b,3);
+            find("تحديث تلقائي · آخر قراءة من محرك التنزيل",45000).recycle();
+            requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
+            clickText("إغلاق");
+            awaitMountedHome(h,observer,0,6,"downloads-return");
+            shell("screencap -p /data/local/tmp/cp-actual-home-dock-downloads-return.png");
+        }catch(Throwable failure){
+            try{shell("screencap -p /data/local/tmp/cp-actual-home-dock-failure.png");diagnose();}catch(Throwable ignored){}
+            throw failure;
+        }finally{onMainChecked(()->h.handle.close());}
+        onMainChecked(()->{
+            require(h.nav.getChildCount()==1&&h.nav.getChildAt(0)==h.legacy&&h.legacy.isShown()&&
+                h.legacy.getImportantForAccessibility()==h.oldAccessibility&&h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"same legacy controller and avatar restored");
+        });
+        awaitHomeDock(observer,0,"mount-rollback");
+        shell("screencap -p /data/local/tmp/cp-actual-home-dock-rollback.png");
+        Log.i(TAG,"CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source");
+    }
+
     // Separate private renderer preview, not HomeActivity or route-content parity.
     private static final String[] COMPOSE_DOCK_LABELS={"الرئيسية","الأقسام","بحث","التنزيلات","الحساب"};
     // Read the actual exposed virtual tree once per observation. No inference
@@ -3587,6 +3753,8 @@ public final class GateInstrumentation extends Instrumentation {
                 find("التنزيلات",30000).recycle();
                 requireHomeDockOrder(home,"after");
                 awaitHomeDock(dockObserver,0,"downloads-closed");
+                actualHomeMountGate(dockObserver);
+                markerResult+="CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source\n";
                 }finally{runOnMainSync(()->dockApp.unregisterActivityLifecycleCallbacks(dockObserver));}
                 markerResult+="CP_HOME_DOCK_RTL_ORDER_PASS stages=before,after\n";
                 markerResult+="CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home\n";

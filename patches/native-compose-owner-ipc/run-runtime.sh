@@ -53,6 +53,17 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
                 if [[ ! -s "$OUT/report/private-dock-screens/cp-private-dock-$image.png" ]]; then rc=1; fi
             done
         fi
+        mkdir -p "$OUT/report/actual-home-dock-screens"
+        for image in home categories search account downloads-return rollback failure; do
+            if timeout 10 adb shell test -f "/data/local/tmp/cp-actual-home-dock-$image.png"; then
+                timeout 20 adb pull "/data/local/tmp/cp-actual-home-dock-$image.png" "$OUT/report/actual-home-dock-screens/" >/dev/null || true
+            fi
+        done
+        if [[ "$rc" == 0 ]]; then
+            for image in home categories search account downloads-return rollback; do
+                if [[ ! -s "$OUT/report/actual-home-dock-screens/cp-actual-home-dock-$image.png" ]]; then rc=1; fi
+            done
+        fi
         mkdir -p "$OUT/report/group-create-screens"
         for f in $(adb shell 'ls /data/local/tmp/cp-owner-create-*.png' 2>/dev/null | tr -d '\r'); do
             timeout 20 adb pull "$f" "$OUT/report/group-create-screens/$(basename "$f")" >/dev/null || true
@@ -220,6 +231,17 @@ PY
     grep -F 'CP_HOME_DOCK_RTL_ORDER_PASS stage=before ' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_HOME_DOCK_RTL_ORDER_PASS stage=after ' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_ACTUAL_HOME_COMPOSE_DOCK_PASS routes=5 taps=6 back=observed reselect=dispatched legacy=restored avatar=guest-source' "$OUT/report/live-owner-ui.txt"
+    test "$(grep -c 'CP_HOME_HOST_PHYSICAL_TAP key=' "$OUT/report/live-owner-ui.txt")" -eq 6
+    test "$(grep -c 'CP_HOME_HOST_REQUEST key=' "$OUT/report/live-owner-ui.txt")" -eq 6
+    test "$(grep -c 'CP_HOME_HOST_ACK key=' "$OUT/report/live-owner-ui.txt")" -eq 6
+    grep -F 'CP_HOME_HOST_MOUNTED legacy=hidden owner=original' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_HOME_HOST_UNMOUNTED legacy=restored requests=6' "$OUT/report/live-owner-ui.txt"
+    for stage in home categories search reselect-search account back-search home-return downloads-return; do
+        grep -F "CP_HOME_HOST_FRAME stage=$stage " "$OUT/report/live-owner-ui.txt"
+    done
+    if grep -F 'CP_HOME_HOST_ROLLBACK' "$OUT/report/live-owner-ui.txt"; then exit 1; fi
     grep -F 'CP_DOWNLOADS_COMPOSE_PREVIEW_ENTRY_PASS open=toolbar close=legacy' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_COMPOSE_UI_PASS owner=' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_COMPOSE_POPULATED_PASS rows=4 progress=250,750 collision=1 missing=1 cleanup=verified serial=5' "$OUT/report/compose-owner-ui.txt"

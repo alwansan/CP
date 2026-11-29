@@ -9,3 +9,8 @@
 -keep class com.alwansan.cinemana.composelab.LabMinimalApplication {
     public <init>();
 }
+
+# Actual Home host seam: keep only the platform-only signed-test entrypoint.
+-keep class com.alwansan.cinemana.composelab.HomeDockMount {
+    public static java.lang.AutoCloseable attach(android.app.Activity,android.widget.FrameLayout,android.view.View,android.view.Menu,int[],java.util.function.IntSupplier,java.util.function.IntConsumer,android.widget.ImageView);
+}
