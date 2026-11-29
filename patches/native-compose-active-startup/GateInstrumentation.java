@@ -3096,24 +3096,64 @@ public final class GateInstrumentation extends Instrumentation {
     }
 
     // Separate private renderer preview, not HomeActivity or route-content parity.
+    private static final String[] COMPOSE_DOCK_LABELS={"الرئيسية","الأقسام","بحث","التنزيلات","الحساب"};
+    // Read the actual exposed virtual tree once per observation. No inference
+    // from a Text child, no arbitrary ancestor click, and no test-only action.
+    private void collectNamedComposeTabs(AccessibilityNodeInfo node,int depth,int[] budget,
+            List<List<AccessibilityNodeInfo>> hits)throws Exception{
+        require(depth<=32&&budget[0]-->0,"bounded Compose dock accessibility tree");
+        String desc=str(node.getContentDescription());
+        String text=str(node.getText());
+        int k=Arrays.asList(COMPOSE_DOCK_LABELS).indexOf(desc);
+        int textKey=Arrays.asList(COMPOSE_DOCK_LABELS).indexOf(text);
+        if(k>=0||textKey>=0){
+            Rect bounds=new Rect();node.getBoundsInScreen(bounds);
+            Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_NODE label="+COMPOSE_DOCK_LABELS[k>=0?k:textKey]+" depth="+depth+
+                " desc="+desc+" text="+text+" class="+str(node.getClassName())+
+                " package="+str(node.getPackageName())+" visible="+node.isVisibleToUser()+
+                " clickable="+node.isClickable()+" enabled="+node.isEnabled()+" selected="+node.isSelected()+
+                " actionClick="+node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)+" bounds="+bounds);
+        }
+        if(k>=0)hits.get(k).add(AccessibilityNodeInfo.obtain(node));
+        for(int i=0;i<node.getChildCount();i++){
+            AccessibilityNodeInfo child=node.getChild(i);
+            if(child!=null){try{collectNamedComposeTabs(child,depth+1,budget,hits);}finally{child.recycle();}}
+        }
+    }
     private Rect[] inspectComposeDock(boolean rtl,int selected)throws Exception{
-        String[] labels={"الرئيسية","الأقسام","بحث","التنزيلات","الحساب"};
-        Rect[] bounds=new Rect[5];
         requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
-        for(int i=0;i<5;i++){
-            AccessibilityNodeInfo node=find(labels[i],15000);
-            try{
-                for(int depth=0;!node.isClickable()&&depth<4;depth++){
-                    AccessibilityNodeInfo p=node.getParent();if(p==null)break;node.recycle();node=p;
-                }
-                require(node.isVisibleToUser()&&node.isEnabled()&&node.isClickable(),"Compose dock clickable "+labels[i]);
-                require(node.isSelected()==(i==selected),"Compose dock selected "+labels[i]);
+        Rect[] bounds=new Rect[5];
+        List<List<AccessibilityNodeInfo>> hits=new ArrayList<>();
+        for(int i=0;i<5;i++)hits.add(new ArrayList<>());
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        require(root!=null,"missing actual Compose dock root");
+        try{
+            require(PKG.equals(str(root.getPackageName())),"wrong active Compose root");
+            collectNamedComposeTabs(root,0,new int[]{512},hits);
+            for(int i=0;i<5;i++){
+                require(hits.get(i).size()==1,"unique named Compose tab "+COMPOSE_DOCK_LABELS[i]+" count="+hits.get(i).size());
+                AccessibilityNodeInfo node=hits.get(i).get(0);
+                require(PKG.equals(str(node.getPackageName()))&&node.isVisibleToUser()&&node.isEnabled(),
+                    "actual named Compose tab visible/enabled "+COMPOSE_DOCK_LABELS[i]);
+                boolean active=i==selected;
+                require(node.isSelected()==active,"actual named Compose tab selected "+COMPOSE_DOCK_LABELS[i]);
+                // AndroidX accessibility deliberately omits ACTION_CLICK and
+                // clickable from an already selected Role.Tab. Require this
+                // exact contract, not five clickable nodes (old gate bug).
+                // https://android.googlesource.com/platform/frameworks/support/+/3aec46fdba2a8411ef58ab2d928511a157677861/compose/ui/ui/src/androidMain/kotlin/androidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat.android.kt
+                boolean actionClick=node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+                require(node.isClickable()==!active&&actionClick==!active,
+                    "actual named Compose tab action contract "+COMPOSE_DOCK_LABELS[i]+" active="+active);
+
                 bounds[i]=new Rect();node.getBoundsInScreen(bounds[i]);require(!bounds[i].isEmpty(),"Compose dock bounds");
-            }finally{node.recycle();}
-            if(i>0){
-                require((rtl?bounds[i-1].centerX()>bounds[i].centerX():bounds[i-1].centerX()<bounds[i].centerX())&&!Rect.intersects(bounds[i-1],bounds[i]),"Compose dock direction/order");
-                require(Math.max(bounds[i-1].top,bounds[i].top)<Math.min(bounds[i-1].bottom,bounds[i].bottom),"Compose dock same row");
+                if(i>0){
+                    require((rtl?bounds[i-1].centerX()>bounds[i].centerX():bounds[i-1].centerX()<bounds[i].centerX())&&!Rect.intersects(bounds[i-1],bounds[i]),"Compose dock direction/order");
+                    require(Math.max(bounds[i-1].top,bounds[i].top)<Math.min(bounds[i-1].bottom,bounds[i].bottom),"Compose dock same row");
+                }
             }
+        }finally{
+            root.recycle();
+            for(List<AccessibilityNodeInfo> nodes:hits)for(AccessibilityNodeInfo node:nodes)node.recycle();
         }
         require(Math.abs(bounds[2].centerX()-(bounds[0].centerX()+bounds[4].centerX())/2)<=3,"search centered");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_FRAME rtl="+rtl+" selected="+selected+" bounds="+Arrays.toString(bounds));
@@ -3130,8 +3170,9 @@ public final class GateInstrumentation extends Instrumentation {
         find("PID: "+ui,15000).recycle();
         find("CP_DOCK_PREVIEW_LAYOUT RTL motion=on",15000).recycle();
         find("CP_DOCK_PREVIEW_SELECTED home requests=0",15000).recycle();
-        Rect[] b=inspectComposeDock(true,0);
+        // Preserve the actual first frame even if a semantic assertion fails.
         shell("screencap -p /data/local/tmp/cp-private-dock-rtl-home.png");
+        Rect[] b=inspectComposeDock(true,0);
         int count=0;
         for(int i:new int[]{1,2,4,0,3}){
             Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_TAP key="+keys[i]+" once=true");
@@ -3159,6 +3200,7 @@ public final class GateInstrumentation extends Instrumentation {
         // Return to previous private renderer; no Home/owner route was dispatched.
         find("CP_SAME_PACKAGE_COMPOSE_READY",30000).recycle();
         requireFocused(activity);
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true");
     }
 
@@ -3211,7 +3253,12 @@ public final class GateInstrumentation extends Instrumentation {
                 Bundle rendered=ctx.getContentResolver().call(uri,"snapshot",null,null);
                 require(rendered!=null&&rendered.getBoolean("ready")&&rendered.getInt("pid")==ui,"renderer changed UI process");
                 markerResult+="CP_SAME_PACKAGE_COMPOSE_RENDER_PASS main="+main+" ui="+ui+" clicks=2 rows=48_fixture\n";
-                privateComposeDock(ctx,ui);
+                try{privateComposeDock(ctx,ui);}
+                catch(Throwable t){
+                    try{shell("screencap -p /data/local/tmp/cp-private-dock-failure.png");}catch(Throwable ignored){}
+                    throw t;
+                }
+                markerResult+="CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true\n";
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true\n";
             }
             if(ownerUi){

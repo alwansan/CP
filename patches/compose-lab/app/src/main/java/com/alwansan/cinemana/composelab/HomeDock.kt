@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,16 +71,21 @@ internal fun HomeDock(
                     .clip(RoundedCornerShape(18.dp))
                     .background(Color(0xff42464f).copy(alpha = fraction))
                     .selectable(selected = active, role = Role.Tab, onClick = { onRequest(route) })
+                    // Expose the name on the same virtual node as the tab's
+                    // real click/selection action, not a separate Text child.
+                    .semantics(mergeDescendants = true) { contentDescription = route.label }
                     .testTag("route-$index").padding(horizontal = 2.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(24.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                     if (route == HomeDockRoute.ACCOUNT && accountIcon != null) accountIcon()
                     else DockGlyph(route,color)
                 }
                 Spacer(Modifier.height(3.dp))
-                Text(route.label,color=color,fontSize=11.sp,textAlign=TextAlign.Center,maxLines=2)
+                // Still draw the label; the named tab owns its accessibility
+                // semantics. Avoid duplicate announcements of this label.
+                Text(route.label,Modifier.clearAndSetSemantics {},color=color,fontSize=11.sp,textAlign=TextAlign.Center,maxLines=2)
             }
         }
     }

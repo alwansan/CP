@@ -42,6 +42,17 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
         timeout 20 adb logcat -d -b crash > "$OUT/report/owner-ui-crash.txt" 2>&1 || true
         timeout 20 adb shell dumpsys -t 8 activity lastanr > "$OUT/report/owner-ui-lastanr.txt" 2>&1 || true
         timeout 20 adb shell dumpsys -t 8 window displays > "$OUT/report/owner-ui-window.txt" 2>&1 || true
+        mkdir -p "$OUT/report/private-dock-screens"
+        for image in rtl-home rtl-search rtl-downloads ltr-account failure; do
+            if timeout 10 adb shell test -f "/data/local/tmp/cp-private-dock-$image.png"; then
+                timeout 20 adb pull "/data/local/tmp/cp-private-dock-$image.png" "$OUT/report/private-dock-screens/" >/dev/null || true
+            fi
+        done
+        if [[ "$rc" == 0 ]]; then
+            for image in rtl-home rtl-search rtl-downloads ltr-account; do
+                if [[ ! -s "$OUT/report/private-dock-screens/cp-private-dock-$image.png" ]]; then rc=1; fi
+            done
+        fi
         mkdir -p "$OUT/report/group-create-screens"
         for f in $(adb shell 'ls /data/local/tmp/cp-owner-create-*.png' 2>/dev/null | tr -d '\r'); do
             timeout 20 adb pull "$f" "$OUT/report/group-create-screens/$(basename "$f")" >/dev/null || true
@@ -181,6 +192,8 @@ print("CP_REAL_OWNER_MUTATION_UI_WITNESS_PASS stages=10 exactBindings=verified f
 PY
     grep -F 'CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_DOWNLOADS_TEXT_CONTRAST_PASS title=status=empty=readable' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_HOME_DOCK_ACCOUNT_ROUTE_PASS search=observed account=observed home=observed avatarOwner=account' "$OUT/report/compose-owner-ui.txt"

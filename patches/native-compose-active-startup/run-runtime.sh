@@ -15,6 +15,15 @@ cleanup() {
     timeout 30 adb shell dumpsys window displays > "$REPORT/gate-window.txt" 2>&1 || true
     timeout 30 adb shell dumpsys activity activities > "$REPORT/gate-activity.txt" 2>&1 || true
     timeout 30 adb shell dumpsys activity lastanr > "$REPORT/gate-lastanr.txt" 2>&1 || true
+    # Preserve screenshots before emulator shutdown even if instrumentation
+    # stopped before its first successful route assertion.
+    if [[ "${CP_RENDERER_GATE:-0}" == 1 ]]; then
+        for image in rtl-home rtl-search rtl-downloads ltr-account failure; do
+            if timeout 10 adb shell test -f "/data/local/tmp/cp-private-dock-$image.png"; then
+                timeout 20 adb pull "/data/local/tmp/cp-private-dock-$image.png" "$REPORT/" >/dev/null || true
+            fi
+        done
+    fi
     if [[ "$rc" != 0 ]]; then
         tail -120 "$REPORT/live-gate-logcat.txt" || true
         cat "$REPORT/gate-crash.txt" || true
@@ -42,6 +51,8 @@ if grep -qE 'CP_NATIVEUI_FACTORY_IN_PACKAGE_FAIL|INSTRUMENTATION_FAILED|Process 
 
 if [[ "${CP_RENDERER_GATE:-0}" == 1 ]]; then
     grep -F 'CP_SAME_PACKAGE_COMPOSE_RENDER_PASS main=' "$OUT/report/instrumentation.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true' "$OUT/report/instrumentation.txt"
+    grep -F 'CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true' "$OUT/report/live-gate-logcat.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/instrumentation.txt"
     grep -F 'CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true' "$OUT/report/live-gate-logcat.txt"
     for image in rtl-home rtl-search rtl-downloads ltr-account; do

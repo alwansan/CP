@@ -39,7 +39,12 @@ class HomeDockTest {
         }
         fun node(i:Int)=rule.onNodeWithTag("route-$i")
         fun selection(i:Int) {
-            routes.indices.forEach{j->if(j==i)node(j).assertIsSelected() else node(j).assertIsNotSelected()}
+            routes.indices.forEach { j ->
+                val label=routes[j].label
+                node(j).assertContentDescriptionEquals(label).assertHasClickAction().assertIsEnabled()
+                rule.onAllNodesWithContentDescription(label,useUnmergedTree=true).assertCountEquals(1)
+                if(j==i)node(j).assertIsSelected() else node(j).assertIsNotSelected()
+            }
         }
         fun geometry(rtl:Boolean) {
             val bounds=routes.indices.map{node(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot}
@@ -66,9 +71,10 @@ class HomeDockTest {
         selection(2);geometry(false)
         rule.runOnIdle {direction.value=LayoutDirection.Rtl;largeText.value=true}
         geometry(true);selection(2)
-        routes.indices.forEach{node(it).assertTextContains(routes[it].label)}
+        routes.indices.forEach{node(it).assertContentDescriptionEquals(routes[it].label)}
         rule.runOnIdle {assertEquals(6,calls.size)}
         println("CP_COMPOSE_DOCK_CONTROLLED_PASS routes=5 rtl=ltr acknowledgedOnly=true callbacks=6 motionOff=verified")
         println("CP_COMPOSE_DOCK_LARGE_TEXT_PASS scale=1.4 geometry=verified labels=5")
+        println("CP_COMPOSE_DOCK_NAMED_TAB_PASS labels=5 unique=true action=verified selected=verified")
     }
 }
