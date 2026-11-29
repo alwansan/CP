@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "synthetic_detail_android_and_catalog_host_contract_closed_owner_discovery_open",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-synthetic-detail-closed-catalog-read-contract-208.md",
+  "status": "original_catalog_source_chain_audit_closed_actual_runtime_open",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-original-catalog-route-source-209.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Continue exact-candidate read-only discovery of actual detail/catalog owner path: original physical navigation, fragment lifecycle, argument/model mapper and existing owner read entry/callback, verify scope and authorization without exposing remote endpoints, user data, credentials or invoking remote access; source-only evidence until actual authorized loaded content available. Identify original fragment/pager/episode selection and batch controls; do not assume nb alone globally unique, rootSeries parent relation for all data, or use formatted season/episode or mutable equals as action identity. If owner resolution blocked, work on a separately isolated nonproduction synthetic selection/filter state contract with real UI witnesses; no production integration or guessed adapter. Synthetic catalog detail Android gate CLOSED run46295743342/artifact15324126433; separate host catalog read contract CLOSED run46296855994/artifact15324402947 (34 cases, 8 pinned source blobs), no repeat. Actual owner read/real loaded service/production renderer remain OPEN. Earlier categories/Home offline ABBA and account/Home motion ON/OFF/search/editor/tabs/filter Back/avatar/nested/read-only settings CLOSED/no repeat. Guest seek BLOCKED; never change identity, SQL, guard or inject. All nine full renderers, real-load performance, phone and actual ARM64 OPEN; physical ARM64 original exporter requires authorized device and owned/synthetic media. Check live heads/actions before writes; no production code/activation/new candidate/legacy removal/final release/network or protection bypass. Only Native-Compose and isolated QA writes.",
+  "next": "Original detail/catalog source-chain discovery CLOSED within static scope; actual authorized loaded content, navigation, owner callbacks, lifecycle and full renderer integration remain OPEN. Do not rerun source audit46298134718/artifact15324663215, synthetic detail Android46295743342 or host read contract46296855994. Continue useful independent QA: separate nonproduction synthetic external-season search/filter and multiselection UI contract, exact stable IDs and owner-provided season labels (including zero/gap/leading-zero/special as hypothetical shapes only), one explicit selection mode, count/clear/Back/recreation behavior, no dispatch/real downloads, no production binding. Specify selection retention semantics as proposed QA policy, not claim legacy parity; observe source selection logic further if needed. If authorized real loaded content becomes available, physically navigate original d15/c32/f91, observe existing t/v owner lifecycle and real labels through supported UI only, verify result and rollback without extra requests or credentials. Existing guarded owner paths remain untouched; no direct remote invocation, user data, SQL/identity writes, injection, protection/network bypass. Guest seek BLOCKED; offline categories/Home ABBA and account/Home motion ON/OFF, search/editor/tabs/filter Back/avatar/nested/read-only settings CLOSED/no repeat. All nine full renderers, real-load performance, phone and physical ARM64 OPEN; ARM64 original exporter requires authorized real device and owned/synthetic media. Check heads/runs before writes. Only Native-Compose and isolated QA; no production source changes, signed candidate rebuild, activation, legacy removal or final release.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "5b84e219c732a853d2e3cd1999c4d37753885371",
+  "last_verified_head": "aa4acf87e4fc18e4076ef901d5b507e74e7dbbf8",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -31939,5 +31939,46 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Continue exact-candidate read-only discovery of actual detail/catalog owner path: original physical navigation, fragment lifecycle, argument/model mapper and existing owner read entry/callback, verify scope and authorization without exposing remote endpoints, user data, credentials or invoking remote access; source-only evidence until actual authorized loaded content available. Identify original fragment/pager/episode selection and batch controls; do not assume nb alone globally unique, rootSeries parent relation for all data, or use formatted season/episode or mutable equals as action identity. If owner resolution blocked, work on a separately isolated nonproduction synthetic selection/filter state contract with real UI witnesses; no production integration or guessed adapter. Synthetic catalog detail Android gate CLOSED run46295743342/artifact15324126433; separate host catalog read contract CLOSED run46296855994/artifact15324402947 (34 cases, 8 pinned source blobs), no repeat. Actual owner read/real loaded service/production renderer remain OPEN. Earlier categories/Home offline ABBA and account/Home motion ON/OFF/search/editor/tabs/filter Back/avatar/nested/read-only settings CLOSED/no repeat. Guest seek BLOCKED; never change identity, SQL, guard or inject. All nine full renderers, real-load performance, phone and actual ARM64 OPEN; physical ARM64 original exporter requires authorized device and owned/synthetic media. Check live heads/actions before writes; no production code/activation/new candidate/legacy removal/final release/network or protection bypass. Only Native-Compose and isolated QA writes."
+  },
+  "native_compose_ui_rollout_209": {
+    "entry_head": "aa4acf87e4fc18e4076ef901d5b507e74e7dbbf8",
+    "entry_qa": "2607ccc69c1debe8fc07814db4bc4a4f259974c3",
+    "qa": "46224d541a325108d7d3ff69df50d1cc27d840df",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "seek_guest_status": "blocked",
+    "categories_home_perf_status": "closed",
+    "synthetic_catalog_detail_status": "closed",
+    "catalog_host_contract_status": "closed",
+    "original_catalog_source_chain": {
+      "status": "closed_static_scope",
+      "run": {
+        "id": 46298134718,
+        "attempt": 1,
+        "job": 141456686811,
+        "conclusion": "success"
+      },
+      "artifact": {
+        "id": 15324663215,
+        "bytes": 2951,
+        "entries": 6,
+        "sha256": "e3375688a6183d91ada06957e4bb66012cc0748704608313595bd3ab193e8aca",
+        "crc_verified": true
+      },
+      "source_blobs": 28,
+      "source_checks": 35,
+      "synthetic_shape_checks": 7,
+      "actual_owner_source_chain_identified": true,
+      "actual_authorized_runtime": false,
+      "production_binding": false,
+      "actual_season_labels_unknown": true,
+      "season_pager_risk_hypothetical": true,
+      "production_parity": false
+    },
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Original detail/catalog source-chain discovery CLOSED within static scope; actual authorized loaded content, navigation, owner callbacks, lifecycle and full renderer integration remain OPEN. Do not rerun source audit46298134718/artifact15324663215, synthetic detail Android46295743342 or host read contract46296855994. Continue useful independent QA: separate nonproduction synthetic external-season search/filter and multiselection UI contract, exact stable IDs and owner-provided season labels (including zero/gap/leading-zero/special as hypothetical shapes only), one explicit selection mode, count/clear/Back/recreation behavior, no dispatch/real downloads, no production binding. Specify selection retention semantics as proposed QA policy, not claim legacy parity; observe source selection logic further if needed. If authorized real loaded content becomes available, physically navigate original d15/c32/f91, observe existing t/v owner lifecycle and real labels through supported UI only, verify result and rollback without extra requests or credentials. Existing guarded owner paths remain untouched; no direct remote invocation, user data, SQL/identity writes, injection, protection/network bypass. Guest seek BLOCKED; offline categories/Home ABBA and account/Home motion ON/OFF, search/editor/tabs/filter Back/avatar/nested/read-only settings CLOSED/no repeat. All nine full renderers, real-load performance, phone and physical ARM64 OPEN; ARM64 original exporter requires authorized real device and owned/synthetic media. Check heads/runs before writes. Only Native-Compose and isolated QA; no production source changes, signed candidate rebuild, activation, legacy removal or final release."
   }
 }
