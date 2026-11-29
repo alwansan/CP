@@ -1,0 +1,38 @@
+[
+  [
+    "int selected,page,modelTab,tabMask;",
+    "int selected,page,modelTab,tabMask,pagerScroll;"
+  ],
+  [
+    "&&Arrays.equals(tabs,other.tabs);",
+    "&&Arrays.equals(tabs,other.tabs)&&pagerScroll==other.pagerScroll;"
+  ],
+  [
+    "f.page=(Integer)pager.getClass().getMethod(\"getCurrentItem\").invoke(pager);",
+    "f.page=(Integer)pager.getClass().getMethod(\"getCurrentItem\").invoke(pager);\n            f.pagerScroll=(Integer)pager.getClass().getMethod(\"getScrollState\").invoke(pager);"
+  ],
+  [
+    "+\" clearHit=\"+queryRect(f.clear));",
+    "+\" clearHit=\"+queryRect(f.clear)+\" tab0=\"+queryRect(f.tabs[0])+\" tab1=\"+queryRect(f.tabs[1])+\" tab2=\"+queryRect(f.tabs[2])+\" pagerScroll=\"+f.pagerScroll);"
+  ],
+  [
+    "    private void queryGuard(QueryFrame f)throws Exception{",
+    "    private boolean queryTabTargets(QueryFrame f){\n        if(f==null||!f.tabShown||!f.pagerShown||f.pagerScroll!=0||f.focused)return false;\n        for(int i=0;i<3;i++){\n            Rect r=f.tabs[i];\n            if(r==null||r.left<0||r.top<0||r.width()<f.editorMin||r.height()<f.editorMin)return false;\n            for(int j=0;j<i;j++)if(Rect.intersects(r,f.tabs[j]))return false;\n        }\n        return true;\n    }\n    private void queryGuard(QueryFrame f)throws Exception{"
+  ],
+  [
+    "boolean settledPhase=phase.equals(\"typed\")||phase.equals(\"typed-back\");",
+    "boolean settledPhase=phase.equals(\"typed\")||phase.equals(\"typed-back\")||phase.startsWith(\"tab-\");"
+  ],
+  [
+    "if(settledPhase)ready=ready&&queryOfflineTerminal(f);",
+    "if(settledPhase)ready=ready&&queryOfflineTerminal(f);\n                if(phase.equals(\"typed-back\")||phase.startsWith(\"tab-\"))ready=ready&&queryTabTargets(f);"
+  ],
+  [
+    "        // Tab visibility is observed and checked, but switching tabs is a separate gate.\n        // Do not force a hidden tab, or make editor/IME success depend on its availability.\n        Log.i(TAG,\"CP_HOME_QUERY_TAB_SWITCH_NOT_TESTED mode=\"+mode+\" shown=\"+hidden.tabShown+\" x=\"+hidden.x+\" y=\"+hidden.y);\n        queryTap(o,mode,\"clear\",hidden,hidden.clear);",
+    "        // Actual fully visible original controls only; no direct selection or page setter.\n        QueryFrame current=hidden;\n        for(int target:new int[]{1,2,0}){\n            require(queryTabTargets(current)&&current.selected!=target,\"actual stable unselected tab target\");\n            queryTap(o,mode,\"tab-\"+target,current,current.tabs[target]);\n            current=queryAwait(o,mode,\"tab-\"+target,before,QUERY_TEXT,target,false,false);\n        }\n        require(hidden.same(current),\"exact original typed-back state restored by physical tab return\");\n        Log.i(TAG,\"CP_HOME_QUERY_TAB_SWITCH_PASS mode=\"+mode+\" order=0,1,2,0 sameGraph=true\");\n        queryTap(o,mode,\"clear\",current,current.clear);"
+  ],
+  [
+    "exactMeasuredStateRestored=true taps=4 backs=2 textInputs=1 requests=",
+    "exactMeasuredStateRestored=true taps=7 backs=2 textInputs=1 requests="
+  ]
+]
