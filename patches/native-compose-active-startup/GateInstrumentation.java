@@ -2983,6 +2983,26 @@ public final class GateInstrumentation extends Instrumentation {
         }
         Log.i(TAG,"CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms");
     }
+    // Actual Arabic Material navigation baseline. The independent exact-APK QA
+    // additionally checks the live menu count, selected IDs and all five taps.
+    private void requireHomeDockOrder(String home,String stage)throws Exception{
+        requireFocused(home);
+        String[] labels={"الرئيسية","الأقسام","بحث","التنزيلات","الحساب"};
+        Rect[] bounds=new Rect[labels.length];
+        for(int i=0;i<labels.length;i++){
+            AccessibilityNodeInfo hit=find(labels[i],15000);
+            try{
+                bounds[i]=new Rect();hit.getBoundsInScreen(bounds[i]);
+                require(!bounds[i].isEmpty(),"empty dock target "+labels[i]);
+            }finally{hit.recycle();}
+            if(i>0){
+                require(bounds[i-1].centerX()>bounds[i].centerX()&&!Rect.intersects(bounds[i-1],bounds[i]),"physical RTL dock order "+Arrays.toString(bounds));
+                require(Math.max(bounds[i-1].top,bounds[i].top)<Math.min(bounds[i-1].bottom,bounds[i].bottom),"dock targets not on same row");
+            }
+        }
+        Log.i(TAG,"CP_HOME_DOCK_RTL_ORDER_PASS stage="+stage+" bounds="+Arrays.toString(bounds));
+    }
+
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
@@ -3265,6 +3285,7 @@ public final class GateInstrumentation extends Instrumentation {
                 ctx.startActivity(new Intent().setClassName(PKG,home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 find("التنزيلات",45000).recycle();
                 requireFocused(home);
+                requireHomeDockOrder(home,"before");
                 clickText("التنزيلات");
                 find("تحديث تلقائي · آخر قراءة من محرك التنزيل",45000).recycle();
                 requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
@@ -3275,6 +3296,8 @@ public final class GateInstrumentation extends Instrumentation {
                 clickText("إغلاق");
                 requireFocused(home);
                 find("التنزيلات",30000).recycle();
+                requireHomeDockOrder(home,"after");
+                markerResult+="CP_HOME_DOCK_RTL_ORDER_PASS stages=before,after\n";
                 markerResult+="CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home\n";
                 setStage("downloads-preview-entry");
                 String downloads = "com.shabakaty.cinemana.ui.downloads.DownloadsActivity";

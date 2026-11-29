@@ -15,7 +15,7 @@
 .end method
 
 .method public static install(Landroid/app/Activity;Lcom/google/android/material/bottomnavigation/BottomNavigationView;)V
-    .locals 5
+    .locals 6
 
     invoke-static {p0}, Lcom/shabakaty/cinemana/ui/downloads/DownloadsComposePreview;->createIntent(Landroid/app/Activity;)Landroid/content/Intent;
     move-result-object v0
@@ -32,7 +32,9 @@
     move-result v2
     const/4 v3, 0x0
     const-string v4, "التنزيلات"
-    invoke-interface {v1, v3, v2, v3, v4}, Landroid/view/Menu;->add(IIILjava/lang/CharSequence;)Landroid/view/MenuItem;
+    # Explicit order between search (2) and profile (4); group remains 0.
+    const/4 v5, 0x3
+    invoke-interface {v1, v3, v2, v5, v4}, Landroid/view/Menu;->add(IIILjava/lang/CharSequence;)Landroid/view/MenuItem;
     move-result-object v1
 
     # Keep home navigation's selected item when opening the separate screen.

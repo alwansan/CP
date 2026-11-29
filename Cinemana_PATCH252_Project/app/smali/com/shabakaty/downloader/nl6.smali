@@ -472,23 +472,11 @@
 .method public static final h(Lcom/google/android/material/bottomnavigation/BottomNavigationView;)Lcom/shabakaty/downloader/jn;
     .locals 1
 
-    const/4 v0, 0x0
+    # Resolve the account by its stable resource id, not its menu position.
+    const v0, 0x7f0a0306
 
     .line 1
-    invoke-virtual {p0, v0}, Landroid/widget/FrameLayout;->getChildAt(I)Landroid/view/View;
-
-    move-result-object p0
-
-    const-string v0, "null cannot be cast to non-null type com.google.android.material.bottomnavigation.BottomNavigationMenuView"
-
-    invoke-static {p0, v0}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-
-    check-cast p0, Lcom/shabakaty/downloader/kn;
-
-    const/4 v0, 0x3
-
-    .line 2
-    invoke-virtual {p0, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+    invoke-virtual {p0, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
 
     move-result-object p0
 
@@ -1356,29 +1344,9 @@
     const/4 v0, 0x0
 
     .line 1
-    invoke-virtual {p0, v0}, Landroid/widget/FrameLayout;->getChildAt(I)Landroid/view/View;
+    invoke-static {p0}, Lcom/shabakaty/downloader/nl6;->h(Lcom/google/android/material/bottomnavigation/BottomNavigationView;)Lcom/shabakaty/downloader/jn;
 
     move-result-object v1
-
-    const-string v2, "null cannot be cast to non-null type com.google.android.material.bottomnavigation.BottomNavigationMenuView"
-
-    invoke-static {v1, v2}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-
-    check-cast v1, Lcom/shabakaty/downloader/kn;
-
-    const/4 v2, 0x3
-
-    .line 2
-    invoke-virtual {v1, v2}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
-
-    move-result-object v1
-
-    const-string v2, "null cannot be cast to non-null type com.google.android.material.bottomnavigation.BottomNavigationItemView"
-
-    .line 3
-    invoke-static {v1, v2}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-
-    check-cast v1, Lcom/shabakaty/downloader/jn;
 
     .line 4
     invoke-virtual {v1, v0}, Landroid/widget/FrameLayout;->getChildAt(I)Landroid/view/View;

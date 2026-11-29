@@ -7,6 +7,9 @@ on:
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/downloads/Downloads*.smali'
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/he0.smali'
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/home_activity/Home*.smali'
+      - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/nl6.smali'
+      - 'Cinemana_PATCH252_Project/app/res/menu/menu_navigation.xml'
+      - 'scripts/test_home_dock_order.py'
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt'
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/NativeUiProbeActivity.kt'
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/LabOwnerClient.kt'
@@ -82,6 +85,7 @@ jobs:
           python3 patches/local-account/validate.py
           python3 scripts/validate_recovery.py
           python3 scripts/test_reference_guards.py
+          python3 scripts/test_home_dock_order.py
           python3 scripts/test_recovery_flow.py
           python3 scripts/test_apk_dex.py
           python3 scripts/test_cp_dl.py
