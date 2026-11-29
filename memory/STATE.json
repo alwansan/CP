@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_preexecution_unknown_verified_postcommit_gate_started",
+  "status": "item_membership_postcommit_fixture_isolation_retry_started",
   "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-unknown-140.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
@@ -11237,7 +11237,7 @@
     "unknown_scope": "admitted queued pre-execution confirm no reply; not committed ACK loss"
   },
   "native_compose_ui_rollout_142": {
-    "status": "postcommit_qa_started",
+    "status": "postcommit_fixture_projection_failed",
     "entry_main": "7cb6164f122f8b5e3dd8e99908ca984f6ef46673",
     "entry_qa": "5d211df8a227649b42ec46e01d88391610d53386",
     "qa_head": "67ee0c3965324dec0457412ec0dc7d517dded8a3",
@@ -11341,23 +11341,173 @@
     "run": {
       "id": 46223023174,
       "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 141221756330,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141221813640,
+          "name": "contract",
+          "conclusion": "failure"
+        }
+      ],
+      "artifact_id": 15295280042,
+      "artifact_bytes": 367435,
+      "artifact_zip_sha256": "663249f82914e17034d6327d60d17575eedebf6c1b9569be0bfa0ca130b93690",
+      "entries": 16,
+      "zip_crc_verified": true,
+      "identity_verified": true,
+      "android_result_code": 0,
+      "owner_pid": 2906,
+      "ui_pid": 3023,
+      "startup_attempts": 2,
+      "failed_stage": "item-postcommit-fixture",
+      "failure": "expected 1 exact clickable member UI cards: نقل العنصر بين المجموعات",
+      "fixture_seeded": true,
+      "rendered_completed_slots": [
+        1,
+        2,
+        4
+      ],
+      "rendered_conflict_slots": [
+        3
+      ],
+      "raw_postrender_transfer_witness": false,
+      "confirmation_admitted": false,
+      "committed": false,
+      "timeout_tested": false,
+      "cleanup_verified": false,
+      "launcher_anr_recovered": true,
+      "crash_buffer_empty": true,
+      "abi": "x86_64",
+      "offline": true
+    },
+    "legacy_retained": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false
+  },
+  "native_compose_ui_rollout_143": {
+    "status": "postcommit_fixture_isolation_retry_started",
+    "entry_main": "5fa2672272d448d32b879503f130917cc9dd156b",
+    "entry_qa": "67ee0c3965324dec0457412ec0dc7d517dded8a3",
+    "qa_head": "76a2900d2b00b2c81528bded320eecf01bf9f644",
+    "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "session": "memory/sessions/2026-11-29_cp-dl-item-membership-postcommit-fixture-143.md",
+    "app_code_changed": false,
+    "candidate_modified": false,
+    "intermediate_candidate_artifact": 15292909564,
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "preexecution_actual_unknown_verified": true,
+    "postcommit_actual_unknown_verified": false,
+    "postcommit_ack_loss_verified": false,
+    "failed_run": {
+      "id": 46223023174,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 141221756330,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141221813640,
+          "name": "contract",
+          "conclusion": "failure"
+        }
+      ],
+      "artifact_id": 15295280042,
+      "artifact_bytes": 367435,
+      "artifact_zip_sha256": "663249f82914e17034d6327d60d17575eedebf6c1b9569be0bfa0ca130b93690",
+      "entries": 16,
+      "zip_crc_verified": true,
+      "identity_verified": true,
+      "android_result_code": 0,
+      "owner_pid": 2906,
+      "ui_pid": 3023,
+      "startup_attempts": 2,
+      "failed_stage": "item-postcommit-fixture",
+      "failure": "expected 1 exact clickable member UI cards: نقل العنصر بين المجموعات",
+      "fixture_seeded": true,
+      "rendered_completed_slots": [
+        1,
+        2,
+        4
+      ],
+      "rendered_conflict_slots": [
+        3
+      ],
+      "raw_postrender_transfer_witness": false,
+      "confirmation_admitted": false,
+      "committed": false,
+      "timeout_tested": false,
+      "cleanup_verified": false,
+      "launcher_anr_recovered": true,
+      "crash_buffer_empty": true,
+      "abi": "x86_64",
+      "offline": true
+    },
+    "competing_legacy_recovery_cause": "plausible not proven; raw transfer rows after render unavailable",
+    "natural_idle_scope": {
+      "max_wait_ms": 190000,
+      "min_delay_ms": 90000,
+      "min_unarmed_ms": 20000,
+      "never_suppress_or_reschedule": true,
+      "require_empty_before_seed": true,
+      "watchdog_seconds": 420
+    },
+    "expected_transfer_witnesses": [
+      "seed",
+      "visible",
+      "prepared"
+    ],
+    "expected_bindings": [
+      "A",
+      "A",
+      "A",
+      "B",
+      "B",
+      "B",
+      "B",
+      "B"
+    ],
+    "expected_witnesses": 8,
+    "expected_pngs": 7,
+    "expected_manual_review": {
+      "source": [
+        1
+      ],
+      "destination": [
+        2,
+        3
+      ]
+    },
+    "run": {
+      "id": 46223819010,
+      "attempt": 1,
       "status": "in_progress",
       "conclusion": null,
       "jobs": [
         {
-          "id": 141221756330,
+          "id": 141224249040,
           "name": "prepare",
           "status": "completed",
           "conclusion": "success",
           "steps": []
         },
         {
-          "id": 141221813640,
+          "id": 141224348573,
           "name": "contract",
           "status": "in_progress",
           "conclusion": null,
           "steps": [
-            "Build separate same-signed instrumentation"
+            "Run android-actions/setup-android@v3"
           ]
         }
       ]
