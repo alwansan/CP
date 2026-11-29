@@ -8,6 +8,8 @@
 
 - تحديث إطلاق 134: بعد checkpoint 7000d42cadb8abe6628a4452dfa7a66f9c822130 والتحقق من الرأسين وعدم وجود أي تشغيل آخر، QA fast-forward إلى d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1. التشغيل المصحح [46210828469](https://github.com/alwansan/CP/actions/runs/46210828469)، attempt 1، event push، in_progress؛ jobs: prepare 141183927158 in_progress. لا dispatch آخر ولا إعادة التشغيل السابق. راقب هذا التشغيل نفسه، ولا تعتبر نجاح الإعداد دليلاً على نقل العضوية. لا توصيل إنتاجي حتى فحص أدلة خط الأساس.
 
+- آخر تحقق 134: run 46210828469 attempt 1 in_progress؛ prepare 141183927158 completed/success؛ baseline 141184005362 in_progress. compile success؛ candidate-lock success. استأنف baseline 141184005362 نفسه؛ نتيجة runtime غير مثبتة، لا إعادة تشغيل أو توصيل إنتاجي. راجع artifact عند اكتماله.
+
 ## جلسة 133 — خط أساس عضوية التنزيل في الواجهة القديمة (2026-11-29)
 - استئناف 132 دون إعادة عقد النقل أو اختبارات المجموعات. تحقق الحي: Native-Compose `f529d1c01626cbce86d65541a8c91695e290aaa8`، QA `fe18ddbc85fd417aeda68f9b9a38d57aa78304c4`، خمسة أنواع تشغيل غير نهائي = صفر. عقد [46203836248](https://github.com/alwansan/CP/actions/runs/46203836248) ناجح، الأثر 15286544431، SHA256 f67c185d689025ca0ee503792aaf69839d61e319f4919b26f41a67f2f1d7de1e؛ metadata وjob log -1 و14 witness تحققت مجدداً؛ فحص ZIP/CRC الفعلي السابق وارد في استعادة المستخدم، لم يُعد تنزيله هنا.
 - تدقيق المصدر المثبت a3af313fd0abf2a5e0413b1ff5e13c2edfb02505: item_download.xml زر download_button؛ pv0 / pw0.d / D / o42 -> bx0.D0. المجموعة غير صفر: ww0 -> ay0 -> qx0.f -> jw0.r؛ إزالة العضوية إلى صفر لا حذف الملف. المجموعة صفر: tw0 -> mx0 -> bx0.i2 -> dx0 -> xx0 -> qx0.f -> jw0.r، اختيار gz0.r؛ لا نقل مباشر في القديم. كلاهما تحديث Room الأصلي. ممنوع لمس الحذف أو التشغيل أو المحرك.
