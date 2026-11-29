@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "search_home_abba_ime_mismatch_new_focus_trace_active",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-search-ime-trace-227.md",
+  "status": "search_home_ime_comparison_blocked_enlarged_font_accessibility_active",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-font-accessibility-228.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect 46319389919 exact QA f8b2ef7a7408b12a2ca8513c6be33ebffafe08a1, prepare141523727869 in_progress at observation. No duplicate. Verify artifact ZIP/CRC/hash/identity, 32 taps/16 nested children/16 req+ack/rollback, original strict IME equality plus 32 pre/every poll>=2/224 fixed post samples and actual focused root/insets, offline, no recording/crash/ANR. Preserve first failure; stop repeated search workload if natural mismatch persists, select distinct authorized actual gate. Guest Seek blocked; loaded routes/performance/physical ARM64 open.",
+  "next": "Inspect 46320403639 exact QA ff53afefe4b5c7515d4866a584f5a5b521eb86f3, prepare141526949698 in_progress at observation. No duplicate. Verify ZIP/CRC/identity, system font1.3, 35 actual configuration/offline records, 45 real RTL 48dp Arabic accessible dock targets, 22 complete measured TextViews, 14 PNG visual review, 8 physical taps/4 Back, 2 request+ack and original graph/values/rollback, shell offline/boot/preflight/clean crash/ANR; original and new strict checker both required. Preserve failures; no third search IME comparison. Guest Seek blocked; loaded routes/phone/physical ARM64 open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "804c1f0a4f8015b9e055a2f5b3c57f166c3001b4",
+  "last_verified_head": "a4b31adb7855d35f9b519164390e4c21a6ec20bb",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33153,5 +33153,55 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Inspect 46319389919 exact QA f8b2ef7a7408b12a2ca8513c6be33ebffafe08a1, prepare141523727869 in_progress at observation. No duplicate. Verify artifact ZIP/CRC/hash/identity, 32 taps/16 nested children/16 req+ack/rollback, original strict IME equality plus 32 pre/every poll>=2/224 fixed post samples and actual focused root/insets, offline, no recording/crash/ANR. Preserve first failure; stop repeated search workload if natural mismatch persists, select distinct authorized actual gate. Guest Seek blocked; loaded routes/performance/physical ARM64 open."
+  },
+  "native_compose_ui_rollout_228": {
+    "entry_head": "a4b31adb7855d35f9b519164390e4c21a6ec20bb",
+    "entry_qa": "f8b2ef7a7408b12a2ca8513c6be33ebffafe08a1",
+    "qa": "ff53afefe4b5c7515d4866a584f5a5b521eb86f3",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "search_ime_failed": {
+      "run": 46319389919,
+      "job": 141523840318,
+      "artifact": 15333283931,
+      "zip_bytes": 490918,
+      "zip_sha256": "4a8758e82e68b0befc0dd05ef95c74dfd7f30eed52130819b0f2fb6a045f14cd",
+      "crc": "pass",
+      "entries": 74,
+      "first_failure": "settled insets unchanged through fixed dwell (1, warmup, 2, home)",
+      "strict_search_ime_equal": false,
+      "trace_rows": 320,
+      "pre": 32,
+      "poll": 64,
+      "post": 224,
+      "visible_ime_rows": 8,
+      "focus_requester_proven": false,
+      "taps": 32,
+      "children": 16,
+      "app_offline_samples": 33,
+      "raw_frames": 617,
+      "valid_frames": 553,
+      "crash_anr": "clean",
+      "matched_performance": false,
+      "no_more_search_retries": true
+    },
+    "new_gate": {
+      "run": 46320403639,
+      "prepare_job": 141526949698,
+      "status": "in_progress_at_observation",
+      "scope": "actual enlarged font accessibility original and mounted dock plus original read-only SettingsActivity",
+      "font_scale": 1.3,
+      "expected_targets": 45,
+      "expected_text_views": 22,
+      "expected_config_observations": 35,
+      "expected_png": 14,
+      "runtime_verified": false
+    },
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect 46320403639 exact QA ff53afefe4b5c7515d4866a584f5a5b521eb86f3, prepare141526949698 in_progress at observation. No duplicate. Verify ZIP/CRC/identity, system font1.3, 35 actual configuration/offline records, 45 real RTL 48dp Arabic accessible dock targets, 22 complete measured TextViews, 14 PNG visual review, 8 physical taps/4 Back, 2 request+ack and original graph/values/rollback, shell offline/boot/preflight/clean crash/ANR; original and new strict checker both required. Preserve failures; no third search IME comparison. Guest Seek blocked; loaded routes/phone/physical ARM64 open."
   }
 }
