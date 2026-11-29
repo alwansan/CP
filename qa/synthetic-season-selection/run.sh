@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+OUT="$RUNNER_TEMP/cp-synthetic-season-selection"
+PKG="com.alwansan.cp.syntheticseason"
+mkdir -p "$OUT"
+test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
+test "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
+# Exact absence evidence; any adb query error fails closed.
+for p in "$PKG" "$PKG.test" com.cinemana.pro com.alwansan.cp.syntheticcatalog; do
+    packages="$(adb shell pm list packages "$p" | tr -d '\r')"
+    test -z "$packages"
+done
+printf 'fixture_absent=true\ntest_absent=true\nproduction_absent=true\nold_fixture_absent=true\n' > "$OUT/fresh-packages.txt"
+printf 'api=%s\nabi=%s\nqemu=%s\n' "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" > "$OUT/device.txt"
+collect(){
+    rc=$?
+    trap - EXIT
+    set +e
+    adb logcat -d -b crash > "$OUT/crash.txt" || rc=1
+    adb shell dumpsys -t 8 activity lastanr > "$OUT/last-anr.txt" || rc=1
+    packages="$(adb shell pm list packages com.cinemana.pro | tr -d '\r')" || rc=1
+    old_fixture="$(adb shell pm list packages com.alwansan.cp.syntheticcatalog | tr -d '\r')" || rc=1
+    if [[ -z "$old_fixture" ]]; then printf 'old_fixture_absent=true\n' > "$OUT/final-old-fixture.txt"; else rc=1; fi
+    if [[ -z "$packages" ]]; then printf 'production_absent=true\n' > "$OUT/final-packages.txt"; else rc=1; fi
+    test ! -s "$OUT/crash.txt" || rc=1
+    grep -Fq '<no ANR has occurred since boot>' "$OUT/last-anr.txt" || rc=1
+    printf 'runtime_exit=%s\n' "$rc" > "$OUT/result.txt"
+    exit "$rc"
+}
+trap collect EXIT
+adb install "$OUT/main.apk"
+adb install "$OUT/test.apk"
+timeout --kill-after=10s 240 adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
+python3 "$(dirname "$0")/check_instrumentation.py" "$OUT/instrumentation.txt" | tee "$OUT/test-witness.txt"
