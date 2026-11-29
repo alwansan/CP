@@ -1,0 +1,138 @@
+name: CP exact APK detached collection observer ART witness
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/collection-observer-art/**', '.github/workflows/collection-observer-art-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-collection-observer-art-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/collection-observer-art
+            qa/home-compose-avatar-lifecycle
+            qa/home-compose-settings-seek
+            qa/home-compose-search-query-settled
+            qa/home-compose-nested-reselect
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/jw0.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/ud0.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/ui4.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/rn1.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/w21.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/j96.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/i50.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d50.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/gz0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/pw0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/qx0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/sx0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hw0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/dx0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/pl4.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/gn.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/bx0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ey0$a.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/gq1.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ey0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ey0$b.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ey0$b$a.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ey0$c.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/uz0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ev0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/kv0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/lv0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/lc.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/mz0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/nz0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/oz0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/yb.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xb.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/zb.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/fc.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ec.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ic.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hc.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/kw0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/kw0$s.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/mv0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/mx0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xx0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/on.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/pn.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/jz0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/dj1.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ez0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ew0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/fo3.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/qd4.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xc4.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/tm1.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/rm1.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/hn1.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/qv4.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/af2.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/j32.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/data/db/downloads/CinemanaDownloadItem.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/data/db/downloads/CinemanaDownloadItem$a.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/domain/models/local/VideoModel.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/CinemanaApplication.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/utils/download/DownloadActionsHandlerScope.smali
+            patches/native-compose-active-startup/test-manifest.xml
+            signing/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - name: Verify exact candidate artifact and retained guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 qa/home-compose-avatar-lifecycle/verify.py download
+          python3 qa/home-compose-search-query-settled/boot.py selftest
+          python3 qa/home-compose-search-query-settled/offline.py selftest
+          python3 qa/home-compose-nested-reselect/preflight.py selftest
+      - name: Compile and sign separate test instrumentation
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: bash qa/collection-observer-art/build-probe.sh
+      - name: Enable KVM
+        run: |
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Cold boot and observe detached collection observer contracts
+        run: bash "$RUNNER_TEMP/cp-collection-observer-art/cold-boot.sh"
+      - name: Publish report
+        if: always()
+        run: |
+          if [[ -f evidence/REPORT.md ]]; then cat evidence/REPORT.md >> "$GITHUB_STEP_SUMMARY"; else echo 'No runtime report; inspect setup/build/identity step.' >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-collection-observer-art-attempt-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
