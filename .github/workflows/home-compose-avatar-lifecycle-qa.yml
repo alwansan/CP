@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
           path: pinned
           sparse-checkout: |
             patches/native-compose-active-startup
@@ -42,8 +42,8 @@ jobs:
           packages: 'platforms;android-35'
       - name: Compile loaded-avatar lifecycle derivative and validate exact candidate lock
         run: |
-          python3 -m py_compile qa/home-compose-avatar/verify.py qa/home-compose-avatar/derive.py qa/home-compose-avatar/check.py qa/home-compose-avatar/fixture.py qa/home-compose-avatar-lifecycle/derive.py qa/home-compose-avatar-lifecycle/check.py
-          python3 qa/home-compose-avatar/verify.py status
+          python3 -m py_compile qa/home-compose-avatar/verify.py qa/home-compose-avatar/derive.py qa/home-compose-avatar/check.py qa/home-compose-avatar/fixture.py qa/home-compose-avatar-lifecycle/verify.py qa/home-compose-avatar-lifecycle/derive_base.py qa/home-compose-avatar-lifecycle/derive.py qa/home-compose-avatar-lifecycle/check.py
+          python3 qa/home-compose-avatar-lifecycle/verify.py status
           bash -n qa/home-compose-avatar-lifecycle/build-probe.sh qa/home-compose-avatar-lifecycle/run.sh
           python3 qa/home-compose-avatar-lifecycle/derive.py "$RUNNER_TEMP/cp-home-compose-avatar-static/GateInstrumentation.java"
           mkdir -p "$RUNNER_TEMP/cp-home-compose-avatar-static/classes"
@@ -52,7 +52,7 @@ jobs:
       - id: lock
         name: Require explicit verified candidate lock before emulator job
         run: |
-          locked="$(python3 qa/home-compose-avatar/verify.py status)"
+          locked="$(python3 qa/home-compose-avatar-lifecycle/verify.py status)"
           echo "locked=$locked" >> "$GITHUB_OUTPUT"
           if [ "$locked" = false ]; then echo 'No candidate lock. Test compiled; emulator intentionally skipped.' >> "$GITHUB_STEP_SUMMARY"; fi
   contract:
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 9ad0fbefafb61f5957dfe0b878613f4d4f76b60e
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
           path: pinned
           sparse-checkout: |
             patches/native-compose-active-startup
@@ -87,7 +87,7 @@ jobs:
       - name: Verify source run and download exact artifact by ID, ZIP and APK SHA256
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 qa/home-compose-avatar/verify.py download
+        run: python3 qa/home-compose-avatar-lifecycle/verify.py download
       - name: Build separate same-signed instrumentation
         env:
           KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}

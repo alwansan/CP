@@ -53,6 +53,23 @@ if "CP_HOME_AVATAR_LIFE_NEW_LEGACY_DIAGNOSTIC " in log:
 req(passed in inst and passed in log and "INSTRUMENTATION_CODE: -1" in inst,"actual avatar success both streams")
 req([s[0] for s in snapshots]==["before-destroy","post-destroy","after-new-focus","after-final-close"],"exact successful restoration snapshots")
 req(snapshots[0][1:6]==snapshots[1][1:6]==snapshots[2][1:6] and snapshots[2][-1]=="true" and snapshots[3][-1]=="true","strict old and new restoration predicates retained")
+# Require actual detach and disposal at both closes, not just disappearance
+# from the child list. Post-destroy may precede old decor detach, but the
+# removed Compose child must already be detached and have no parent.
+req(snapshots[0][6:15]==("2","2","false","false","2","0","1","true","nav") and snapshots[0][15:17]==("true","0"),"old actual mounted Compose before destruction")
+req(all(s[-1]=="true" and s[10:17]==("1","0","-1","true","none","false","8") for s in snapshots[1:]),"all three restoration snapshots: exact legacy child, Compose gone, parent null, detached")
+req(snapshots[1][6:10]==snapshots[2][6:10]==("2","2","true","true") and snapshots[3][6:10]==("0","0","false","false"),"exact destruction and live final-close state")
+req(all(s[26]=="true" for s in snapshots),"original API22+ LayoutTransition still present")
+req(snapshots[2][17:19]==("false","false") and snapshots[2][25]=="false" and snapshots[2][28]=="false" and snapshots[2][29] in ("original","none"),"old detached nav/legacy/avatar and inactive original callback after new focus")
+req(snapshots[3][17:19]==("true","true") and snapshots[3][25]=="true" and snapshots[3][29]=="original","final close restores visible attached original owner")
+req(all(a!=b for a,b in zip(snapshots[2][1:6],snapshots[3][1:6])),"new Home/nav/legacy/avatar/Compose are distinct")
+close_prefix="CP_HOME_HOST_CLOSE_STATE "
+close_expected="parentNull=true attached=false childIndex=-1 transitionRestored=true compositionDisposed=true ownerDestroyed=true scopeCancelled=true"
+close_states=re.findall(r"CP_HOME_HOST_CLOSE_STATE ([^\r\n]+)",log)
+req(close_states==[close_expected,close_expected],"two exact production close records: disposal, detachment, transition, owner and scope")
+close_offsets=[m.start() for m in re.finditer(re.escape(close_prefix+close_expected),log)]
+req(log.index("CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=before-destroy")<close_offsets[0]<log.index("CP_HOME_HOST_UNMOUNTED legacy=restored requests=2")<log.index("CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=post-destroy")<log.index("CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=after-new-focus"),"old close before both read-only observations")
+req(log.index("CP_HOME_AVATAR_LIFE_PIXELS phase=remounted")<close_offsets[1]<log.index("CP_HOME_HOST_UNMOUNTED legacy=restored requests=0")<log.index("CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=after-final-close")<log.index("CP_HOME_AVATAR_LIFE_PIXELS phase=rollback"),"explicit remount and live close ordering")
 req("CP_HOME_AVATAR_LIFE_RESTORE_OBSERVATION_FAIL" not in log,"post-destroy observation succeeded")
 for m in ("CP_HOME_LOCAL_AVATAR_FAIL","CP_HOME_AVATAR_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","CP_HOME_AVATAR_LIFE_LATE_UPDATE_BLOCK","INSTRUMENTATION_FAILED"):
     req(m not in log+inst,"absent "+m)

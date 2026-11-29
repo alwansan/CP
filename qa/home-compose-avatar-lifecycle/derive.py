@@ -5,7 +5,14 @@ import subprocess, sys
 BASE = Path("qa/home-compose-avatar")
 HERE = Path("qa/home-compose-avatar-lifecycle")
 out = Path(sys.argv[1])
-subprocess.run([sys.executable, str(BASE/"derive.py"), str(out)], check=True)
+# Retain the exact proven base derivative, with only its explicit source pin
+# changed for this lifecycle-only test. The original foreground gate stays locked.
+old_pin = "9ad0fbefafb61f5957dfe0b878613f4d4f76b60e"
+new_pin = "c88acc8b3a17bdc03c4131c637b58afb4d7967da"
+base_source = (BASE/"derive.py").read_text(encoding="utf-8")
+assert base_source.count(old_pin)==1, "single original source pin"
+assert (HERE/"derive_base.py").read_text(encoding="utf-8")==base_source.replace(old_pin,new_pin,1), "base derivative differs beyond source pin"
+subprocess.run([sys.executable, str(HERE/"derive_base.py"), str(out)], check=True)
 s = out.read_text(encoding="utf-8")
 def once(old,new):
     global s
