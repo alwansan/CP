@@ -50,6 +50,15 @@ if [[ "${CP_REAL_OWNER_UI_GATE:-0}" == 1 ]]; then
         for f in $(adb shell 'ls /data/local/tmp/cp-owner-member-*.png' 2>/dev/null | tr -d '\r'); do
             timeout 20 adb pull "$f" "$OUT/report/group-member-screens/$(basename "$f")" >/dev/null || true
         done
+        mkdir -p "$OUT/report/item-membership-screens"
+        for f in $(adb shell 'ls /data/local/tmp/cp-owner-item-ui-*.png' 2>/dev/null | tr -d '\r'); do
+            timeout 20 adb pull "$f" "$OUT/report/item-membership-screens/$(basename "$f")" >/dev/null || true
+        done
+        if [[ "$rc" == 0 ]]; then
+            for label in items picker cancel-dialog back-dialog stale-dialog stale move-dialog destination-members unassign-dialog destination-after-unassign assign-dialog assigned-members return-dialog source-members; do
+                if [[ ! -s "$OUT/report/item-membership-screens/cp-owner-item-ui-$label.png" ]]; then rc=1; fi
+            done
+        fi
         mkdir -p "$OUT/report/group-mutation-screens"
         for f in $(adb shell 'ls /data/local/tmp/cp-owner-mutation-*.png' 2>/dev/null | tr -d '\r'); do
             timeout 20 adb pull "$f" "$OUT/report/group-mutation-screens/$(basename "$f")" >/dev/null || true
@@ -134,6 +143,28 @@ PY
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_IPC_PASS exactPayload=verified replay=verified stale=verified firstRequired=verified commit=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_PASS invalid=verified cancel=verified duplicateIds=verified same_data=verified exactClose=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_GROUP_CREATE_UI_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_MEMBERSHIP_UI_PASS picker=verified cancel=verified back=verified stale=verified move=verified unassign=verified assign=verified destinationCard=verified exactMembers=verified noReplay=verified exactClose=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_UI_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_UI_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_UI_GROUP_CARD_PASS label=destination-members exactMembers=[CP disposable UI 2, CP disposable UI 3]' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_UI_GROUP_CARD_PASS label=destination-after-unassign exactMembers=[CP disposable UI 3]' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_UI_GROUP_CARD_PASS label=assigned-members exactMembers=[CP disposable UI 2]' "$OUT/report/live-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_UI_GROUP_CARD_PASS label=source-members exactMembers=[CP disposable UI 1, CP disposable UI 2]' "$OUT/report/live-owner-ui.txt"
+    python3 - "$OUT/report/live-owner-ui.txt" <<'PY_ITEM_UI'
+import re,sys
+s=open(sys.argv[1],encoding="utf-8").read()
+rows=re.findall(r"CP_REAL_OWNER_ITEM_UI_STATE stage=([a-z-]+) groups=(\[[^\]]+\]) bindings=(\[[^\]]+\]) otherData=([0-9a-f]{64}) file=([0-9a-f]{64}) length=4096 mtime=([0-9]+)",s)
+stages=["seed","picker-back","prepared","cancel","back-cancel","stale","move","destination","unassign","assign","assigned-card","return","return-card"]
+A="[850001, 850001, 850002, 0]"
+B="[850001, 850002, 850002, 0]"
+Z="[850001, 0, 850002, 0]"
+E="[850001, 850003, 850002, 0]"
+assert [r[0] for r in rows]==stages,rows
+assert all(r[1]=="[850001, 850002, 850003]" for r in rows),rows
+assert [r[2] for r in rows]==[A,A,A,A,A,A,B,B,Z,E,E,A,A],rows
+assert len({(r[3],r[4],r[5]) for r in rows})==1 and rows[0][4]=="12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68" and int(rows[0][5])>0,rows
+print("CP_REAL_OWNER_ITEM_UI_WITNESS_PASS stages=13 exactBindings=verified otherData=stable file=stable")
+PY_ITEM_UI
     grep -F 'CP_REAL_OWNER_GROUP_MUTATION_UI_PASS cancel=verified back=verified rename=verified stale=verified unsupported=verified delete=verified empty=verified exactClose=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_MUTATION_UI_EXACT_CLOSE_PASS' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_MUTATION_UI_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"

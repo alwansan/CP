@@ -1237,8 +1237,8 @@ public final class GateInstrumentation extends Instrumentation {
         require(file.equals(file.getCanonicalFile())&&file.isFile()&&file.length()==4096&&file.lastModified()==mtime,"file identity/mtime");
         String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(file.toPath())));
         require(fileSha.equals(sha),"file bytes");
-        boolean ipc=stage.startsWith("ipc-"),ui=stage.startsWith("ui-"),item=stage.startsWith("item-core-"),itemIpc=stage.startsWith("item-ipc-");
-        Log.i(TAG,(itemIpc?"CP_REAL_OWNER_ITEM_IPC_STATE stage=":item?"CP_REAL_OWNER_ITEM_MEMBERSHIP_STATE stage=":ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":ui?"CP_REAL_OWNER_MUTATION_UI_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(itemIpc?stage.substring(9):item?stage.substring(10):ipc?stage.substring(4):ui?stage.substring(3):stage)+" groups="+groups.keySet()+" bindings="+bindings+
+        boolean ipc=stage.startsWith("ipc-"),ui=stage.startsWith("ui-"),item=stage.startsWith("item-core-"),itemIpc=stage.startsWith("item-ipc-"),itemUi=stage.startsWith("item-ui-");
+        Log.i(TAG,(itemUi?"CP_REAL_OWNER_ITEM_UI_STATE stage=":itemIpc?"CP_REAL_OWNER_ITEM_IPC_STATE stage=":item?"CP_REAL_OWNER_ITEM_MEMBERSHIP_STATE stage=":ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":ui?"CP_REAL_OWNER_MUTATION_UI_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(itemUi?stage.substring(8):itemIpc?stage.substring(9):item?stage.substring(10):ipc?stage.substring(4):ui?stage.substring(3):stage)+" groups="+groups.keySet()+" bindings="+bindings+
             " otherData="+data+" file="+sha+" length=4096 mtime="+mtime);
     }
     // Same signed candidate and real process-owned singleton, no new IPC
@@ -1817,6 +1817,177 @@ public final class GateInstrumentation extends Instrumentation {
         });
         require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0&&file.delete()&&!file.exists(),"exact item fixture teardown");
         Log.i(TAG,"CP_REAL_OWNER_ITEM_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed");
+    }
+    private static final String ITEM_UI_ACTION="نقل العنصر بين المجموعات";
+    private static final String ITEM_UI_ROOT="إزالة من المجموعة (دون مجموعة)";
+    private void itemUiCapture(String label,String expected)throws Exception{
+        require(label.matches("[a-z0-9-]+"),"fixed item UI capture");
+        find(expected,15000).recycle();SystemClock.sleep(350);find(expected,5000).recycle();
+        shell("screencap -p /data/local/tmp/cp-owner-item-ui-"+label+".png");
+    }
+    private void itemUiOpen(boolean root)throws Exception{
+        // A single exact eligible action, not a row ID or instrumentation call.
+        memberUiCards(ITEM_UI_ACTION,1);
+        clickEnabledText(ITEM_UI_ACTION);
+        find("اختر المجموعة الوجهة",15000).recycle();
+        find("CP disposable UI 2",15000).recycle();
+        find("CP membership source",15000).recycle();find("CP membership destination",15000).recycle();find("CP membership empty",15000).recycle();
+        if(root)find(ITEM_UI_ROOT,15000).recycle();
+        else{
+            AccessibilityNodeInfo tree=getUiAutomation().getRootInActiveWindow();
+            require(tree!=null,"destination tree");
+            try{AccessibilityNodeInfo forbidden=walk(tree,ITEM_UI_ROOT,0,new int[]{1024});
+                if(forbidden!=null){forbidden.recycle();throw new AssertionError("root no-op exposed");}
+            }finally{tree.recycle();}
+        }
+    }
+    private void itemUiPrepare(String destination,String source,String dest,String label)throws Exception{
+        clickEnabledText(destination);
+        find("مراجعة نقل العنصر",15000).recycle();find("CP disposable UI 2",15000).recycle();
+        find("من: "+source,15000).recycle();find("إلى: "+dest,15000).recycle();
+        find("تتغير عضوية المجموعة فقط، دون حذف ملف التنزيل أو تغيير حالته.",15000).recycle();
+        itemUiCapture(label,"مراجعة نقل العنصر");
+    }
+    private void itemUiResult(boolean group,String result)throws Exception{
+        find(result,15000).recycle();
+        find(group?"صفحة 1 · 3 مجموعة":"صفحة 1 · 4 عنصر",15000).recycle();
+        requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
+    }
+    private void itemUiTitles(AccessibilityNodeInfo node,Set<String> found,int depth,int[] budget){
+        if(node==null||depth>32||budget[0]--<=0)return;
+        String value=str(node.getText());if(value.isEmpty())value=str(node.getContentDescription());
+        Rect bounds=new Rect();node.getBoundsInScreen(bounds);
+        if(PKG.equals(str(node.getPackageName()))&&node.isVisibleToUser()&&!bounds.isEmpty()&&value.startsWith("CP disposable UI "))found.add(value);
+        for(int i=0;i<node.getChildCount()&&budget[0]>0;i++){
+            AccessibilityNodeInfo child=node.getChild(i);
+            if(child!=null){try{itemUiTitles(child,found,depth+1,budget);}finally{child.recycle();}}
+        }
+    }
+    private void itemUiGroupCard(String name,String label,int... expected)throws Exception{
+        // Actual rendered group card navigation, not a database/member API query.
+        Rect card=memberUiCards(name,1).get(0);memberUiClick(name,card,1);
+        find("أعضاء المجموعة · قراءة محدودة",15000).recycle();find("صفحة 1 · "+expected.length+" عنصر",15000).recycle();
+        find(name,15000).recycle();
+        Set<String> wanted=new TreeSet<>();
+        for(int n:expected){String title="CP disposable UI "+n;find(title,15000).recycle();wanted.add(title);}
+        AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();Set<String> actual=new TreeSet<>();
+        require(root!=null,"item destination member tree");
+        try{itemUiTitles(root,actual,0,new int[]{1024});}finally{root.recycle();}
+        require(wanted.equals(actual),"exact rendered destination members expected="+wanted+" actual="+actual);
+        itemUiCapture(label,"أعضاء المجموعة · قراءة محدودة");
+        Log.i(TAG,"CP_REAL_OWNER_ITEM_UI_GROUP_CARD_PASS label="+label+" exactMembers="+actual);
+    }
+    private void itemMembershipUi(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
+        final String aName="CP membership source",bName="CP membership destination",cName="CP membership empty";
+        Map<Integer,List<String>> expected=new TreeMap<>();
+        expected.put(MUTATION_A,Arrays.asList(aName,MUTATION_IMAGE));
+        expected.put(MUTATION_B,Arrays.asList(bName,"B fixture"));
+        expected.put(MUTATION_EMPTY,Arrays.asList(cName,""));
+        File dir=ctx.getFilesDir().getCanonicalFile(),file=new File(dir,"cp-owner-item-ui-witness.bin");
+        require(file.equals(file.getCanonicalFile())&&dir.equals(file.getParentFile())&&!file.exists()&&file.createNewFile(),"new exact item fixture file");
+        byte[] bytes=new byte[4096];for(int i=0;i<bytes.length;i++)bytes[i]=(byte)((i*31+17)&255);
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(bytes);out.getFD().sync();}
+        long mtime=file.lastModified();require(mtime>0,"file mtime");
+        String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));f.mutationPath=file.getAbsolutePath();
+        require(!f.mutationPath.contains("/downloads/")&&f.mutationPath.equals(f.type("re4").getMethod("h0",String.class,String.class,String.class,int.class)
+            .invoke(null,f.mutationPath,"/downloads/",null,2)),"original normalized path");
+        f.transaction(f.ar,()->{
+            Class<?> e=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            for(Map.Entry<Integer,List<String>> g:expected.entrySet()){
+                Object row=e.getConstructor(int.class,String.class,String.class,List.class).newInstance(g.getKey(),g.getValue().get(0),g.getValue().get(1),Collections.emptyList());
+                require(((Long)f.type("x31").getMethod("g",Object.class).invoke(adapter,row)).longValue()==g.getKey(),"exact group fixture");
+            }return null;});
+        f.seed();
+        List<Integer> original=Arrays.asList(MUTATION_A,MUTATION_A,MUTATION_B,0),moved=Arrays.asList(MUTATION_A,MUTATION_B,MUTATION_B,0),
+            root=Arrays.asList(MUTATION_A,0,MUTATION_B,0),empty=Arrays.asList(MUTATION_A,MUTATION_EMPTY,MUTATION_B,0);
+        String data=mutationCoreOtherData(f,original);
+        mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-seed");
+        final String component="com.alwansan.cinemana.composelab.NativeUiProbeActivity";
+        final String canceled="تم إلغاء نقل العنصر",committed="تم تغيير عضوية العنصر",stale="تغيرت العضوية أو الوجهة، لم يُنفذ النقل";
+        try{
+            ctx.startActivity(new Intent().setClassName(PKG,component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra("cp_real_owner",true).putExtra("cp_download_presentation",true));
+            find("صفحة 1 · 4 عنصر",45000).recycle();requireFocused(component);
+            itemUiCapture("items","CP disposable UI 2");
+            itemUiOpen(true);itemUiCapture("picker","اختر المجموعة الوجهة");
+            clickEnabledText("تحديث");find("اختر المجموعة الوجهة",15000).recycle();
+            shell("input keyevent 4");itemUiResult(false,canceled);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-picker-back");
+            itemUiOpen(true);itemUiPrepare(bName,aName,bName,"cancel-dialog");
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-prepared");
+            clickEnabledText("إلغاء");itemUiResult(false,canceled);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-cancel");
+            itemUiOpen(true);itemUiPrepare(bName,aName,bName,"back-dialog");
+            shell("input keyevent 4");itemUiResult(false,canceled);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-back-cancel");
+            itemUiOpen(true);itemUiPrepare(bName,aName,bName,"stale-dialog");
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","item stale image",MUTATION_B,"B fixture");return null;});
+            expected.put(MUTATION_B,Arrays.asList(bName,"item stale image"));
+            clickEnabledText("تأكيد نقل العنصر");itemUiResult(false,stale);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-stale");itemUiCapture("stale",stale);
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","B fixture",MUTATION_B,"item stale image");return null;});
+            expected.put(MUTATION_B,Arrays.asList(bName,"B fixture"));
+            itemUiOpen(true);itemUiPrepare(bName,aName,bName,"move-dialog");
+            clickEnabledText("تأكيد نقل العنصر");itemUiResult(false,committed);
+            mutationCoreState(f,expected,moved,data,file,sha,mtime,"item-ui-move");
+            clickEnabledText("المجموعات");find("صفحة 1 · 3 مجموعة",15000).recycle();
+            itemUiGroupCard(bName,"destination-members",2,3);
+            mutationCoreState(f,expected,moved,data,file,sha,mtime,"item-ui-destination");
+            itemUiOpen(true);itemUiPrepare(ITEM_UI_ROOT,bName,"دون مجموعة","unassign-dialog");
+            clickEnabledText("تأكيد نقل العنصر");itemUiResult(true,committed);
+            mutationCoreState(f,expected,root,data,file,sha,mtime,"item-ui-unassign");
+            itemUiGroupCard(bName,"destination-after-unassign",3);
+            clickEnabledText("رجوع");find("صفحة 1 · 3 مجموعة",15000).recycle();
+            clickEnabledText("العناصر");find("صفحة 1 · 4 عنصر",15000).recycle();
+            itemUiOpen(false);itemUiPrepare(cName,"دون مجموعة",cName,"assign-dialog");
+            clickEnabledText("تأكيد نقل العنصر");itemUiResult(false,committed);
+            mutationCoreState(f,expected,empty,data,file,sha,mtime,"item-ui-assign");
+            clickEnabledText("المجموعات");find("صفحة 1 · 3 مجموعة",15000).recycle();
+            itemUiGroupCard(cName,"assigned-members",2);
+            mutationCoreState(f,expected,empty,data,file,sha,mtime,"item-ui-assigned-card");
+            itemUiOpen(true);itemUiPrepare(aName,cName,aName,"return-dialog");
+            clickEnabledText("تأكيد نقل العنصر");itemUiResult(true,committed);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-return");
+            itemUiGroupCard(aName,"source-members",1,2);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-return-card");
+            clickEnabledText("رجوع");find("صفحة 1 · 3 مجموعة",15000).recycle();
+            String events=shell("logcat -d -s CPOwnerAuto:I '*:S'");
+            Map<String,Integer> counts=new TreeMap<>();
+            for(String line:events.split("\\n")){
+                if(line.contains("CP_OWNER_ITEM_BEGIN session=")){
+                    String step=line.substring(line.lastIndexOf(" step=")+6).trim();
+                    counts.put(step,counts.getOrDefault(step,0)+1);
+                }
+            }
+            Map<String,Integer> wanted=new TreeMap<>();
+            wanted.put("OPEN",8);wanted.put("REFRESH",1);wanted.put("BACK",1);wanted.put("PREPARE",7);wanted.put("CONFIRM",5);wanted.put("CANCEL",2);
+            require(counts.equals(wanted),"exact actual item commands without replay "+counts);
+            java.util.regex.Matcher m=Pattern.compile("CP_OWNER_GROUP_READ_BEGIN session=([a-f0-9]+) serial=[0-9]+").matcher(events);
+            String session=null;while(m.find())session=m.group(1);require(session!=null,"exact active item membership group session");
+            clickEnabledText("إغلاق");
+            String closed="CP_OWNER_GROUP_CLOSED session="+session;long limit=SystemClock.elapsedRealtime()+10000;String after="";
+            do{after=shell("logcat -d -s CPOwnerAuto:I '*:S'");if(after.contains(closed))break;SystemClock.sleep(100);}while(SystemClock.elapsedRealtime()<limit);
+            require(after.contains(closed),"item group session closed");long at=SystemClock.elapsedRealtime();SystemClock.sleep(11500);
+            after=shell("logcat -d -s CPOwnerAuto:I '*:S'");int stop=after.lastIndexOf(closed);
+            require(stop>=0&&SystemClock.elapsedRealtime()-at>=11500&&
+                !after.substring(stop).contains("CP_OWNER_ITEM_BEGIN session="+session+" ")&&
+                !after.substring(stop).contains("CP_OWNER_GROUP_READ_BEGIN session="+session+" ")&&
+                !after.substring(stop).contains("CP_OWNER_MEMBER_BEGIN session="+session+" "),"no item/group/member polling after close");
+            Log.i(TAG,"CP_REAL_OWNER_ITEM_UI_EXACT_CLOSE_PASS commands="+counts+" observedMs="+(SystemClock.elapsedRealtime()-at));
+        }catch(Throwable failure){
+            try{shell("screencap -p /data/local/tmp/cp-owner-item-ui-failure.png");diagnose();}catch(Throwable ignored){}
+            throw failure;
+        }
+        // Scoped teardown only after all transactions settled, same isolated
+        // fixture discipline as the existing gates; no production deletion action.
+        f.cleanup();f.transaction(f.ar,()->{
+            require(expected.equals(mutationCoreGroups(f)),"exact item cleanup groups");
+            for(Map.Entry<Integer,List<String>> g:expected.entrySet())f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",g.getKey(),g.getValue().get(0),g.getValue().get(1));
+            require(mutationCoreGroups(f).isEmpty(),"item group cleanup");return null;
+        });
+        require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0&&file.delete()&&!file.exists(),"exact item fixture teardown");
+        Log.i(TAG,"CP_REAL_OWNER_ITEM_UI_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed");
     }
     private void groupMutationIpc(Context ctx)throws Exception{
         UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
@@ -2909,6 +3080,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-group-mutation-ui");
                 groupMutationUi(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_MUTATION_UI_PASS cancel=verified back=verified rename=verified stale=verified unsupported=verified delete=verified empty=verified exactClose=verified file=verified cleanup=verified\n";
+                setStage("real-owner-item-membership-ui");
+                itemMembershipUi(ctx);
+                markerResult+="CP_REAL_OWNER_ITEM_MEMBERSHIP_UI_PASS picker=verified cancel=verified back=verified stale=verified move=verified unassign=verified assign=verified destinationCard=verified exactMembers=verified noReplay=verified exactClose=verified file=verified cleanup=verified\n";
                 setStage("real-owner-ui");
                 Intent real=new Intent().setClassName(PKG,"com.alwansan.cinemana.composelab.NativeUiProbeActivity")
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("cp_real_owner",true);
