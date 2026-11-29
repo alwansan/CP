@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "loaded_avatar_lifecycle_closed_nested_reselect_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-loaded-avatar-lifecycle-closed-nested-reselect-176.md",
+  "status": "nested_reselect_preinput_launcher_anr_readiness_gate_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-nested-reselect-launcher-preflight-177.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact corrected candidate15311175135 loaded lifecycle QA46262861394 attempt2 success, independent artifact15311451214 CRC/identity/97 conditions/12 PNGs/actual two close records verified; new nested reselect QA46264780632 pending.",
-  "next": "Inspect exact QA46264780632 at 0476d5344a5d1b71dd4156de1c9bcc1d069c2bd8, attempt1 in_progress (prepare141352207661 completed/success, contract141352299155 in_progress) before writes/retry. Do not rerun closed loaded-avatar lifecycle: QA46262861394 attempt2 PASSED and artifact15311451214 independently verified, current candidate15311175135 c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. New nested-account gate requires prepare compile+exact lifecycle lock reused, signed probe/candidate identity, actual legacy Material baseline and Compose same Home graph cu3 -> jg3(4101 depth1) -> k13(4102 depth2) -> jg3(4101 depth1) each via one physical notification row tap and one physical selected account reselection. Read-only NavController.e/g/f and actual child fragment/view, two stable frames each, same Home/root/controller within mode, exact 3 legacy dock and 3 Compose dock taps plus 2 original row taps, exact 3 Compose requests/acks account/account/home, exact five mounted and six original menu frames, one seven-field close and cleanup, nine PNGs, no app/system ANR, no crash, code-1 and CP_HOME_NESTED_RESELECT_WITNESS_PASS. Download exact runtime artifact and independently verify ZIP/SHA/CRC/identity/screens/logs. If unreachable or failed, preserve exact failure; inspect actual leaf/graph/controller/focus/row evidence, no direct graph navigate/pop, no synthetic data/account/auth, no late update action or ANR dismissal, no arbitrary repeat. Static/runtime new probe not yet proven. After nested proof continue nine original route parity, motion/reduced motion and real performance, actual ARM64/phone. Keep 15309165409 and 15305477508/15301782873 rollback. No default enable, old removal, final APK; read-only CL/Html/feature/download-stability, writes only Native-Compose/isolated QA.",
+  "build_note": "Candidate15311175135 unchanged; loaded lifecycle closed. Nested run46264780632 failed before inputs, artifact15312340097 retained; QA observation-only preflight run46265491574 pending.",
+  "next": "Inspect exact QA46265491574 at 6ed120fb367f9583bef26ac2e9918e146d58a672, attempt1 (prepare141354410128 success; contract141354531316 in_progress at checkpoint) before writes/retry. No retry of failed46264780632 or closed loaded-avatar46262861394 attempt2. Compile and parser selftest confirmed CP_HOME_NESTED_PREFLIGHT_PARSER_SELFTEST_PASS; require read-only preflight raw samples of boot=1, actual focused/resumed Pixel Launcher and no ANR since boot in three consecutive observations, independent timestamp/reclassification witness, and no ANR dialog dismissal. If preflight blocks, preserve all raw samples/status and screenshot if available; no comparison was started, do not count as app failure/pass and do not blindly repeat. If preflight passes but runtime fails, inspect first real failing stage, window, graph and physical inputs, no after-input window action. Require original legacy and Compose same actual Home, per-mode same original graph/root/controller cu3 -> jg3(4101 depth1) -> k13(4102 depth2) -> jg3(4101 depth1) via original notification row and selected-account physical reselection, two stable frames each, exact eight inputs and three Compose requests/acks, five mounted and six original frames, atomic seven-field rollback and cleanup, nine actual PNGs, instrumentation code-1, no crash/ANR, original independent CP_HOME_NESTED_RESELECT_WITNESS_PASS plus new CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS. Download exact attempt artifact and independently verify ZIP/CRC/SHA, identity, screenshots, preflight samples and logs. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Prior15309165409 and15305477508/15301782873 retained. Nine routes, motion/reduced motion, performance without recording, actual ARM64 and physical phone remain open. No default activation, old removal, final APK, region/security bypass, secret disclosure or app state injection. CL/Html/feature/download-stability read-only, writes only Native-Compose and isolated QA.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -15134,5 +15134,98 @@
       "scope": "same Home legacy and Compose profile notification real nested pop, source audit and QA created, no code or lock drift"
     },
     "next": "Inspect exact QA46264780632 at 0476d5344a5d1b71dd4156de1c9bcc1d069c2bd8, attempt1 in_progress (prepare141352207661 completed/success, contract141352299155 in_progress) before writes/retry. Do not rerun closed loaded-avatar lifecycle: QA46262861394 attempt2 PASSED and artifact15311451214 independently verified, current candidate15311175135 c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. New nested-account gate requires prepare compile+exact lifecycle lock reused, signed probe/candidate identity, actual legacy Material baseline and Compose same Home graph cu3 -> jg3(4101 depth1) -> k13(4102 depth2) -> jg3(4101 depth1) each via one physical notification row tap and one physical selected account reselection. Read-only NavController.e/g/f and actual child fragment/view, two stable frames each, same Home/root/controller within mode, exact 3 legacy dock and 3 Compose dock taps plus 2 original row taps, exact 3 Compose requests/acks account/account/home, exact five mounted and six original menu frames, one seven-field close and cleanup, nine PNGs, no app/system ANR, no crash, code-1 and CP_HOME_NESTED_RESELECT_WITNESS_PASS. Download exact runtime artifact and independently verify ZIP/SHA/CRC/identity/screens/logs. If unreachable or failed, preserve exact failure; inspect actual leaf/graph/controller/focus/row evidence, no direct graph navigate/pop, no synthetic data/account/auth, no late update action or ANR dismissal, no arbitrary repeat. Static/runtime new probe not yet proven. After nested proof continue nine original route parity, motion/reduced motion and real performance, actual ARM64/phone. Keep 15309165409 and 15305477508/15301782873 rollback. No default enable, old removal, final APK; read-only CL/Html/feature/download-stability, writes only Native-Compose/isolated QA."
+  },
+  "native_compose_ui_rollout_177": {
+    "entry_head": "d75c6f19b0bbe6575183dec17a4e5f14730768ea",
+    "entry_qa_head": "0476d5344a5d1b71dd4156de1c9bcc1d069c2bd8",
+    "qa_head": "6ed120fb367f9583bef26ac2e9918e146d58a672",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-29_cp-dl-nested-reselect-launcher-preflight-177.md",
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+      "artifact": 15311175135,
+      "source_run_id": 46261076787,
+      "run_attempt": 1,
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "zip_bytes": 58346644,
+      "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "verified intermediate actual guest dock and loaded local avatar lifecycle on API35 x86_64; no default/final/actual ARM64"
+    },
+    "loaded_avatar_lifecycle_verified": true,
+    "loaded_lifecycle_run": 46262861394,
+    "loaded_lifecycle_artifact": 15311451214,
+    "prior_failure": {
+      "run": 46264780632,
+      "attempt": 1,
+      "qa_source": "0476d5344a5d1b71dd4156de1c9bcc1d069c2bd8",
+      "prepare_job": 141352207661,
+      "prepare": "success",
+      "contract_job": 141352299155,
+      "contract": "failure",
+      "instrumentation_code": 0,
+      "assertion": "missing drawn text التنزيلات after optional update check",
+      "artifact": 15312340097,
+      "bytes": 87678,
+      "sha256": "0a398e80def0c2a95784fb02d2281a2ddb55b1305ee3cc7b892f341dc790db81",
+      "metadata_confirmed": true,
+      "prior_independent_zip_crc_sha_identity_log_png_review_reported_by_owner": true,
+      "launcher_anr_time": "12:58:00",
+      "home_display_time": "12:58:17",
+      "comparison_input_reached": false,
+      "app_crash_observed": false,
+      "launcher_root_cause_unknown": true
+    },
+    "preflight": {
+      "read_only": true,
+      "max_samples": 12,
+      "deadline_seconds": 60,
+      "consecutive_ready_samples": 3,
+      "interval_seconds": 2,
+      "fail_closed": true,
+      "raw_observations": [
+        "sys.boot_completed",
+        "window displays",
+        "activity activities",
+        "activity lastanr"
+      ],
+      "runtime_proven": false,
+      "comparison_contract_unchanged": true,
+      "parser_selftest_pass": true
+    },
+    "nested_reselect": {
+      "run": 46265491574,
+      "attempt": 1,
+      "qa_source": "6ed120fb367f9583bef26ac2e9918e146d58a672",
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141354410128,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141354531316,
+          "name": "contract",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "actual_verified": false
+    },
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact QA46265491574 at 6ed120fb367f9583bef26ac2e9918e146d58a672, attempt1 (prepare141354410128 success; contract141354531316 in_progress at checkpoint) before writes/retry. No retry of failed46264780632 or closed loaded-avatar46262861394 attempt2. Compile and parser selftest confirmed CP_HOME_NESTED_PREFLIGHT_PARSER_SELFTEST_PASS; require read-only preflight raw samples of boot=1, actual focused/resumed Pixel Launcher and no ANR since boot in three consecutive observations, independent timestamp/reclassification witness, and no ANR dialog dismissal. If preflight blocks, preserve all raw samples/status and screenshot if available; no comparison was started, do not count as app failure/pass and do not blindly repeat. If preflight passes but runtime fails, inspect first real failing stage, window, graph and physical inputs, no after-input window action. Require original legacy and Compose same actual Home, per-mode same original graph/root/controller cu3 -> jg3(4101 depth1) -> k13(4102 depth2) -> jg3(4101 depth1) via original notification row and selected-account physical reselection, two stable frames each, exact eight inputs and three Compose requests/acks, five mounted and six original frames, atomic seven-field rollback and cleanup, nine actual PNGs, instrumentation code-1, no crash/ANR, original independent CP_HOME_NESTED_RESELECT_WITNESS_PASS plus new CP_HOME_NESTED_PREFLIGHT_WITNESS_PASS. Download exact attempt artifact and independently verify ZIP/CRC/SHA, identity, screenshots, preflight samples and logs. Same signed intermediate candidate15311175135 source c88acc8b3a17bdc03c4131c637b58afb4d7967da APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Prior15309165409 and15305477508/15301782873 retained. Nine routes, motion/reduced motion, performance without recording, actual ARM64 and physical phone remain open. No default activation, old removal, final APK, region/security bypass, secret disclosure or app state injection. CL/Html/feature/download-stability read-only, writes only Native-Compose and isolated QA."
   }
 }
