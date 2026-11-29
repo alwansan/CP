@@ -3112,7 +3112,16 @@ public final class GateInstrumentation extends Instrumentation {
                 " desc="+desc+" text="+text+" class="+str(node.getClassName())+
                 " package="+str(node.getPackageName())+" visible="+node.isVisibleToUser()+
                 " clickable="+node.isClickable()+" enabled="+node.isEnabled()+" selected="+node.isSelected()+
-                " actionClick="+node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)+" bounds="+bounds);
+                " actionClick="+node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)+
+                " children="+node.getChildCount()+" bounds="+bounds);
+            AccessibilityNodeInfo parent=node.getParent();
+            if(parent!=null){try{
+                Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_PARENT diagnosticOnly=true child="+COMPOSE_DOCK_LABELS[k>=0?k:textKey]+
+                    " class="+str(parent.getClassName())+" desc="+str(parent.getContentDescription())+
+                    " selected="+parent.isSelected()+" clickable="+parent.isClickable()+
+                    " actionClick="+parent.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)+
+                    " children="+parent.getChildCount());
+            }finally{parent.recycle();}}
         }
         if(k>=0)hits.get(k).add(AccessibilityNodeInfo.obtain(node));
         for(int i=0;i<node.getChildCount();i++){
@@ -3135,6 +3144,7 @@ public final class GateInstrumentation extends Instrumentation {
                 AccessibilityNodeInfo node=hits.get(i).get(0);
                 require(PKG.equals(str(node.getPackageName()))&&node.isVisibleToUser()&&node.isEnabled(),
                     "actual named Compose tab visible/enabled "+COMPOSE_DOCK_LABELS[i]);
+                require(node.getChildCount()==0,"actual named Compose tab must be an accessibility leaf "+COMPOSE_DOCK_LABELS[i]);
                 boolean active=i==selected;
                 require(node.isSelected()==active,"actual named Compose tab selected "+COMPOSE_DOCK_LABELS[i]);
                 // AndroidX accessibility deliberately omits ACTION_CLICK and
@@ -3201,6 +3211,7 @@ public final class GateInstrumentation extends Instrumentation {
         find("CP_SAME_PACKAGE_COMPOSE_READY",30000).recycle();
         requireFocused(activity);
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true");
+        Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true");
         Log.i(TAG,"CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true");
     }
 
@@ -3259,6 +3270,7 @@ public final class GateInstrumentation extends Instrumentation {
                     throw t;
                 }
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true\n";
+                markerResult+="CP_PRIVATE_COMPOSE_DOCK_LEAF_PASS labels=5 descendants=cleared realSelectable=true\n";
                 markerResult+="CP_PRIVATE_COMPOSE_DOCK_PASS routes=5 rtl=ltr requests=6 motionOff=observed close=verified previewOnly=true\n";
             }
             if(ownerUi){
