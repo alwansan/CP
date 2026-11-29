@@ -31,7 +31,7 @@ collect() {
         adb pull "/data/local/tmp/cp-home-avatar-$label.png" evidence/screens/ >/dev/null 2>&1 || rc=1
     done
     if [[ "$rc" != 0 ]]; then
-        for label in failure failure-restored; do
+        for label in failure failure-restored diagnostic-restored-first diagnostic-restored-final; do
             adb pull "/data/local/tmp/cp-home-avatar-$label.png" evidence/screens/ >/dev/null 2>&1 || true
         done
     fi

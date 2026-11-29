@@ -310,6 +310,93 @@
         }while(SystemClock.elapsedRealtime()<end);
         throw new AssertionError("original profile save not observed");
     }
+    // Session 167: exact candidate source audit of the original Fresco
+    // owner. Observe only fixed, source-pinned fields on the main thread.
+    // No controller/hierarchy method calls, URI logging, listener changes,
+    // drawable visibility/tint writes, duplicate image load or profile write.
+    private Object avatarOwnerField(Object target,String declaring,String field)throws Exception{
+        Class<?> type=Class.forName(declaring);
+        require(target!=null&&type.isInstance(target),"exact original avatar diagnostic type");
+        return type.getField(field).get(target);
+    }
+    private String avatarDrawableState(android.graphics.drawable.Drawable drawable){
+        return drawable==null?"none":drawable.getClass().getSimpleName()+",visible:"+drawable.isVisible()+
+            ",alpha:"+drawable.getAlpha()+",filter:"+(drawable.getColorFilter()==null?"none":drawable.getColorFilter().getClass().getSimpleName())+
+            ",bounds:"+drawable.getBounds().width()+"x"+drawable.getBounds().height();
+    }
+    private void avatarOwnerSnapshot(MountedHome h,String phase)throws Exception{
+        require(Arrays.asList("mounted-guest","account-guest","returned-before-draw","mounted-timeout",
+            "restored-first","restored-final","rollback-success").contains(phase),"fixed avatar diagnostic phase");
+        final String expected=localProfileValue("avatar");
+        onMainChecked(()->{
+            require(h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"same original avatar diagnostic owner");
+            String holderType="com.facebook.drawee.view.DraweeHolder";
+            String controllerType="com.facebook.drawee.controller.AbstractDraweeController";
+            Object holder=avatarOwnerField(h.avatar,"com.facebook.drawee.view.DraweeView","t");
+            Object hierarchy=avatarOwnerField(holder,holderType,"d");
+            Object controller=avatarOwnerField(holder,holderType,"e");
+            Object root=hierarchy==null?null:avatarOwnerField(hierarchy,"com.facebook.drawee.generic.GenericDraweeHierarchy","d");
+            android.graphics.drawable.Drawable viewDrawable=h.avatar.getDrawable();
+            String detail="controller=none";
+            if(controller!=null){
+                Object request=avatarOwnerField(controller,"com.facebook.drawee.backends.pipeline.PipelineDraweeController","I");
+                Object uri=request==null?null:avatarOwnerField(request,"com.facebook.imagepipeline.request.ImageRequest","b");
+                Object actual=avatarOwnerField(controller,controllerType,"t");
+                detail="controller=present controllerId="+System.identityHashCode(controller)+
+                    " uriMatchesSaved="+(!expected.isEmpty()&&uri instanceof Uri&&Uri.parse(expected).equals(uri))+
+                    " requestPresent="+(request!=null)+
+                    " controllerAttached="+avatarOwnerField(controller,controllerType,"l")+
+                    " submitted="+avatarOwnerField(controller,controllerType,"m")+
+                    " failed="+avatarOwnerField(controller,controllerType,"n")+
+                    " resultPresent="+(avatarOwnerField(controller,controllerType,"r")!=null)+
+                    " hierarchyMatches="+(avatarOwnerField(controller,controllerType,"h")==hierarchy)+
+                    " actualDrawable="+avatarDrawableState((android.graphics.drawable.Drawable)actual);
+            }
+            Log.i(TAG,"CP_HOME_AVATAR_OWNER_STATE phase="+phase+
+                " homeId="+System.identityHashCode(h.activity)+" avatarId="+System.identityHashCode(h.avatar)+
+                " requests="+h.requests+" stored="+(!expected.isEmpty())+
+                " navChildren="+h.nav.getChildCount()+" legacyVisibility="+h.legacy.getVisibility()+
+                " attached="+h.avatar.isAttachedToWindow()+" shown="+h.avatar.isShown()+
+                " windowVisibility="+h.avatar.getWindowVisibility()+" viewVisibility="+h.avatar.getVisibility()+
+                " viewAlpha="+h.avatar.getAlpha()+" imageAlpha="+h.avatar.getImageAlpha()+
+                " size="+h.avatar.getWidth()+"x"+h.avatar.getHeight()+
+                " tintPresent="+(h.avatar.getImageTintList()!=null)+
+                " viewFilter="+(h.avatar.getColorFilter()==null?"none":h.avatar.getColorFilter().getClass().getSimpleName())+
+                " rootIsViewDrawable="+(root!=null&&root==viewDrawable)+
+                " holderAttached="+avatarOwnerField(holder,holderType,"a")+
+                " holderViewAttached="+avatarOwnerField(holder,holderType,"b")+
+                " holderDrawableVisible="+avatarOwnerField(holder,holderType,"c")+
+                " viewDrawable="+avatarDrawableState(viewDrawable)+" "+detail);
+        });
+    }
+    // Only after the original mounted pixel gate has failed: restore the
+    // same original controller, then allow its natural visible draw/attach
+    // path to run. No second input or explicit image request. This cannot
+    // convert the mounted failure into a success.
+    private void avatarObserveFailedRollback(MountedHome h,HomeDockObserver observer)throws Exception{
+        require(observer.resumed.get()==h.activity&&h.requests==1,"same actual Home before diagnostic restore");
+        onMainChecked(()->h.handle.close());
+        onMainChecked(()->require(h.nav.getChildCount()==1&&h.nav.getChildAt(0)==h.legacy&&h.legacy.isShown()&&
+            h.legacy.getImportantForAccessibility()==h.oldAccessibility&&h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"diagnostic same original controller/avatar restored"));
+        HomeDockState restored=awaitHomeDock(observer,4,"avatar-diagnostic-restored");
+        avatarOwnerSnapshot(h,"restored-first");
+        int first=screenAvatarPixels(restored.bounds[4]);
+        avatarCapture("diagnostic-restored-first");
+        long deadline=SystemClock.elapsedRealtime()+15000;
+        int pixels=first;
+        do{
+            HomeDockState state=inspectHomeDock(observer);
+            require(state!=null&&state.selected==4&&observer.resumed.get()==h.activity,"actual original account remains selected");
+            pixels=screenAvatarPixels(state.bounds[4]);
+            if(pixels>=100)break;
+            SystemClock.sleep(250);
+        }while(SystemClock.elapsedRealtime()<deadline);
+        requireFocused(HOME);
+        avatarOwnerSnapshot(h,"restored-final");
+        avatarCapture("diagnostic-restored-final");
+        Log.i(TAG,"CP_HOME_AVATAR_RESTORED_DIAGNOSTIC firstPixels="+first+" finalPixels="+pixels+
+            " sameHome=true requests=1 originalOnly=true mountedFailureRetained=true");
+    }
     private void awaitMountedAvatarPixels(MountedHome h,Rect account)throws Exception{
         long end=SystemClock.elapsedRealtime()+20000;
         int original=0,compose=0;
@@ -327,12 +414,15 @@
             }
             SystemClock.sleep(250);
         }while(SystemClock.elapsedRealtime()<end);
+        avatarOwnerSnapshot(h,"mounted-timeout");
+        Log.i(TAG,"CP_HOME_AVATAR_MOUNTED_PIXEL_TIMEOUT owner="+original+" compose="+compose);
         throw new AssertionError("actual mounted avatar pixels owner="+original+" compose="+compose);
     }
     @Override public void onStart(){
         Bundle result=new Bundle();
         int code=Activity.RESULT_CANCELED;
         Application app=null;MountedHome mounted=null;boolean registered=false;
+        boolean observeFailedRollback=false;
         HomeDockObserver observer=new HomeDockObserver();
         try{
             android.accessibilityservice.AccessibilityServiceInfo info=getUiAutomation().getServiceInfo();
@@ -360,10 +450,12 @@
             Rect[] bounds=awaitMountedHome(h,observer,0,0,"life-mounted");
             require(screenAvatarPixels(bounds[4])==0,"guest dock has no synthetic pixels");
             avatarCapture("guest");
+            avatarOwnerSnapshot(h,"mounted-guest");
             avatarRequireUnobstructedFirstTap();
             tapMountedHome(bounds,4);
             find("الاعدادات",15000).recycle();
             awaitMountedHome(h,observer,4,1,"avatar-account");
+            avatarOwnerSnapshot(h,"account-guest");
             setStage("avatar-original-editor");
             avatarAppClick(HOME,"تعديل");
             awaitAvatarEditor(ctx);
@@ -387,7 +479,10 @@
             bounds=awaitMountedHome(h,observer,4,1,"avatar-returned");
             require(observer.resumed.get()==h.activity,"same Home Activity after original editor");
             avatarCapture("returned");
+            avatarOwnerSnapshot(h,"returned-before-draw");
+            observeFailedRollback=true;
             awaitMountedAvatarPixels(h,bounds[4]);
+            observeFailedRollback=false;
             avatarCapture("mounted-avatar");
             setStage("avatar-rollback");
             onMainChecked(()->h.handle.close());
@@ -397,6 +492,7 @@
             long end=SystemClock.elapsedRealtime()+15000;int pixels=0;
             do{pixels=screenAvatarPixels(restored.bounds[4]);if(pixels>=100)break;SystemClock.sleep(250);}while(SystemClock.elapsedRealtime()<end);
             require(pixels>=100,"original restored avatar visible");
+            avatarOwnerSnapshot(h,"rollback-success");
             Log.i(TAG,"CP_HOME_AVATAR_ROLLBACK_PIXELS_PASS pixels="+pixels);
             avatarCapture("rollback");
             Log.i(TAG,AVATAR_PASS);
@@ -404,6 +500,12 @@
             code=Activity.RESULT_OK;
         }catch(Throwable failure){
             try{avatarCapture("failure");diagnose();}catch(Throwable ignored){}
+            if(observeFailedRollback&&mounted!=null)try{
+                avatarObserveFailedRollback(mounted,observer);
+            }catch(Throwable diagnostic){
+                failure.addSuppressed(diagnostic);
+                Log.e(TAG,"CP_HOME_AVATAR_RESTORED_DIAGNOSTIC_FAIL",diagnostic);
+            }
             Log.e(TAG,"CP_HOME_LOCAL_AVATAR_FAIL",failure);
             result.putString("stream","CP_HOME_LOCAL_AVATAR_FAIL "+Log.getStackTraceString(failure));
         }finally{

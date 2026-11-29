@@ -9,6 +9,27 @@ def req(ok,msg):
     print(msg,bool(ok))
     if not ok: raise AssertionError(msg)
 passed="CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1"
+# Diagnostic evidence is evaluated BEFORE the strict success gate, which
+# remains mandatory and must fail when the mounted avatar gate failed.
+if "CP_HOME_AVATAR_MOUNTED_PIXEL_TIMEOUT" in log:
+    timeouts=re.findall(r"CP_HOME_AVATAR_MOUNTED_PIXEL_TIMEOUT owner=(\d+) compose=(\d+)",log)
+    req(len(timeouts)==1 and min(map(int,timeouts[0]))<100,"single actual mounted pixel timeout")
+    states=re.findall(r"CP_HOME_AVATAR_OWNER_STATE phase=(\S+) homeId=(\d+) avatarId=(\d+) requests=(\d+) stored=(\w+) navChildren=(\d+) legacyVisibility=(\d+)",log)
+    req([s[0] for s in states]==["mounted-guest","account-guest","returned-before-draw","mounted-timeout","restored-first","restored-final"],"exact owner diagnostic stages")
+    req(len({(s[1],s[2]) for s in states})==1,"same original Home and avatar")
+    req([s[3:] for s in states]==[("0","false","2","4"),("1","false","2","4"),("1","true","2","4"),("1","true","2","4"),("1","true","1","0"),("1","true","1","0")],"owner diagnostics exact visibility, request and profile state")
+    outcome=re.findall(r"CP_HOME_AVATAR_RESTORED_DIAGNOSTIC firstPixels=(\d+) finalPixels=(\d+) sameHome=true requests=1 originalOnly=true mountedFailureRetained=true",log)
+    req(len(outcome)==1,"observed natural original restored image")
+    req(log.count("CP_HOME_HOST_UNMOUNTED legacy=restored requests=1")==1,"one original restoration")
+    req(log.index("CP_HOME_AVATAR_MOUNTED_PIXEL_TIMEOUT")<log.index("CP_HOME_HOST_UNMOUNTED")<log.index("CP_HOME_AVATAR_RESTORED_DIAGNOSTIC firstPixels=")<log.index("CP_HOME_AVATAR_CLEANUP_COMPLETE beforeFinish=true"),"diagnostic observes only after mounted failure and before finish")
+    req(log.count("CP_HOME_HOST_PHYSICAL_TAP key=account once=true")==1 and log.count("CP_HOME_AVATAR_PICKER_PHYSICAL_TAP")==1 and log.count("profile_saved count=1")==1,"no repeated input or save")
+    req("CP_HOME_LOCAL_AVATAR_FAIL" in inst and "INSTRUMENTATION_CODE: 0" in inst and passed not in inst,"mounted failure retained")
+    for label in ("diagnostic-restored-first","diagnostic-restored-final"):
+        p=root/"screens"/("cp-home-avatar-"+label+".png")
+        req(p.is_file(),"diagnostic capture "+label)
+        with p.open("rb") as f: h=f.read(24)
+        req(len(h)==24 and h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR" and all(n>0 for n in struct.unpack(">II",h[16:24])),"valid diagnostic PNG "+label)
+    print("CP_HOME_AVATAR_OWNER_DIAGNOSTIC_WITNESS_PASS (not avatar parity)")
 req(passed in inst and passed in log and "INSTRUMENTATION_CODE: -1" in inst,"actual avatar success both streams")
 for m in ("CP_HOME_LOCAL_AVATAR_FAIL","CP_HOME_AVATAR_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","INSTRUMENTATION_FAILED"):
     req(m not in log+inst,"absent "+m)
