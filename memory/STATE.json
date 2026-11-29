@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "original_delete_cancellation_verified_positive_qa_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-original-delete-contract-145.md",
+  "status": "original_positive_observed_epoch_changed_diagnostic_started",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-positive-delete-epoch-146.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "No new application build or candidate modification. Separate positive observation probe workflow started, runtime unverified.",
-  "next": "Check existing 46226177608 attempt1 at QA d1f2ce6544219514a7bec37c4c3b121ea5f117e5 before any further action. Verify exact candidate lock, prepare/contract/jobs and artifact independently. No duplicate dispatch or replay. Positive observed result is not an authoritative engine ACK; continue receipt/recovery and other route parity, RTL/motion, load, ARM64/phone. Keep legacy and rollback. No final APK.",
+  "build_note": "Exact unchanged candidate. One original positive deletion observed, strict gate failed on epoch change. Diagnostic only on fresh isolated emulator.",
+  "next": "Check existing run 46227399828 attempt1 at QA ebfcad8562375638aef589bb8e8bf221f94f5853. Verify jobs and actual artifact independently, exact target-only CA1_BATCH caller stack and all epoch/quiet/non-target witnesses. No duplicate dispatch, no relaxation without source/runtime proof, no raw SQL deletion. Legacy retained, no final APK.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "a3b8386ea7b3396bcef7ebf876b108481921b334",
+  "last_verified_head": "b9d3791b38c711fd8c419733985f643c137b11e8",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11792,30 +11792,30 @@
       "positive_clicks": 0
     },
     "positive_source_audit": "completed initial trace; engine completion ACK not established",
-    "positive_runtime": "started_not_verified",
+    "positive_runtime": "failed_epoch_changed",
     "legacy_retained": true,
     "final_apk": false,
     "positive_qa_run": {
       "id": 46226177608,
       "attempt": 1,
-      "status": "queued",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "jobs": [
         {
           "id": 141231644665,
           "name": "prepare",
-          "status": "in_progress",
-          "conclusion": null
+          "conclusion": "success"
         },
         {
           "id": 141231725926,
           "name": "contract",
-          "status": "queued",
-          "conclusion": null
+          "conclusion": "failure"
         }
-      ]
+      ],
+      "artifact": 15295829321
     },
-    "qa_files": 7
+    "qa_files": 7,
+    "status": "positive_observed_but_epoch_gate_failed"
   },
   "native_compose_ui_rollout_145": {
     "entry_head": "ab51431a7c5d0a07f6b88009f11d64b2f6c444c1",
@@ -11841,31 +11841,30 @@
       "positive_clicks": 0
     },
     "positive_source_audit": "completed initial trace; engine completion ACK not established",
-    "positive_runtime": "started_not_verified",
+    "positive_runtime": "failed_epoch_changed",
     "legacy_retained": true,
     "final_apk": false,
     "positive_qa_run": {
       "id": 46226177608,
       "attempt": 1,
-      "status": "queued",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "jobs": [
         {
           "id": 141231644665,
           "name": "prepare",
-          "status": "in_progress",
-          "conclusion": null
+          "conclusion": "success"
         },
         {
           "id": 141231725926,
           "name": "contract",
-          "status": "queued",
-          "conclusion": null
+          "conclusion": "failure"
         }
-      ]
+      ],
+      "artifact": 15295829321
     },
     "qa_files": 7,
-    "status": "original_delete_positive_qa_started",
+    "status": "positive_observed_but_epoch_gate_failed",
     "legacy_delete_cancellation_verified": true,
     "legacy_delete_commit_verified": false,
     "compose_item_delete_implemented": false,
@@ -11873,5 +11872,84 @@
     "arm64_runtime_verified": false,
     "phone_verified": false,
     "session": "memory/sessions/2026-11-29_cp-dl-original-delete-contract-145.md"
+  },
+  "native_compose_ui_rollout_146": {
+    "status": "original_positive_observed_epoch_changed_diagnostic_started",
+    "entry_main": "b9d3791b38c711fd8c419733985f643c137b11e8",
+    "entry_qa": "d1f2ce6544219514a7bec37c4c3b121ea5f117e5",
+    "qa_head": "ebfcad8562375638aef589bb8e8bf221f94f5853",
+    "session": "memory/sessions/2026-11-29_cp-dl-positive-delete-epoch-146.md",
+    "source": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "cancellation_verified": true,
+    "positive_observed": true,
+    "positive_gate_verified": false,
+    "engine_ack_verified": false,
+    "prior_run": {
+      "id": 46226177608,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 141231644665,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141231725926,
+          "name": "contract",
+          "conclusion": "failure"
+        }
+      ],
+      "artifact": 15295829321
+    },
+    "artifact": {
+      "id": 15295829321,
+      "bytes": 341267,
+      "sha256": "fe590a12c367662590da8626e448b4da36e4c5c85395802a164bffedd89144df",
+      "zip_crc_clean": true,
+      "entries": 19,
+      "pngs": 5,
+      "independently_verified": true,
+      "instrumentation_code": 0,
+      "clicks": 1,
+      "target_rows_absent": true,
+      "target_file_absent": true,
+      "temp_previously_absent": true,
+      "non_target_rows": 6,
+      "groups": 3,
+      "persisted_intent": true,
+      "epoch_settled": "74260681-a850-4f60-90ca-a7cd4b26573e",
+      "epoch_closed": "c6818ae8-6eef-4c58-82cf-1059dce2e21f",
+      "quiet_verified": false,
+      "crash": false,
+      "target_anr": false
+    },
+    "diagnostic_run": {
+      "id": 46227399828,
+      "attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141235427049,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141235505654,
+          "name": "contract",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    "app_code_changed": false,
+    "legacy_retained": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false
   }
 }
