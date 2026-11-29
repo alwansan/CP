@@ -1,0 +1,111 @@
+name: CP exact APK detached batch handoff ART witness
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/batch-handoff-art/**', '.github/workflows/batch-handoff-art-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-batch-handoff-art-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/batch-handoff-art
+            qa/home-compose-avatar-lifecycle
+            qa/home-compose-settings-seek
+            qa/home-compose-search-query-settled
+            qa/home-compose-nested-reselect
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/CinemanaApplication.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/cu.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/l91.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/z24.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/wa3.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/dv0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ev0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/i44.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/i44$a.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/i44$a$a.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ey0.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Restart108.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Queue110.smali
+            Cinemana_PATCH252_Project/app/smali_classes5/com/shabakaty/downloader/CnmDownloadQueue.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/utils/download/DownloadActionsHandlerScope.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/NativeBatchScope.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90$a.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90$b.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90$c.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90$d.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90$e.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90$f.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/a90$g.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/mv0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/kv0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/lv0.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/dy0.smali
+            Cinemana_PATCH252_Project/app/smali/com/liulishuo/filedownloader/BaseDownloadTask.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/tm1.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/rm1.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/hn1.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/qv4.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/af2.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/j32.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/hz.smali
+            patches/native-compose-active-startup/test-manifest.xml
+            signing/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - name: Verify exact candidate artifact and retained guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 qa/home-compose-avatar-lifecycle/verify.py download
+          python3 qa/home-compose-search-query-settled/boot.py selftest
+          python3 qa/home-compose-search-query-settled/offline.py selftest
+          python3 qa/home-compose-nested-reselect/preflight.py selftest
+      - name: Compile and sign separate test instrumentation
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: bash qa/batch-handoff-art/build-probe.sh
+      - name: Enable KVM
+        run: |
+          if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Cold boot and observe detached batch handoff contracts
+        run: bash "$RUNNER_TEMP/cp-batch-handoff-art/cold-boot.sh"
+      - name: Publish report
+        if: always()
+        run: |
+          if [[ -f evidence/REPORT.md ]]; then cat evidence/REPORT.md >> "$GITHUB_STEP_SUMMARY"; else echo 'No runtime report; inspect setup/build/identity step.' >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-batch-handoff-art-attempt-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14

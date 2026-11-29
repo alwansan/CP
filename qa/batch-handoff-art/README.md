@@ -1,0 +1,9 @@
+# Exact signed APK detached batch handoff ART witness
+
+Independent of closed batch-pure-art run 46310916550. Candidate 15311175135, source c88acc8b3a17bdc03c4131c637b58afb4d7967da, APK SHA256 ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. Same six pinned boot/offline/preflight/verification helpers; exact 37 source/manifest blob locks. No source APK changes. Separate permission-free test APK using existing signing configuration only.
+
+- Seven masks call the original i44$a.a into a detached interface proxy: exact string/listener identity, title/thumb defaults, always-null fourth path even for a nonnull placeholder, one proxy call each. Never call the real i44 manager or any callback.
+- Six computed strings call original detached cu.create(String), with a null stored application (source L2788–3007 never uses it). Compare title trim, eight forbidden-character replacements, 180-char cap, null/empty/whitespace fallback shape to the OS external root + literal work suffix. No z24 global access, file existence/creation or directory mutation. String computation is not actual storage destination or permission proof.
+- Two registrations use original mv0.invoke and detached a90 with a throwing BaseDownloadTask interface proxy, null scope, original callback classes, stable non-target fields and exact identities. Never invoke kv0/lv0 or task methods. No owner, native task, DB, queue, dispatch, permission change, actual screen, account or service data.
+
+Use original process/classloader/main thread on a fresh API35 x86_64 offline emulator. Require exact three ordered phases, raw matching logcat and instrumentation -1, before/after offline, no crash/ANR; no runtime assertion about ey0.o/c, admission persistence, actual path, real callbacks or transfer. Do not rerun closed tests.
