@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "material_dock_baseline_verified_controlled_compose_dock_preview_builds_running",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-baseline-pass-controlled-compose-preview-153.md",
+  "status": "compose_dock_accessibility_selected_tab_contract_fix_builds_running",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-dock-accessibility-selected-tab-contract-154.md",
   "verified_at": "2026-11-29",
   "app_code_changed": true,
   "new_build_triggered": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact five-destination Material baseline independently passed and seven screenshots reviewed. New reusable controlled Compose dock in lab/private isolated renderer preview; five builds running. Actual Home route dispatch not yet integrated.",
-  "next": "Verify existing five runs 46234071446/46234071450/46234071401/46234071480/46234071447 attempt1 source 947a11fa5c8da267a9e4078bee4454279c718df8, actual CP_PRIVATE_COMPOSE_DOCK_PASS and PNGs/6 physical taps/RTL+LTR/select/close isolated PID, lab OK(7 tests) CP_COMPOSE_DOCK_CONTROLLED_PASS and CP_COMPOSE_DOCK_LARGE_TEXT_PASS, all prior regression gates. If any fail, diagnose first exact failure; no unchanged rerun or weakened gate. Verified legacy baseline 46233090594 artifact15298537802 ZIP062274bb19819d7b509df399747d862073d1162d3f2c189f82c3a47ff9a4dc10 7 PNGs/6 frames/5 taps PASS; previous signed intermediate c88528789c02cf267f2db646e23ebd9360a959f0 artifact15298264467 APK 8dba336b6a375e36df3104d0d34a319af572114a395469bf796ca1771f13cf32. New component/preview does not dispatch real routes. After successful build and independent candidate identity verification, implement scoped actual Home host integration preserving old selected IDs, original navigation/back/reselect/avatar, process separation and reversible fallback; do not claim actual Home migration from preview. Nine routes/RTL LTR font/motion/performance/ARM64/phone remain; shared delete blocked before dispatch, no destructive wiring or previous diagnostic replay. No final APK.",
+  "build_note": "Lab 7/7 and startup pass, three merged failures before tap. Named tab and documented selected-tab accessibility contract corrected; five builds running. Preserve failure artifacts, no candidate or real Home migration.",
+  "next": "Verify existing 46235435868/46235435871/46235435892/46235435890/46235435907 attempt1 source afa880ca6f82f7b990325921cfa6648b0c883186. New CP_COMPOSE_DOCK_NAMED_TAB_PASS and previous lab 7 tests, CP_PRIVATE_COMPOSE_DOCK_NAMED_TABS_PASS labels=5 unselectedActions=4 selectedActionSuppressed=true plus actual node/frame/tap logs, six single physical taps/requests, RTL/LTR/close/pid, all four PNGs and all previous gates. Download actual reports, SHA/CRC, screenshots, crash/ANR, and if owner source successful signed candidate source/ZIP/APK/cert/ABI; don't rerun old failures or approve preview as Home migration. Previous 947a11f lab/startup pass, three merged gates fail before first tap because selected Role.Tab suppresses platform ACTION_CLICK and generic text selector. Corrected gate expects documented selected vs unselected contract, requires unique names and actual actions, not weakened; verify exact runtime. Keep Material baseline c88528789c02cf267f2db646e23ebd9360a959f0 artifact15298264467 APK 8dba336b6a375e36df3104d0d34a319af572114a395469bf796ca1771f13cf32 until new signed candidate fully verified. Then scoped real Home host route integration and legacy rollback, selection/back/reselect/authenticated avatar, same-task performance, RTL/LTR/font/motion/nine routes/ARM64/phone. Shared delete blocked, no new destructive wiring or prior diagnostic replay. No final APK.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "947a11fa5c8da267a9e4078bee4454279c718df8",
+  "last_verified_head": "afa880ca6f82f7b990325921cfa6648b0c883186",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -12598,6 +12598,157 @@
     "new_source_tests_verified": false,
     "actual_home_compose_dock_migrated": false,
     "material_dock_baseline_verified": true,
+    "authenticated_avatar_verified": false,
+    "actual_motion_performance_verified": false,
+    "shared_delete_blocked": true,
+    "compose_item_delete_implemented": false,
+    "legacy_retained": true,
+    "app_code_changed": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false
+  },
+  "native_compose_ui_rollout_154": {
+    "status": "compose_dock_accessibility_selected_tab_contract_fix_builds_running",
+    "entry_main": "d70a5f7e9dfee57bf73553544a16fce6bebfad80",
+    "qa_head": "a0800d7fbace0ef592a233f549bfa148bf40e1cf",
+    "session": "memory/sessions/2026-11-29_cp-dl-dock-accessibility-selected-tab-contract-154.md",
+    "previous_source": "947a11fa5c8da267a9e4078bee4454279c718df8",
+    "previous_runs": [
+      {
+        "id": 46234071447,
+        "name": "standalone lab",
+        "job": 141256062521,
+        "conclusion": "success",
+        "artifact": 15299446615,
+        "artifact_bytes": 8598974,
+        "artifact_sha256": "9333db8fe77c22a8f344038ae65f45a97158a5fc57ec3ba3f13c0299b04e8c37",
+        "entries": 7,
+        "crc_clean": true,
+        "downloaded": true,
+        "status": "completed",
+        "attempt": 1
+      },
+      {
+        "id": 46234071401,
+        "name": "startup",
+        "job": 141256062437,
+        "conclusion": "success",
+        "artifact": 15299338157,
+        "artifact_bytes": 40359,
+        "artifact_sha256": "7e61c907522430619e9786f7344beae700cea6c3a9e3e1722c03c22c9d8a4bde",
+        "downloaded": false,
+        "status": "completed",
+        "attempt": 1
+      },
+      {
+        "id": 46234071480,
+        "name": "renderer",
+        "job": 141256062319,
+        "conclusion": "failure",
+        "artifact": 15299855452,
+        "artifact_bytes": 42579,
+        "artifact_sha256": "8d6bd6c3e2faed87287730414cacf4a3fd35d9f29d85a67b5d3f3e37b5f3f1f8",
+        "entries": 25,
+        "crc_clean": true,
+        "downloaded": true,
+        "status": "completed",
+        "attempt": 1
+      },
+      {
+        "id": 46234071450,
+        "name": "owner IPC",
+        "job": 141256062340,
+        "conclusion": "failure",
+        "artifact": 15299347927,
+        "artifact_bytes": 105471,
+        "artifact_sha256": "7aa43d829a12d7eff7888d477c418574ce94da0e6fd201a0394b1b61721994de",
+        "entries": 31,
+        "crc_clean": true,
+        "downloaded": true,
+        "status": "completed",
+        "attempt": 1
+      },
+      {
+        "id": 46234071446,
+        "name": "owner UI and candidate",
+        "job": 141256062339,
+        "conclusion": "failure",
+        "artifact": 15299650579,
+        "artifact_bytes": 109376,
+        "artifact_sha256": "8c8e8e575dca2246d1b1730d2747dd4f2070b1ed0e659f9d43ac27dcd09378d1",
+        "entries": 31,
+        "crc_clean": true,
+        "downloaded": true,
+        "status": "completed",
+        "attempt": 1
+      }
+    ],
+    "standalone_lab_tests_passed": 7,
+    "standalone_compose_version": "1.7.6",
+    "standalone_apk_sha256": "35d6c9246f725978b59eff0bd08479aaf88fcc3c6dd69fcca86d7a003c737fce",
+    "failure_stage": "private-compose-dock",
+    "failure": "Compose dock clickable الرئيسية",
+    "failure_before_taps": true,
+    "failed_pngs": 0,
+    "failed_instrumentation_code": 0,
+    "failed_preview_app_crash": false,
+    "owner_launcher_anr": true,
+    "selected_tab_click_suppression_documented": true,
+    "source": "afa880ca6f82f7b990325921cfa6648b0c883186",
+    "source_files": 6,
+    "runs": [
+      {
+        "id": 46235435868,
+        "name": "owner UI and candidate",
+        "job": 141260298710,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      },
+      {
+        "id": 46235435871,
+        "name": "owner IPC",
+        "job": 141260298665,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      },
+      {
+        "id": 46235435892,
+        "name": "startup",
+        "job": 141260298765,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      },
+      {
+        "id": 46235435890,
+        "name": "renderer",
+        "job": 141260298604,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      },
+      {
+        "id": 46235435907,
+        "name": "standalone lab",
+        "job": 141260298926,
+        "status": "in_progress",
+        "conclusion": null,
+        "attempt": 1
+      }
+    ],
+    "private_preview_real_route_dispatch": false,
+    "new_source_tests_verified": false,
+    "actual_home_compose_dock_migrated": false,
+    "material_dock_baseline_verified": true,
+    "baseline_candidate": {
+      "source": "c88528789c02cf267f2db646e23ebd9360a959f0",
+      "artifact": 15298264467,
+      "apk_sha256": "8dba336b6a375e36df3104d0d34a319af572114a395469bf796ca1771f13cf32",
+      "qa_run": 46233090594
+    },
     "authenticated_avatar_verified": false,
     "actual_motion_performance_verified": false,
     "shared_delete_blocked": true,
