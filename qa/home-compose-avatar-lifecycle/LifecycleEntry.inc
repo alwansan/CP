@@ -1,4 +1,4 @@
-    private static final class LoadedAvatarLifeTrace implements Application.ActivityLifecycleCallbacks {
+    private final class LoadedAvatarLifeTrace implements Application.ActivityLifecycleCallbacks {
         final IdentityHashMap<Activity,int[]> events=new IdentityHashMap<>();
         private void mark(Activity a,int slot,String event){
             if(!HOME_DOCK_ACTIVITY.equals(a.getClass().getName()))return;
@@ -15,10 +15,60 @@
         public void onActivityStopped(Activity a){mark(a,4,"stopped");}
         public void onActivitySaveInstanceState(Activity a,Bundle b){mark(a,5,"saved");}
         public void onActivityDestroyed(Activity a){mark(a,6,"destroyed");}
+        public void onActivityPostDestroyed(Activity a){
+            // API35: after the real Activity.onDestroy and all ordinary
+            // destruction callbacks. Do not change the destroyed view tree.
+            if(destroyingHome!=null&&destroyingHome.activity==a){
+                try{loadedLifeRestoreState(destroyingHome,destroyingCompose,"post-destroy",true,2);}
+                catch(Throwable error){
+                    restoreObservationError=error;
+                    Log.e(TAG,"CP_HOME_AVATAR_LIFE_RESTORE_OBSERVATION_FAIL",error);
+                }
+            }
+        }
     }
 
     private final LoadedAvatarLifeTrace loadedLifeTrace=new LoadedAvatarLifeTrace();
     private MountedHome loadedLifeSecond;
+    private MountedHome destroyingHome;
+    private android.view.View destroyingCompose;
+    private Throwable restoreObservationError;
+    // Read-only exact boundary snapshot; no drawable draw or controller calls.
+    private static int loadedLifeId(Object o){return o==null?0:System.identityHashCode(o);}
+    private String loadedLifeParent(android.view.View v,android.view.View nav){
+        return v.getParent()==null?"none":v.getParent()==nav?"nav":"other";
+    }
+    private String loadedLifeCallback(android.graphics.drawable.Drawable d,android.widget.ImageView avatar){
+        return d==null||d.getCallback()==null?"none":d.getCallback()==avatar?"original":"other";
+    }
+    private boolean loadedLifeRestoreState(MountedHome h,android.view.View compose,String phase,boolean destroyed,int requests)throws Exception{
+        require(android.os.Looper.myLooper()==android.os.Looper.getMainLooper(),"restore snapshot main thread");
+        boolean requestOk=h.requests==requests, destroyedOk=h.activity.isDestroyed()==destroyed;
+        int children=h.nav.getChildCount(), legacyIndex=h.nav.indexOfChild(h.legacy), composeIndex=h.nav.indexOfChild(compose);
+        boolean legacyFirst=children>0&&h.nav.getChildAt(0)==h.legacy;
+        boolean parentNull=compose.getParent()==null;
+        boolean visibilityOk=h.legacy.getVisibility()==android.view.View.VISIBLE;
+        boolean accessibilityOk=h.legacy.getImportantForAccessibility()==h.oldAccessibility;
+        android.view.View currentProfile=h.nav.findViewById(h.ids[4]);
+        boolean avatarParentOk=h.avatar.getParent()==currentProfile;
+        boolean restored=requestOk&&destroyedOk&&children==1&&legacyFirst&&parentNull&&visibilityOk&&accessibilityOk&&avatarParentOk;
+        android.graphics.drawable.Drawable current=h.avatar.getDrawable();
+        Log.i(TAG,"CP_HOME_AVATAR_LIFE_RESTORE_STATE phase="+phase+
+            " homeId="+loadedLifeId(h.activity)+" navId="+loadedLifeId(h.nav)+" legacyId="+loadedLifeId(h.legacy)+
+            " avatarId="+loadedLifeId(h.avatar)+" composeId="+loadedLifeId(compose)+
+            " requests="+h.requests+" expectedRequests="+requests+" destroyed="+h.activity.isDestroyed()+" expectedDestroyed="+destroyed+
+            " children="+children+" legacyIndex="+legacyIndex+" composeIndex="+composeIndex+
+            " legacyFirst="+legacyFirst+" composeParent="+loadedLifeParent(compose,h.nav)+
+            " composeAttached="+compose.isAttachedToWindow()+" composeVisibility="+compose.getVisibility()+
+            " navAttached="+h.nav.isAttachedToWindow()+" legacyAttached="+h.legacy.isAttachedToWindow()+
+            " legacyVisibility="+h.legacy.getVisibility()+" accessibility="+h.legacy.getImportantForAccessibility()+
+            " expectedAccessibility="+h.oldAccessibility+" avatarParentMatches="+avatarParentOk+
+            " avatarParentId="+loadedLifeId(h.avatar.getParent())+" profileId="+loadedLifeId(currentProfile)+
+            " avatarAttached="+h.avatar.isAttachedToWindow()+" layoutTransition="+(h.nav.getLayoutTransition()!=null)+
+            " drawableId="+loadedLifeId(current)+" drawableVisible="+(current!=null&&current.isVisible())+
+            " callback="+loadedLifeCallback(current,h.avatar)+" restored="+restored);
+        return restored;
+    }
     private interface LoadedLifeCondition{boolean ready()throws Exception;}
     private void loadedLifeAwait(String label,LoadedLifeCondition condition)throws Exception{
         long end=SystemClock.elapsedRealtime()+30000;
@@ -120,11 +170,50 @@
             h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"same actual mounted owner and dispatch count"));
     }
     private void loadedLifeRestored(MountedHome h,android.view.View compose,boolean destroyed,int requests)throws Exception{
-        onMainChecked(()->require(h.requests==requests&&h.activity.isDestroyed()==destroyed&&
-            h.nav.getChildCount()==1&&h.nav.getChildAt(0)==h.legacy&&compose.getParent()==null&&
-            h.legacy.getVisibility()==android.view.View.VISIBLE&&
-            h.legacy.getImportantForAccessibility()==h.oldAccessibility&&h.avatar.getParent()==h.nav.findViewById(h.ids[4]),
-            "same original menu and avatar restored, Compose removed"));
+        onMainChecked(()->{
+            loadedLifeRestoreState(h,compose,destroyed?"after-new-focus":"after-final-close",destroyed,requests);
+            require(h.requests==requests,"restore exact request count");
+            require(h.activity.isDestroyed()==destroyed,"restore exact destruction state");
+            require(h.nav.getChildCount()==1,"restore one original nav child");
+            require(h.nav.getChildAt(0)==h.legacy,"restore same original legacy child");
+            require(compose.getParent()==null,"restore Compose parent null");
+            require(h.legacy.getVisibility()==android.view.View.VISIBLE,"restore original legacy visibility");
+            require(h.legacy.getImportantForAccessibility()==h.oldAccessibility,"restore original accessibility");
+            require(h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"restore original avatar parent");
+        });
+    }
+    // If the destroyed-owner gate fails, retain failure. Independently
+    // observe the NEW legacy-only Home without mounting, refreshing or input.
+    private void loadedLifeObserveNewLegacyAfterFailure(MountedHome h,HomeDockObserver observer,String uri,String name,byte[] digest)throws Exception{
+        HomeDockState frame=awaitHomeDock(observer,0,"loaded-diagnostic-new-legacy");
+        Activity current=observer.resumed.get();
+        final android.widget.ImageView[] avatar={null};
+        onMainChecked(()->{
+            require(current!=null&&current!=h.activity&&current.getTaskId()==h.activity.getTaskId(),"new same-task legacy Home");
+            android.view.View v=current.findViewById(current.getResources().getIdentifier("home_bottom_nav","id",PKG));
+            require(v instanceof android.view.ViewGroup&&v!=h.nav&&((android.view.ViewGroup)v).getChildCount()==1,
+                "new legacy-only nav, no automatic mount");
+            android.view.ViewGroup profile=(android.view.ViewGroup)v.findViewById(h.ids[4]);
+            avatar[0]=(android.widget.ImageView)profile.getChildAt(0);
+            require(avatar[0]!=h.avatar&&avatar[0].isShown(),"new original avatar owner");
+        });
+        // Do not call ImageView.draw even for diagnostics. Require actual
+        // pixels and unchanged profile, preserve original failure code.
+        int pixels=0;
+        long end=SystemClock.elapsedRealtime()+15000;
+        do{
+            requireFocused(HOME);
+            pixels=screenAvatarPixels(frame.bounds[4]);
+            if(pixels>=100)break;
+            SystemClock.sleep(250);
+        }while(SystemClock.elapsedRealtime()<end);
+        require(pixels>=100,"diagnostic new original legacy screen pixels");
+        require(name.equals(localProfileValue("name"))&&uri.equals(localProfileValue("avatar"))&&
+            Arrays.equals(digest,loadedLifeDigest(uri)),"diagnostic unchanged saved profile");
+        avatarCapture("diagnostic-recreated-legacy");
+        Log.i(TAG,"CP_HOME_AVATAR_LIFE_NEW_LEGACY_DIAGNOSTIC oldHome="+loadedLifeId(h.activity)+
+            " newHome="+loadedLifeId(current)+" oldAvatar="+loadedLifeId(h.avatar)+" newAvatar="+loadedLifeId(avatar[0])+
+            " pixels="+pixels+" profileUnchanged=true newLegacyOnly=true oldFailureRetained=true");
     }
     private boolean loadedLifeInactive(MountedHome h,LoadedLifeImage old,boolean destroyed)throws Exception{
         String holderType="com.facebook.drawee.view.DraweeHolder";
@@ -207,14 +296,32 @@
         require(beforeDestroy.root==resumed.root&&beforeDestroy.callback==resumed.callback,"same old mount before recreate");
         avatarCapture("before-recreate");
         setStage("loaded-avatar-recreate");
-        onMainChecked(()->original.recreate());
+        destroyingHome=h;destroyingCompose=compose;
+        onMainChecked(()->{
+            loadedLifeRestoreState(h,compose,"before-destroy",false,2);
+            original.recreate();
+        });
         loadedLifeAwait("new Home and old destruction",()->{
             Activity a=observer.resumed.get();int[] c=loadedLifeTrace.counts(original);
             return original.isDestroyed()&&c[6]==1&&c[5]>=1&&a!=null&&a!=original&&
                 a.getTaskId()==taskId&&a.hasWindowFocus()&&loadedLifeTrace.counts(a)[0]==1;
         });
-        loadedLifeRestored(h,compose,true,2);
-        loadedLifeAwait("destroyed original released",()->loadedLifeInactive(h,beforeDestroy,true));
+        try{
+            loadedLifeRestored(h,compose,true,2);
+            require(restoreObservationError==null,"post-destroy read-only observation");
+            loadedLifeAwait("destroyed original released",()->loadedLifeInactive(h,beforeDestroy,true));
+        }catch(Throwable oldFailure){
+            try{loadedLifeObserveNewLegacyAfterFailure(h,observer,uri,name,digest);}
+            catch(Throwable diagnostic){
+                oldFailure.addSuppressed(diagnostic);
+                Log.e(TAG,"CP_HOME_AVATAR_LIFE_NEW_LEGACY_DIAGNOSTIC_FAIL",diagnostic);
+            }
+            if(oldFailure instanceof Exception)throw (Exception)oldFailure;
+            if(oldFailure instanceof Error)throw (Error)oldFailure;
+            throw new AssertionError(oldFailure);
+        }finally{
+            destroyingHome=null;destroyingCompose=null;
+        }
         onMainChecked(()->h.handle.close()); // idempotent, not the cause of restoration
         HomeDockState legacyFrame=awaitHomeDock(observer,0,"loaded-recreated-legacy");
         final Activity recreated=observer.resumed.get();

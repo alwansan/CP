@@ -9,7 +9,33 @@ def req(ok,msg):
     print(msg,bool(ok))
     if not ok: raise AssertionError(msg)
 passed="CP_HOME_LOADED_AVATAR_LIFECYCLE_PASS seed=originalPickerSave background=stopped resume=sameInstance recreate=newInstance remount=explicit oldLease=released finalCallback=restored profile=unchanged taps=2"
+# Observe each exact restoration predicate without weakening the success gate.
+restore_re=r"CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=(\S+) homeId=(\d+) navId=(\d+) legacyId=(\d+) avatarId=(\d+) composeId=(\d+) requests=(\d+) expectedRequests=(\d+) destroyed=(\w+) expectedDestroyed=(\w+) children=(\d+) legacyIndex=(-?\d+) composeIndex=(-?\d+) legacyFirst=(\w+) composeParent=(\w+) composeAttached=(\w+) composeVisibility=(\d+) navAttached=(\w+) legacyAttached=(\w+) legacyVisibility=(\d+) accessibility=(\d+) expectedAccessibility=(\d+) avatarParentMatches=(\w+) avatarParentId=(\d+) profileId=(\d+) avatarAttached=(\w+) layoutTransition=(\w+) drawableId=(\d+) drawableVisible=(\w+) callback=(\w+) restored=(\w+)"
+snapshots=re.findall(restore_re,log)
+def restored_state(s):
+    return s[6]==s[7] and s[8]==s[9] and s[10]=="1" and s[13]=="true" and s[14]=="none" and s[19]=="0" and s[20]==s[21] and s[22]=="true"
+for s in snapshots:
+    req((s[-1]=="true")==restored_state(s),"restore predicates independently recomputed "+s[0])
+if "CP_HOME_AVATAR_LIFE_NEW_LEGACY_DIAGNOSTIC " in log:
+    req([s[0] for s in snapshots]==["before-destroy","post-destroy","after-new-focus"],"exact destruction diagnostic phases")
+    req(snapshots[0][1:6]==snapshots[1][1:6]==snapshots[2][1:6],"same exact destroyed host/owner/Compose references")
+    req(snapshots[0][8:10]==("false","false") and all(s[8:10]==("true","true") for s in snapshots[1:]),"actual destroyed activity state")
+    req(snapshots[0][6:8]==("2","2") and snapshots[0][10:15]==("2","0","1","true","nav"),"actual before-destruction mount")
+    d=re.findall(r"CP_HOME_AVATAR_LIFE_NEW_LEGACY_DIAGNOSTIC oldHome=(\d+) newHome=(\d+) oldAvatar=(\d+) newAvatar=(\d+) pixels=(\d+) profileUnchanged=true newLegacyOnly=true oldFailureRetained=true",log)
+    req(len(d)==1 and d[0][0]==snapshots[2][1] and d[0][2]==snapshots[2][4] and d[0][0]!=d[0][1] and d[0][2]!=d[0][3] and int(d[0][4])>=100,"new original legacy diagnostic only")
+    req(log.count("CP_HOME_HOST_UNMOUNTED legacy=restored requests=2")==1 and log.count("CP_HOME_HOST_MOUNTED legacy=hidden owner=original motion=true")==1,"no second mount after old failure")
+    req(log.count("CP_HOME_HOST_PHYSICAL_TAP key=account once=true")==1 and log.count("CP_HOME_HOST_PHYSICAL_TAP key=home once=true")==1 and log.count("profile_saved count=1")==1,"no repeated input or Save")
+    req("INSTRUMENTATION_CODE: 0" in inst and passed not in inst and "CP_HOME_LOCAL_AVATAR_FAIL" in inst,"old failure retained")
+    req(log.index("CP_HOME_HOST_UNMOUNTED legacy=restored requests=2")<log.index("CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=post-destroy")<log.index("CP_HOME_AVATAR_LIFE_RESTORE_STATE phase=after-new-focus")<log.index("CP_HOME_AVATAR_LIFE_NEW_LEGACY_DIAGNOSTIC ")<log.index("CP_HOME_AVATAR_CLEANUP_COMPLETE beforeFinish=true"),"destruction diagnostic ordering")
+    p=root/"screens/cp-home-avatar-diagnostic-recreated-legacy.png"
+    req(p.is_file(),"new original legacy diagnostic screenshot")
+    with p.open("rb") as f: h=f.read(24)
+    req(len(h)==24 and h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR" and all(n>0 for n in struct.unpack(">II",h[16:24])),"valid diagnostic screenshot")
+    print("CP_HOME_AVATAR_LIFE_RESTORE_DIAGNOSTIC_WITNESS_PASS (not lifecycle parity)")
 req(passed in inst and passed in log and "INSTRUMENTATION_CODE: -1" in inst,"actual avatar success both streams")
+req([s[0] for s in snapshots]==["before-destroy","post-destroy","after-new-focus","after-final-close"],"exact successful restoration snapshots")
+req(snapshots[0][1:6]==snapshots[1][1:6]==snapshots[2][1:6] and snapshots[2][-1]=="true" and snapshots[3][-1]=="true","strict old and new restoration predicates retained")
+req("CP_HOME_AVATAR_LIFE_RESTORE_OBSERVATION_FAIL" not in log,"post-destroy observation succeeded")
 for m in ("CP_HOME_LOCAL_AVATAR_FAIL","CP_HOME_AVATAR_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","INSTRUMENTATION_FAILED"):
     req(m not in log+inst,"absent "+m)
 req(log.count("CP_HOME_AVATAR_CLEANUP_COMPLETE beforeFinish=true")==1,"cleanup before finish")
