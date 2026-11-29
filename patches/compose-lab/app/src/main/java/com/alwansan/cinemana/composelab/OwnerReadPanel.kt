@@ -41,7 +41,7 @@ private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,In
     var client by remember { mutableStateOf<LabOwnerClient?>(null) }
     var reconnect by remember { mutableIntStateOf(0) }
     DisposableEffect(foreground, context, reconnect, presentation, groups) {
-        val connection=if(foreground) LabOwnerClient(context,autoRefresh=realOwner && presentation && !groups,groupMode=groups) else null
+        val connection=if(foreground) LabOwnerClient(context,autoRefresh=realOwner && presentation && !groups,groupMode=groups,itemMode=realOwner&&presentation) else null
         client=connection
         onDispose { connection?.close() }
     }
@@ -70,10 +70,20 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
     val memberRoute=state.memberRoute
     val memberTransition=state.memberRoute||state.memberOpening||state.memberReturning
     val groupScroll=rememberLazyListState()
-    val mutationLocked=groupMutationLocked(state)
+    val itemActive=state.state.startsWith("item-")
+    val mutationLocked=groupMutationLocked(state)||itemLocked(state)
     var selected by remember(current,state.responseSerial){mutableStateOf<OwnerGroupRow?>(null)}
     BackHandler(enabled=groups&&mutationLocked&&state.mutationStatus!="UNKNOWN") { /* wait for explicit decision/result */ }
-    BackHandler(enabled=groups&&memberTransition) { current?.leaveMembers() }
+    BackHandler(enabled=groups&&memberTransition&&!itemActive) { current?.leaveMembers() }
+    BackHandler(enabled=itemActive&&state.itemPrompt==null) {
+        if(state.state.startsWith("item-picker"))current?.leaveItemDestinations()
+        // While prepare/decision is pending, Back cannot silently replay or
+        // override the admitted command. The explicit dialog owns its Back.
+    }
+    if(realOwner&&presentation&&itemActive&&current!=null) {
+        ItemMembershipPanel(state,current,Modifier.fillMaxSize().then(drawObserver))
+        return
+    }
     Column(Modifier.fillMaxSize().then(drawObserver),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(realOwner&&presentation&&!memberRoute) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             FilterChip(selected=!groups,onClick={switchGroups(false)},enabled=!memberTransition&&!mutationLocked,label={Text("العناصر")})
@@ -87,7 +97,9 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
         else {
             val fresh=presentation&&state.state=="observed"
             val visible=remember(state.page,state.rows,fresh){OwnerListSlice(state.page,state.rows,fresh)}
-            OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed)
+            val actions=if(realOwner&&presentation&&!state.busy&&!mutationLocked&&fresh)state.itemCapabilities else emptyMap()
+            val onItem:((OwnerRow,String)->Unit)?=if(current!=null&&realOwner&&presentation) current::openItemDestinations else null
+            OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed,actions,onItem)
         }
     }
     if(realOwner&&presentation&&groups&&!memberTransition&&current!=null) {
@@ -96,12 +108,86 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
 }
 
 private fun groupMutationLocked(state:OwnerScreen)=state.mutationPrompt!=null||state.state.startsWith("mutation-")||state.mutationStatus=="UNKNOWN"
+private fun itemLocked(state:OwnerScreen)=state.state.startsWith("item-")||state.itemPrompt!=null||state.itemStatus=="UNKNOWN"
+
+@Composable
+private fun ItemMembershipPanel(state:OwnerScreen,current:LabOwnerClient,modifier:Modifier) {
+    val picker=state.state.startsWith("item-picker")
+    val prompt=state.itemPrompt
+    Column(modifier,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Text("عضوية المجموعة",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.testTag("item-membership-title"))
+        Text(state.itemTitle,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.titleMedium)
+        Text(when(state.state){
+            "item-picker"->"اختر المجموعة الوجهة"
+            "item-picker-reading"->"جارٍ قراءة المجموعات"
+            "item-preparing"->"جارٍ التحقق من العضوية"
+            "item-confirmation"->"بانتظار قرارك"
+            "item-committing"->"جارٍ تنفيذ نقل العنصر"
+            "item-canceling"->"جارٍ إلغاء النقل"
+            else->"جارٍ الرجوع إلى القائمة"
+        },Modifier.testTag("item-membership-status"))
+        if(picker){
+            Text("صفحة ${state.destinationPage} · الوجهات",Modifier.testTag("item-destination-page"))
+            Row {
+                TextButton(onClick={current.leaveItemDestinations()},modifier=Modifier.testTag("item-picker-back")){Text("رجوع")}
+                TextButton(onClick={current.itemDestinationPage(false)},enabled=!state.busy&&state.destinationPage>0,
+                    modifier=Modifier.testTag("item-picker-refresh")){Text("تحديث")}
+                TextButton(onClick={current.itemDestinationPage(true)},enabled=!state.busy&&state.destinationMore,
+                    modifier=Modifier.testTag("item-picker-next")){Text("التالي")}
+            }
+            if(!state.busy&&state.destinations.isEmpty())Text("لا توجد وجهات متاحة")
+            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                items(state.destinations,key={it.displayKey},contentType={"destination"}){destination->
+                    Card(onClick={current.prepareItem(destination)},enabled=!state.busy&&destination.handle.isNotEmpty(),
+                        modifier=Modifier.fillMaxWidth().testTag(if(destination.root)"item-destination-root" else "item-destination-card")){
+                        Column(Modifier.padding(12.dp)){
+                            Text(if(destination.root)"إزالة من المجموعة (دون مجموعة)" else destination.title,
+                                maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.titleMedium)
+                            if(destination.handle.isEmpty())Text("هذه الوجهة غير متاحة للتعديل هنا",style=MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }else if(state.busy)LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
+    }
+    if(prompt!=null&&state.state=="item-confirmation"&&!state.busy){
+        var decided by remember(current,prompt){mutableStateOf(false)}
+        val cancel={if(!decided){decided=true;current.cancelItem(prompt)}}
+        val confirm={if(!decided){decided=true;current.confirmItem(prompt)}}
+        AlertDialog(onDismissRequest=cancel,title={Text("مراجعة نقل العنصر")},
+            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(prompt.title)
+                Text("من: "+(if(prompt.sourceRoot)"دون مجموعة" else prompt.sourceTitle.orEmpty()))
+                Text("إلى: "+(if(prompt.destinationRoot)"دون مجموعة" else prompt.destinationTitle.orEmpty()))
+                Text("تتغير عضوية المجموعة فقط، دون حذف ملف التنزيل أو تغيير حالته.")
+                Text("إذا انقطع الاتصال، راجع العضوية قبل أي محاولة جديدة.",style=MaterialTheme.typography.bodySmall)
+            }},
+            confirmButton={TextButton(onClick=confirm,enabled=!decided,modifier=Modifier.testTag("item-confirm")){Text("تأكيد نقل العنصر")}},
+            dismissButton={TextButton(onClick=cancel,enabled=!decided,modifier=Modifier.testTag("item-cancel")){Text("إلغاء")}})
+    }
+}
+
+@Composable
+private fun ItemMembershipResult(state:OwnerScreen){
+    val message=when(state.itemStatus){
+        "COMMITTED"->"تم تغيير عضوية العنصر"
+        "CANCELED"->"تم إلغاء نقل العنصر"
+        "STALE","CHANGED"->"تغيرت العضوية أو الوجهة، لم يُنفذ النقل"
+        "INVALID","REJECTED"->"الوجهة أو العنصر غير صالح للنقل"
+        "UNSUPPORTED"->"لا يدعم المالك نقل هذا العنصر هنا"
+        "ROLLED_BACK"->"لم تُحفظ عضوية العنصر"
+        "UNAVAILABLE"->"تعذر التحقق من العضوية، راجع القائمة"
+        "UNKNOWN"->"نتيجة نقل العنصر غير مؤكدة. أغلق القائمة وراجع العضوية قبل أي محاولة جديدة."
+        else->""
+    }
+    if(message.isNotEmpty())Text(message,Modifier.testTag("item-membership-result"),style=MaterialTheme.typography.bodySmall)
+}
 
 @Composable
 private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
     val groupRoot=groups&&!state.memberRoute
     val memberTransition=state.memberOpening||state.memberReturning
-    val mutationLocked=groupMutationLocked(state)
+    val mutationLocked=groupMutationLocked(state)||itemLocked(state)
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(presentation) {
             Text(if(state.memberRoute) state.memberTitle.ifBlank{"مجموعة دون اسم"} else if(groups) "مجموعات التنزيلات" else "التنزيلات",
@@ -130,7 +216,7 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
             Text("PID: ${state.pid}",Modifier.testTag("owner-pid"))
             Text("Reply: ${state.responseSerial}",Modifier.testTag("owner-serial"))
         }
-        if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN" && state.mutationStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
+        if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN" && state.mutationStatus!="UNKNOWN"&&state.itemStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
         Text(if(groupRoot) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
         Row {
             if(!state.memberRoute)TextButton(onClick={current?.request(1)},enabled=!state.busy && !mutationLocked && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
@@ -138,8 +224,9 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
             TextButton(onClick={current?.request(3)},enabled=!state.busy&&!mutationLocked&&state.page>0,modifier=Modifier.testTag("owner-refresh")){Text("تحديث")}
             if(state.memberRoute||state.memberOpening||state.memberReturning)
                 TextButton(onClick={current?.leaveMembers()},enabled=!state.memberReturning,modifier=Modifier.testTag("member-back")){Text("رجوع")}
-            else TextButton(onClick=close,enabled=!mutationLocked||state.mutationStatus=="UNKNOWN",modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
+            else TextButton(onClick=close,enabled=!mutationLocked||state.mutationStatus=="UNKNOWN"||state.itemStatus=="UNKNOWN",modifier=Modifier.testTag("owner-close")){Text("إغلاق")}
         }
+        if(realOwner&&presentation)ItemMembershipResult(state)
         if(realOwner && presentation && groupRoot && !memberTransition && current!=null) {
             GroupCreateControls(current,state)
             GroupMutationResult(state)
@@ -156,7 +243,7 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
 private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
     var dialog by remember(current) { mutableStateOf(false) }
     var name by remember(current) { mutableStateOf("") }
-    val canCreate=!state.busy && !groupMutationLocked(state) && state.pid>0 && state.page>0 && state.state=="observed" && state.createStatus!="UNKNOWN"
+    val canCreate=!state.busy && !groupMutationLocked(state) && !itemLocked(state) && state.pid>0 && state.page>0 && state.state=="observed" && state.createStatus!="UNKNOWN"
     val message=when(state.createStatus){
         "COMMITTED" -> "تم إنشاء المجموعة"
         "ROLLED_BACK" -> "لم تُحفظ المجموعة"
@@ -259,7 +346,7 @@ private fun OwnerGroupRows(state:OwnerScreen,modifier:Modifier,scroll:LazyListSt
     val rows=if(state.state=="observed"||state.memberOpening||state.memberReturning)state.groupRows else emptyList()
     LazyColumn(modifier,state=scroll,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         itemsIndexed(rows,key={_,row->row.displayKey},contentType={_,_->"group"}) { index,row ->
-            val enabled=!state.busy&&!groupMutationLocked(state)&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
+            val enabled=!state.busy&&!groupMutationLocked(state)&&!itemLocked(state)&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 Card(onClick={open(row)},enabled=enabled,modifier=Modifier.weight(1f)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -288,13 +375,18 @@ internal fun OwnerReadRows(readSnapshot:()->OwnerScreen,realOwner:Boolean,presen
 /** Shared list renderer. Explicit stable slice, not a second live read.
  * Equal page/rows/freshness skip metadata-only recomposition. */
 @Composable
-private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null) {
+private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null,
+    itemActions:Map<String,String> = emptyMap(),onItem:((OwnerRow,String)->Unit)?=null) {
     if(onComposed!=null) SideEffect { onComposed() }
     LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         // Real owner keys are opaque, reader-local, and stable across shifts.
         // The standalone fixture protocol keeps page-local fallback keys.
         items(visible.rows,key={it.displayKey.ifEmpty { "${visible.page}:${it.index}" }},contentType={"ipc"}) { row ->
-            if(presentation) DownloadObservationCard(row,visible.fresh) else Text("عنصر ${row.index+1} · ${row.progress}/${row.total} · ${row.transport}" +
+            if(presentation) {
+                val handle=itemActions[row.displayKey]
+                val action:(()->Unit)?=if(handle!=null&&onItem!=null) ({onItem(row,handle)}) else null
+                DownloadObservationCard(row,visible.fresh,action)
+            } else Text("عنصر ${row.index+1} · ${row.progress}/${row.total} · ${row.transport}" +
                 if(realOwner) " · ${row.observation}" else "",Modifier.fillMaxWidth().padding(8.dp))
         }
     }
@@ -302,7 +394,7 @@ private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation
 
 /** Read-only view. Transport completion is never MKV readiness. */
 @Composable
-private fun DownloadObservationCard(row:OwnerRow,fresh:Boolean) {
+private fun DownloadObservationCard(row:OwnerRow,fresh:Boolean,itemAction:(()->Unit)?=null) {
     val observed=fresh && row.observation=="OBSERVED"
     val label=when {
         !fresh -> "بيانات سابقة"
@@ -329,6 +421,9 @@ private fun DownloadObservationCard(row:OwnerRow,fresh:Boolean) {
                 Text("${(ratio*100).toInt()}%")
             } else if(observed && row.progress>=0) {
                 Text("${row.progress} بايت · الحجم غير معروف")
+            }
+            if(itemAction!=null&&observed&&row.transport=="COMPLETED"){
+                TextButton(onClick=itemAction,modifier=Modifier.testTag("item-membership-open")){Text("نقل العنصر بين المجموعات")}
             }
         }
     }
