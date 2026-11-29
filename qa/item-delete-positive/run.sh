@@ -23,6 +23,9 @@ collect() {
     trap - EXIT
     set +e
     timeout 20 adb logcat -d -v threadtime -s CPNativeGate:I CPOwnerAuto:I CPNativeUi:I CinemanaStartupTrace:I ActivityManager:I ActivityTaskManager:I AndroidRuntime:E '*:S' > evidence/logs/logcat.txt || rc=1
+    # Existing app audit logger contains caller stacks. Export ONLY the exact
+    # disposable target's delete-request events, not unrelated app logs.
+    timeout 20 adb logcat -d -v threadtime -s CA1_BATCH:I '*:S' | awk '/"stage":"metadata_delete_requested"/ && /id=cp-owner-ui-fixture-002 reason=/' > evidence/logs/target-delete-audit.txt || rc=1
     timeout 20 adb logcat -d -b crash > evidence/logs/crash.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 activity lastanr > evidence/logs/last-anr.txt || rc=1
     timeout 20 adb shell dumpsys -t 8 window displays > evidence/logs/window.txt || rc=1

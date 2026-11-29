@@ -173,6 +173,14 @@
         require(before.keySet().equals(new TreeSet<>(Arrays.asList("a1","a2","a3","a4","t1","t2","t3","t5"))),"exact eight synthetic identities");
         remaining.remove("a2");remaining.remove("t2");
         Log.i(TAG,"CP_LEGACY_ITEM_DELETE_POSITIVE_BEFORE rows="+before.keySet()+" nonTarget="+positiveDigest(remaining)+" sentinel="+otherHash+" noPriorReceipt=true");
+        // Read the existing manager/repository callback identity, without
+        // invoking it or modifying the owner. Diagnostic only.
+        Object manager=unknownField(Class.forName("com.shabakaty.cinemana.ca1.Restart108"),"manager").get(null);
+        if(manager!=null&&f.type("ey0").isInstance(manager)){
+            Object repo=unknownField(f.type("ey0"),"c").get(manager);
+            Object cb=repo==null?null:unknownField(f.type("uz0"),"b").get(repo);
+            Log.i(TAG,"CP_LEGACY_POSITIVE_ENGINE_PATH manager="+manager.getClass().getName()+" repository="+(repo==null?"null":repo.getClass().getName())+" removeCallback="+(cb==null?"null":cb.getClass().getName()));
+        }else Log.i(TAG,"CP_LEGACY_POSITIVE_ENGINE_PATH manager="+(manager==null?"null":manager.getClass().getName())+" repository=unobserved removeCallback=unobserved");
         setStage("legacy-positive-confirm");
         deleteDialogOpen(activity,f,"positive");
         positiveDecision(ctx,f,expected,original,data,file,sha,mtime,before,other,otherHash,otherStamp,temp,marker);
@@ -181,14 +189,20 @@
         noSheet();
         require(captureParity("positive-result").equals(new TreeSet<>(Arrays.asList(1,3,4))),"exact remaining original titles");
         shell("input keyevent 4");find("التنزيلات",15000).recycle();requireFocused(HOME);
-        require(epoch.equals(positiveObserve(ctx,f,expected,remaining,file,temp,marker,other,otherHash,otherStamp,"closed",0)),"same receipt after UI close");
+        // Keep every original non-target/file/receipt guard. Delay ONLY
+        // the final equality assertion so a changed epoch can be diagnosed
+        // for the full quiet window; it still fails the gate.
+        Set<String> epochs=new LinkedHashSet<>();epochs.add(epoch);
+        epochs.add(positiveObserve(ctx,f,expected,remaining,file,temp,marker,other,otherHash,otherStamp,"closed",0));
         long start=SystemClock.elapsedRealtime();
         while(SystemClock.elapsedRealtime()-start<12000){
-            require(epoch.equals(positiveObserve(ctx,f,expected,remaining,file,temp,marker,other,otherHash,otherStamp,"quiet-sample",0)),"same epoch throughout quiet window");
+            epochs.add(positiveObserve(ctx,f,expected,remaining,file,temp,marker,other,otherHash,otherStamp,"quiet-sample",0));
             SystemClock.sleep(1000);
         }
-        require(epoch.equals(positiveObserve(ctx,f,expected,remaining,file,temp,marker,other,otherHash,otherStamp,"quiet",0)),"same stable epoch");
+        epochs.add(positiveObserve(ctx,f,expected,remaining,file,temp,marker,other,otherHash,otherStamp,"quiet",0));
+        Log.i(TAG,"CP_LEGACY_POSITIVE_EPOCH_DIAGNOSTIC unique="+epochs.size()+" values="+epochs+" originalStable="+(epochs.size()==1));
         Log.i(TAG,"CP_LEGACY_ITEM_DELETE_POSITIVE_QUIET observedMs="+(SystemClock.elapsedRealtime()-start)+" noReplay=true");
+        require(epochs.size()==1,"epoch changed across original one-click result; strict gate remains failed");
         // Preserve actual result and every non-target until disposable emulator
         // destruction. Never call fixture cleanup/SQL or remove the target by hand.
     }
