@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "item_membership_owner_core_ci_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-owner-core-136.md",
+  "status": "item_membership_private_ipc_prepared",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-item-membership-private-ipc-137.md",
   "verified_at": "2026-11-29",
   "app_code_changed": true,
-  "new_build_triggered": true,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Five new source CI gates launched; JVM verified; ART not verified.",
-  "next": "Inspect five exact runs 46212694740 model, 46212694696 owner UI, 46212694712 IPC, 46212694729 startup, 46212694731 renderer; no repeat while running. Require actual core/witness9/cleanup and APK/ZIP/signature/ABI evidence before IPC/UI.",
+  "build_note": "Previous owner-core five gates closed; new opt-in IPC + actual tests prepared, not yet compiled/verified or launched.",
+  "next": "Verify heads and no active runs, fast-forward to combined session137 checkpoint; record IDs. Require actual new-source item IPC negative, populated Messenger and witness10/cleanup evidence; then LabOwnerClient/Compose and actual destination-card UI proof. No repeat same candidate baseline/contract/core; no old UI disable/final.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -10617,7 +10617,7 @@
     "art_verified": false
   },
   "native_compose_ui_rollout_136": {
-    "status": "ci_started",
+    "status": "owner_core_art_closed",
     "entry_main": "d9d4cfba79ad05b492d8df6233fdfef5499a2b39",
     "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
     "prepared_code": "f75f030360f9d2418b770fe6bd331eed52e57edf",
@@ -10627,35 +10627,35 @@
     "shared_ticket_implemented": true,
     "ipc_wired": false,
     "ui_wired": false,
-    "art_verified": false,
+    "art_verified": true,
     "jvm_verified": true,
     "runs": [
       {
         "id": 46212694731,
         "name": "CP Native Compose actual same-package renderer gate",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1
       },
       {
         "id": 46212694712,
         "name": "CP Native Compose private real owner IPC gate",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1
       },
       {
         "id": 46212694729,
         "name": "CP Native Compose same-package private startup gate",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1
       },
       {
         "id": 46212694696,
         "name": "CP Native Compose real owner UI data binding gate",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1
       },
       {
@@ -10675,8 +10675,8 @@
           {
             "id": 141189724322,
             "name": "probe",
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },
@@ -10686,8 +10686,8 @@
           {
             "id": 141189724397,
             "name": "probe",
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },
@@ -10697,8 +10697,8 @@
           {
             "id": 141189724196,
             "name": "probe",
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },
@@ -10708,8 +10708,8 @@
           {
             "id": 141189724288,
             "name": "probe",
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },
@@ -10728,6 +10728,48 @@
     "model_evidence": [
       "2026-11-29T01:46:34.5498618Z CP_OWNER_ITEM_MEMBERSHIP_SESSION_PASS capabilities=verified destination=verified memberRoute=verified sharedTicket=verified retired=verified unknown=verified",
       "2026-11-29T01:46:34.5501056Z CP_OWNER_ITEM_MEMBERSHIP_MODEL_PASS assertions=394 move=verified unassign=verified assign=verified stale=verified bound=verified cancel=verified replay=verified rollback=verified unknown=verified"
-    ]
+    ],
+    "art_evidence": {
+      "run_id": 46212694696,
+      "job_id": 141189724288,
+      "source": "8ad76c966e84d8fb68a671565b91bbdf2f1e5fab",
+      "instrumentation": -1,
+      "core_pass": true,
+      "witness_stages": 9,
+      "bindings": "A,A,A,A,A,B,Z,E,A",
+      "cleanup": [
+        0,
+        0,
+        0
+      ],
+      "file_stable": true,
+      "diagnostics_artifact": 15290409048,
+      "diagnostics_zip_sha256": "f6b2865ba3eeec255ff9f41418afbc787cda9b9deb9ff8ddc125d973f3a25b7f",
+      "candidate_artifact": 15290229897,
+      "candidate_zip_sha256": "ec7972f4cf8a5606c9d97b5fd08eb18b45b82f336a750984d75182528ffe8807",
+      "apk_sha256": "53b4a176fae4d8fbd2e8ec4d2ab03595a495c221395206303fe32cb2249ce213",
+      "prior_handoff_zip_crc_verified": true,
+      "session137_metadata_log_verified": true,
+      "session137_redownloaded": false,
+      "intermediate_only": true
+    }
+  },
+  "native_compose_ui_rollout_137": {
+    "status": "prepared",
+    "entry_main": "49ffb7981ceeea8b01f398af972c038ed4fa7bce",
+    "qa_head": "d6241cabeae8c0c1bce0d8679dae7c8881e2b9d1",
+    "prepared_code": "a591daee32ce707d58d4ff47bf2c8f4a96500c7c",
+    "source_prior": "8ad76c966e84d8fb68a671565b91bbdf2f1e5fab",
+    "last_candidate_artifact": 15290229897,
+    "previous_art_verified": true,
+    "previous_jvm_verified": true,
+    "ipc_wired": true,
+    "ipc_verified": false,
+    "ui_wired": false,
+    "ui_verified": false,
+    "positive_cross_process_verified": false,
+    "unknown_client_verified": false,
+    "session": "memory/sessions/2026-11-29_cp-dl-item-membership-private-ipc-137.md",
+    "runs": []
   }
 }
