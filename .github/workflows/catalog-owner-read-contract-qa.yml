@@ -1,0 +1,60 @@
+name: CP source-pinned synthetic catalog read contract
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/catalog-owner-read-contract/**', '.github/workflows/catalog-owner-read-contract-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cp-catalog-owner-read-contract-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa/catalog-owner-read-contract
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/domain/models/local/VideoModel.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/domain/mapper/VideoModelMapperImpl.smali
+            Cinemana_PATCH252_Project/app/res/layout/fragment_video_info.xml
+            Cinemana_PATCH252_Project/app/res/layout/video_info_seasons_layout.xml
+            Cinemana_PATCH252_Project/app/res/layout/fragment_external_season.xml
+            Cinemana_PATCH252_Project/app/res/layout/fragment_internal_season.xml
+            Cinemana_PATCH252_Project/app/res/layout/item_video_info_episode.xml
+            patches/html-bridge/src/com/shabakaty/cinemana/htmlbridge/model/OwnerProcessReads.java
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify pinned source and execute host-only synthetic contract
+        run: |
+          set -euo pipefail
+          P=qa/catalog-owner-read-contract
+          OUT="$RUNNER_TEMP/cp-catalog-owner-read-contract"
+          mkdir -p "$OUT/classes"
+          printf '%s\n' "$GITHUB_SHA" > "$OUT/qa-commit.txt"
+          python3 "$P/source_audit.py" pinned | tee "$OUT/source-audit.txt"
+          javac -encoding UTF-8 --release 17 -d "$OUT/classes" "$P/CatalogReadContract.java" "$P/CatalogReadContractTest.java"
+          java -ea -cp "$OUT/classes" cp.qa.catalog.CatalogReadContractTest | tee "$OUT/contract.txt"
+          grep -Eq '^CP_QA_CATALOG_CONTRACT_PASS checks=[0-9]+$' "$OUT/contract.txt"
+          sha256sum "$P/"*.java "$P/source_audit.py" > "$OUT/source-sha256.txt"
+          printf 'host_only=true\nproduction_catalog_owner_resolved=false\nproduction_runtime=false\n' > "$OUT/scope.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-catalog-owner-read-contract-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cp-catalog-owner-read-contract/
+          if-no-files-found: warn
+          retention-days: 14
