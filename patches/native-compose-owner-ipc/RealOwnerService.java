@@ -9,11 +9,15 @@ import com.shabakaty.cinemana.htmlbridge.model.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Private same-UID owner bridge: bounded reads, create, and two-phase group mutation. */
+/** Private same-UID owner bridge: bounded reads and distinct two-phase group/item mutation protocols. */
 public final class RealOwnerService extends Service {
     public static final int ATTACH=1, READ=2, DETACH=3, ATTACHED=4, PAGE=5, REJECTED=6, READ_GROUPS=7, GROUP_PAGE=8, CREATE_GROUP=9, CREATE_RESULT=10,
         OPEN_MEMBERS=11, READ_MEMBERS=12, MEMBER_PAGE=13, LEAVE_MEMBERS=14, MEMBERS_LEFT=15,
         PREPARE_MUTATION=16, MUTATION_PREPARED=17, CONFIRM_MUTATION=18, MUTATION_RESULT=19, CANCEL_MUTATION=20, MUTATION_CANCELED=21;
+    // Explicit opt-in protocol. Old clients never receive item capabilities.
+    public static final int ATTACH_ITEMS=22, OPEN_DESTINATIONS=23, READ_DESTINATIONS=24, DESTINATION_PAGE=25,
+        LEAVE_DESTINATIONS=26, DESTINATIONS_LEFT=27, PREPARE_ITEM=28, ITEM_PREPARED=29, CONFIRM_ITEM=30,
+        ITEM_RESULT=31, CANCEL_ITEM=32, ITEM_CANCELED=33, ITEMS_ATTACHED=34;
     private HandlerThread controlThread;
     private Handler control;
     private Messenger endpoint, client;
@@ -25,6 +29,7 @@ public final class RealOwnerService extends Service {
     private OwnerProcessReads.Lease lease;
     private int lastAdmittedCreate,lastAdmittedMember,lastMemberBack,pendingMember,pendingBack;
     private int lastMutationSerial,pendingMutationSerial;
+    private boolean itemMode;
     private volatile boolean destroyed;
     private static synchronized OwnerProcessReads getReads(Context app){
         if(Build.VERSION.SDK_INT<28||!"com.cinemana.pro".equals(app.getPackageName())||
@@ -47,7 +52,7 @@ public final class RealOwnerService extends Service {
     private void detach(){
         if(client!=null&&death!=null)client.getBinder().unlinkToDeath(death,0);
         if(lease!=null)reads.detach(lease);
-        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;pendingMember=0;pendingBack=0;lastMutationSerial=0;pendingMutationSerial=0;
+        lease=null;client=null;death=null;lastAdmittedCreate=0;lastAdmittedMember=0;lastMemberBack=0;pendingMember=0;pendingBack=0;lastMutationSerial=0;pendingMutationSerial=0;itemMode=false;
     }
     private void send(Messenger to,int what,int serial,Bundle data){
         if(destroyed||to==null)return;
@@ -120,15 +125,98 @@ public final class RealOwnerService extends Service {
         }else send(to,REJECTED,serial,meta(g));
         return true;
     }
+    private static boolean uuidCapability(String value,String prefix){
+        return value!=null&&value.matches(prefix+":[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    }
+    private static boolean itemCommand(int what){
+        return what==OPEN_DESTINATIONS||what==READ_DESTINATIONS||what==LEAVE_DESTINATIONS||
+            what==PREPARE_ITEM||what==CONFIRM_ITEM||what==CANCEL_ITEM;
+    }
+    private boolean handleItem(Message m,Bundle request,Messenger to,OwnerProcessReads.Lease accepted){
+        final long g=accepted.generation;final int serial=m.arg1;
+        if(serial<=0||serial<=lastMutationSerial)return true;
+        if(!itemMode){send(to,REJECTED,serial,meta(g));return true;}
+        final int what=m.what;
+        final boolean opening=what==OPEN_DESTINATIONS,page=what==READ_DESTINATIONS,
+            leaving=what==LEAVE_DESTINATIONS,preparing=what==PREPARE_ITEM,canceling=what==CANCEL_ITEM;
+        final String capability;
+        final OwnerPageSession.Move move;
+        try{
+            String field=opening?"itemHandle":preparing?"destinationHandle":
+                (what==CONFIRM_ITEM||canceling)?"token":null;
+            Set<String> fields=new HashSet<>(Collections.singleton("generation"));
+            if(field!=null)fields.add(field);
+            if(!request.keySet().equals(fields)||(!page&&m.arg2!=0))
+                throw new IllegalArgumentException("item fields");
+            if(field!=null&&!(request.get(field) instanceof String))
+                throw new IllegalArgumentException("item capability type");
+            capability=field==null?null:(String)request.get(field);
+            if(opening&&!uuidCapability(capability,"u")||
+                preparing&&!(uuidCapability(capability,"r")||capability.matches("m:[0-9a-f]{64}"))||
+                (what==CONFIRM_ITEM||canceling)&&!uuidCapability(capability,"i"))
+                throw new IllegalArgumentException("item capability kind");
+            move=page?(m.arg2==2?OwnerPageSession.Move.NEXT:m.arg2==3?OwnerPageSession.Move.REFRESH:null):null;
+            if(page&&move==null)throw new IllegalArgumentException("destination navigation");
+        }catch(RuntimeException invalid){send(to,REJECTED,serial,meta(g));return true;}
+        if(leaving||canceling){
+            boolean ok=leaving?reads.leaveItemDestinations(accepted,serial):reads.cancelItem(accepted,serial,capability);
+            if(ok){lastMutationSerial=serial;send(to,leaving?DESTINATIONS_LEFT:ITEM_CANCELED,serial,meta(g));}
+            else send(to,REJECTED,serial,meta(g));
+            return true;
+        }
+        OwnerProcessReads.Submission submission;
+        if(opening||page){
+            java.util.function.Consumer<OwnerPageSession.View> delivery=result->control.post(()->{
+                if(destroyed||!itemMode||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted)||pendingMutationSerial!=serial)return;
+                pendingMutationSerial=0;
+                if(result==null||!reads.canDeliver(accepted,result)||!result.destinations||!result.groups||result.members){
+                    send(to,REJECTED,serial,meta(g));return;
+                }
+                Bundle out=meta(g);out.putString("status",result.status.name());out.putBoolean("more",result.hasMore);
+                int n=result.groupRows.size();String[] titles=new String[n],keys=new String[n],handles=new String[n];
+                for(int i=0;i<n;i++){
+                    OwnerGroupRead.Row row=result.groupRows.get(i);
+                    titles[i]=row.title;keys[i]=row.displayKey;handles[i]=row.selectionHandle;
+                }
+                out.putStringArray("titles",titles);out.putStringArray("displayKeys",keys);out.putStringArray("destinationHandles",handles);
+                out.putString("rootHandle",result.rootHandle);
+                send(to,DESTINATION_PAGE,serial,out);
+            });
+            submission=opening?reads.submitItemDestinations(accepted,serial,capability,delivery):
+                reads.submitItemDestinationPage(accepted,serial,move,delivery);
+        }else{
+            java.util.function.Consumer<OwnerPageSession.ItemMutationView> delivery=result->control.post(()->{
+                if(destroyed||!itemMode||!same(client,to)||lease!=accepted||!reads.isCurrent(accepted)||pendingMutationSerial!=serial)return;
+                pendingMutationSerial=0;
+                Bundle out=meta(g);
+                if(result==null||!reads.canDeliverItem(accepted,result)){
+                    out.putString("status","UNKNOWN");send(to,preparing?ITEM_PREPARED:ITEM_RESULT,serial,out);return;
+                }
+                out.putString("status",result.status.name());
+                if(preparing&&result.status==OwnerGroupMutation.Status.PREPARED){
+                    out.putString("token",result.token);out.putString("title",result.title);
+                    out.putString("sourceTitle",result.sourceTitle);out.putString("destinationTitle",result.destinationTitle);
+                    out.putBoolean("sourceRoot",result.sourceRoot);out.putBoolean("destinationRoot",result.destinationRoot);
+                }
+                // No native ID/task/path, image, member witness, or token after decision.
+                send(to,preparing?ITEM_PREPARED:ITEM_RESULT,serial,out);
+            });
+            submission=preparing?reads.submitItemMutation(accepted,serial,capability,delivery):
+                reads.submitConfirmItem(accepted,serial,capability,delivery);
+        }
+        if(submission==OwnerProcessReads.Submission.ACCEPTED){lastMutationSerial=serial;pendingMutationSerial=serial;}
+        else send(to,REJECTED,serial,meta(g));
+        return true;
+    }
     private boolean handle(Message m){
         if(destroyed||m.sendingUid!=android.os.Process.myUid()||m.replyTo==null)return true;
         final Messenger to=m.replyTo;
-        if(m.what==ATTACH){
+        if(m.what==ATTACH||m.what==ATTACH_ITEMS){
             if(m.arg1!=0||m.arg2!=0||(m.peekData()!=null&&!m.peekData().isEmpty()))return true;
-            detach();lease=reads.attach();final OwnerProcessReads.Lease attached=lease;long g=attached.generation;
+            detach();itemMode=m.what==ATTACH_ITEMS;lease=reads.attach();final OwnerProcessReads.Lease attached=lease;long g=attached.generation;
             client=to;death=()->control.post(()->{if(lease==attached&&same(client,to))detach();});
             try{client.getBinder().linkToDeath(death,0);}catch(RemoteException e){detach();return true;}
-            send(to,ATTACHED,0,meta(g));return true;
+            send(to,itemMode?ITEMS_ATTACHED:ATTACHED,0,meta(g));return true;
         }
         if(!same(client,to))return true;
         Bundle request=m.peekData();
@@ -139,7 +227,8 @@ public final class RealOwnerService extends Service {
         final long g=accepted.generation;
         if(m.what==DETACH){if(m.arg1==0&&m.arg2==0&&request.keySet().equals(Collections.singleton("generation")))detach();return true;}
         final boolean mutation=m.what==PREPARE_MUTATION||m.what==CONFIRM_MUTATION||m.what==CANCEL_MUTATION;
-        if(mutation&&m.arg1<=lastMutationSerial)return true;
+        final boolean item=itemCommand(m.what);
+        if((mutation||item)&&m.arg1<=lastMutationSerial)return true;
         if(pendingMutationSerial!=0){
             if(m.arg1>pendingMutationSerial)send(to,REJECTED,m.arg1,meta(g));
             return true;
@@ -150,6 +239,7 @@ public final class RealOwnerService extends Service {
             if(m.arg1>0&&m.arg1!=lastMemberBack&&m.arg1!=lastAdmittedMember)send(to,REJECTED,m.arg1,meta(g));
             return true;
         }
+        if(item)return handleItem(m,request,to,accepted);
         if(mutation)return handleMutation(m,request,to,accepted);
         if(m.what==CREATE_GROUP){
             final int serial=m.arg1;
@@ -232,6 +322,11 @@ public final class RealOwnerService extends Service {
                     int n=result.rows.size();int[] indices=new int[n];long[] progress=new long[n],total=new long[n];String[] states=new String[n],observations=new String[n],titles=new String[n],keys=new String[n];
                     for(int i=0;i<n;i++){OwnerPageRead.Row row=result.rows.get(i);indices[i]=row.index;progress[i]=row.progressBytes;total[i]=row.totalBytes;states[i]=row.transport.name();observations[i]=row.result.name();titles[i]=row.displayTitle;keys[i]=row.displayKey;}
                     out.putIntArray("indices",indices);out.putLongArray("progress",progress);out.putLongArray("total",total);out.putStringArray("states",states);out.putStringArray("observations",observations);out.putStringArray("titles",titles);out.putStringArray("displayKeys",keys);
+                    if(itemMode){
+                        String[] itemHandles=new String[n];
+                        for(int i=0;i<n;i++)itemHandles[i]=result.itemHandles.size()==n?result.itemHandles.get(i):"";
+                        out.putStringArray("itemHandles",itemHandles);
+                    }
                     send(to,members?MEMBER_PAGE:PAGE,serial,out);
             });
         OwnerProcessReads.Submission submission=opening?reads.submitMembers(accepted,serial,handle,delivery):

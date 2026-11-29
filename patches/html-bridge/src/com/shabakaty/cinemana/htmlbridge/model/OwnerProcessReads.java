@@ -208,7 +208,14 @@ public final class OwnerProcessReads {
     }
     private Submission scheduleItem(OwnerPageSession.Ticket ticket,Consumer<OwnerPageSession.ItemMutationView> delivery){
         try{
-            worker.execute(()->delivery.accept(session.executeItemMutation(ticket)));
+            worker.execute(()->{
+                OwnerPageSession.ItemMutationView result=null;
+                // Session marks uncertainty before throwing; communicate a status-only
+                // UNKNOWN instead of losing a live client's admitted decision reply.
+                try{result=session.executeItemMutation(ticket);}
+                catch(RuntimeException ignored){}
+                delivery.accept(result);
+            });
             return Submission.ACCEPTED;
         }catch(RejectedExecutionException e){
             session.abandon(ticket);return Submission.EXECUTOR_UNAVAILABLE;
