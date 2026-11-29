@@ -70,6 +70,73 @@ class OwnerRecompositionTest {
         println("CP_COMPOSE_OWNER_COHERENT_SNAPSHOT_PASS rows=0,4,0 serial=2,3,13 metadataUpdates=8 listSkipped=verified")
     }
 
+    @Test fun actionlessPresentationAlsoSkipsHeaderOnlyUpdates() {
+        val row=OwnerRow(0,100,100,"COMPLETED","OBSERVED","CP no capability","a".repeat(64))
+        val state=mutableStateOf(OwnerScreen("observed",123,1,listOf(row),false,false,1))
+        val commits=AtomicInteger()
+        val count:()->Unit={commits.incrementAndGet();Unit}
+        rule.setContent {
+            MaterialTheme { OwnerReadContent(state.value,null,true,true,false,{}, {}, {},onRowsComposed=count) }
+        }
+        rule.onNodeWithText("CP no capability").assertIsDisplayed()
+        rule.onNodeWithTag("item-membership-open").assertDoesNotExist()
+        val baseline=rule.runOnIdle{commits.get()}
+        repeat(8){i->
+            rule.runOnIdle {state.value=state.value.copy(busy=i%2==0,responseSerial=i+2)}
+            rule.waitForIdle()
+            assertEquals("actionless presentation must skip header-only update",baseline,commits.get())
+        }
+        println("CP_COMPOSE_OWNER_ACTIONLESS_SKIP_PASS metadataUpdates=8 unchanged="+baseline)
+    }
+
+    @Test fun eligibleActionInvalidatesOnlyWhenItsProjectionChanges() {
+        val key="a".repeat(64)
+        val first="u:00000000-0000-0000-0000-000000000001"
+        val second="u:00000000-0000-0000-0000-000000000002"
+        val row=OwnerRow(0,100,100,"COMPLETED","OBSERVED","CP exact item",key)
+        val state=mutableStateOf(OwnerScreen("observed",123,1,listOf(row),false,false,1))
+        val commits=AtomicInteger()
+        val clicked=mutableListOf<Pair<OwnerRow,String>>()
+        val count:()->Unit={commits.incrementAndGet();Unit}
+        val action:(OwnerRow,String)->Unit={r,h->clicked.add(r to h)}
+        rule.setContent {
+            MaterialTheme {
+                val s=state.value
+                OwnerReadSlice(ownerListSlice(s,true),true,true,Modifier.fillMaxSize(),count,ownerItemActions(s,true),action)
+            }
+        }
+        rule.onNodeWithText("CP exact item").assertIsDisplayed()
+        rule.onNodeWithTag("item-membership-open").assertDoesNotExist()
+        val absent=rule.runOnIdle{commits.get()}
+        rule.runOnIdle{state.value=state.value.copy(busy=true,responseSerial=2)}
+        rule.waitForIdle()
+        assertEquals("no capability no busy invalidation",absent,commits.get())
+        rule.runOnIdle{state.value=state.value.copy(busy=false,itemCapabilities=mapOf(key to first),responseSerial=3)}
+        rule.onNodeWithTag("item-membership-open").assertIsEnabled()
+        val ready=rule.runOnIdle{commits.get()}
+        assertTrue(ready>absent)
+        repeat(4){i->
+            rule.runOnIdle{state.value=state.value.copy(responseSerial=i+4)}
+            rule.waitForIdle()
+            assertEquals("serial-only with same capability",ready,commits.get())
+        }
+        rule.onNodeWithTag("item-membership-open").performClick()
+        rule.runOnIdle{assertEquals(listOf(row to first),clicked)}
+        rule.runOnIdle{state.value=state.value.copy(busy=true,responseSerial=8)}
+        rule.onNodeWithTag("item-membership-open").assertIsNotEnabled()
+        val disabled=rule.runOnIdle{commits.get()}
+        assertTrue(disabled>ready)
+        rule.runOnIdle{state.value=state.value.copy(busy=false,itemCapabilities=mapOf(key to second),responseSerial=9)}
+        rule.onNodeWithTag("item-membership-open").assertIsEnabled().performClick()
+        rule.runOnIdle{assertEquals(listOf(row to first,row to second),clicked)}
+        rule.runOnIdle{state.value=state.value.copy(state="changed",responseSerial=10)}
+        rule.onNodeWithTag("item-membership-open").assertDoesNotExist()
+        rule.onNodeWithText("بيانات سابقة").assertIsDisplayed()
+        rule.runOnIdle{state.value=state.value.copy(state="observed",itemCapabilities=emptyMap(),responseSerial=11)}
+        rule.onNodeWithTag("item-membership-open").assertDoesNotExist()
+        println("CP_COMPOSE_OWNER_ITEM_ACTION_PROJECTION_PASS absent=verified serialSkip=verified disabled=verified rotated=verified stale=hidden")
+    }
+
     @Test fun metadataDoesNotRecomposeRowsButDataAndFreshnessDo() {
         val row=OwnerRow(0,25,100,"PROGRESS","OBSERVED","حلقة اختبار")
         val state=mutableStateOf(OwnerScreen("observed",123,1,listOf(row),false,false,1))

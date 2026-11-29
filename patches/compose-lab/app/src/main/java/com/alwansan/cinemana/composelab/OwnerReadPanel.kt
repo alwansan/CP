@@ -24,6 +24,18 @@ internal data class OwnerListSlice(val page:Int,val rows:List<OwnerRow>,val fres
 internal fun ownerListSlice(state:OwnerScreen,presentation:Boolean)=
     OwnerListSlice(state.page,state.rows,presentation && state.state=="observed")
 
+// Capability maps are published immutable snapshots, never mutated in place.
+// Header-only busy/serial changes are irrelevant to an actionless list.
+// Only a displayed eligible action needs its enabled state invalidated.
+@Immutable
+internal data class OwnerItemActions(val handles:Map<String,String>,val enabled:Boolean)
+private val noItemActions=OwnerItemActions(emptyMap(),false)
+internal fun ownerItemActions(state:OwnerScreen,interactive:Boolean):OwnerItemActions {
+    if(!interactive||state.state!="observed"||groupMutationLocked(state)||itemLocked(state)||
+        state.itemCapabilities.isEmpty())return noItemActions
+    return OwnerItemActions(state.itemCapabilities,!state.busy)
+}
+
 @Composable
 internal fun OwnerReadPanel(foreground: Boolean, onDrawState: ((OwnerScreen,Int,Int)->Unit)?=null, presentation: Boolean=false, close: () -> Unit) {
     var groups by remember { mutableStateOf(false) }
@@ -97,9 +109,12 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
         else {
             val fresh=presentation&&state.state=="observed"
             val visible=remember(state.page,state.rows,fresh){OwnerListSlice(state.page,state.rows,fresh)}
-            val actions=if(realOwner&&presentation&&!mutationLocked&&fresh)state.itemCapabilities else emptyMap()
-            val onItem:((OwnerRow,String)->Unit)?=if(current!=null&&realOwner&&presentation) current::openItemDestinations else null
-            OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed,actions,onItem,!state.busy)
+            val interactive=realOwner&&presentation&&current!=null
+            val actions=ownerItemActions(state,interactive)
+            val onItem:((OwnerRow,String)->Unit)?=remember(current,interactive){
+                if(interactive&&current!=null) current::openItemDestinations else null
+            }
+            OwnerReadSlice(visible,realOwner,presentation,Modifier.weight(1f),onRowsComposed,actions,onItem)
         }
     }
     if(realOwner&&presentation&&groups&&!memberTransition&&current!=null) {
@@ -375,17 +390,17 @@ internal fun OwnerReadRows(readSnapshot:()->OwnerScreen,realOwner:Boolean,presen
 /** Shared list renderer. Explicit stable slice, not a second live read.
  * Equal page/rows/freshness skip metadata-only recomposition. */
 @Composable
-private fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null,
-    itemActions:Map<String,String> = emptyMap(),onItem:((OwnerRow,String)->Unit)?=null,itemEnabled:Boolean=true) {
+internal fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null,
+    itemActions:OwnerItemActions = noItemActions,onItem:((OwnerRow,String)->Unit)?=null) {
     if(onComposed!=null) SideEffect { onComposed() }
     LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
         // Real owner keys are opaque, reader-local, and stable across shifts.
         // The standalone fixture protocol keeps page-local fallback keys.
         items(visible.rows,key={it.displayKey.ifEmpty { "${visible.page}:${it.index}" }},contentType={"ipc"}) { row ->
             if(presentation) {
-                val handle=itemActions[row.displayKey]
+                val handle=itemActions.handles[row.displayKey]
                 val action:(()->Unit)?=if(handle!=null&&onItem!=null) ({onItem(row,handle)}) else null
-                DownloadObservationCard(row,visible.fresh,action,itemEnabled)
+                DownloadObservationCard(row,visible.fresh,action,itemActions.enabled)
             } else Text("عنصر ${row.index+1} · ${row.progress}/${row.total} · ${row.transport}" +
                 if(realOwner) " · ${row.observation}" else "",Modifier.fillMaxWidth().padding(8.dp))
         }
