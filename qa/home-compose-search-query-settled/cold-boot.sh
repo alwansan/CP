@@ -33,6 +33,17 @@ trap cleanup EXIT
 sdkmanager --install emulator "$image" --channel=0
 cp "$ANDROID_HOME/emulator/source.properties" "$B/emulator-source.properties"
 cp "$ANDROID_HOME/system-images/android-35/google_apis/x86_64/source.properties" "$B/image-source.properties"
+# Host dependency observed missing in BOTH previous version checks.
+# Install only the normal Ubuntu package; no guest changes.
+ldconfig -p > "$B/host-libraries-before.txt"
+if ! grep -F 'libpulse.so.0 ' "$B/host-libraries-before.txt" >/dev/null; then
+    sudo apt-get update
+    sudo apt-get install -y --no-install-recommends libpulse0
+fi
+dpkg-query -W -f='${Package} ${Version}\n' libpulse0 > "$B/host-libpulse.txt"
+ldconfig -p > "$B/host-libraries-after.txt"
+grep -F 'libpulse.so.0 ' "$B/host-libraries-after.txt"
+ldd "$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64" > "$B/qemu-ldd.txt" 2>&1 || true
 "$ANDROID_HOME/emulator/emulator" -version > "$B/emulator-version.txt" 2>&1
 adb start-server
 test "$(adb devices | awk 'NR>1 && NF {n++} END {print n+0}')" = 0

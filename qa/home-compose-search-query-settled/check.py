@@ -78,7 +78,7 @@ def main():
     root=Path(sys.argv[2])
     if mode!="compare":check(mode,root);return
     a=check("legacy",root/"legacy");b=check("compose",root/"compose")
-    for file in ("identity.txt","image-source.properties","emulator-source.properties","emulator-version.txt","launch-command.txt"):
+    for file in ("identity.txt","image-source.properties","emulator-source.properties","emulator-version.txt","launch-command.txt","host-libpulse.txt"):
         req((root/"legacy"/"cold-boot"/file).read_bytes()==(root/"compose"/"cold-boot"/file).read_bytes(),"same actual cold boot environment "+file)
     names=("identity","QA","year","natural startup branch","exact original query/tab/IME frames","observed result wrapper snapshots")
     equality={name:l==r for name,l,r in zip(names,a,b)}

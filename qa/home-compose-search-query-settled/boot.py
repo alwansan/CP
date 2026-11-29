@@ -92,6 +92,8 @@ def verify(root):
     assert 0<started-prev<=5_000_000_000 and started<offline["start_ns"]
     assert (root/"cold-boot"/"launch-command.txt").read_text().strip()=="emulator -port 5554 -avd cp-query-cold -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
     assert (root/"cold-boot"/"identity.txt").read_text().splitlines()==["api=35","abi=x86_64","qemu=1","profile=pixel_6","cpu=2"]
+    assert re.fullmatch(r"libpulse0 \S+\n?",(root/"cold-boot"/"host-libpulse.txt").read_text())
+    assert "libpulse.so.0 " in (root/"cold-boot"/"host-libraries-after.txt").read_text()
     for name in ("image-source.properties","emulator-source.properties"):
         assert "Pkg.Revision=" in (root/"cold-boot"/name).read_text()
     print("CP_HOME_QUERY_COLD_BOOT_WITNESS_PASS")
