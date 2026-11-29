@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "synthetic_detail_host_boot_focus_preflight_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-host-focus-215.md",
+  "status": "synthetic_detail_host_aosp_home_preflight_pending",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-host-home-resolution-216.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "First inspect run46304179611 attempt1 QA 446baa2da6e3bd0fe6cfae924f8e7eebdf94cda4 job141475651550, last observed in_progress (Build isolated fixture and assert no production or network permissions). Do not duplicate/rerun while active. Independently download exact artifact on completion, check ZIP bytes/digest/CRC, nested APK CRC/hash/SHA256SUMS, exact QA, main com.alwansan.cp.syntheticdetailhost and test .test, exact permissions main own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION/test REORDER_TASKS only, single matching debug signer distinct from production, API35 x86_64 qemu, all absence witnesses. NEW mandatory boot focus preflight: boot-result phase=boot exit=0, boot-focus CP_QA_BOOT_FOCUS_PASS, boot-window-focus/boot-animation-focus stable exact HOME, boot-last-anr no ANR since boot, boot-crash empty; preinstall-anr clean; explicit fixture launcher Status: ok and fixture-focus stable exact fixture; home-focus/instrumentation-entry-focus stable HOME; preinstrumentation-anr clean; focus-preflight CP_QA_FOCUS_PREFLIGHT_PASS; each focus transcript final three consecutive exact window/app matches and terminal CP_QA_STABLE_FOCUS_PASS, new parser eight negative selftests. No ANR clear or key injection. If bootstrap/preflight fails distinguish environment from Compose, do not relax focus or ANR gate; inspect actual parser/SDK/launcher evidence, avoid blind retries. If instrumentation runs, exact four ordered AndroidJUnitRunner start/end pairs counters1–4, existing eight permission/instrumentation selftests, OK(4 tests), instrumentation -1/runtime0, crash empty and no ANR since boot. Same four tests unchanged; prior failures46302380094/art15326876377 and 46303177140/art15326574081 retained. Only standard synthetic same-host handoff closes on complete success. No actual owner, relocated ABI, transactional freshness, zero legacy work, frame parity or performance claim. Original source clarification c32 onViewCreated obtains parent u15 via hj.a2() for t/v, observing with CHILD viewLifecycleOwner; c2() local owner used in other actions. b32 existing callbacks rebind adapter and preview, not new owner. c32 RecyclerView and show-all mutually constrained, no naive FrameLayout replacement; d15/c32 route identity and original actions preserved. Continue exact relocated HomeDock integration/build wire audit and narrow read-only pilot only if correlation, class/resource collision, view lifecycle and rollback established. No new loader, original owner construction, identity/data/account/guard writes, service calls, unsafe IPC or network/protection bypass. Earlier gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes/no repeat. Guest seek BLOCKED. Nine production renderers, actual loaded content/connected playback/download, real-load performance, phone and ARM64 OPEN; physical ARM64 needs authorized device and owned/synthetic media. Check heads/actions before writes; only Native-Compose and isolated QA; CL/Html/feature/download-stability read-only. No production activation, new signed candidate, legacy removal or final release.",
+  "next": "First inspect run46305082370 attempt1 QA 77d1feb77a56eba23061553f8eb606d1326a2b2f job141478470519, last observed in_progress (Build isolated fixture and assert no production or network permissions); do not duplicate while active. Download and independently verify exact artifact SHA256/CRC/size, nested APK SHA256/CRC/SHA256SUMS, QA, package IDs com.alwansan.cp.syntheticdetailhost and .test, exact main own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION/test REORDER_TASKS only, same single CI debug cert distinct production, parser/permission/instrumentation negative selftests. NEW image system-images;android-35;default;x86_64 (not Google APIs), verify system-image.txt, boot-device API35 x86_64 qemu1; new focus-parser-witness contains both eight-negative-case markers. Require boot-result phase=boot exit=0 and boot-focus PASS, five stable focus transcripts each ending three consecutive exact matches to SAME expected component, boot-window-focus/boot-animation-focus HOME, fixture-focus actual fixture, home-focus/instrumentation-entry-focus HOME. Require clean boot/preinstall/preinstrumentation/final ANR and crash, successful fixture launch, focus-preflight PASS, exact fresh/final package absence witnesses. If preflight fails inspect new resolution/window/app diagnostic per sample, distinguish unavailable stock image/HOME/WM from renderer; do not accept setup/resolver, bypass lock, clear ANR, or relax focus. If instrumentation runs, four exact ordered start/end pairs counters1–4, OK(4 tests), instrumentation -1/runtime0 and all strict checks. If successful close only standard synthetic same-host handoff on AOSP, not actual owner, relocated ABI, correlation, zero legacy work, cross-image parity or performance. Three earlier failures46302380094/art15326876377, 46303177140/art15326574081, 46304179611/art15327322845 preserved; last failed BEFORE tests from unexpected HOME resolution, rejected actual component unrecorded, no boot ANR. Avoid blind reruns. Exact c32 source reads parent u15 through hj.a2 with CHILD viewLifecycleOwner; do not create local owner or duplicate loading/actions. Relocated build uses stable resource IDs, parcel relocation, cpui_ resources, collision/DEX union checks; any new dormant read-only bridge needs same exact production-class/resource/relocated lifecycle checks and rollback, do not activate prematurely. Prior gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes/no repeat. Guest seek BLOCKED. Actual loaded content, nine full production renderers, connected playback/download, real-load performance, phone, ARM64 OPEN; physical ARM64 needs authorized device and owned/synthetic media. Only Native-Compose and isolated QA, CL/Html/feature/download-stability read-only. Check heads/actions before writing. No production activation/new signed candidate/legacy removal/final release, no second loader, unsafe IPC, original data/account/identity/guard writes, direct service invocation or network/protection bypass.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "a6cb4f2d3df0833f7d1695835ba5133c35b0f7cb",
+  "last_verified_head": "7544f8cfef4696673c77a09f77f9d826e295bc4c",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -32315,5 +32315,72 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "First inspect run46304179611 attempt1 QA 446baa2da6e3bd0fe6cfae924f8e7eebdf94cda4 job141475651550, last observed in_progress (Build isolated fixture and assert no production or network permissions). Do not duplicate/rerun while active. Independently download exact artifact on completion, check ZIP bytes/digest/CRC, nested APK CRC/hash/SHA256SUMS, exact QA, main com.alwansan.cp.syntheticdetailhost and test .test, exact permissions main own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION/test REORDER_TASKS only, single matching debug signer distinct from production, API35 x86_64 qemu, all absence witnesses. NEW mandatory boot focus preflight: boot-result phase=boot exit=0, boot-focus CP_QA_BOOT_FOCUS_PASS, boot-window-focus/boot-animation-focus stable exact HOME, boot-last-anr no ANR since boot, boot-crash empty; preinstall-anr clean; explicit fixture launcher Status: ok and fixture-focus stable exact fixture; home-focus/instrumentation-entry-focus stable HOME; preinstrumentation-anr clean; focus-preflight CP_QA_FOCUS_PREFLIGHT_PASS; each focus transcript final three consecutive exact window/app matches and terminal CP_QA_STABLE_FOCUS_PASS, new parser eight negative selftests. No ANR clear or key injection. If bootstrap/preflight fails distinguish environment from Compose, do not relax focus or ANR gate; inspect actual parser/SDK/launcher evidence, avoid blind retries. If instrumentation runs, exact four ordered AndroidJUnitRunner start/end pairs counters1–4, existing eight permission/instrumentation selftests, OK(4 tests), instrumentation -1/runtime0, crash empty and no ANR since boot. Same four tests unchanged; prior failures46302380094/art15326876377 and 46303177140/art15326574081 retained. Only standard synthetic same-host handoff closes on complete success. No actual owner, relocated ABI, transactional freshness, zero legacy work, frame parity or performance claim. Original source clarification c32 onViewCreated obtains parent u15 via hj.a2() for t/v, observing with CHILD viewLifecycleOwner; c2() local owner used in other actions. b32 existing callbacks rebind adapter and preview, not new owner. c32 RecyclerView and show-all mutually constrained, no naive FrameLayout replacement; d15/c32 route identity and original actions preserved. Continue exact relocated HomeDock integration/build wire audit and narrow read-only pilot only if correlation, class/resource collision, view lifecycle and rollback established. No new loader, original owner construction, identity/data/account/guard writes, service calls, unsafe IPC or network/protection bypass. Earlier gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes/no repeat. Guest seek BLOCKED. Nine production renderers, actual loaded content/connected playback/download, real-load performance, phone and ARM64 OPEN; physical ARM64 needs authorized device and owned/synthetic media. Check heads/actions before writes; only Native-Compose and isolated QA; CL/Html/feature/download-stability read-only. No production activation, new signed candidate, legacy removal or final release."
+  },
+  "native_compose_ui_rollout_216": {
+    "entry_head": "7544f8cfef4696673c77a09f77f9d826e295bc4c",
+    "entry_qa": "446baa2da6e3bd0fe6cfae924f8e7eebdf94cda4",
+    "qa": "77d1feb77a56eba23061553f8eb606d1326a2b2f",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "seek_guest_status": "blocked",
+    "synthetic_detail_lifecycle_status": "closed_synthetic_scope",
+    "detail_envelope_contract_status": "closed_static_and_host_only",
+    "synthetic_detail_host": {
+      "status": "third_attempt_bootstrap_rejected_new_preflight_pending",
+      "third_run": {
+        "id": 46304179611,
+        "job": 141475651550,
+        "attempt": 1,
+        "artifact": {
+          "id": 15327322845,
+          "bytes": 9410606,
+          "sha256": "e2009657760373c50b815f1a11c7a0fe14d35b4d3490f9ab9ac40bd04e670dc5",
+          "entries": 17,
+          "crc_verified": true,
+          "apk_hash_crc_verified": true,
+          "permissions_verified": true,
+          "ci_signer_records_verified": true
+        },
+        "phase": "boot",
+        "exit": 1,
+        "boot_crash_empty": true,
+        "boot_no_anr": true,
+        "instrumentation_started": false,
+        "first_predicate": "unexpected HOME resolution",
+        "rejected_component_known": false
+      },
+      "new_preflight": {
+        "tree": "5f46eecc98498fec64cba328ed4e6a6789dc78b0",
+        "qa": "77d1feb77a56eba23061553f8eb606d1326a2b2f",
+        "run": 46305082370,
+        "attempt": 1,
+        "job": 141478470519,
+        "status": "in_progress",
+        "conclusion": null,
+        "active_step": "Build isolated fixture and assert no production or network permissions",
+        "image": "system-images;android-35;default;x86_64",
+        "previous_image": "google_apis",
+        "same_component_three_samples": true,
+        "window_app_exact_match": true,
+        "focus_deadline_seconds": 90,
+        "fixture_kotlin_unchanged": true,
+        "independent_review": false
+      },
+      "production_binding": false,
+      "production_parity": false
+    },
+    "relocated_build_source": {
+      "static_review": true,
+      "stable_ids": true,
+      "parcel_relocation": true,
+      "cpui_resources": true,
+      "exact_dex_union": true,
+      "actual_new_abi_verified": false
+    },
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "First inspect run46305082370 attempt1 QA 77d1feb77a56eba23061553f8eb606d1326a2b2f job141478470519, last observed in_progress (Build isolated fixture and assert no production or network permissions); do not duplicate while active. Download and independently verify exact artifact SHA256/CRC/size, nested APK SHA256/CRC/SHA256SUMS, QA, package IDs com.alwansan.cp.syntheticdetailhost and .test, exact main own DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION/test REORDER_TASKS only, same single CI debug cert distinct production, parser/permission/instrumentation negative selftests. NEW image system-images;android-35;default;x86_64 (not Google APIs), verify system-image.txt, boot-device API35 x86_64 qemu1; new focus-parser-witness contains both eight-negative-case markers. Require boot-result phase=boot exit=0 and boot-focus PASS, five stable focus transcripts each ending three consecutive exact matches to SAME expected component, boot-window-focus/boot-animation-focus HOME, fixture-focus actual fixture, home-focus/instrumentation-entry-focus HOME. Require clean boot/preinstall/preinstrumentation/final ANR and crash, successful fixture launch, focus-preflight PASS, exact fresh/final package absence witnesses. If preflight fails inspect new resolution/window/app diagnostic per sample, distinguish unavailable stock image/HOME/WM from renderer; do not accept setup/resolver, bypass lock, clear ANR, or relax focus. If instrumentation runs, four exact ordered start/end pairs counters1–4, OK(4 tests), instrumentation -1/runtime0 and all strict checks. If successful close only standard synthetic same-host handoff on AOSP, not actual owner, relocated ABI, correlation, zero legacy work, cross-image parity or performance. Three earlier failures46302380094/art15326876377, 46303177140/art15326574081, 46304179611/art15327322845 preserved; last failed BEFORE tests from unexpected HOME resolution, rejected actual component unrecorded, no boot ANR. Avoid blind reruns. Exact c32 source reads parent u15 through hj.a2 with CHILD viewLifecycleOwner; do not create local owner or duplicate loading/actions. Relocated build uses stable resource IDs, parcel relocation, cpui_ resources, collision/DEX union checks; any new dormant read-only bridge needs same exact production-class/resource/relocated lifecycle checks and rollback, do not activate prematurely. Prior gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes/no repeat. Guest seek BLOCKED. Actual loaded content, nine full production renderers, connected playback/download, real-load performance, phone, ARM64 OPEN; physical ARM64 needs authorized device and owned/synthetic media. Only Native-Compose and isolated QA, CL/Html/feature/download-stability read-only. Check heads/actions before writing. No production activation/new signed candidate/legacy removal/final release, no second loader, unsafe IPC, original data/account/identity/guard writes, direct service invocation or network/protection bypass."
   }
 }
