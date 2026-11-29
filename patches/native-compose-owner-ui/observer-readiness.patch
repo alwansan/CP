@@ -1,0 +1,98 @@
+diff --git a/patches/native-compose-active-startup/GateInstrumentation.java b/patches/native-compose-active-startup/GateInstrumentation.java
+--- a/patches/native-compose-active-startup/GateInstrumentation.java
++++ b/patches/native-compose-active-startup/GateInstrumentation.java
+@@ -44,7 +44,10 @@
+     }
+     private void setStage(String value){stage=value;Log.i(TAG,"CP_NATIVE_GATE_STAGE "+stage);}
+     private boolean recoverLauncher(AccessibilityNodeInfo root){
+-        if(recoveries>=2)return false;
++        // A launcher ANR dialog is an Android window. Do not query dialog IDs
++        // in the app's changing accessibility tree; the API 35 client threw
++        // before returning a list there in session 160.
++        if(recoveries>=2||!"android".equals(str(root.getPackageName())))return false;
+         List<AccessibilityNodeInfo> titles=root.findAccessibilityNodeInfosByViewId("android:id/alertTitle");
+         List<AccessibilityNodeInfo> buttons=root.findAccessibilityNodeInfosByViewId("android:id/aerr_close");
+         try{
+@@ -204,7 +207,66 @@
+         throw new AssertionError("click failed "+text);
+     }
+ 
+-    /** Test-APK-only fixture: committed briefly for cross-process verification.
++    // Owner UI test only: after the real remux workers/fixture have been
++    // cleaned, require a fresh, stable enabled refresh target before ONE
++    // accessibility action. A rejected action is a failure, never a retry.
++    private AccessibilityNodeInfo remuxCleanupRefreshTarget(AccessibilityNodeInfo root){
++        if(root==null||!PKG.equals(str(root.getPackageName())))return null;
++        for(String expected:new String[]{"CP_REAL_OWNER_UI_OBSERVED","Reply: 17","صفحة 1 · 24 عنصر","CP_COMPOSE_COUNT_16"}){
++            AccessibilityNodeInfo proof=walk(root,expected,0,new int[]{1024});
++            if(proof==null)return null;
++            proof.recycle();
++        }
++        AccessibilityNodeInfo n=walk(root,"تحديث",0,new int[]{1024});
++        try{
++            for(int depth=0;depth<5&&n!=null;depth++){
++                Rect b=new Rect();n.getBoundsInScreen(b);
++                if(PKG.equals(str(n.getPackageName()))&&n.isVisibleToUser()&&n.isEnabled()&&n.isClickable()
++                    &&!b.isEmpty()&&n.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)){
++                    return AccessibilityNodeInfo.obtain(n);
++                }
++                AccessibilityNodeInfo parent=n.getParent();n.recycle();n=parent;
++            }
++            return null;
++        }finally{if(n!=null)n.recycle();}
++    }
++    private void clickRemuxCleanupRefresh()throws Exception{
++        long deadline=SystemClock.elapsedRealtime()+30000;
++        requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
++        AccessibilityNodeInfo previous=null;
++        Rect previousBounds=null;
++        try{
++            do{
++                require(Build.VERSION.SDK_INT>=34&&getUiAutomation().clearCache(),"fresh remux cleanup accessibility cache");
++                AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
++                AccessibilityNodeInfo target=null;
++                try{
++                    target=remuxCleanupRefreshTarget(root);
++                    Rect b=new Rect();
++                    if(target!=null){
++                        target.getBoundsInScreen(b);
++                        if(previous!=null&&target.equals(previous)&&b.equals(previousBounds)){
++                            require(SystemClock.elapsedRealtime()<deadline,"remux cleanup refresh readiness deadline");
++                            Log.i(TAG,"CP_REMUX_CLEANUP_REFRESH_READY stableFrames=2 bounds="+b);
++                            boolean accepted=target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
++                            Log.i(TAG,"CP_REMUX_CLEANUP_REFRESH_SINGLE accepted="+accepted+" bounds="+b);
++                            require(accepted,"single remux cleanup refresh action rejected");
++                            return;
++                        }
++                    }
++                    if(previous!=null)previous.recycle();
++                    previous=target;target=null;previousBounds=b;
++                }finally{
++                    if(target!=null)target.recycle();
++                    if(root!=null)root.recycle();
++                }
++                SystemClock.sleep(100);
++            }while(SystemClock.elapsedRealtime()<deadline);
++        }finally{if(previous!=null)previous.recycle();}
++        throw new AssertionError("remux cleanup refresh never became stable and enabled");
++    }
++
++    /** Test-APK-only fixture: committed briefly for cross-process verification.
+      * No original schema changes, scheduling, files, media or network requests.
+      * An empty disposable emulator is mandatory; cleanup is exact-key scoped. */
+     private final class UiFixture {
+@@ -3658,9 +3720,11 @@
+                         markerResult+="CP_REAL_DOWNLOAD_AUTO_REFRESH_PASS progress=25,75 empty=observed manualClicks=0 close=verified noPollAfterClose=11500ms\n";
+                         if(remuxUi){
+                             setStage("x86-android-ffmpeg-remux-pressure");
+-                            markerResult+=remuxPressure(ctx,ui)+"\n";
+-                            clickText("تحديث");
+-                            find("صفحة 1 · 0 عنصر",15000).recycle();
++                            markerResult+=remuxPressure(ctx,ui)+"\n";
++                            setStage("remux-cleanup-refresh");
++                            clickRemuxCleanupRefresh();
++                            find("Reply: 18",15000).recycle();
++                            find("صفحة 1 · 0 عنصر",15000).recycle();
+                             markerResult+="CP_X86_REMUX_CLEANUP_PASS\n";
+                             markerResult+=remuxPresentation(ctx,ui)+"\n";
+                         }

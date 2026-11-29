@@ -4,6 +4,7 @@ on:
     branches: [Native-Compose]
     paths:
       - '.github/workflows/native-compose-owner-ui.yml'
+      - 'patches/native-compose-owner-ui/observer-readiness.patch'
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/downloads/Downloads*.smali'
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/he0.smali'
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/home_activity/Home*.smali'
@@ -100,6 +101,19 @@ jobs:
           KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
           KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
         run: bash patches/native-compose-dormant/run-probe.sh
+      # Owner-UI-only test APK observer overlay. The five passing gate
+      # sources stay byte-identical; no production APK input is patched.
+      - name: Prepare strict owner UI observer (test APK only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          patch=patches/native-compose-owner-ui/observer-readiness.patch
+          git apply --check "$patch"
+          git apply "$patch"
+          git diff --check -- patches/native-compose-active-startup/GateInstrumentation.java
+          mkdir -p "$RUNNER_TEMP/cp-nativeui-gate/report"
+          cp "$patch" "$RUNNER_TEMP/cp-nativeui-gate/report/owner-ui-observer.patch"
+          sha256sum patches/native-compose-active-startup/GateInstrumentation.java > "$RUNNER_TEMP/cp-nativeui-gate/report/owner-ui-observer-sha256.txt"
       - name: Add private startup and actual Compose activity
         env:
           KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
@@ -131,7 +145,7 @@ jobs:
           emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            bash scripts/cp_dl_art/run.sh "$RUNNER_TEMP/cp-dormant/signed.apk" && python3 patches/native-compose-dormant/smoke-original.py && bash patches/native-compose-active-startup/run-runtime.sh && bash patches/native-compose-owner-ipc/run-runtime.sh && bash scripts/cp_dl_art/run.sh "$RUNNER_TEMP/cp-real-owner-ipc/signed.apk"
+            bash scripts/cp_dl_art/run.sh "$RUNNER_TEMP/cp-dormant/signed.apk" && python3 patches/native-compose-dormant/smoke-original.py && bash patches/native-compose-active-startup/run-runtime.sh && bash patches/native-compose-owner-ipc/run-runtime.sh && test "$(grep -c 'CP_REMUX_CLEANUP_REFRESH_SINGLE accepted=true' "$RUNNER_TEMP/cp-real-owner-ipc/report/live-owner-ui.txt")" -eq 1 && bash scripts/cp_dl_art/run.sh "$RUNNER_TEMP/cp-real-owner-ipc/signed.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
