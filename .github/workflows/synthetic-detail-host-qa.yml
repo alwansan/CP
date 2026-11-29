@@ -33,9 +33,11 @@ jobs:
         working-directory: qa/synthetic-detail-host
         run: |
           set -euo pipefail
-          bash -n run.sh boot.sh
+          bash -n run.sh
+          bash -n boot.sh
           python3 -m py_compile focus_gate.py
-          python3 focus_gate.py
+          mkdir -p "$RUNNER_TEMP/cp-synthetic-detail-host"
+          python3 focus_gate.py | tee "$RUNNER_TEMP/cp-synthetic-detail-host/focus-parser-witness.txt"
           python3 -m py_compile check_permissions.py
           python3 check_permissions.py
           python3 -m py_compile check_instrumentation.py

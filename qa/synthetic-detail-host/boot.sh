@@ -4,7 +4,8 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$RUNNER_TEMP/cp-synthetic-detail-host"
 mkdir -p "$OUT"
-IMAGE='system-images;android-35;google_apis;x86_64'
+IMAGE='system-images;android-35;default;x86_64'
+printf 'image=%s\n' "$IMAGE" > "$OUT/system-image.txt"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/cp-detail-host-avd"
 mkdir -p "$ANDROID_AVD_HOME"
 SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
@@ -45,6 +46,7 @@ test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
 test "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
 test "$(adb devices | tail -n +2 | sed '/^[[:space:]]*$/d' | tr -d '\r' | cut -f 1)" = "$ANDROID_SERIAL"
+printf 'api=%s\nabi=%s\nqemu=%s\n' "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" > "$OUT/boot-device.txt"
 # Do not dismiss or bypass a locked screen. Wait for the ordinary launcher.
 python3 "$HERE/focus_gate.py" wait HOME "$OUT/boot-window-focus.txt"
 adb shell dumpsys -t 8 activity lastanr > "$OUT/boot-last-anr.txt"

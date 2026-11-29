@@ -39,7 +39,7 @@ grep -Fq '<no ANR has occurred since boot>' "$OUT/preinstall-anr.txt"
 adb install "$OUT/main.apk"
 adb install "$OUT/test.apk"
 # Actual window-manager focus on the ordinary exported fixture launcher.
-adb shell am start -W -n "$PKG/.HostActivity" > "$OUT/preflight-launch.txt"
+adb shell am start -W -n "$PKG/.HostActivity" | tr -d '\r' > "$OUT/preflight-launch.txt"
 grep -Fxq 'Status: ok' "$OUT/preflight-launch.txt"
 python3 "$(dirname "$0")/focus_gate.py" wait "$PKG/.HostActivity" "$OUT/fixture-focus.txt"
 # Return normally to HOME, retire only our test fixture (no data clear).
