@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Independent exact avatar action, persisted original and actual pixel witness."""
+from pathlib import Path
+import re,struct
+root=Path("evidence")
+log=(root/"logs/logcat.txt").read_text(errors="replace")
+inst=(root/"instrumentation.txt").read_text(errors="replace")
+def req(ok,msg):
+    print(msg,bool(ok))
+    if not ok: raise AssertionError(msg)
+passed="CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1"
+req(passed in inst and passed in log and "INSTRUMENTATION_CODE: -1" in inst,"actual avatar success both streams")
+for m in ("CP_HOME_LOCAL_AVATAR_FAIL","CP_HOME_AVATAR_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","INSTRUMENTATION_FAILED"):
+    req(m not in log+inst,"absent "+m)
+req(log.count("CP_HOME_AVATAR_CLEANUP_COMPLETE beforeFinish=true")==1,"cleanup before finish")
+req((root/"input-cleanup.txt").read_text().strip()=="CP_HOME_AVATAR_INPUT_CLEANUP_PASS","only synthetic input removed")
+req((root/"fixture-sha256.txt").read_text().split()[0]==(root/"fixture-device-sha256.txt").read_text().split()[0],"actual fixture identity")
+req(re.findall(r"CP_HOME_HOST_MOUNTED legacy=hidden owner=original motion=(\w+)",log)==["true"],"one mount")
+req(re.findall(r"CP_HOME_HOST_UNMOUNTED legacy=restored requests=(\d+)",log)==["1"],"one restore")
+req(re.findall(r"CP_HOME_HOST_PHYSICAL_TAP key=(\w+) once=true",log)==["account"],"one account tap")
+for key in ("REQUEST","ACK"):
+    req(re.findall(r"CP_HOME_HOST_"+key+r" key=(\w+) requests=(\d+)",log)==[("account","1")],"exact original "+key)
+req(re.findall(r"CP_HOME_HOST_FRAME stage=([^ ]+) selected=(\w+) requests=(\d+)",log)==[("life-mounted","home","0"),("avatar-account","account","1"),("avatar-returned","account","1")],"exact actual selected frames")
+actions=re.findall(r"CP_HOME_AVATAR_ACTION label=(.+?) once=true",log)
+required=["تعديل","تغيير الصورة","الملفات","fixture-document","حفظ التغييرات","رجوع"]
+optional={"notification-deny","documents-roots","documents-downloads"}
+req([a for a in actions if a not in optional]==required and all(actions.count(a)<=1 for a in required+sorted(optional)),"single ordered actual UI actions")
+req(log.count("CP_HOME_AVATAR_PICKER_PASS exactFixture=true systemDocuments=true")==1,"original system picker")
+req(log.count("account_picker_result code=1")==1,"actual picker result")
+req(log.count("profile_saved count=1")==1,"actual profile save")
+preview=re.findall(r"CP_HOME_AVATAR_EDITOR_PREVIEW_PASS pixels=(\d+) notSaved=true",log)
+req(len(preview)==1 and int(preview[0])>=500,"original editor preview not persisted")
+req(log.count("CP_HOME_AVATAR_STORE_PASS jpeg=96x96 contentHash=verified nameUnchanged=true")==1,"original persisted JPEG and unchanged name")
+mounted=re.findall(r"CP_HOME_AVATAR_MOUNTED_PIXELS_PASS owner=(\d+) compose=(\d+)",log)
+req(len(mounted)==1 and min(map(int,mounted[0]))>=100,"actual original and Compose pixels")
+restored=re.findall(r"CP_HOME_AVATAR_ROLLBACK_PIXELS_PASS pixels=(\d+)",log)
+req(len(restored)==1 and int(restored[0])>=100,"actual original pixels restored")
+req(log.count("CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true")<=1,"one optional Later at most")
+for label in ("guest","editor","picker","preview","saved","returned","mounted-avatar","rollback"):
+    p=root/"screens"/("cp-home-avatar-"+label+".png")
+    req(p.is_file(),"capture "+label)
+    with p.open("rb") as f: h=f.read(24)
+    req(len(h)==24 and h[:8]==b"\x89PNG\r\n\x1a\n" and h[12:16]==b"IHDR" and all(n>0 for n in struct.unpack(">II",h[16:24])),"valid PNG "+label)
+crash=(root/"logs/crash.txt").read_text(errors="replace")
+anr=(root/"logs/last-anr.txt").read_text(errors="replace")
+req(not crash.strip(),"empty crash buffer")
+req(not re.search(r"(ANR in|Process:)\s*com\.cinemana\.pro(?:[:\s,]|$)",log+"\n"+crash+"\n"+anr),"no app ANR")
+print("CP_HOME_AVATAR_WITNESS_PASS")
