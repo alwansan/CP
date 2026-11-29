@@ -14,7 +14,7 @@ public final class OwnerItemMembershipTest {
     private static BoundedDownloadRead.AppRow moved(BoundedDownloadRead.AppRow a,int group){
         return new BoundedDownloadRead.AppRow(a.id,a.taskId,group,a.quality,a.path,a.title);
     }
-    private static final class Fake implements OwnerItemMembership.Source {
+    private static final class Fake implements OwnerItemMembership.Source,OwnerPageRead.Source,OwnerGroupRead.Source {
         final Map<String,BoundedDownloadRead.AppRow> rows=new TreeMap<>();
         final Map<Integer,OwnerGroupRead.NativeRow> groups=new HashMap<>();
         final Map<Integer,String> images=new HashMap<>();
@@ -33,13 +33,32 @@ public final class OwnerItemMembershipTest {
             BoundedDownloadRead.AppRow a=rows.get(TARGET);
             return new OwnerItemMembership.Selection(a,groups.get(a.collection),groups.get(to));
         }
-        OwnerGroupMutation.Snapshot group(int id)throws Exception{
+        OwnerGroupMutation.Snapshot snapshotGroup(int id)throws Exception{
             if(id==0||!groups.containsKey(id))return null;
             List<OwnerGroupMutation.Member> members=new ArrayList<>();
             for(BoundedDownloadRead.AppRow a:rows.values())
                 if(a.collection==id)members.add(new OwnerGroupMutation.Member(a.id,a.taskId));
             return new OwnerGroupMutation.Snapshot(groups.get(id),images.get(id),members);
         }
+        public void checkOwnerWorker(){}
+        public List<BoundedDownloadRead.AppRow> page(String after){
+            return filtered(null,after);
+        }
+        public List<BoundedDownloadRead.AppRow> members(int collection,String after){return filtered(collection,after);}
+        private List<BoundedDownloadRead.AppRow> filtered(Integer collection,String after){
+            List<BoundedDownloadRead.AppRow> out=new ArrayList<>();
+            for(BoundedDownloadRead.AppRow a:rows.values())if((collection==null||collection==a.collection)&&(after==null||a.id.compareTo(after)>0)){
+                out.add(a);if(out.size()==25)break;
+            }
+            return out;
+        }
+        public OwnerGroupRead.NativeRow group(int id){return groups.get(id);}
+        public List<OwnerGroupRead.NativeRow> page(Integer after){
+            List<OwnerGroupRead.NativeRow> out=new ArrayList<>();
+            for(OwnerGroupRead.NativeRow g:new TreeMap<>(groups).values())if(after==null||g.id>after){out.add(g);if(out.size()==25)break;}
+            return out;
+        }
+        public BoundedDownloadRead.TransferRow transfer(int task){return transfer.taskId==task?transfer:null;}
         @Override public OwnerItemMembership.Transaction begin()throws Exception{
             begins++;
             if(beginUnknown)throw new OwnerGroupCreate.UncertainTransactionException(new Exception("release"));
@@ -50,7 +69,7 @@ public final class OwnerItemMembershipTest {
                 public OwnerItemMembership.Snapshot snapshot(String id,int from,int to)throws Exception{
                     require(!ended&&!marked,"open outer transaction");
                     if(readFail)throw new Exception("read");
-                    return new OwnerItemMembership.Snapshot(rows.get(id),transfer,group(from),group(to));
+                    return new OwnerItemMembership.Snapshot(rows.get(id),transfer,snapshotGroup(from),snapshotGroup(to));
                 }
                 public int compareAndSet(String id,int task,int from,int to)throws Exception{
                     require(!ended&&!marked,"open compare and set");writes++;
@@ -93,6 +112,111 @@ public final class OwnerItemMembershipTest {
         for(String id:old.keySet())
             require((id.equals(TARGET)?moved(old.get(id),to):old.get(id)).same(f.rows.get(id)),"unchanged other fields");
         require(c.commit(p)==Status.INVALID&&f.writes==writes+1,"no replay");
+    }
+    private static final class SessionHarness {
+        final Fake f=new Fake();
+        final ArrayDeque<Runnable> queue=new ArrayDeque<>();
+        final OwnerProcessReads owner=new OwnerProcessReads(new OwnerPageRead(f),new OwnerGroupRead(f),
+            new OwnerGroupCreate(()->{throw new AssertionError("no create");}),
+            new OwnerGroupMutation(()->{throw new AssertionError("no group write");}),
+            new OwnerItemMembership(f),queue::addLast);
+        OwnerProcessReads.Lease lease=owner.attach();
+        long serial;
+        final java.util.concurrent.atomic.AtomicReference<OwnerPageSession.View> page=new java.util.concurrent.atomic.AtomicReference<>();
+        final java.util.concurrent.atomic.AtomicReference<OwnerPageSession.ItemMutationView> result=new java.util.concurrent.atomic.AtomicReference<>();
+        void accepted(OwnerProcessReads.Submission s){
+            require(s==OwnerProcessReads.Submission.ACCEPTED&&queue.size()==1,"one shared ticket");
+            serial++;queue.removeFirst().run();require(queue.isEmpty(),"worker settled");
+        }
+        void rejected(OwnerProcessReads.Submission s){require(s==OwnerProcessReads.Submission.REJECTED,"reject stale/raw/busy");}
+        OwnerPageSession.View currentPage(){
+            OwnerPageSession.View v=page.get();require(v!=null&&owner.canDeliver(lease,v)&&v.serial==serial,"current page");
+            return v;
+        }
+        OwnerPageSession.View items(){
+            accepted(owner.submit(lease,serial+1,OwnerPageSession.Move.FIRST,page::set));
+            return currentPage();
+        }
+        OwnerPageSession.View destinations(String handle){
+            accepted(owner.submitItemDestinations(lease,serial+1,handle,page::set));
+            OwnerPageSession.View v=currentPage();require(v.destinations&&v.groups&&!v.members,"distinct destination route");return v;
+        }
+        OwnerPageSession.ItemMutationView prepare(String destination){
+            accepted(owner.submitItemMutation(lease,serial+1,destination,result::set));
+            OwnerPageSession.ItemMutationView v=result.get();
+            require(v!=null&&owner.canDeliverItem(lease,v)&&v.serial==serial&&v.status==Status.PREPARED&&v.token!=null,"current exact confirmation");
+            return v;
+        }
+        void confirm(String token,Status expected){
+            accepted(owner.submitConfirmItem(lease,serial+1,token,result::set));
+            OwnerPageSession.ItemMutationView v=result.get();
+            require(v!=null&&owner.canDeliverItem(lease,v)&&v.status==expected&&v.token==null&&v.title==null,"settled exact result");
+        }
+    }
+    private static void sessionTests(){
+        SessionHarness h=new SessionHarness();
+        OwnerPageSession.View v=h.items();
+        require(v.rows.size()==4&&v.itemHandles.size()==4&&v.itemHandles.get(0).isEmpty()&&v.itemHandles.get(2).isEmpty()&&v.itemHandles.get(3).isEmpty(),"completed only capability");
+        String item=v.itemHandles.get(1);
+        require(item.startsWith("u:")&&!item.equals(v.rows.get(1).displayKey),"separate item authority");
+        h.rejected(h.owner.submitItemDestinations(h.lease,h.serial+1,TARGET,h.page::set));
+        h.rejected(h.owner.submitItemDestinations(h.lease,h.serial+1,v.rows.get(1).displayKey,h.page::set));
+        v=h.items();h.rejected(h.owner.submitItemDestinations(h.lease,h.serial+1,item,h.page::set));
+        OwnerPageSession.View destinations=h.destinations(v.itemHandles.get(1));
+        require(destinations.groupRows.size()==3&&destinations.rootHandle!=null,"root explicit");
+        String oldDest=destinations.groupRows.get(1).selectionHandle,oldRoot=destinations.rootHandle;
+        h.accepted(h.owner.submitItemDestinationPage(h.lease,h.serial+1,OwnerPageSession.Move.REFRESH,h.page::set));
+        destinations=h.currentPage();
+        h.rejected(h.owner.submitItemMutation(h.lease,h.serial+1,oldDest,h.result::set));
+        h.rejected(h.owner.submitItemMutation(h.lease,h.serial+1,oldRoot,h.result::set));
+        h.rejected(h.owner.submitItemMutation(h.lease,h.serial+1,"20",h.result::set));
+        h.rejected(h.owner.submitItemMutation(h.lease,h.serial+1,destinations.groupRows.get(0).selectionHandle,h.result::set));
+        h.rejected(h.owner.submitMembers(h.lease,h.serial+1,destinations.groupRows.get(1).selectionHandle,h.page::set));
+        OwnerPageSession.ItemMutationView prepared=h.prepare(destinations.groupRows.get(1).selectionHandle);
+        require("Completed item".equals(prepared.title)&&"Group 10".equals(prepared.sourceTitle)&&"Group 20".equals(prepared.destinationTitle)&&!prepared.sourceRoot&&!prepared.destinationRoot,"exact confirmation names");
+        require(h.f.writes==0&&h.owner.cancelItem(h.lease,h.serial+1,prepared.token),"explicit cancel");h.serial++;
+        h.rejected(h.owner.submitConfirmItem(h.lease,h.serial+1,prepared.token,h.result::set));
+        v=h.items();destinations=h.destinations(v.itemHandles.get(1));prepared=h.prepare(destinations.groupRows.get(1).selectionHandle);
+        h.confirm(prepared.token,Status.COMMITTED);h.f.binding(20);
+        h.rejected(h.owner.submitConfirmItem(h.lease,h.serial+1,prepared.token,h.result::set));
+        h.accepted(h.owner.submitGroups(h.lease,h.serial+1,OwnerPageSession.Move.FIRST,h.page::set));
+        v=h.currentPage();h.accepted(h.owner.submitMembers(h.lease,h.serial+1,v.groupRows.get(1).selectionHandle,h.page::set));
+        v=h.currentPage();require(v.members&&v.rows.size()==2&&v.itemHandles.get(0).startsWith("u:")&&v.itemHandles.get(1).isEmpty(),"destination member route");
+        destinations=h.destinations(v.itemHandles.get(0));prepared=h.prepare(destinations.rootHandle);
+        require("Group 20".equals(prepared.sourceTitle)&&prepared.destinationRoot&&prepared.destinationTitle==null,"unassign envelope");
+        h.confirm(prepared.token,Status.COMMITTED);h.f.binding(0);
+        v=h.items();destinations=h.destinations(v.itemHandles.get(1));require(destinations.rootHandle==null,"no root no-op");
+        prepared=h.prepare(destinations.groupRows.get(2).selectionHandle);
+        require(prepared.sourceRoot&&prepared.sourceTitle==null&&"Group 30".equals(prepared.destinationTitle),"assign envelope");
+        // Queued confirm occupies original shared ticket even after detaching.
+        require(h.owner.submitConfirmItem(h.lease,h.serial+1,prepared.token,h.result::set)==OwnerProcessReads.Submission.ACCEPTED,"queued confirm");
+        h.serial++;
+        h.rejected(h.owner.submitGroups(h.lease,h.serial+1,OwnerPageSession.Move.FIRST,h.page::set));
+        OwnerProcessReads.Lease old=h.lease;require(h.owner.detach(old),"detach");
+        h.lease=h.owner.attach();h.serial=0;
+        h.rejected(h.owner.submit(h.lease,1,OwnerPageSession.Move.FIRST,h.page::set));
+        h.queue.removeFirst().run();require(h.result.get()==null,"retired queued confirm not executed");h.f.binding(0);
+        h.rejected(h.owner.submitConfirmItem(h.lease,1,prepared.token,h.result::set));
+        v=h.items();destinations=h.destinations(v.itemHandles.get(1));prepared=h.prepare(destinations.groupRows.get(2).selectionHandle);
+        h.confirm(prepared.token,Status.COMMITTED);h.f.binding(30);
+        // A different read invalidates preparation, no replay across route.
+        v=h.items();destinations=h.destinations(v.itemHandles.get(1));prepared=h.prepare(destinations.groupRows.get(0).selectionHandle);
+        h.items();h.rejected(h.owner.submitConfirmItem(h.lease,h.serial+1,prepared.token,h.result::set));
+        // Back while destination read is queued retains the slot until worker observes retirement.
+        v=h.items();
+        require(h.owner.submitItemDestinations(h.lease,h.serial+1,v.itemHandles.get(1),h.page::set)==OwnerProcessReads.Submission.ACCEPTED,"queued destination");h.serial++;
+        require(h.owner.leaveItemDestinations(h.lease,h.serial+1),"retire destination");h.serial++;
+        h.rejected(h.owner.submitGroups(h.lease,h.serial+1,OwnerPageSession.Move.FIRST,h.page::set));
+        h.queue.removeFirst().run();require(h.page.get()==null,"retired destination not delivered");
+        v=h.items();destinations=h.destinations(v.itemHandles.get(1));prepared=h.prepare(destinations.groupRows.get(0).selectionHandle);
+        h.f.endFail=true;h.confirm(prepared.token,Status.UNKNOWN);
+        h.rejected(h.owner.submit(h.lease,h.serial+1,OwnerPageSession.Move.FIRST,h.page::set));
+        h.rejected(h.owner.submitGroups(h.lease,h.serial+1,OwnerPageSession.Move.FIRST,h.page::set));
+        require(h.owner.detach(h.lease),"uncertain detach");h.lease=h.owner.attach();h.serial=0;
+        h.rejected(h.owner.submit(h.lease,1,OwnerPageSession.Move.FIRST,h.page::set));
+        h.rejected(h.owner.submitCreate(h.lease,1,"valid",x->{}));
+        h.rejected(h.owner.submitMutation(h.lease,1,"m:"+new String(new char[64]).replace('\0','a'),OwnerGroupMutation.Action.DELETE,null,x->{}));
+        System.out.println("CP_OWNER_ITEM_MEMBERSHIP_SESSION_PASS capabilities=verified destination=verified memberRoute=verified sharedTicket=verified retired=verified unknown=verified");
     }
     public static void main(String[] args){
         Fake f=new Fake();OwnerItemMembership c=new OwnerItemMembership(f);
@@ -156,6 +280,7 @@ public final class OwnerItemMembershipTest {
         f=new Fake();c=new OwnerItemMembership(f);
         f.rows.put(TARGET,row(TARGET,102,10,"  clipped  "));
         require(c.prepare(f.selection(20)).status==Status.INVALID&&f.begins==0,"unsafe title rejected");
+        sessionTests();
         System.out.println("CP_OWNER_ITEM_MEMBERSHIP_MODEL_PASS assertions="+assertions+
             " move=verified unassign=verified assign=verified stale=verified bound=verified cancel=verified replay=verified rollback=verified unknown=verified");
     }
