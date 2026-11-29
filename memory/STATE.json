@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "font_accessibility_failed_geometry_origin_proven_text_layout_width_blocked_no_retry",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-font-geometry-230.md",
+  "status": "font_coverage_qa_static_pass_runtime_in_progress",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-font-coverage-231.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Both enlarged-font runs FAILED (46320403639,46321340877); diagnostic closure only. No replay of existing workflow. Full View geometry scroll-origin mismatch proved for five General controls, but unchanged layoutW<=contentW+1 independently rejects all four Chips (1048576 vs 81/114/90/73). Raw per-line extents and actual text draw origin/clip not recorded; visual legibility insufficient. Before any new run design/source-verify fail-closed QA-only proof of actual text coverage (normal and virtual-width layouts, exact measured line extents within actual padded draw viewport, complete text/zero ellipsis, height, verified transformations/clipping and negative cases; retain ordinary width gate unless strict equivalent proved). For bounds require exact local minus scroll full dimensions, global+offset agreement, root/screen mapping, identity transforms and existing guards. If real clipping or unprovable mapping keep blocked. Preserve original two failures. Search/Home IME no third retry, Guest Seek blocked, full parity/performance/physical ARM64/phone open.",
+  "next": "Inspect exact new QA run46323192617 contract141535973819 (prepare141535847877 success, actual static/selftest markers). No duplicate dispatch or rerun. Verify artifact ZIP/CRC/SHA/identity/source/candidate/QA/recorded signer, boot/preflight/offline before install and before/after runtime, clean crash/ANR. Require original route + derived strict font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE, 35 config/offline,45 RTL dock,22 complete texts incl 8 exact Chip coverage records, raw VIEW/PARENT/TEXT/LINE cross-check incl full ancestor chain and clip/line extents,14 PNG visual review,8 taps/4 Back,2 request/ack, original graph/values/atomic rollback, code-1. Preserve first fault and raw diagnostics without replay; actual clipping or unproved transform remains blocked. Both previous failures retained. Search/Home IME no third retry; Guest Seek blocked; full accessibility/renderer/parity/performance/physical ARM64/phone open.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "653c202fa65781e23f790eec0d9a88786cafc5cc",
+  "last_verified_head": "c1a4c4a803f19ea5039fd46be21c6d78c646cd94",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -33312,5 +33312,43 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Both enlarged-font runs FAILED (46320403639,46321340877); diagnostic closure only. No replay of existing workflow. Full View geometry scroll-origin mismatch proved for five General controls, but unchanged layoutW<=contentW+1 independently rejects all four Chips (1048576 vs 81/114/90/73). Raw per-line extents and actual text draw origin/clip not recorded; visual legibility insufficient. Before any new run design/source-verify fail-closed QA-only proof of actual text coverage (normal and virtual-width layouts, exact measured line extents within actual padded draw viewport, complete text/zero ellipsis, height, verified transformations/clipping and negative cases; retain ordinary width gate unless strict equivalent proved). For bounds require exact local minus scroll full dimensions, global+offset agreement, root/screen mapping, identity transforms and existing guards. If real clipping or unprovable mapping keep blocked. Preserve original two failures. Search/Home IME no third retry, Guest Seek blocked, full parity/performance/physical ARM64/phone open."
+  },
+  "native_compose_ui_rollout_231": {
+    "entry_head": "c1a4c4a803f19ea5039fd46be21c6d78c646cd94",
+    "entry_qa": "958140d6074bd45cd802b769ba8d6b153714062c",
+    "qa": "a08c3b7da31e92c3bd6f9b6ae226611fff3f58fc",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "previous_failed_runs": [
+      46320403639,
+      46321340877
+    ],
+    "new_gate": {
+      "run": 46323192617,
+      "prepare_job": 141535847877,
+      "prepare_status": "success",
+      "static_marker": "CP_HOME_FONT_COVERAGE_STATIC_PASS",
+      "negative_selftest_marker": "CP_HOME_FONT_COVERAGE_SELFTEST_PASS",
+      "contract_job": 141535973819,
+      "status": "in_progress_at_observation",
+      "runtime_verified": false,
+      "scope": "four exact original General Chip roles twice; strict full local/global/scroll/root geometry and actual text advance clip; ordinary text/dock unchanged",
+      "expected_coverage_roles": 8,
+      "expected_text_roles": 22,
+      "expected_dock_targets": 45,
+      "expected_pngs": 14,
+      "expected_config": 35,
+      "qa_added_files": 9
+    },
+    "new_qa_run_triggered": true,
+    "qa_code_changed": true,
+    "app_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact new QA run46323192617 contract141535973819 (prepare141535847877 success, actual static/selftest markers). No duplicate dispatch or rerun. Verify artifact ZIP/CRC/SHA/identity/source/candidate/QA/recorded signer, boot/preflight/offline before install and before/after runtime, clean crash/ANR. Require original route + derived strict font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE, 35 config/offline,45 RTL dock,22 complete texts incl 8 exact Chip coverage records, raw VIEW/PARENT/TEXT/LINE cross-check incl full ancestor chain and clip/line extents,14 PNG visual review,8 taps/4 Back,2 request/ack, original graph/values/atomic rollback, code-1. Preserve first fault and raw diagnostics without replay; actual clipping or unproved transform remains blocked. Both previous failures retained. Search/Home IME no third retry; Guest Seek blocked; full accessibility/renderer/parity/performance/physical ARM64/phone open."
   }
 }
