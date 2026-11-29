@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "font_coverage_root_outline_guard_failed_corrected_qa_in_progress",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-font-root-outline-232.md",
+  "status": "font_root_outline_coverage_pass_closed_bounded_gate",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-font-root-outline-233.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect exact QA run46323988016 prepare141538407893 (root outline proof, in progress at observation), contract and artifact when complete. No duplicate run. Require prior source locks, root outline/coverage/ordinary selftests, static CP_HOME_FONT_ROOT_OUTLINE_STATIC_PASS, original route + font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_ROOT_OUTLINE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE; 35 config/offline,45 dock targets,22 text including 8 actual Chip coverage proofs, enabled root exact provider rectangle/radius and full child conservative interior containment, raw JSON matches,14 actual PNGs visually reviewed,8 taps/4 Back,2 request/ack, original graph/values/rollback, code-1, exact ZIP/CRC/SHA/identity/signers/boot/preflight/offline/clean crash/ANR. Provider-computed shape is not direct cached RenderNode/glyph proof. If unknown shape/real clipping/unproved geometry/new fault preserve evidence, stop repeating font workload absent independent correction; no clip/state/identity changes or weaker proof. All three prior font failures retained; Search/Home IME no third retry; Guest Seek blocked; full parity/performance/physical ARM64/phone open.",
+  "next": "Enlarged-font1.3 RTL dock + actual original Account/Settings list/General entry-return-rollback gate PASS/CLOSED on exact same intermediate signed candidate, run46323988016/art15335346938 independently verified ZIP/raw/PNG. Preserve three historical failures; do not replay font workload. Audit remaining unclosed route/receipt/destination/dispatch/render/accessibility/performance gates against exact candidate evidence, choose distinct authorized untested offline gate if possible. If service/identity/device dependence record blocked without bypass. Search/Home IME FAILED/BLOCKED no third retry; Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone open. No default/final/old UI disable; owner/queue/legacy retained.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "4e9997cd5c8274c37bdc19cdb97c08d39b4be09b",
+  "last_verified_head": "864f01936782995f978b5e592674de1293eab232",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -33433,5 +33433,113 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Inspect exact QA run46323988016 prepare141538407893 (root outline proof, in progress at observation), contract and artifact when complete. No duplicate run. Require prior source locks, root outline/coverage/ordinary selftests, static CP_HOME_FONT_ROOT_OUTLINE_STATIC_PASS, original route + font + CP_HOME_FONT_COVERAGE_WITNESS_PASS + CP_HOME_FONT_ROOT_OUTLINE_WITNESS_PASS + CP_HOME_FONT_GEOM_SUCCESS_DIAGNOSTICS_COMPLETE; 35 config/offline,45 dock targets,22 text including 8 actual Chip coverage proofs, enabled root exact provider rectangle/radius and full child conservative interior containment, raw JSON matches,14 actual PNGs visually reviewed,8 taps/4 Back,2 request/ack, original graph/values/rollback, code-1, exact ZIP/CRC/SHA/identity/signers/boot/preflight/offline/clean crash/ANR. Provider-computed shape is not direct cached RenderNode/glyph proof. If unknown shape/real clipping/unproved geometry/new fault preserve evidence, stop repeating font workload absent independent correction; no clip/state/identity changes or weaker proof. All three prior font failures retained; Search/Home IME no third retry; Guest Seek blocked; full parity/performance/physical ARM64/phone open."
+  },
+  "native_compose_ui_rollout_233": {
+    "entry_head": "864f01936782995f978b5e592674de1293eab232",
+    "entry_qa": "174392dd1ee7528fbbb14e08b6b1921e77f9ae53",
+    "qa": "174392dd1ee7528fbbb14e08b6b1921e77f9ae53",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "previous_failed_runs": [
+      46320403639,
+      46321340877,
+      46323192617
+    ],
+    "closed_gate": {
+      "run": 46323988016,
+      "prepare_job": 141538407893,
+      "job": 141538522049,
+      "artifact": 15335346938,
+      "zip_bytes": 1535382,
+      "zip_sha256": "db3f8e743e2841f4ae967f7dccc06cd46ff61e42800c63a027b19e15760a3cb3",
+      "entries": 93,
+      "crc": "pass",
+      "conclusion": "success",
+      "instrumentation_code": -1,
+      "scope": "font1.3 RTL dock + original Account/Settings list/General entry-return-rollback fresh offline API35 x86_64",
+      "runtime_exit": 0,
+      "cleanup_exit": 0,
+      "source_verified": true,
+      "recorded_same_signer": true,
+      "independent_apk_probe_rehash": false,
+      "config_records": 35,
+      "dock_targets": 45,
+      "dock_frames": 9,
+      "text_roles": 22,
+      "geometry_samples": 10,
+      "geometry_parents": 60,
+      "coverage_view_records": 8,
+      "coverage_parent_records": 80,
+      "coverage_text_records": 8,
+      "coverage_line_records": 8,
+      "root_outline_records": 8,
+      "root_outline_rect": [
+        0,
+        0,
+        1080,
+        2400
+      ],
+      "root_outline_radius": 0,
+      "root_outline_provider": "BACKGROUND/ColorDrawable",
+      "raw_json_match": true,
+      "outline_disabled": false,
+      "text_advance_px": [
+        80,
+        113,
+        89,
+        72
+      ],
+      "content_width_px": [
+        81,
+        114,
+        90,
+        73
+      ],
+      "line_margin_px": [
+        1,
+        35,
+        0,
+        35
+      ],
+      "taps": 8,
+      "backs": 4,
+      "requests": 2,
+      "acks": 2,
+      "values_equal": true,
+      "rollback": true,
+      "png_files": 14,
+      "distinct_pngs": 11,
+      "visual_review": true,
+      "crash_anr": "clean",
+      "offline_before_install": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "offline_before_runtime": [
+        true,
+        true,
+        true
+      ],
+      "offline_after_runtime": [
+        true,
+        true,
+        true
+      ],
+      "full_glyph_pixel_proof": false,
+      "full_accessibility": false,
+      "full_parity": false
+    },
+    "new_qa_run_triggered": false,
+    "qa_code_changed": false,
+    "app_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Enlarged-font1.3 RTL dock + actual original Account/Settings list/General entry-return-rollback gate PASS/CLOSED on exact same intermediate signed candidate, run46323988016/art15335346938 independently verified ZIP/raw/PNG. Preserve three historical failures; do not replay font workload. Audit remaining unclosed route/receipt/destination/dispatch/render/accessibility/performance gates against exact candidate evidence, choose distinct authorized untested offline gate if possible. If service/identity/device dependence record blocked without bypass. Search/Home IME FAILED/BLOCKED no third retry; Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone open. No default/final/old UI disable; owner/queue/legacy retained."
   }
 }
