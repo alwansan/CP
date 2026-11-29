@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "actual_home_lifecycle_pass_local_avatar_grid_observer_corrected",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-avatar-documents-grid-observer-165.md",
+  "status": "actual_home_lifecycle_pass_avatar_preinput_optional_update_observer_corrected",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-avatar-preinput-update-observer-166.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Avatar QA46253030302 compiled and verified signed candidate; actual account/editor/system picker opened, failed before file selection because exact visible composite DocumentsUI label not bare filename. Actual PNG and metadata confirm fixture; rollback/cleanup observed. QA-only correction3a3982cb exact grid/preview/pixel witness and single physical tap, new QA46253656660 pending.",
-  "next": "Inspect exact avatar QA46253656660 at 3a3982cb6a436f948a9c3e2fa95901d37b5be53e attempt1 before any write/retry. Require compile+exact signed candidate identity, CP_HOME_AVATAR_GRID_GUARD_PASS assertions=8, exact unique stable grid target and one physical tap outside preview with actual sample>=230/256, original picker result once, preview not persisted, actual original Save once, bounded 96x96 JPEG content hash and unchanged name, same Home account selection/request1, actual owner+Compose visible pixels>=100 each, actual restored original pixels>=100, eight PNGs, cleanup before finish and owned input removal, CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1 in stream/live, code-1, CP_HOME_AVATAR_WITNESS_PASS. Download actual artifact verify SHA/CRC/identity/signature/screens. If failure classify exact stage and preserve evidence, no click replay or arbitrary rerun. If owner vs Compose pixel discrepancy inspect hidden original Fresco lifecycle/invalidation and minimal reversible repair without duplicate URI fetch. Original current local profile name/photo; old login/logout/QR hidden, no fake auth/credentials/permission bypass. Actual mount and guest lifecycle already passed, no repeats. Retain candidate15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 and prior rollback15301782873. Next local avatar proof, nested reselect and all nine route content, motion/performance, actual ARM64/phone. No default activation/old removal/final APK until parity; closed delete/UNKNOWN/Material RTL preserved. CL/Html/feature/download-stability read-only; QA isolated.",
+  "build_note": "Avatar QA46253656660 compiled and verified signed candidate and 8 grid assertions; optional original update sheet blocked initial mounted frame before any account/picker/Save input. Diagnostic15307256611 independently downloaded, CRC/hash/actual screenshot reviewed; unmount requests0, cleanup before finish. QA-only 6f78ad9a36369e83c12317771ccf46cf9fa21f0d observes sheet before readiness and preserves all gates. New run46254453887 in_progress; prepare compile/lock steps success, runtime pending.",
+  "next": "Inspect exact avatar QA46254453887 at 6f78ad9a36369e83c12317771ccf46cf9fa21f0d attempt1 before any write/retry. Prepare compile+lock steps completed success at checkpoint, runtime pending. Require exact signed candidate identity, CP_HOME_AVATAR_GRID_GUARD_PASS assertions=8, optional Later only if exact four visible labels and focused original Home, one instance/one action before accepted count-zero frame and first input; independent phase/order witness, no Update/opt-out/rejected action retry. Require exact unique stable grid target and one physical tap outside preview with actual sample>=230/256, original picker result once, preview not persisted, actual original Save once, bounded 96x96 JPEG content hash and unchanged name, same Home account selection/request1, actual owner+Compose pixels>=100 each, actual restored original pixels>=100, eight PNGs, cleanup before finish and owned input removal, CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1 in stream/live, code-1, CP_HOME_AVATAR_WITNESS_PASS. Download actual artifact verify SHA/CRC/identity/signature/screens. If failure classify exact stage and retain evidence, no click replay or arbitrary rerun. If owner vs Compose discrepancy inspect hidden original Fresco lifecycle/invalidation and minimal reversible repair without duplicate URI fetch. Original supported local profile name/photo; no fake auth, credentials, permission bypass. Actual mount and guest lifecycle already passed, no repeats. Retain candidate15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 and prior rollback15301782873. Next local avatar proof, nested reselect/all nine routes, motion/reduced-motion/performance, actual ARM64/phone. No default activation/old removal/final APK until parity; closed delete/UNKNOWN/Material RTL preserved. CL/Html/feature/download-stability read-only; QA isolated.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -13733,5 +13733,97 @@
       "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
     },
     "next": "Inspect exact avatar QA46253656660 at 3a3982cb6a436f948a9c3e2fa95901d37b5be53e attempt1 before any write/retry. Require compile+exact signed candidate identity, CP_HOME_AVATAR_GRID_GUARD_PASS assertions=8, exact unique stable grid target and one physical tap outside preview with actual sample>=230/256, original picker result once, preview not persisted, actual original Save once, bounded 96x96 JPEG content hash and unchanged name, same Home account selection/request1, actual owner+Compose visible pixels>=100 each, actual restored original pixels>=100, eight PNGs, cleanup before finish and owned input removal, CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1 in stream/live, code-1, CP_HOME_AVATAR_WITNESS_PASS. Download actual artifact verify SHA/CRC/identity/signature/screens. If failure classify exact stage and preserve evidence, no click replay or arbitrary rerun. If owner vs Compose pixel discrepancy inspect hidden original Fresco lifecycle/invalidation and minimal reversible repair without duplicate URI fetch. Original current local profile name/photo; old login/logout/QR hidden, no fake auth/credentials/permission bypass. Actual mount and guest lifecycle already passed, no repeats. Retain candidate15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 and prior rollback15301782873. Next local avatar proof, nested reselect and all nine route content, motion/performance, actual ARM64/phone. No default activation/old removal/final APK until parity; closed delete/UNKNOWN/Material RTL preserved. CL/Html/feature/download-stability read-only; QA isolated."
+  },
+  "native_compose_ui_rollout_166": {
+    "entry_head": "18428b7dbeba5a63758e1e31184f0ae115e1d9e6",
+    "entry_qa_head": "3a3982cb6a436f948a9c3e2fa95901d37b5be53e",
+    "qa_head": "6f78ad9a36369e83c12317771ccf46cf9fa21f0d",
+    "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+    "actual_mount_verified": true,
+    "lifecycle_verified": true,
+    "local_avatar_verified": false,
+    "failed_avatar": {
+      "id": 46253656660,
+      "source": "3a3982cb6a436f948a9c3e2fa95901d37b5be53e",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "prepare_job": 141317316339,
+      "contract_job": 141317434175,
+      "compile_and_identity_pass": true,
+      "grid_guard_assertions": 8,
+      "artifact": 15307256611,
+      "bytes": 99301,
+      "sha256": "d0752f8c9db9ae501ac4c6ca87c13a0477caedae1501a5cb98eee15496b76422",
+      "entries": 20,
+      "crc_clean": true,
+      "png": 2,
+      "actual_failure_screenshot_reviewed": true,
+      "failure_png_sha256": "417d984cc569f54bca9290f767313c54aff05c144411ebe48fc6cc1b31641fc2",
+      "stage": "life-mounted",
+      "hits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "optional_update_sheet_visible": true,
+      "exact_four_labels": true,
+      "original_home_focused": true,
+      "physical_account_taps": 0,
+      "requests": 0,
+      "file_taps": 0,
+      "picker_results": 0,
+      "save_actions": 0,
+      "later_actions": 0,
+      "unmount_requests": 0,
+      "cleanup_before_finish": true,
+      "input_cleanup": true,
+      "app_anr": 0,
+      "crash_buffer_empty": true
+    },
+    "qa_correction": {
+      "commit": "6f78ad9a36369e83c12317771ccf46cf9fa21f0d",
+      "files": [
+        "qa/home-compose-avatar/derive.py",
+        "qa/home-compose-avatar/UpdateGuard.inc",
+        "qa/home-compose-avatar/AvatarEntry.inc",
+        "qa/home-compose-avatar/check.py",
+        "qa/home-compose-avatar/README.md"
+      ],
+      "scope": "pre-readiness and fresh ready-tree observation, same original Home requests0, four exact visible unique labels, single Later prior to first input, exact focus, action guard, no Update/opt-out, no post-input deferral, fail closed before tap, strict independent ordering",
+      "specific_failed_readiness_predicate_proven": false
+    },
+    "new_qa_run": {
+      "id": 46254453887,
+      "source": "6f78ad9a36369e83c12317771ccf46cf9fa21f0d",
+      "attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "prepare_job": 141319790344,
+      "prepare_compile_and_lock_steps": "success",
+      "runtime_verified": false
+    },
+    "app_code_changed": false,
+    "adopted_intermediate": {
+      "source": "c6b01ef27f4f737b5cafe7e27f2297a607856825",
+      "artifact": 15305477508,
+      "source_run_id": 46248740983,
+      "run_attempt": 1,
+      "zip_sha256": "8a20bb177ed95b77e8c72619eb8e49772342b0fe566c8d6defdb37a56ddd88d6",
+      "zip_bytes": 58346644,
+      "apk_sha256": "a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993",
+      "bytes": 58346053,
+      "cert_sha256": "e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee",
+      "abi": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "status": "adopted intermediate; actual original Home mount passed; signed-test-only guest; not final or actual ARM64/phone"
+    },
+    "next": "Inspect exact avatar QA46254453887 at 6f78ad9a36369e83c12317771ccf46cf9fa21f0d attempt1 before any write/retry. Prepare compile+lock steps completed success at checkpoint, runtime pending. Require exact signed candidate identity, CP_HOME_AVATAR_GRID_GUARD_PASS assertions=8, optional Later only if exact four visible labels and focused original Home, one instance/one action before accepted count-zero frame and first input; independent phase/order witness, no Update/opt-out/rejected action retry. Require exact unique stable grid target and one physical tap outside preview with actual sample>=230/256, original picker result once, preview not persisted, actual original Save once, bounded 96x96 JPEG content hash and unchanged name, same Home account selection/request1, actual owner+Compose pixels>=100 each, actual restored original pixels>=100, eight PNGs, cleanup before finish and owned input removal, CP_HOME_LOCAL_AVATAR_PASS originalEditor=observed systemPicker=observed saved=verified sameHome=true ownerPixels=verified composePixels=verified rollbackPixels=verified taps=1 in stream/live, code-1, CP_HOME_AVATAR_WITNESS_PASS. Download actual artifact verify SHA/CRC/identity/signature/screens. If failure classify exact stage and retain evidence, no click replay or arbitrary rerun. If owner vs Compose discrepancy inspect hidden original Fresco lifecycle/invalidation and minimal reversible repair without duplicate URI fetch. Original supported local profile name/photo; no fake auth, credentials, permission bypass. Actual mount and guest lifecycle already passed, no repeats. Retain candidate15305477508 source c6b01ef27f4f737b5cafe7e27f2297a607856825 APK SHA256 a4df252eafebec205f12d9a42d2e87ff5260d45de0f369ce6c0f837fcc6c8993 and prior rollback15301782873. Next local avatar proof, nested reselect/all nine routes, motion/reduced-motion/performance, actual ARM64/phone. No default activation/old removal/final APK until parity; closed delete/UNKNOWN/Material RTL preserved. CL/Html/feature/download-stability read-only; QA isolated."
   }
 }
