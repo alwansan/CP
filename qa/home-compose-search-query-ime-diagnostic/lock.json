@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "repository": "alwansan/CP",
+  "runtime_qa": "25f7e63b94d950785bedd9cbe5b86779e89c22d7",
+  "generated_java_sha256": "6284c1cac34b02b414b8a32f1300191c539453a076d4f0435364e8bf2b83063c",
+  "runtime_run_blob": "f24ff60a08e4ce29c1c0e257f1b34c59de712394",
+  "runtime_checker_blob": "1411512e3415788427e055e1823378b43a023be9",
+  "compose": {
+    "run_id": 46284919758,
+    "attempt": 1,
+    "job_id": 141415384548,
+    "workflow_qa": "25f7e63b94d950785bedd9cbe5b86779e89c22d7",
+    "job_name": "contract (compose)",
+    "artifact_id": 15320160815,
+    "name": "CP-QA-home-query-settled-api35-compose-attempt-1",
+    "bytes": 742142,
+    "entries": 56,
+    "sha256": "173dc5bb5ab290f7a76d1deb90cd3afd6a516cd79b2de7b7e896a391e9ffb8d4",
+    "github_conclusion": "success",
+    "runtime_step": "Cold boot without pre-readiness input and observe naturally settled query",
+    "expected_deferred": 0,
+    "expected_result_snapshots": [
+      [
+        "before",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ],
+      [
+        "focus",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ],
+      [
+        "typed",
+        "ERROR:absent",
+        "ERROR:absent"
+      ],
+      [
+        "typed-back",
+        "ERROR:absent",
+        "ERROR:absent"
+      ],
+      [
+        "clear",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ],
+      [
+        "clear-back",
+        "EMPTY:absent",
+        "EMPTY:absent"
+      ]
+    ]
+  },
+  "failed_legacy": {
+    "run_id": 46284919758,
+    "job_id": 141415384522,
+    "artifact_id": 15319299310,
+    "bytes": 280555,
+    "entries": 52,
+    "sha256": "3a2c9e95b635023a6bde8b9d16b3c733f2954355c8528fd58f58bb32ddf4c9c2",
+    "reason": "actual editor focus true in 78 observations; IME visible in two then hidden, no typing; code 0"
+  }
+}
