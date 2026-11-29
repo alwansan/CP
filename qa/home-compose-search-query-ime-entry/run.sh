@@ -21,7 +21,7 @@ adb install "$APK"
 adb install "$OUT/probe.apk"
 adb shell getprop ro.product.cpu.abi > evidence/logs/abi.txt
 adb shell settings get global airplane_mode_on > evidence/logs/airplane.txt
-adb logcat -c
+# Keep the entire fresh boot log and crash buffer; never clear evidence.
 collect(){
     rc=$?
     trap - EXIT
@@ -57,6 +57,7 @@ collect(){
         fi
         echo 'Fresh offline API35 x86_64, guest only; no seed/permission/authentication, app state injection, production changes, direct navigation call or replay.'
         echo "Mode: $mode; original query editor, one bounded synthetic physical input, actual IME Back, observe original tab/pager visibility, original clear, second physical IME Back, exact measured model/query/tab restoration; tab switching explicitly NOT TESTED, no filter opened or submission; actual shell and app network-state witnesses; natural ERROR:absent both wrappers within 90s typed/20s typed-back; no forced results, not loaded result parity; raw IMMS zero-pending and hidden before focus, one actual tap only."
+        echo 'Bounded shell raw scan with separate transport/error records; full fresh boot crash buffer retained, no clearing or exclusion.'
         echo 'Not remote content, all nine routes, animation performance, ARM64 or phone parity.'
     } > evidence/REPORT.md
     exit "$rc"
@@ -71,8 +72,15 @@ remote_digest="$(adb shell sha256sum "$REMOTE_DUMP" | tr -d '\r' | cut -d ' ' -f
 test "$local_digest" = "$remote_digest"
 printf '%s\n' "$remote_digest" > evidence/ime-dump-script-sha256.txt
 # Exercise the real transport before the unchanged offline/final readiness gates.
-timeout 15 adb shell sh "$REMOTE_DUMP" bootstrap > evidence/ime-dump-bootstrap-result.txt
-adb pull /data/local/tmp/cp-home-query-ime-bootstrap.txt evidence/ime-dump-bootstrap.txt
+bootstrap_rc=0
+timeout 15 adb shell sh "$REMOTE_DUMP" bootstrap > evidence/ime-dump-bootstrap-result.txt 2> evidence/ime-dump-bootstrap-stderr.txt || bootstrap_rc=$?
+printf '%s\n' "$bootstrap_rc" > evidence/ime-dump-bootstrap-exit.txt
+pull_rc=0
+for suffix in '' .transport .filter-error; do
+    adb pull "/data/local/tmp/cp-home-query-ime-bootstrap.txt$suffix" "evidence/ime-dump-bootstrap.txt$suffix" >> evidence/ime-dump-bootstrap-pull.txt 2>&1 || pull_rc=1
+done
+test "$bootstrap_rc" = 0
+test "$pull_rc" = 0
 python3 qa/home-compose-search-query-ime-entry/check.py bootstrap evidence
 python3 qa/home-compose-search-query-settled/offline.py observe
 python3 qa/home-compose-nested-reselect/preflight.py observe

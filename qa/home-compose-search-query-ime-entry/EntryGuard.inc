@@ -7,8 +7,8 @@
         // UiAutomationConnection calls Runtime.exec(command), not a shell interpreter.
         // Invoke an explicit, fixed read-only script with one bounded filename.
         String raw=shell("sh /data/local/tmp/cp-home-query-ime-dump.sh "+name);
-        Log.i(TAG,"CP_HOME_QUERY_IME_DUMP_TRANSPORT mode="+mode+" stage="+stage+" index="+index+" length="+raw.length()+" successMarker="+raw.startsWith("CP_IME_DUMP_EXIT=0\n")+" timeout="+raw.contains("DUMP TIMEOUT"));
-        require(raw.startsWith("CP_IME_DUMP_EXIT=0\n")&&!raw.contains("DUMP TIMEOUT"),"complete read-only IMMS dump");
+        Log.i(TAG,"CP_HOME_QUERY_IME_DUMP_TRANSPORT mode="+mode+" stage="+stage+" index="+index+" length="+raw.length()+" successMarker="+raw.startsWith("CP_IME_DUMP_EXIT=0\n")+" timeout="+raw.contains("DUMP TIMEOUT")+" filterSuccess="+raw.endsWith("CP_IME_FILTER_EXIT=0\n"));
+        require(raw.startsWith("CP_IME_DUMP_EXIT=0\n")&&raw.endsWith("CP_IME_FILTER_EXIT=0\n")&&!raw.contains("DUMP TIMEOUT"),"complete read-only IMMS dump and bounded scan");
         java.util.regex.Matcher pending=java.util.regex.Pattern.compile("(?m)^[ \\t]*mLiveEntries: (\\d+) elements[ \\t]*\\r?$").matcher(raw);
         java.util.regex.Matcher shown=java.util.regex.Pattern.compile("(?m)^[ \\t]*mInputShown=(true|false)[ \\t]*\\r?$").matcher(raw);
         require(pending.find()&&shown.find(),"actual IME tracker and server visibility fields");
