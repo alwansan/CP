@@ -1,0 +1,375 @@
+{
+  "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "files": {
+    "c32": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/c32.smali",
+      "sha": "93451ecb7bafc47bb6c8cbe51006bd8cdb59808c"
+    },
+    "b32": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/b32.smali",
+      "sha": "44beca002f8b318daa08a9e6850ecd276807a6a9"
+    },
+    "tj1": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/tj1.smali",
+      "sha": "e29e606e9660096fc57edc9f305bf5df70d39b7b"
+    },
+    "uj1": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/uj1.smali",
+      "sha": "34fe25fbd90692a17074796dada1e017aeb9f305"
+    },
+    "fo3": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/fo3.smali",
+      "sha": "99e6bf504b38079efde248c10082c0f78df5a4a1"
+    },
+    "ej": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ej.smali",
+      "sha": "d26e62619f0af9cc97c007610160cffb5a80b463"
+    },
+    "d41": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d41.smali",
+      "sha": "6b1d756bea4cc4147543cf35801d2252c348647a"
+    },
+    "ry4": {
+      "path": "Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/ry4.smali",
+      "sha": "827203c250432303098519c6101f86f6460b5648"
+    },
+    "transform": {
+      "path": "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Enhancements.smali",
+      "sha": "4e0687bdbfccbda1aef1740a387f5e255be32e84"
+    },
+    "x52": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/x52.smali",
+      "sha": "a7e54edb8a25d280b6b82b9482a4d2b5fcc41908"
+    },
+    "hj": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hj.smali",
+      "sha": "e0e387138a748ac075607190a9868e76a3058ea0"
+    },
+    "fragment": {
+      "path": "Cinemana_PATCH252_Project/app/smali/androidx/fragment/app/Fragment.smali",
+      "sha": "a5902bbb1d0e599a6776122e15500eb8997e02b3"
+    },
+    "manager": {
+      "path": "Cinemana_PATCH252_Project/app/smali/androidx/fragment/app/q.smali",
+      "sha": "595500b661072da086b981b9bef23c8f2b97d547"
+    },
+    "observer": {
+      "path": "Cinemana_PATCH252_Project/app/smali/androidx/lifecycle/LiveData$LifecycleBoundObserver.smali",
+      "sha": "610cacf124433c1ef9bac97b2cc983260d6f5adc"
+    },
+    "nav": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/c32$c.smali",
+      "sha": "51afdd011ee33501382136cb753fa853e0461701"
+    },
+    "once": {
+      "path": "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xi2.smali",
+      "sha": "2b602be047c7d2513023630250d644ff2ee9c417"
+    },
+    "layout": {
+      "path": "Cinemana_PATCH252_Project/app/res/layout/fragment_internal_season.xml",
+      "sha": "c30cf14bea519dbff0f8ed88410198662bc23005"
+    },
+    "layout22": {
+      "path": "Cinemana_PATCH252_Project/app/res/layout-v22/fragment_internal_season.xml",
+      "sha": "62d8fbc6ee62de82b27951ab21e4e608c44a5e5c"
+    }
+  },
+  "checks": [
+    [
+      "child-observes-existing-parent",
+      "c32",
+      "onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V",
+      [
+        "->j2()V",
+        "->G(Ljava/util/List;)V",
+        "->I(Ljava/lang/Boolean;)V",
+        "->setAdapter(Landroidx/recyclerview/widget/RecyclerView$e;)V",
+        "->H(Lcom/shabakaty/downloader/rz3;)V",
+        "->a2()Lcom/shabakaty/downloader/xk;",
+        "->t:Lcom/shabakaty/downloader/mj;",
+        "->getViewLifecycleOwner()Lcom/shabakaty/downloader/rh2;",
+        "->observe(Lcom/shabakaty/downloader/rh2;Lcom/shabakaty/downloader/r53;)V",
+        "->a2()Lcom/shabakaty/downloader/xk;",
+        "->v:Lcom/shabakaty/downloader/mj;",
+        "->getViewLifecycleOwner()Lcom/shabakaty/downloader/rh2;",
+        "->observe(Lcom/shabakaty/downloader/rh2;Lcom/shabakaty/downloader/r53;)V"
+      ]
+    ],
+    [
+      "list-callback-distinct-show-all",
+      "b32",
+      "onChanged(Ljava/lang/Object;)V",
+      [
+        ":pswitch_0\n",
+        "->b:Ljava/lang/Object;",
+        "if-eqz p1, :cond_3",
+        "->e:Ljava/lang/String;",
+        "->j2()V",
+        "->G(Ljava/util/List;)V",
+        "->x:Ljava/util/List;",
+        "if-le v3, v2, :cond_2",
+        "->I(Ljava/lang/Boolean;)V",
+        "->notifyDataSetChanged()V",
+        ":pswitch_1\n",
+        "->e:Ljava/lang/String;",
+        "->j2()V",
+        "->G(Ljava/util/List;)V",
+        "->notifyDataSetChanged()V",
+        ":goto_3\n",
+        "->a(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;Landroid/view/View;)V",
+        "->l2(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;)V",
+        "->n2(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;Lcom/shabakaty/downloader/views/DownloadButton;)V"
+      ]
+    ],
+    [
+      "binding-base-fields",
+      "tj1",
+      null,
+      [
+        ".field public final M:Lcom/google/android/material/button/MaterialButton;",
+        ".field public final N:Landroidx/recyclerview/widget/RecyclerView;",
+        ".field public O:Ljava/util/List;",
+        ".field public P:Ljava/lang/Boolean;",
+        ".field public Q:Lcom/shabakaty/downloader/rz3;"
+      ]
+    ],
+    [
+      "binding-stores-list",
+      "uj1",
+      "G(Ljava/util/List;)V",
+      [
+        "iput-object p1, p0, Lcom/shabakaty/downloader/tj1;->O:Ljava/util/List;"
+      ]
+    ],
+    [
+      "binding-stores-show-all",
+      "uj1",
+      "I(Ljava/lang/Boolean;)V",
+      [
+        "iput-object p1, p0, Lcom/shabakaty/downloader/tj1;->P:Ljava/lang/Boolean;"
+      ]
+    ],
+    [
+      "binding-exec-independent-button-and-list",
+      "uj1",
+      "i()V",
+      [
+        "->P:Ljava/lang/Boolean;",
+        "->O:Ljava/util/List;",
+        "->setVisibility(I)V",
+        "->a(Landroidx/recyclerview/widget/RecyclerView;Ljava/util/List;Ljava/lang/Integer;Lcom/shabakaty/downloader/tj$a;)V"
+      ]
+    ],
+    [
+      "show-all-click",
+      "uj1",
+      "d(ILandroid/view/View;)V",
+      [
+        "->Q:Lcom/shabakaty/downloader/rz3;",
+        "->k()V"
+      ]
+    ],
+    [
+      "adapter-binding",
+      "fo3",
+      "a(Landroidx/recyclerview/widget/RecyclerView;Ljava/util/List;Ljava/lang/Integer;Lcom/shabakaty/downloader/tj$a;)V",
+      [
+        "if-nez p1, :cond_0",
+        "->getAdapter()Landroidx/recyclerview/widget/RecyclerView$e;",
+        "instance-of p3, p0, Lcom/shabakaty/downloader/ej;",
+        "invoke-virtual {v1, p1}, Lcom/shabakaty/downloader/ej;->e(Ljava/util/List;)V"
+      ]
+    ],
+    [
+      "transform-before-commit-before-diff-dispatch",
+      "ej",
+      "e(Ljava/util/List;)V",
+      [
+        "->transform(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;",
+        "->b(Landroidx/recyclerview/widget/j$b;Z)Landroidx/recyclerview/widget/j$d;",
+        "iput-object p1, p0, Lcom/shabakaty/downloader/ej;->a:Ljava/util/List;",
+        "->a(Lcom/shabakaty/downloader/ni2;)V"
+      ]
+    ],
+    [
+      "native-row-binding",
+      "ej",
+      "j(Lcom/shabakaty/downloader/ej$b;I)V",
+      [
+        "->a:Ljava/util/List;",
+        "->c0(Ljava/util/List;I)Ljava/lang/Object;",
+        "->D(ILjava/lang/Object;)Z",
+        "->b:Lcom/shabakaty/downloader/dj;",
+        "->D(ILjava/lang/Object;)Z"
+      ]
+    ],
+    [
+      "diff-identity",
+      "d41",
+      "f(Ljava/lang/Object;Ljava/lang/Object;)Z",
+      [
+        "->nb:Ljava/lang/String;",
+        "->nb:Ljava/lang/String;",
+        "->a(Ljava/lang/Object;Ljava/lang/Object;)Z"
+      ]
+    ],
+    [
+      "numeric-id-not-identity",
+      "d41",
+      "h(Ljava/lang/Object;I)J",
+      [
+        "->nb:Ljava/lang/String;",
+        "int-to-long v0, p2",
+        "->y(Ljava/lang/String;J)J"
+      ]
+    ],
+    [
+      "numeric-fallback",
+      "ry4",
+      "y(Ljava/lang/String;J)J",
+      [
+        "->e(Ljava/lang/Object;Ljava/lang/String;)V",
+        "->parseLong(Ljava/lang/String;)J",
+        ".catch Ljava/lang/NumberFormatException;",
+        "return-wide p1"
+      ]
+    ],
+    [
+      "actual-d41-filter",
+      "transform",
+      "transform(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;",
+      [
+        "const-string v4, \"d41\"",
+        "->contains(Ljava/lang/Object;)Z",
+        "->base:Ljava/util/List;",
+        "->equals(Ljava/lang/Object;)Z",
+        "->query:Ljava/lang/String;",
+        "const-string v2, \"episodeNummer\"",
+        "->num(Ljava/lang/String;)Ljava/lang/String;",
+        "const-string v2, \"!\"",
+        "->remove()V"
+      ]
+    ],
+    [
+      "native-download-dispatch",
+      "x52",
+      "b(ILandroid/view/View;)V",
+      [
+        "->U:Lcom/shabakaty/cinemana/domain/models/local/VideoModel;",
+        "->Q(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;Lcom/shabakaty/downloader/views/DownloadButton;)V",
+        "->K(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;Lcom/shabakaty/downloader/views/DownloadButton;)V",
+        "->n1(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;Lcom/shabakaty/downloader/views/DownloadButton;)V",
+        "->O0(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;Lcom/shabakaty/downloader/views/DownloadButton;)V"
+      ]
+    ],
+    [
+      "native-row-actions",
+      "x52",
+      "d(ILandroid/view/View;)V",
+      [
+        "->U:Lcom/shabakaty/cinemana/domain/models/local/VideoModel;",
+        "->y0(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;)V",
+        "->y0(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;)V",
+        "->a(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;Landroid/view/View;)V"
+      ]
+    ],
+    [
+      "native-return-observation",
+      "c32",
+      "k()V",
+      [
+        "->v:Lcom/shabakaty/downloader/mj;",
+        "const-string v6, \"VideoIDArg\"",
+        "const-string v3, \"EpisodeClicked\"",
+        "->getViewLifecycleOwner()Lcom/shabakaty/downloader/rh2;",
+        "->observe(Lcom/shabakaty/downloader/rh2;Lcom/shabakaty/downloader/r53;)V",
+        "->i(ILandroid/os/Bundle;Landroidx/navigation/g;Landroidx/navigation/h$a;)V",
+        "->a(Landroidx/navigation/NavController$b;)V"
+      ]
+    ],
+    [
+      "one-shot-return",
+      "once",
+      "onChanged(Ljava/lang/Object;)V",
+      [
+        "->onChanged(Ljava/lang/Object;)V",
+        "->removeObserver(Lcom/shabakaty/downloader/r53;)V"
+      ]
+    ],
+    [
+      "return-listener",
+      "nav",
+      "k(Landroidx/navigation/NavController;Landroidx/navigation/c;Landroid/os/Bundle;)V",
+      [
+        "->notifyDataSetChanged()V",
+        "->remove(Ljava/lang/Object;)Z"
+      ]
+    ],
+    [
+      "child-destroy-before-binding-clear",
+      "fragment",
+      "performDestroyView()V",
+      [
+        "->w(I)V",
+        "->mViewLifecycleOwner:Lcom/shabakaty/downloader/ml1;",
+        "->ON_DESTROY:Landroidx/lifecycle/e$b;",
+        "->a(Landroidx/lifecycle/e$b;)V",
+        "->onDestroyView()V"
+      ]
+    ],
+    [
+      "binding-clear-after-super",
+      "hj",
+      "onDestroyView()V",
+      [
+        "invoke-super {p0}, Landroidx/fragment/app/Fragment;->onDestroyView()V",
+        "const/4 v0, 0x0",
+        "iput-object v0, p0, Lcom/shabakaty/downloader/hj;->t:Landroidx/databinding/ViewDataBinding;"
+      ]
+    ],
+    [
+      "manager-retires-view",
+      "manager",
+      null,
+      [
+        "->performDestroyView()V",
+        "->mContainer:Landroid/view/ViewGroup;",
+        "->mView:Landroid/view/View;",
+        "->mViewLifecycleOwner:Lcom/shabakaty/downloader/ml1;",
+        "->mViewLifecycleOwnerLiveData:Lcom/shabakaty/downloader/xv2;",
+        "->setValue(Ljava/lang/Object;)V"
+      ]
+    ],
+    [
+      "view-lifecycle-observer-removal",
+      "observer",
+      null,
+      [
+        "sget-object p2, Landroidx/lifecycle/e$c;->r:Landroidx/lifecycle/e$c;",
+        "->removeObserver(Lcom/shabakaty/downloader/r53;)V"
+      ]
+    ],
+    [
+      "layout-original-chain",
+      "layout",
+      null,
+      [
+        "android:id=\"@id/video_info_episodes_recycler\"",
+        "recycler:layout_constraintBottom_toTopOf=\"@id/internal_seasons_show_all\"",
+        "android:id=\"@id/internal_seasons_show_all\"",
+        "recycler:layout_constraintTop_toBottomOf=\"@id/video_info_episodes_recycler\""
+      ]
+    ],
+    [
+      "layout-v22-original-chain",
+      "layout22",
+      null,
+      [
+        "android:id=\"@id/video_info_episodes_recycler\"",
+        "recycler:layout_constraintBottom_toTopOf=\"@id/internal_seasons_show_all\"",
+        "android:id=\"@id/internal_seasons_show_all\"",
+        "recycler:layout_constraintTop_toBottomOf=\"@id/video_info_episodes_recycler\""
+      ]
+    ]
+  ]
+}

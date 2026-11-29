@@ -1,0 +1,74 @@
+name: CP original detail preview post-binding boundary
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/detail-preview-boundary/**', '.github/workflows/detail-preview-boundary-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cp-detail-preview-boundary-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  contract:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa/detail-preview-boundary
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/c32.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/b32.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/tj1.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/uj1.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/fo3.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/ej.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d41.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/ry4.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Enhancements.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/x52.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hj.smali
+            Cinemana_PATCH252_Project/app/smali/androidx/fragment/app/Fragment.smali
+            Cinemana_PATCH252_Project/app/smali/androidx/fragment/app/q.smali
+            Cinemana_PATCH252_Project/app/smali/androidx/lifecycle/LiveData$LifecycleBoundObserver.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/c32$c.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xi2.smali
+            Cinemana_PATCH252_Project/app/res/layout/fragment_internal_season.xml
+            Cinemana_PATCH252_Project/app/res/layout-v22/fragment_internal_season.xml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Audit exact original and exercise host-only witness
+        run: |
+          set -euo pipefail
+          P=qa/detail-preview-boundary
+          OUT="$RUNNER_TEMP/cp-detail-preview-boundary"
+          mkdir -p "$OUT/classes"
+          printf '%s\n' "$GITHUB_SHA" > "$OUT/qa-commit.txt"
+          printf 'source_only=true\nhost_synthetic_witness=true\nproduction_binding=false\nactual_runtime=false\n' > "$OUT/scope.txt"
+          cp "$P/source-lock.json" "$OUT/"
+          sha256sum "$P/"*.py "$P/"*.java "$P/source-lock.json" > "$OUT/source-sha256.txt"
+          python3 -m py_compile "$P/source_audit.py"
+          python3 "$P/source_audit.py" pinned | tee "$OUT/source-audit.txt"
+          grep -Fx 'CP_QA_DETAIL_PREVIEW_SOURCE_PASS blobs=18 ordered=25 asymmetry=verified' "$OUT/source-audit.txt"
+          javac -encoding UTF-8 -d "$OUT/classes" "$P/PreviewWitness.java" "$P/PreviewWitnessTest.java"
+          java -cp "$OUT/classes" PreviewWitnessTest | tee "$OUT/witness.txt"
+          grep -Fx 'CP_QA_DETAIL_PREVIEW_WITNESS_PASS checks=27 deliveries=3' "$OUT/witness.txt"
+          rm -r "$OUT/classes"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-detail-preview-boundary-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cp-detail-preview-boundary/
+          if-no-files-found: warn
+          retention-days: 14
