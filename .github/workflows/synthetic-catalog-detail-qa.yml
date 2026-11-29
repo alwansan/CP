@@ -34,6 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           bash -n run.sh
+          python3 -m py_compile check_permissions.py
+          python3 check_permissions.py
           gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
           OUT="$RUNNER_TEMP/cp-synthetic-catalog"
           mkdir -p "$OUT"
@@ -41,21 +43,21 @@ jobs:
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$OUT/test.apk"
           T="$ANDROID_HOME/build-tools/35.0.0"
           "$T/aapt2" dump badging "$OUT/main.apk" > "$OUT/main-badging.txt"
+          "$T/aapt2" dump badging "$OUT/test.apk" > "$OUT/test-badging.txt"
           "$T/aapt2" dump permissions "$OUT/main.apk" > "$OUT/main-permissions.txt"
           "$T/aapt2" dump permissions "$OUT/test.apk" > "$OUT/test-permissions.txt"
           grep -F "package: name='com.alwansan.cp.syntheticcatalog'" "$OUT/main-badging.txt"
-          python3 - "$OUT" <<'PY'
-          import pathlib,re,sys
-          root=pathlib.Path(sys.argv[1])
-          allowed={'com.alwansan.cp.syntheticcatalog.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION','com.alwansan.cp.syntheticcatalog.test.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'}
-          for name in ('main','test'):
-              s=(root/(name+'-permissions.txt')).read_text()
-              requested=set(re.findall(r"uses-permission(?:-sdk-\d+)?: name='([^']+)'",s))
-              assert requested <= allowed,(name,requested)
-          print('CP_SYNTHETIC_PERMISSION_ISOLATION_PASS')
-          PY
-          "$T/apksigner" verify --verbose "$OUT/main.apk" > "$OUT/main-signature.txt"
-          "$T/apksigner" verify --verbose "$OUT/test.apk" > "$OUT/test-signature.txt"
+          # Preserve both merged manifest provenance reports when AGP emits them.
+          if [ -d app/build/outputs/logs ]; then
+            find app/build/outputs/logs -maxdepth 1 -type f -name '*manifest-merger*report.txt' -exec cp {} "$OUT/" \;
+          fi
+          python3 check_permissions.py "$OUT" | tee "$OUT/permission-witness.txt"
+          "$T/apksigner" verify --verbose --print-certs "$OUT/main.apk" > "$OUT/main-signature.txt"
+          "$T/apksigner" verify --verbose --print-certs "$OUT/test.apk" > "$OUT/test-signature.txt"
+          grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' "$OUT/main-signature.txt" > "$OUT/main-certs.txt"
+          grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' "$OUT/test-signature.txt" > "$OUT/test-certs.txt"
+          cmp "$OUT/main-certs.txt" "$OUT/test-certs.txt"
+          if grep -Fq 'e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee' "$OUT/main-certs.txt"; then exit 1; fi
           (cd "$OUT"; sha256sum main.apk test.apk > SHA256SUMS.txt)
           printf '%s\n' "$GITHUB_SHA" > "$OUT/qa-commit.txt"
       - name: Enable KVM

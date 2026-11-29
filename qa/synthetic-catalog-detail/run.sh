@@ -6,14 +6,21 @@ mkdir -p "$OUT"
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
 test "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
-if adb shell pm path "$PKG" | grep -q '^package:'; then exit 1; fi
-if adb shell pm path com.cinemana.pro | grep -q '^package:'; then exit 1; fi
+# Exact absence evidence; any adb query error fails closed.
+for p in "$PKG" "$PKG.test" com.cinemana.pro; do
+    packages="$(adb shell pm list packages "$p" | tr -d '\r')"
+    test -z "$packages"
+done
+printf 'fixture_absent=true\ntest_absent=true\nproduction_absent=true\n' > "$OUT/fresh-packages.txt"
+printf 'api=%s\nabi=%s\nqemu=%s\n' "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" > "$OUT/device.txt"
 collect(){
     rc=$?
     trap - EXIT
     set +e
     adb logcat -d -b crash > "$OUT/crash.txt" || rc=1
     adb shell dumpsys -t 8 activity lastanr > "$OUT/last-anr.txt" || rc=1
+    packages="$(adb shell pm list packages com.cinemana.pro | tr -d '\r')" || rc=1
+    if [[ -z "$packages" ]]; then printf 'production_absent=true\n' > "$OUT/final-packages.txt"; else rc=1; fi
     test ! -s "$OUT/crash.txt" || rc=1
     grep -Fq '<no ANR has occurred since boot>' "$OUT/last-anr.txt" || rc=1
     printf 'runtime_exit=%s\n' "$rc" > "$OUT/result.txt"
@@ -22,7 +29,7 @@ collect(){
 trap collect EXIT
 adb install "$OUT/main.apk"
 adb install "$OUT/test.apk"
-adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
+timeout --kill-after=10s 240 adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
 python3 - "$OUT/instrumentation.txt" <<'PY'
 import re,sys
 s=open(sys.argv[1]).read()
