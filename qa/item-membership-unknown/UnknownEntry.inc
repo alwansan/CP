@@ -53,10 +53,10 @@
         java.lang.reflect.Field active=unknownField(sc,"active"),pending=unknownField(sc,"pendingItem"),
             attached=unknownField(sc,"attached"),generation=unknownField(sc,"generation"),lastSerial=unknownField(sc,"lastSerial"),
             lease=unknownField(rc,"current");
-        long g;
+        long ownerGeneration;
         synchronized(reads){synchronized(session){
             require(attached.getBoolean(session)&&lease.get(reads)!=null&&pending.get(session)!=null&&active.get(session)==null,"real prepared live ticket lane");
-            g=generation.getLong(session);
+            ownerGeneration=generation.getLong(session);
         }}
         mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-unknown-prepared");
         java.util.concurrent.CountDownLatch entered=new java.util.concurrent.CountDownLatch(1),release=new java.util.concurrent.CountDownLatch(1);
@@ -87,13 +87,13 @@
             synchronized(reads){synchronized(session){
                 serial=ticketSerial.getLong(ticket);
                 require(active.get(session)==ticket&&attached.getBoolean(session)&&lease.get(reads)!=null&&
-                    ticketGeneration.getLong(ticket)==g&&lastSerial.getLong(session)==serial&&serial>0&&
+                    ticketGeneration.getLong(ticket)==ownerGeneration&&lastSerial.getLong(session)==serial&&serial>0&&
                     confirmation.get(ticket)!=null&&!started.getBoolean(ticket)&&pending.get(session)==null,"admitted actual confirm not started");
             }}
             String events=shell("logcat -d -s CPOwnerAuto:I '*:S'");
             java.util.regex.Matcher cm=Pattern.compile("CP_OWNER_ITEM_BEGIN session=([a-f0-9]+) serial="+serial+" step=CONFIRM(?=\\s|$)").matcher(events);
             require(cm.find(),"client confirm marker matches ticket");uiSession=cm.group(1);require(!cm.find(),"exact one confirm");
-            Log.i(TAG,"CP_REAL_OWNER_ITEM_UNKNOWN_ADMITTED_PASS serial="+serial+" generation="+g+" ownerPid="+android.os.Process.myPid()+" started=false");
+            Log.i(TAG,"CP_REAL_OWNER_ITEM_UNKNOWN_ADMITTED_PASS serial="+serial+" generation="+ownerGeneration+" ownerPid="+android.os.Process.myPid()+" started=false");
             unknownCapture("pending","جارٍ تنفيذ نقل العنصر");
             setStage("item-unknown-await-client-deadline");
             find(UNKNOWN_WARNING,25000).recycle();
@@ -107,7 +107,7 @@
             do{
                 synchronized(reads){synchronized(session){
                     detached=lease.get(reads)==null&&!attached.getBoolean(session);
-                    require(generation.getLong(session)==g&&lastSerial.getLong(session)==serial,"no replacement generation/serial");
+                    require(generation.getLong(session)==ownerGeneration&&lastSerial.getLong(session)==serial,"no replacement generation/serial");
                 }}
                 if(detached)break;
                 SystemClock.sleep(50);
@@ -127,7 +127,7 @@
         setStage("item-unknown-retired-drain");
         synchronized(reads){synchronized(session){
             require(active.get(session)==null&&!attached.getBoolean(session)&&lease.get(reads)==null&&
-                generation.getLong(session)==g&&lastSerial.getLong(session)==serial,"retired confirm drained without replacement");
+                generation.getLong(session)==ownerGeneration&&lastSerial.getLong(session)==serial,"retired confirm drained without replacement");
         }}
         mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-unknown-drained");
         long at=SystemClock.elapsedRealtime();SystemClock.sleep(11500);
@@ -149,7 +149,7 @@
         require(!after.contains("CP_OWNER_ITEM_RESULT")&&!after.contains("CP_OWNER_ITEM_BEGIN")&&!after.contains("CP_OWNER_AUTO_BEGIN")&&
             !after.contains("CP_OWNER_GROUP_READ_BEGIN")&&!after.contains("CP_OWNER_MEMBER_BEGIN"),"no result, retry or polling after confirm");
         synchronized(reads){synchronized(session){
-            require(generation.getLong(session)==g&&lastSerial.getLong(session)==serial&&lease.get(reads)==null&&active.get(session)==null,"no reconnect or fresh read");
+            require(generation.getLong(session)==ownerGeneration&&lastSerial.getLong(session)==serial&&lease.get(reads)==null&&active.get(session)==null,"no reconnect or fresh read");
         }}
         require(SystemClock.elapsedRealtime()-at>=11500,"terminal observation interval");
         Log.i(TAG,"CP_REAL_OWNER_ITEM_UNKNOWN_NO_REPLAY_PASS commands="+counts+" observedMs="+(SystemClock.elapsedRealtime()-at)+" noFallback=verified");
@@ -169,7 +169,7 @@
         require(!tail.contains("CP_OWNER_ITEM_BEGIN")&&!tail.contains("CP_OWNER_AUTO_BEGIN")&&!tail.contains("CP_OWNER_GROUP_READ_BEGIN")&&
             !tail.contains("CP_OWNER_MEMBER_BEGIN"),"no post-close polling");
         synchronized(reads){synchronized(session){
-            require(generation.getLong(session)==g&&lastSerial.getLong(session)==serial&&lease.get(reads)==null&&active.get(session)==null,"no post-close reconnect");
+            require(generation.getLong(session)==ownerGeneration&&lastSerial.getLong(session)==serial&&lease.get(reads)==null&&active.get(session)==null,"no post-close reconnect");
         }}
         mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ui-unknown-closed");
         Log.i(TAG,"CP_REAL_OWNER_ITEM_UNKNOWN_CLOSE_PASS observedMs="+(SystemClock.elapsedRealtime()-at));
