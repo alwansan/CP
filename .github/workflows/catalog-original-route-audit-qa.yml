@@ -1,0 +1,76 @@
+name: CP pinned original catalog route source audit
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/catalog-original-route-audit/**', '.github/workflows/catalog-original-route-audit-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cp-catalog-original-route-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa/catalog-original-route-audit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/uo1.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d15.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/u15.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/q15.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/k9.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/gu1.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/qm2.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/xk.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/sk.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hj.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/l15.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/sz3.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/c32.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/b32.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/f91.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/m91.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/d41.smali
+            Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/c32$c.smali
+            Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/m50.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Enhancements.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Ui7.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Ui7$SeasonSelection.smali
+            Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/Ui7$1.smali
+            Cinemana_PATCH252_Project/app/res/layout/fragment_video_info.xml
+            Cinemana_PATCH252_Project/app/res/layout/fragment_internal_season.xml
+            Cinemana_PATCH252_Project/app/res/layout/fragment_external_season.xml
+            Cinemana_PATCH252_Project/app/res/layout/video_info_seasons_layout.xml
+            Cinemana_PATCH252_Project/app/res/values/public.xml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify source anchors and isolated synthetic season shapes
+        run: |
+          set -euo pipefail
+          P=qa/catalog-original-route-audit
+          OUT="$RUNNER_TEMP/cp-catalog-original-route-audit"
+          mkdir -p "$OUT"
+          printf '%s\n' "$GITHUB_SHA" > "$OUT/qa-commit.txt"
+          python3 -m py_compile "$P/source_audit.py" "$P/season_shape.py"
+          python3 "$P/source_audit.py" pinned | tee "$OUT/source-audit.txt"
+          python3 "$P/season_shape.py" | tee "$OUT/season-shape.txt"
+          cp "$P/source-lock.json" "$OUT/"
+          sha256sum "$P/"*.py "$P/source-lock.json" > "$OUT/source-sha256.txt"
+          printf 'source_only=true\nsynthetic_shapes_only=true\nactual_runtime=false\nproduction_binding=false\n' > "$OUT/scope.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-original-catalog-route-audit-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cp-catalog-original-route-audit/
+          if-no-files-found: warn
+          retention-days: 14
