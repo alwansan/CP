@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "legacy_delete_observed_dual_notification_shared_diagnostic_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-delete-dual-notification-shared-diagnostic-147.md",
+  "status": "shared_delete_storage_setup_blocked_actual_rtl_dock_qa_started",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-shared-storage-blocked-rtl-dock-148.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Same unchanged signed candidate; original positive observation and strict quiet gate passed diagnostic, actual dual metadata notifications observed; previous strict failure retained. New separate shared-path rejection diagnostic pending.",
-  "next": "Verify existing run 46228238275 attempt1 at QA 7f97e2f38becbe634d2826c89d2231f1e947f657; inspect exact artifact/callback/row and shared file preservation/intent+epoch/MKV phase. Distinguish pre-dispatch failure; no repeat of 46227399828, 46226177608, cancellation or UNKNOWN. No safe Compose destructive wiring until actual shared preflight/partial effects and engine result contract established. Legacy retained, no final APK.",
+  "build_note": "Same unchanged signed candidate. Shared diagnostic failed before Delete94 invocation; no scoped authorized bootstrap established. Independent real RTL dock QA started.",
+  "next": "Verify live run 46228934609 attempt1 QA 35345d285ee91e533d40278083e85608c1a236fb before any retry, review actual ZIP CRC/SHA/identity/signature, seven PNGs, all dock frame geometry and five once-only taps. Distinguish setup/selector error from real RTL order mismatch; inspect actual tree if needed. Shared deletion blocked before Delete94 dispatch: no authorized scoped bootstrap established, no repeat or guard changes; retain no Compose item deletion until identity/refusal/result/ACK. Continue nine routes, RTL/motion/performance/ARM64/phone, legacy fallback. No final APK.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "40f0ad1853a26cdec230809af30944a0b1acbc6b",
+  "last_verified_head": "41998f1be436ec69f597e6e9345e8aa481840352",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -12027,6 +12027,75 @@
       ]
     },
     "compose_item_delete_implemented": false,
+    "app_code_changed": false,
+    "legacy_retained": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false
+  },
+  "native_compose_ui_rollout_148": {
+    "status": "shared_delete_storage_setup_blocked_actual_rtl_dock_qa_started",
+    "entry_main": "41998f1be436ec69f597e6e9345e8aa481840352",
+    "entry_qa": "7f97e2f38becbe634d2826c89d2231f1e947f657",
+    "qa_head": "35345d285ee91e533d40278083e85608c1a236fb",
+    "session": "memory/sessions/2026-11-29_cp-dl-shared-storage-blocked-rtl-dock-148.md",
+    "source": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "build_run": 46219424413,
+    "candidate_artifact": 15292909564,
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "shared_run": {
+      "id": 46228238275,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 141238003716,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141238071623,
+          "name": "contract",
+          "conclusion": "failure"
+        }
+      ],
+      "artifact": 15297505823,
+      "artifact_sha256": "6db7dd06ccd45937a8bfbbcb5d7dadb4b685bfa58599d60d99f8d3a46b5796e1",
+      "artifact_bytes": 55633,
+      "prior_crc_verified": true,
+      "service_digest_reconfirmed": true,
+      "artifact_redownloaded_this_session": false,
+      "instrumentation_code": 0,
+      "failure": "existing canonical Cinemana root",
+      "delete94_dispatched": false
+    },
+    "shared_refusal_verified": false,
+    "shared_partial_effect_verified": false,
+    "scoped_storage_bootstrap_established": false,
+    "engine_ack_verified": false,
+    "compose_item_delete_implemented": false,
+    "rtl_dock_run": {
+      "id": 46228934609,
+      "attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 141240156380,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 141240230402,
+          "name": "contract",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ]
+    },
+    "rtl_dock_verified": false,
     "app_code_changed": false,
     "legacy_retained": true,
     "arm64_runtime_verified": false,

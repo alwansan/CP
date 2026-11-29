@@ -716,3 +716,7 @@ Code195a275e177121061319f7b32a5c32529d5a2d0a: add reader-lifetime opaque HMAC-SH
 
 ## جلسة 136 — dormant owner item membership
 - Actual Room/shared owner core prepared, not verified until new JVM and ART gates; no new IPC/UI. See memory/sessions/2026-11-29_cp-dl-item-membership-owner-core-136.md.
+
+## جلسة 148 — عائق التخزين وبوابة RTL مستقلة
+Verify live run 46228934609 attempt1 QA 35345d285ee91e533d40278083e85608c1a236fb before any retry, review actual ZIP CRC/SHA/identity/signature, seven PNGs, all dock frame geometry and five once-only taps. Distinguish setup/selector error from real RTL order mismatch; inspect actual tree if needed. Shared deletion blocked before Delete94 dispatch: no authorized scoped bootstrap established, no repeat or guard changes; retain no Compose item deletion until identity/refusal/result/ACK. Continue nine routes, RTL/motion/performance/ARM64/phone, legacy fallback. No final APK.
+- [Session](sessions/2026-11-29_cp-dl-shared-storage-blocked-rtl-dock-148.md).
