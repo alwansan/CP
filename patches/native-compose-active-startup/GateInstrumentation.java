@@ -3003,6 +3003,98 @@ public final class GateInstrumentation extends Instrumentation {
         Log.i(TAG,"CP_HOME_DOCK_RTL_ORDER_PASS stage="+stage+" bounds="+Arrays.toString(bounds));
     }
 
+    // Runtime witness of the real HomeActivity; no synthetic dock and no action
+    // on the underlying menu/fragment state. Only one measured physical tap.
+    private static final String HOME_DOCK_ACTIVITY="com.shabakaty.cinemana.ui.home_activity.HomeActivity";
+    private static final String[] HOME_DOCK_KEYS={"home","categories","search","downloads","account"};
+    private static final String[] HOME_DOCK_LABELS={"الرئيسية","الأقسام","بحث","التنزيلات","الحساب"};
+    private static final String[] HOME_DOCK_IDS={"navigation_home","navigation_categories","navigation_search",null,"navigation_profile"};
+    private static final class HomeDockObserver implements Application.ActivityLifecycleCallbacks{
+        final java.util.concurrent.atomic.AtomicReference<Activity> resumed=new java.util.concurrent.atomic.AtomicReference<>();
+        public void onActivityCreated(Activity a,Bundle b){}
+        public void onActivityStarted(Activity a){}
+        public void onActivityResumed(Activity a){if(HOME_DOCK_ACTIVITY.equals(a.getClass().getName()))resumed.set(a);}
+        public void onActivityPaused(Activity a){resumed.compareAndSet(a,null);}
+        public void onActivityStopped(Activity a){}
+        public void onActivitySaveInstanceState(Activity a,Bundle b){}
+        public void onActivityDestroyed(Activity a){resumed.compareAndSet(a,null);}
+    }
+    private static final class HomeDockState{
+        final Rect[] bounds=new Rect[5];
+        final String[] iconClasses=new String[5];
+        int selected=-1;
+    }
+    private HomeDockState inspectHomeDock(HomeDockObserver observer)throws Exception{
+        java.util.concurrent.atomic.AtomicReference<HomeDockState> result=new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicReference<Throwable> error=new java.util.concurrent.atomic.AtomicReference<>();
+        runOnMainSync(()->{
+            try{
+                Activity a=observer.resumed.get();
+                if(a==null||a.isFinishing()||a.isDestroyed())return;
+                android.view.View nav=a.findViewById(a.getResources().getIdentifier("home_bottom_nav","id",PKG));
+                if(nav==null||!nav.isShown()||nav.getWidth()==0)return;
+                android.view.Menu menu=(android.view.Menu)nav.getClass().getMethod("getMenu").invoke(nav);
+                int selectedId=(Integer)nav.getClass().getMethod("getSelectedItemId").invoke(nav);
+                require(menu.size()==5,"exact five real dock items");
+                require(nav.getLayoutDirection()==android.view.View.LAYOUT_DIRECTION_RTL,"actual RTL dock");
+                int iconId=a.getResources().getIdentifier("navigation_bar_item_icon_view","id",PKG);
+                require(iconId!=0,"original material icon id");
+                HomeDockState state=new HomeDockState();
+                int checked=0;
+                for(int i=0;i<menu.size();i++){
+                    android.view.MenuItem item=menu.getItem(i);
+                    int k=Arrays.asList(HOME_DOCK_LABELS).indexOf(str(item.getTitle()));
+                    require(k>=0&&state.bounds[k]==null&&item.getOrder()==k&&item.isEnabled()&&item.isVisible(),"actual dock order/identity");
+                    if(HOME_DOCK_IDS[k]!=null)require(item.getItemId()==a.getResources().getIdentifier(HOME_DOCK_IDS[k],"id",PKG),"original route id "+HOME_DOCK_KEYS[k]);
+                    android.view.View view=nav.findViewById(item.getItemId());
+                    require(view instanceof android.view.ViewGroup&&view.isShown()&&view.isEnabled(),"real route view "+HOME_DOCK_KEYS[k]);
+                    android.view.ViewGroup group=(android.view.ViewGroup)view;
+                    int[] xy=new int[2];group.getLocationOnScreen(xy);
+                    Rect bounds=new Rect(xy[0],xy[1],xy[0]+group.getWidth(),xy[1]+group.getHeight());
+                    if(bounds.isEmpty())return;
+                    state.bounds[k]=bounds;
+                    android.widget.ImageView image=null;
+                    int images=0;
+                    for(int j=0;j<group.getChildCount();j++){
+                        android.view.View child=group.getChildAt(j);
+                        if(child instanceof android.widget.ImageView){image=(android.widget.ImageView)child;images++;}
+                    }
+                    require(images==1&&image!=null&&image.getDrawable()!=null&&image.isShown(),"one actual icon "+HOME_DOCK_KEYS[k]);
+                    boolean avatar="com.facebook.drawee.view.SimpleDraweeView".equals(image.getClass().getName());
+                    require(avatar==(k==4),"avatar owner mismatch "+HOME_DOCK_KEYS[k]+" class="+image.getClass().getName());
+                    if(k!=4)require(group.findViewById(iconId)==image,"original material icon attached "+HOME_DOCK_KEYS[k]);
+                    state.iconClasses[k]=image.getClass().getName();
+                    if(item.isChecked()){checked++;state.selected=k;require(selectedId==item.getItemId(),"selected ID mismatch");}
+                }
+                require(checked==1,"one checked dock item");
+                for(int i=1;i<5;i++)require(state.bounds[i-1].centerX()>state.bounds[i].centerX()&&!Rect.intersects(state.bounds[i-1],state.bounds[i]),"actual dock bounds/order");
+                result.set(state);
+            }catch(Throwable t){error.set(t);}
+        });
+        if(error.get()!=null)throw new AssertionError("actual dock inspection: "+error.get(),error.get());
+        return result.get();
+    }
+    private HomeDockState awaitHomeDock(HomeDockObserver observer,int selected,String label)throws Exception{
+        long end=SystemClock.elapsedRealtime()+15000;
+        HomeDockState last=null;
+        do{
+            last=inspectHomeDock(observer);
+            if(last!=null&&last.selected==selected){
+                requireFocused(HOME_DOCK_ACTIVITY);
+                Log.i(TAG,"CP_HOME_DOCK_ROUTE_FRAME stage="+label+" selected="+HOME_DOCK_KEYS[selected]+" icons="+Arrays.toString(last.iconClasses)+" bounds="+Arrays.toString(last.bounds));
+                return last;
+            }
+            SystemClock.sleep(250);
+        }while(SystemClock.elapsedRealtime()<end);
+        throw new AssertionError("actual selected route "+label+" expected="+HOME_DOCK_KEYS[selected]+" last="+(last==null?"absent":HOME_DOCK_KEYS[last.selected]));
+    }
+    private void tapHomeDock(HomeDockState frame,int key)throws Exception{
+        requireFocused(HOME_DOCK_ACTIVITY);
+        Rect b=frame.bounds[key];
+        Log.i(TAG,"CP_HOME_DOCK_ROUTE_TAP key="+HOME_DOCK_KEYS[key]+" x="+b.centerX()+" y="+b.centerY()+" once=true");
+        shell("input tap "+b.centerX()+" "+b.centerY());
+    }
+
     @Override public void onStart(){
         Bundle result=new Bundle();
         try {
@@ -3282,10 +3374,25 @@ public final class GateInstrumentation extends Instrumentation {
                 // Its existing lifecycle workers are outside the synthetic workload's control.
                 setStage("home-compose-downloads-entry");
                 String home = "com.shabakaty.cinemana.ui.home_activity.HomeActivity";
+                Application dockApp=(Application)ctx.getApplicationContext();
+                HomeDockObserver dockObserver=new HomeDockObserver();
+                runOnMainSync(()->dockApp.registerActivityLifecycleCallbacks(dockObserver));
+                try{
                 ctx.startActivity(new Intent().setClassName(PKG,home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 find("التنزيلات",45000).recycle();
                 requireFocused(home);
                 requireHomeDockOrder(home,"before");
+                HomeDockState dock=awaitHomeDock(dockObserver,0,"home");
+                tapHomeDock(dock,2);
+                find("التصفية",15000).recycle();
+                dock=awaitHomeDock(dockObserver,2,"search");
+                tapHomeDock(dock,4);
+                find("الاعدادات",15000).recycle();
+                dock=awaitHomeDock(dockObserver,4,"account");
+                tapHomeDock(dock,0);
+                dock=awaitHomeDock(dockObserver,0,"home-return");
+                Log.i(TAG,"CP_HOME_DOCK_ACCOUNT_ROUTE_PASS search=observed account=observed home=observed avatarOwner=account");
+                markerResult+="CP_HOME_DOCK_ACCOUNT_ROUTE_PASS search=observed account=observed home=observed avatarOwner=account\n";
                 clickText("التنزيلات");
                 find("تحديث تلقائي · آخر قراءة من محرك التنزيل",45000).recycle();
                 requireFocused("com.alwansan.cinemana.composelab.NativeUiProbeActivity");
@@ -3297,6 +3404,8 @@ public final class GateInstrumentation extends Instrumentation {
                 requireFocused(home);
                 find("التنزيلات",30000).recycle();
                 requireHomeDockOrder(home,"after");
+                awaitHomeDock(dockObserver,0,"downloads-closed");
+                }finally{runOnMainSync(()->dockApp.unregisterActivityLifecycleCallbacks(dockObserver));}
                 markerResult+="CP_HOME_DOCK_RTL_ORDER_PASS stages=before,after\n";
                 markerResult+="CP_HOME_COMPOSE_DOWNLOADS_PASS open=bottom_navigation close=home\n";
                 setStage("downloads-preview-entry");

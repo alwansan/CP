@@ -67,6 +67,25 @@ class DockOrder(unittest.TestCase):
         self.assertIn("->h(Lcom/google/android/material/bottomnavigation/BottomNavigationView;)Lcom/shabakaty/downloader/jn;",v)
         self.assertNotIn("Landroid/view/ViewGroup;->getChildAt",v)
 
+    def test_finalize_menu_before_attaching_profile_avatar(self):
+        root=ROOT/"smali/com/shabakaty"
+        base=method((root/"downloader/hx2.smali").read_text(),"public onCreate(Landroid/os/Bundle;)V")
+        home=method((root/"cinemana/ui/home_activity/HomeActivity.smali").read_text(),"public onCreate(Landroid/os/Bundle;)V")
+        target="HomeComposeDownloads;->install(Landroid/app/Activity;Lcom/google/android/material/bottomnavigation/BottomNavigationView;)V"
+        self.assertEqual(base.count(target),1)
+        self.assertNotIn(target,home)
+        setup=base.index("->setOnNavigationItemReselectedListener(")
+        install=base.index(target)
+        avatar=base.index("check-cast v3, Lcom/facebook/drawee/view/SimpleDraweeView;")
+        attach=base.index("->addView(Landroid/view/View;I)V",avatar)
+        self.assertLess(setup,install)
+        self.assertLess(install,avatar)
+        self.assertLess(avatar,attach)
+        self.assertIn("instance-of v0, p0, Lcom/shabakaty/cinemana/ui/home_activity/HomeActivity;",base[setup:install])
+        self.assertIn("if-eqz v0, :cp_dock_avatar",base[setup:install])
+        self.assertIn(":cp_dock_avatar",base[install:avatar])
+        self.assertIn("->removeViewAt(I)V",base[attach:])
+
     def test_reject_original_and_duplicate_order(self):
         with self.assertRaises(AssertionError):
             check_order(self.rows,0)

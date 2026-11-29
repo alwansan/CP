@@ -181,6 +181,11 @@ print("CP_REAL_OWNER_MUTATION_UI_WITNESS_PASS stages=10 exactBindings=verified f
 PY
     grep -F 'CP_REAL_OWNER_GROUP_UI_PASS rows=26 pages=24,2 empty=verified return=verified cleanup=verified noPollAfterClose=11500ms' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_DOWNLOADS_TEXT_CONTRAST_PASS title=status=empty=readable' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_HOME_DOCK_ACCOUNT_ROUTE_PASS search=observed account=observed home=observed avatarOwner=account' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_HOME_DOCK_ACCOUNT_ROUTE_PASS search=observed account=observed home=observed avatarOwner=account' "$OUT/report/live-owner-ui.txt"
+    for stage in home search account home-return downloads-closed; do
+        grep -F "CP_HOME_DOCK_ROUTE_FRAME stage=$stage " "$OUT/report/live-owner-ui.txt"
+    done
     grep -F 'CP_HOME_DOCK_RTL_ORDER_PASS stages=before,after' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_HOME_DOCK_RTL_ORDER_PASS stage=before ' "$OUT/report/live-owner-ui.txt"
     grep -F 'CP_HOME_DOCK_RTL_ORDER_PASS stage=after ' "$OUT/report/live-owner-ui.txt"

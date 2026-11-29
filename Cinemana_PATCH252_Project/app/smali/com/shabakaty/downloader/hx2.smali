@@ -763,6 +763,14 @@
 
     invoke-virtual {p1, v0}, Lcom/google/android/material/bottomnavigation/BottomNavigationView;->setOnNavigationItemReselectedListener(Lcom/google/android/material/bottomnavigation/BottomNavigationView$a;)V
 
+    # Menu.add rebuilds pooled NavigationBarItemViews. Complete this only for
+    # HomeActivity BEFORE replacing the profile ImageView with SimpleDraweeView.
+    # Otherwise the avatar can travel with a recycled item (including home).
+    instance-of v0, p0, Lcom/shabakaty/cinemana/ui/home_activity/HomeActivity;
+    if-eqz v0, :cp_dock_avatar
+    invoke-static {p0, p1}, Lcom/shabakaty/cinemana/ui/home_activity/HomeComposeDownloads;->install(Landroid/app/Activity;Lcom/google/android/material/bottomnavigation/BottomNavigationView;)V
+
+    :cp_dock_avatar
     .line 23
     invoke-virtual {p0}, Lcom/shabakaty/downloader/hx2;->m0()Lcom/google/android/material/bottomnavigation/BottomNavigationView;
 

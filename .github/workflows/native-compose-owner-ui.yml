@@ -8,6 +8,7 @@ on:
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/he0.smali'
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/home_activity/Home*.smali'
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/nl6.smali'
+      - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hx2.smali'
       - 'Cinemana_PATCH252_Project/app/res/menu/menu_navigation.xml'
       - 'scripts/test_home_dock_order.py'
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt'
