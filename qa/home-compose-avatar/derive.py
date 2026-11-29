@@ -19,15 +19,31 @@ def replace_once(text, old, new):
     assert text.count(old) == 1, "QA observer anchor changed: " + old[:120]
     return text.replace(old, new, 1)
 
-# Session 163: a late original update sheet covered four dock nodes after
-# successful mounting. Only the count-zero pre-input mount observation may
-# choose the original optional Later action, under the same 15s deadline.
+# Session 166: the original optional update sheet can obstruct the very
+# readiness/focus conditions that previously gated its observer. Observe it
+# before the main-thread readiness predicate, and again in the fresh dock
+# tree, without changing any of the original strict frame conditions.
+poll_anchor = '''        do{
+            java.util.concurrent.atomic.AtomicBoolean ready=new java.util.concurrent.atomic.AtomicBoolean();
+            onMainChecked(()->{
+                if(observer.resumed.get()!=h.activity||!h.activity.hasWindowFocus())return;'''
+poll_ready = '''        do{
+            if(count==0&&"life-mounted".equals(label)&&avatarPreInputUpdate(h,observer,label)){
+                last="original optional update visible before dock readiness";
+                SystemClock.sleep(200);
+                continue;
+            }
+            java.util.concurrent.atomic.AtomicBoolean ready=new java.util.concurrent.atomic.AtomicBoolean();
+            onMainChecked(()->{
+                if(observer.resumed.get()!=h.activity||!h.activity.hasWindowFocus())return;'''
+source = replace_once(source, poll_anchor, poll_ready)
+# Keep the same guard inside the ready branch for a sheet appearing between observations.
 mounted_anchor = '''                try{
                     if(root!=null&&PKG.equals(str(root.getPackageName())))collectActualHomeTabs(root,h.area,0,new int[]{2048},hits);'''
 mounted_ready = '''                try{
                     if(count==0&&"life-mounted".equals(label)&&
                         lifeOptionalUpdateVisible(root)){
-                        boolean deferred=deferLifeOptionalUpdate(observer,root,label);
+                        boolean deferred=avatarDeferMountedUpdate(h,observer,root,label);
                         last=deferred?"optional update deferred; awaiting actual unobstructed dock":"optional update still visible";
                         SystemClock.sleep(200);
                         continue;
@@ -42,6 +58,17 @@ surface = Path("qa/downloads-surface/SurfaceEntry.inc").read_text(encoding="utf-
 end = "    // UI-only baseline of legacy management affordances."
 assert surface.count(end) == 1
 surface = surface.split(end,1)[0]
+# Exact bounded tree uniqueness, not provider text-search availability.
+# Keep the original four-label check, visibility/package/positive bounds,
+# original focused activity+window and single Later action.
+start_unique = surface.index("    private AccessibilityNodeInfo uniqueSurfaceNode(")
+end_unique = surface.index("    private boolean dismissOptionalUpdate(",start_unique)
+surface = surface[:start_unique] + '''    private AccessibilityNodeInfo uniqueSurfaceNode(AccessibilityNodeInfo root,String label){
+        return avatarUnique(root,PKG,label);
+    }
+''' + surface[end_unique:]
+surface = replace_once(surface,"!later.isClickable()||!later.isEnabled())return false;",
+    "!later.isClickable()||!later.isEnabled()||!later.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK))return false;")
 surface = replace_once(surface, "private void openSurfaceHome(Context ctx)throws Exception{",
     "private void openSurfaceHome(Context ctx,HomeDockObserver observer)throws Exception{")
 surface = replace_once(surface, "if(!deferred&&dismissOptionalUpdate(root)){deferred=true;SystemClock.sleep(500);continue;}",

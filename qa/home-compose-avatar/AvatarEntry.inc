@@ -360,6 +360,7 @@
             Rect[] bounds=awaitMountedHome(h,observer,0,0,"life-mounted");
             require(screenAvatarPixels(bounds[4])==0,"guest dock has no synthetic pixels");
             avatarCapture("guest");
+            avatarRequireUnobstructedFirstTap();
             tapMountedHome(bounds,4);
             find("الاعدادات",15000).recycle();
             awaitMountedHome(h,observer,4,1,"avatar-account");

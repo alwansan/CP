@@ -47,7 +47,15 @@ mounted=re.findall(r"CP_HOME_AVATAR_MOUNTED_PIXELS_PASS owner=(\d+) compose=(\d+
 req(len(mounted)==1 and min(map(int,mounted[0]))>=100,"actual original and Compose pixels")
 restored=re.findall(r"CP_HOME_AVATAR_ROLLBACK_PIXELS_PASS pixels=(\d+)",log)
 req(len(restored)==1 and int(restored[0])>=100,"actual original pixels restored")
-req(log.count("CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true")<=1,"one optional Later at most")
+later="CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"
+sheet="CP_LEGACY_SURFACE_UPDATE_SHEET exact_labels=4"
+deferred=re.findall(r"CP_HOME_AVATAR_UPDATE_DEFERRED phase=(life-initial-legacy|life-mounted) instance=(\d+) count=1 optout_untouched=true",log)
+req(log.count(later)==log.count(sheet)==log.count("CP_HOME_AVATAR_UPDATE_DEFERRED")==len(deferred)<=1,"single guarded optional Later or none")
+if deferred:
+    phase,instance=deferred[0]
+    req(log.index(sheet)<log.index(later)<log.index("CP_HOME_AVATAR_UPDATE_DEFERRED")<log.index("CP_HOME_HOST_FRAME stage=life-mounted")<log.index("CP_HOME_HOST_PHYSICAL_TAP"),"optional Later before accepted count-zero frame and first input")
+    mount=log.index("CP_HOME_HOST_MOUNTED")
+    req((log.index(later)<mount)==(phase=="life-initial-legacy"),"optional Later phase matches actual mount ordering")
 for label in ("guest","editor","picker","preview","saved","returned","mounted-avatar","rollback"):
     p=root/"screens"/("cp-home-avatar-"+label+".png")
     req(p.is_file(),"capture "+label)
