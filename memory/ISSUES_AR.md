@@ -713,3 +713,6 @@ Code195a275e177121061319f7b32a5c32529d5a2d0a: add reader-lifetime opaque HMAC-SH
 
 ## جلسة 135 — legacy item membership baseline closed
 - 46210828469 PASS; actual ZIP15288993533 SHA/CRC/logs/13 PNG/video reviewed; previous QA guard failure retained. Core/IPC/UI/route/performance gates open. See memory/sessions/2026-11-29_cp-dl-legacy-item-membership-closed-135.md.
+
+## جلسة 136 — dormant owner item membership
+- Actual Room/shared owner core prepared, not verified until new JVM and ART gates; no new IPC/UI. See memory/sessions/2026-11-29_cp-dl-item-membership-owner-core-136.md.
