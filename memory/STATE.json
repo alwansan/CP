@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "synthetic_detail_host_closed_candidate_binary_abi_audited",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-host-closed-candidate-abi-217.md",
+  "status": "detail_preview_source_host_witness_closed_actual_binding_blocked",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-detail-preview-boundary-218.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Offline physical search tabs strict pair 46290273742/15321529372 CLOSED after independent ZIP/CRC/raw/screenshot review. New guest seek-period QA 7cae7658605ab46ecbcea71ee92943f03a4d59cf run46291587100 attempt1 in_progress/pending; prepare 141436176717 completed/success; contract 141436259248 in_progress/pending [Cold boot then physically change, reopen and restore original guest seek setting].",
-  "next": "Run46305082370/art15327038885 CLOSED standard Compose same-host fixture on AOSP API35 x86_64 (all four tests and exact focus/preflight gates independently verified); do NOT repeat, nor prior failures or closed season/lifecycle/envelope/catalog gates. Candidate15311175135 exact APK and manifest/DEX/ABI/v2 content signature now independently inspected; no new candidate required for that static evidence. Next review exact c32->b32->tj1 binding implementation and d41 adapter row identity/legacy action dispatch and hj.onDestroyView lifecycle ordering, including child route replacement while activity remains resumed. Prefer a platform-only, bounded same-host presentation lease (plain scalar immutable snapshot + AutoCloseable; no AndroidX types across original/relocated boundary) tied to ORIGINAL child view lifecycle, scoped relocated owners/recomposer on renderer child only, retaining original RecyclerView, show-all, actions, controls and route identity until equivalence. c32.j2 selects up to 5 from season-exact list around parent B, old show-all I uses size>3; do not duplicate or normalize the window, alter selection, infer freshness/empty/success from z or nb or mutate owner. Existing b32 callbacks read and update existing adapter/binding, not a new owner. HomeDockMount.attach actual binary public static platform-only seam, R8 keep comment explicitly signed-test entrypoint, GateInstrumentation reflectively mounts it; no direct method ref in other 13 DEX; not evidence automatic production activation, no blanket dynamic-reflection exclusion. Original Fragment getViewLifecycleOwner returns obfuscated rh2, original LiveData observes rh2/r53, isolated classes12 no method refs to those original lifecycle classes. New dormant read-only bridge only if original callback/identity, view lifecycle, constraint/rollback and actual relocated keep/DEX/resource union compatibility established; test isolated platform ABI/close as needed without another loader or guessed reflection. If actual fresh correlation cannot be established, mark blocker and preserve legacy actions/status; proceed another nonduplicate route gate rather than enabling incorrect view. No invocation of actual catalogue service, identity/data/account/guard writes, direct service reuse or unsafe cross-process access/network bypass. Prior gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes/no repeat. Guest seek BLOCKED; nine actual full production renderers, connected loaded content/playback/download, real-load phone and physical ARM64 OPEN (requires authorized device/owned synthetic media). Check heads/actions before writes; Native-Compose and isolated QA only, CL/Html/feature/download-stability read-only. No production activation, new signed candidate, legacy removal or final release without gates.",
+  "next": "Run46307319302/art15328751609 CLOSED exact-source detail preview audit and host-only scalar lease witness; do not repeat. Actual child route replacement while the same activity stays resumed, original u15 identity, actual post-transform adapter observations and data freshness/correlation remain UNVERIFIED. Next seek an authorized disposable exact-candidate runtime observation of the existing native route (no forced service/account/network/identity, no writes to owner/data). If unavailable, record blocker and advance another genuinely nonduplicate route gate or authorized physical ARM64 gate. Never infer fresh content from c32.z, tj1.O, nb, numeric adapter IDs, early notify, or synthetic flags. Preserve exact original post-transform ej.a sequence and bound selection/Show All observations, no duplicate normalization/reordering, keep RecyclerView, original actions and EpisodeClicked/return listener. Original view lifecycle ON_DESTROY precedes hj binding clear in source; prove actual child replacement/close and reject stale deliveries before integration, no Activity-only lifetime. Only if verified, design dormant same-host platform/JDK-only immutable scalar snapshot + AutoCloseable lease, no cross-ABI AndroidX, no extra owner/loader, no raw IDs/action tokens, no polling or fresh-status claim, relocated renderer scoped to child and explicit rollback/constraint/R8 keep/DEX/resource union proof. Guest seek BLOCKED; no repeat prior closed AOSP synthetic host 46305082370/art15327038885 or other closed gates. Candidate15311175135 unchanged; no new signed APK or activation. Nine production renderers, actual loaded content/actions, real-load performance and physical ARM64 remain OPEN. Native-Compose and isolated QA only writable; CL/Html/feature/download-stability read-only; no secrets, force, identity/network bypass. Verify heads and runs before writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "ce7f85759833b6c4d73890add81f064750cc8bef",
+  "last_verified_head": "ea1020b3a302bc266ee95b62e7817e88abee856c",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -32479,5 +32479,60 @@
     "legacy_retained": true,
     "final_apk": false,
     "next": "Run46305082370/art15327038885 CLOSED standard Compose same-host fixture on AOSP API35 x86_64 (all four tests and exact focus/preflight gates independently verified); do NOT repeat, nor prior failures or closed season/lifecycle/envelope/catalog gates. Candidate15311175135 exact APK and manifest/DEX/ABI/v2 content signature now independently inspected; no new candidate required for that static evidence. Next review exact c32->b32->tj1 binding implementation and d41 adapter row identity/legacy action dispatch and hj.onDestroyView lifecycle ordering, including child route replacement while activity remains resumed. Prefer a platform-only, bounded same-host presentation lease (plain scalar immutable snapshot + AutoCloseable; no AndroidX types across original/relocated boundary) tied to ORIGINAL child view lifecycle, scoped relocated owners/recomposer on renderer child only, retaining original RecyclerView, show-all, actions, controls and route identity until equivalence. c32.j2 selects up to 5 from season-exact list around parent B, old show-all I uses size>3; do not duplicate or normalize the window, alter selection, infer freshness/empty/success from z or nb or mutate owner. Existing b32 callbacks read and update existing adapter/binding, not a new owner. HomeDockMount.attach actual binary public static platform-only seam, R8 keep comment explicitly signed-test entrypoint, GateInstrumentation reflectively mounts it; no direct method ref in other 13 DEX; not evidence automatic production activation, no blanket dynamic-reflection exclusion. Original Fragment getViewLifecycleOwner returns obfuscated rh2, original LiveData observes rh2/r53, isolated classes12 no method refs to those original lifecycle classes. New dormant read-only bridge only if original callback/identity, view lifecycle, constraint/rollback and actual relocated keep/DEX/resource union compatibility established; test isolated platform ABI/close as needed without another loader or guessed reflection. If actual fresh correlation cannot be established, mark blocker and preserve legacy actions/status; proceed another nonduplicate route gate rather than enabling incorrect view. No invocation of actual catalogue service, identity/data/account/guard writes, direct service reuse or unsafe cross-process access/network bypass. Prior gates 46300564012/15325817435, 46301431315/15326410813, 46299633859/15325298779, 46295743342, 46296855994, 46298134718 CLOSED in recorded scopes/no repeat. Guest seek BLOCKED; nine actual full production renderers, connected loaded content/playback/download, real-load phone and physical ARM64 OPEN (requires authorized device/owned synthetic media). Check heads/actions before writes; Native-Compose and isolated QA only, CL/Html/feature/download-stability read-only. No production activation, new signed candidate, legacy removal or final release without gates."
+  },
+  "native_compose_ui_rollout_218": {
+    "entry_head": "ea1020b3a302bc266ee95b62e7817e88abee856c",
+    "entry_qa": "77d1feb77a56eba23061553f8eb606d1326a2b2f",
+    "qa": "8bfe104a5397b907c851475bc28205de31467763",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "seek_guest_status": "blocked",
+    "synthetic_detail_host_status": "closed_standard_compose_aosp_scope_only_not_repeated",
+    "original_preview_source": {
+      "matching_selected_paths": 27,
+      "source_only": true,
+      "owner": "existing parent u15 via hj.a2",
+      "preview_max": 5,
+      "show_all_threshold": 3,
+      "t_callback_updates_show_all": false,
+      "v_callback_updates_show_all": true,
+      "post_transform_list": "ej.a",
+      "d41_episode_query_filter": true,
+      "stable_id": "parseLong(nb) or position fallback, collisions possible",
+      "original_row_and_return_actions_retained": true,
+      "view_destroy_before_binding_clear": true,
+      "actual_resumed_child_replacement_verified": false,
+      "actual_owner_identity_verified": false,
+      "actual_fresh_correlation_verified": false
+    },
+    "detail_preview_boundary_gate": {
+      "status": "closed_exact_source_and_host_synthetic_scope_only",
+      "run": 46307319302,
+      "job": 141485535595,
+      "attempt": 1,
+      "conclusion": "success",
+      "artifact": {
+        "id": 15328751609,
+        "bytes": 4233,
+        "sha256": "f7175d61415685d7db2215fb08084cce0cd7cc50e63dec467a67e480903ef8ba",
+        "entries": 6,
+        "crc_verified": true,
+        "download_reviewed": true
+      },
+      "source_blobs": 18,
+      "ordered_checks": 25,
+      "asymmetry_verified": true,
+      "witness_checks": 27,
+      "deliveries": 3,
+      "platform_scalar_autocloseable_witness": true,
+      "production_binding": false,
+      "actual_runtime": false
+    },
+    "production_bridge_activated": false,
+    "actual_arm64_verified": false,
+    "legacy_retained": true,
+    "final_apk": false,
+    "next": "Run46307319302/art15328751609 CLOSED exact-source detail preview audit and host-only scalar lease witness; do not repeat. Actual child route replacement while the same activity stays resumed, original u15 identity, actual post-transform adapter observations and data freshness/correlation remain UNVERIFIED. Next seek an authorized disposable exact-candidate runtime observation of the existing native route (no forced service/account/network/identity, no writes to owner/data). If unavailable, record blocker and advance another genuinely nonduplicate route gate or authorized physical ARM64 gate. Never infer fresh content from c32.z, tj1.O, nb, numeric adapter IDs, early notify, or synthetic flags. Preserve exact original post-transform ej.a sequence and bound selection/Show All observations, no duplicate normalization/reordering, keep RecyclerView, original actions and EpisodeClicked/return listener. Original view lifecycle ON_DESTROY precedes hj binding clear in source; prove actual child replacement/close and reject stale deliveries before integration, no Activity-only lifetime. Only if verified, design dormant same-host platform/JDK-only immutable scalar snapshot + AutoCloseable lease, no cross-ABI AndroidX, no extra owner/loader, no raw IDs/action tokens, no polling or fresh-status claim, relocated renderer scoped to child and explicit rollback/constraint/R8 keep/DEX/resource union proof. Guest seek BLOCKED; no repeat prior closed AOSP synthetic host 46305082370/art15327038885 or other closed gates. Candidate15311175135 unchanged; no new signed APK or activation. Nine production renderers, actual loaded content/actions, real-load performance and physical ARM64 remain OPEN. Native-Compose and isolated QA only writable; CL/Html/feature/download-stability read-only; no secrets, force, identity/network bypass. Verify heads and runs before writes."
   }
 }
