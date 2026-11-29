@@ -34,4 +34,5 @@ grep -F 'CP_COMPOSE_OWNER_ACTIONLESS_SKIP_PASS metadataUpdates=8' "$OUT/android-
 grep -F 'CP_COMPOSE_OWNER_ITEM_ACTION_PROJECTION_PASS absent=verified serialSkip=verified disabled=verified rotated=verified stale=hidden' "$OUT/android-metrics.txt"
 grep -F 'CP_COMPOSE_OWNER_COHERENT_SNAPSHOT_PASS rows=0,4,0 serial=2,3,13 metadataUpdates=8 listSkipped=verified' "$OUT/android-metrics.txt"
 if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED' "$OUT/android-test.txt"; then exit 1; fi
+grep -F 'CP_COMPOSE_AVATAR_LEASE_PASS singleOwner=true invalidation=forwarded schedule=forwarded pause=restored replacement=verified close=preserved foreign=rejected' "$OUT/android-metrics.txt"
 echo CP_COMPOSE_LAB_RELEASE_GATE_PASS

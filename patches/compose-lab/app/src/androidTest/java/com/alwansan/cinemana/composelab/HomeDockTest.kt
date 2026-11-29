@@ -1,6 +1,8 @@
 package com.alwansan.cinemana.composelab
 
 import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,6 +24,70 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class HomeDockTest {
     @get:Rule val rule = createComposeRule()
+    // Execute on main inside the existing lab test; no real app data.
+    private fun verifyAvatarLease() {
+        var invalidations=0
+        var redraws=0
+        var schedules=0
+        var unschedules=0
+        val task=Runnable {}
+        val owner=object: Drawable.Callback {
+            override fun invalidateDrawable(who: Drawable) { invalidations++ }
+            override fun scheduleDrawable(who: Drawable, what: Runnable, `when`: Long) {
+                assertSame(task,what);assertEquals(123L,`when`);schedules++
+            }
+            override fun unscheduleDrawable(who: Drawable, what: Runnable) {
+                assertSame(task,what);unschedules++
+            }
+        }
+        fun hidden()=ColorDrawable(android.graphics.Color.MAGENTA).apply {
+            setVisible(false,false);callback=owner
+        }
+        val lease=DockAvatarDrawableLease(owner){redraws++}
+        val first=hidden()
+        lease.sync(first)
+        assertTrue(first.isVisible)
+        assertNotSame(owner,first.callback)
+        val bridge=first.callback
+        val initialRedraws=redraws
+        lease.sync(first)
+        assertSame(bridge,first.callback)
+        assertEquals(initialRedraws,redraws)
+        val before=invalidations
+        first.invalidateSelf()
+        assertEquals(before+1,invalidations)
+        assertEquals(initialRedraws+1,redraws)
+        first.scheduleSelf(task,123L);first.unscheduleSelf(task)
+        assertEquals(1,schedules);assertEquals(1,unschedules)
+        // Pause: return callback, make hidden drawable inactive, no redraw
+        // from its later invalidation. Resume reacquires the same original.
+        lease.release(first)
+        assertSame(owner,first.callback);assertFalse(first.isVisible)
+        val afterPause=redraws
+        first.invalidateSelf();assertEquals(afterPause,redraws)
+        lease.sync(first);assertTrue(first.isVisible)
+        // Android can reclaim the callback when setting the same root again.
+        first.callback=owner;first.setVisible(false,false)
+        lease.sync(first);assertTrue(first.isVisible);assertNotSame(owner,first.callback)
+        // A different drawable must never keep the previous callback lease.
+        first.callback=null;first.setVisible(false,false)
+        val second=hidden()
+        lease.sync(second)
+        assertNull(first.callback);assertFalse(first.isVisible)
+        assertTrue(second.isVisible);assertNotSame(owner,second.callback)
+        // Foreground close preserves the already-visible image, not a reload.
+        lease.release(second,keepVisible=true)
+        assertSame(owner,second.callback);assertTrue(second.isVisible)
+        val afterClose=redraws
+        lease.release(second);second.invalidateSelf()
+        assertEquals(afterClose,redraws)
+        // Fail closed if the original owner does not own the callback.
+        val foreign=hidden();foreign.callback=null
+        try { lease.sync(foreign);fail("foreign callback accepted") }
+        catch(expected: IllegalStateException) {}
+        assertNull(foreign.callback);assertFalse(foreign.isVisible)
+        println("CP_COMPOSE_AVATAR_LEASE_PASS singleOwner=true invalidation=forwarded schedule=forwarded pause=restored replacement=verified close=preserved foreign=rejected")
+    }
     @Test fun controlledSelectionAndDirection() {
         val routes=HomeDockRoute.values()
         assertEquals(listOf("home","categories","search","downloads","account"),routes.map{it.key})
@@ -159,7 +225,7 @@ class HomeDockTest {
         rule.runOnIdle {direction.value=LayoutDirection.Rtl;largeText.value=true}
         geometry(true);selection(2);platformSelection(2,true,directionTransition=true)
         routes.indices.forEach{node(it).assertContentDescriptionEquals(routes[it].label)}
-        rule.runOnIdle {assertEquals(6,calls.size)}
+        rule.runOnIdle {assertEquals(6,calls.size);verifyAvatarLease()}
         println("CP_COMPOSE_DOCK_CONTROLLED_PASS routes=5 rtl=ltr acknowledgedOnly=true callbacks=6 motionOff=verified")
         println("CP_COMPOSE_DOCK_LARGE_TEXT_PASS scale=1.4 geometry=verified labels=5")
         println("CP_COMPOSE_DOCK_NAMED_TAB_PASS labels=5 unique=true action=verified selected=verified")

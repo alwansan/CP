@@ -50,9 +50,9 @@ import kotlinx.coroutines.launch
  * second visible, touchable or accessible dock. Platform-only boundary avoids
  * mixing the original and relocated AndroidX types.
  *
- * Guest avatar witness only at this stage: draw the original account icon
- * locally, without moving it or fetching a second image. Authenticated avatar
- * refresh, recreation and device parity must be proven before default enable.
+ * Reuse the original account image owner. When its Material parent is hidden,
+ * a scoped foreground drawable visibility/callback lease preserves Fresco's
+ * natural image lifecycle. Local avatar parity and device parity remain gated.
  */
 class HomeDockMount private constructor(
     private val activity: Activity,
@@ -108,11 +108,39 @@ class HomeDockMount private constructor(
     private var selected by mutableStateOf(actualSelected())
     private var direction by mutableStateOf(actualDirection())
     private var motion by mutableStateOf(animationsEnabled())
+    private var avatarRevision by mutableStateOf(0L)
     private var composed = false
     private var mounted = false
     private var closed = false
     private var registered = false
     private var requests = 0
+    private val avatarLease = DockAvatarDrawableLease(avatar) {
+        // Drawable invalidations normally arrive on main; do not change
+        // snapshot state from an unexpected background callback.
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            if (mounted && !closed && owners.lifecycle.currentState == Lifecycle.State.RESUMED)
+                avatarRevision++
+        } else view.post {
+            if (mounted && !closed && owners.lifecycle.currentState == Lifecycle.State.RESUMED)
+                avatarRevision++
+        }
+    }
+
+    private fun syncAvatarLease() {
+        val eligible = mounted && !closed && nav.isShown && view.isShown &&
+            avatar.isAttachedToWindow && avatar.windowVisibility == View.VISIBLE &&
+            owners.lifecycle.currentState == Lifecycle.State.RESUMED
+        if (!eligible) {
+            avatarLease.release(avatar.drawable)
+            return
+        }
+        check(avatar.parent === nav.findViewById<View>(ids[4])) { "original avatar owner replaced" }
+        // Exact audited Fresco root; leave the existing guest vector untouched.
+        // Do not access private Fresco methods/fields or issue another image URI.
+        avatarLease.sync(avatar.drawable?.takeIf {
+            it.javaClass.name == "com.facebook.drawee.generic.RootDrawable"
+        })
+    }
 
     private fun actualSelected(): HomeDockRoute {
         val id = readSelected.asInt
@@ -142,9 +170,10 @@ class HomeDockMount private constructor(
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     HomeDock(selected, ::request, motion = motion, accountIcon = {
                         Canvas(Modifier.fillMaxSize()) {
-                            // Reuse the actual original local icon, never transfer
-                            // its drawable callback, URI, parent or credentials.
-                            if (avatar.width > 0 && avatar.height > 0) {
+                            // Read snapshot revision in the draw phase, not in
+                            // composition; forward owner invalidations only.
+                            // The same original view draws, no bitmap or URI copy.
+                            if (avatarRevision >= 0L && avatar.width > 0 && avatar.height > 0) {
                                 drawIntoCanvas { canvas ->
                                     val c = canvas.nativeCanvas
                                     val save = c.save()
@@ -182,8 +211,12 @@ class HomeDockMount private constructor(
     }
 
     override fun onPreDraw(): Boolean {
-        if (closed || !nav.isShown) return true
+        if (closed) return true
         try {
+            if (!nav.isShown) {
+                avatarLease.release(avatar.drawable)
+                return true
+            }
             check(legacy.parent === nav && view.parent === nav && nav.childCount == 2)
             selected = actualSelected()
             direction = actualDirection()
@@ -198,7 +231,10 @@ class HomeDockMount private constructor(
                 Log.i("CPNativeUi","CP_HOME_HOST_MOUNTED legacy=hidden owner=original motion="+motion)
                 return false
             }
-            if (mounted) check(legacy.visibility == View.INVISIBLE && view.visibility == View.VISIBLE)
+            if (mounted) {
+                check(legacy.visibility == View.INVISIBLE && view.visibility == View.VISIBLE)
+                syncAvatarLease()
+            }
             return true
         } catch (failure: Throwable) {
             Log.e("CPNativeUi","CP_HOME_HOST_ROLLBACK preDraw",failure)
@@ -216,15 +252,21 @@ class HomeDockMount private constructor(
         if (registered) activity.application.unregisterActivityLifecycleCallbacks(this)
         // Restore the same controller and icon, not a rebuilt menu.
         view.visibility = View.GONE
-        try { view.disposeComposition() }
-        finally {
-            if (view.parent === nav) nav.removeView(view)
-            legacy.visibility = legacyVisibility
-            legacy.importantForAccessibility = legacyAccessibility
-            owners.lifecycle.currentState = Lifecycle.State.DESTROYED
-            recomposer.cancel()
-            scope.cancel()
-            Log.i("CPNativeUi","CP_HOME_HOST_UNMOUNTED legacy=restored requests="+requests)
+        try {
+            avatarLease.release(avatar.drawable, keepVisible = legacyVisibility == View.VISIBLE &&
+                nav.isShown && !activity.isDestroyed && avatar.windowVisibility == View.VISIBLE &&
+                owners.lifecycle.currentState == Lifecycle.State.RESUMED)
+        } finally {
+            try { view.disposeComposition() }
+            finally {
+                if (view.parent === nav) nav.removeView(view)
+                legacy.visibility = legacyVisibility
+                legacy.importantForAccessibility = legacyAccessibility
+                owners.lifecycle.currentState = Lifecycle.State.DESTROYED
+                recomposer.cancel()
+                scope.cancel()
+                Log.i("CPNativeUi","CP_HOME_HOST_UNMOUNTED legacy=restored requests="+requests)
+            }
         }
     }
     override fun onActivityCreated(a: Activity, b: Bundle?) {}
@@ -232,13 +274,24 @@ class HomeDockMount private constructor(
         if (a === activity && !closed) owners.lifecycle.currentState = Lifecycle.State.STARTED
     }
     override fun onActivityResumed(a: Activity) {
-        if (a === activity && !closed) owners.lifecycle.currentState = Lifecycle.State.RESUMED
+        if (a === activity && !closed) {
+            owners.lifecycle.currentState = Lifecycle.State.RESUMED
+            // Original Home.onResume refreshes the image in the same turn;
+            // the next real traversal observes its current drawable.
+            if (mounted) view.invalidate()
+        }
     }
     override fun onActivityPaused(a: Activity) {
-        if (a === activity && !closed) owners.lifecycle.currentState = Lifecycle.State.STARTED
+        if (a === activity && !closed) {
+            owners.lifecycle.currentState = Lifecycle.State.STARTED
+            avatarLease.release(avatar.drawable)
+        }
     }
     override fun onActivityStopped(a: Activity) {
-        if (a === activity && !closed) owners.lifecycle.currentState = Lifecycle.State.CREATED
+        if (a === activity && !closed) {
+            owners.lifecycle.currentState = Lifecycle.State.CREATED
+            avatarLease.release(avatar.drawable)
+        }
     }
     override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
     override fun onActivityDestroyed(a: Activity) { if (a === activity) close() }

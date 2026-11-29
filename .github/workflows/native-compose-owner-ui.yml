@@ -12,6 +12,8 @@ on:
       - 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hx2.smali'
       - 'Cinemana_PATCH252_Project/app/res/menu/menu_navigation.xml'
       - 'scripts/test_home_dock_order.py'
+      - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/HomeDockMount.kt'
+      - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/DockAvatarDrawableLease.kt'
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt'
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/NativeUiProbeActivity.kt'
       - 'patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/LabOwnerClient.kt'
