@@ -9,9 +9,9 @@
         Rect row;
         int dest,depth,visibleMask;
         String state,controls,raw,dismissRaw;
-        String modelStatus="NONE",viewStatus="NONE",ime="unknown",surface="-";
+        String categoryStatus="NONE",bindingStatus="NONE",viewStatus="NONE",ime="unknown",surface="-";
         boolean statusShown,progress,error,secondary,retry,labels;
-        boolean errorReady(){return "ERROR".equals(modelStatus)&&"ERROR".equals(viewStatus)&&statusShown&&!progress&&error&&secondary&&retry&&labels&&"false".equals(ime)&&visibleMask==3;}
+        boolean errorReady(){return "EMPTY".equals(categoryStatus)&&"ERROR".equals(bindingStatus)&&"ERROR".equals(viewStatus)&&statusShown&&!progress&&error&&secondary&&retry&&labels&&"false".equals(ime)&&visibleMask==3;}
         int year;
         boolean same(SearchFrame f){
             return f!=null&&home==f.home&&root==f.root&&ctrl==f.ctrl&&leaf==f.leaf&&vm==f.vm&&fragment==f.fragment&&dialog==f.dialog&&
@@ -85,11 +85,15 @@
             }
         }
         require(status!=null,"actual original filter StatusView");
+        // vs0.i reads xk.d LiveData directly into StatusView.setStatus; hz3.w is a separate category result.
+        Object binding=Class.forName("com.shabakaty.downloader.xk").getField("d").get(f.vm);
+        require(binding!=null&&"com.shabakaty.downloader.xv2".equals(binding.getClass().getName()),"actual original binding status LiveData");
+        f.bindingStatus=searchStatusName(binding.getClass().getMethod("getValue").invoke(binding));
         Object live=f.vm.getClass().getField("w").get(f.vm);
         Object result=live.getClass().getMethod("getValue").invoke(live);
         if(result!=null){
             require("com.shabakaty.downloader.tj".equals(result.getClass().getName()),"actual original category result");
-            f.modelStatus=searchStatusName(result.getClass().getField("a").get(result));
+            f.categoryStatus=searchStatusName(result.getClass().getField("a").get(result));
         }
         f.viewStatus=searchStatusName(status.getClass().getMethod("getStatus").invoke(status));
         android.view.View progress=status.findViewById(settingsId(a,"status_progress_bar","id"));
@@ -106,11 +110,11 @@
         }
         android.view.WindowInsets insets=f.dialog.getWindow().getDecorView().getRootWindowInsets();
         f.ime=insets==null?"unknown":String.valueOf(insets.isVisible(android.view.WindowInsets.Type.ime()));
-        f.surface=settingsHash(f.modelStatus+"|"+f.viewStatus+"|"+f.statusShown+"|"+f.progress+"|"+f.error+"|"+f.secondary+"|"+f.retry+"|"+f.labels+"|"+f.ime);
+        f.surface=settingsHash(f.categoryStatus+"|"+f.bindingStatus+"|"+f.viewStatus+"|"+f.statusShown+"|"+f.progress+"|"+f.error+"|"+f.secondary+"|"+f.retry+"|"+f.labels+"|"+f.ime);
     }
     private void searchSurfaceLog(String marker,String mode,SearchFrame f){
         Log.i(TAG,marker+" mode="+mode+" home="+nestedId(f.home)+" root="+nestedId(f.root)+" controller="+nestedId(f.ctrl)+" leaf="+nestedId(f.leaf)+" vm="+nestedId(f.vm)+
-            " dialog="+nestedId(f.fragment)+" state="+f.state+" mask="+f.visibleMask+" model="+f.modelStatus+" status="+f.viewStatus+" shown="+f.statusShown+" progress="+f.progress+
+            " dialog="+nestedId(f.fragment)+" state="+f.state+" mask="+f.visibleMask+" category="+f.categoryStatus+" binding="+f.bindingStatus+" status="+f.viewStatus+" shown="+f.statusShown+" progress="+f.progress+
             " error="+f.error+" secondary="+f.secondary+" retry="+f.retry+" labels="+f.labels+" ime="+f.ime+" digest="+f.surface+" ready="+f.errorReady());
     }
     private SearchFrame searchInspect(HomeDockObserver o,int expected)throws Exception{
@@ -213,7 +217,7 @@
         do{
             SearchFrame f=searchInspect(o,expected);
             if(filter&&f!=null){
-                require(entry!=null&&entry.home==f.home&&entry.root==f.root&&entry.ctrl==f.ctrl&&entry.leaf==f.leaf&&entry.vm==f.vm&&entry.raw.equals(f.raw),"same original untouched entry throughout natural category settlement");
+                require(entry!=null&&entry.home==f.home&&entry.root==f.root&&entry.ctrl==f.ctrl&&entry.leaf==f.leaf&&entry.vm==f.vm&&entry.raw.equals(f.raw),"same original untouched entry throughout natural surface settlement");
                 if(firstDialog==null)firstDialog=f;
                 require(firstDialog.fragment==f.fragment&&firstDialog.dialog==f.dialog,"same actual original dialog throughout settlement");
                 searchSurfaceLog("CP_HOME_SEARCH_SURFACE_SAMPLE",mode,f);
@@ -225,7 +229,7 @@
                 if(filter)searchSurfaceLog("CP_HOME_SEARCH_SURFACE_SETTLED",mode,f);
                 Log.i(TAG,"CP_HOME_SEARCH_FRAME mode="+mode+" phase="+phase+" home="+nestedId(f.home)+" root="+nestedId(f.root)+" controller="+nestedId(f.ctrl)+
                     " leaf="+nestedId(f.leaf)+" vm="+nestedId(f.vm)+" dialog="+(f.fragment==null?0:nestedId(f.fragment))+" dest="+f.dest+" depth="+f.depth+
-                    " state="+f.state+" controls="+f.controls+" visibleMask="+f.visibleMask+" stableFrames=2");
+                    " state="+f.state+" controls="+f.controls+" visibleMask="+f.visibleMask+" stableFrames="+(filter?3:2));
                 Log.i(TAG,"CP_HOME_SEARCH_TYPED mode="+mode+" phase="+phase+" year="+f.year+" state="+f.state+" dismiss="+(f.dismissRaw==null?"-":settingsHash(f.dismissRaw)));
                 return f;
             }
@@ -254,7 +258,7 @@
         Log.i(TAG,"CP_HOME_SEARCH_DISMISS_INPUT mode="+mode+" category=-1 rating=0 textEmpty=true firstYear=1900 lastYear="+before.year+" digest="+settingsHash(opened.dismissRaw));
         searchWindowGuard(opened);
         SearchFrame preBack=searchInspect(o,SEARCH_FILTER);
-        require(preBack!=null&&preBack.same(opened)&&preBack.errorReady(),"same actual settled original error surface and no IME immediately before Back");
+        require(preBack!=null&&preBack.same(opened)&&preBack.errorReady(),"same actual settled category EMPTY, binding/view ERROR and no IME immediately before Back");
         searchSurfaceLog("CP_HOME_SEARCH_SURFACE_PRE_BACK",mode,preBack);
         Log.i(TAG,"CP_HOME_SEARCH_BACK mode="+mode+" once=true");
         shell("input keyevent 4");

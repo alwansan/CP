@@ -35,9 +35,10 @@ def check(mode,root):
     req(log.count(marker)==inst.count(marker)==1 and "INSTRUMENTATION_CODE: -1" in inst,"actual runtime pass")
     for fail in ("CP_HOME_SEARCH_FILTER_FAIL","CP_HOME_SEARCH_CLEANUP_FAIL","CP_NATIVE_GATE_LAUNCHER_ANR_RECOVERED","INSTRUMENTATION_FAILED","Process crashed"):
         req(fail not in log+inst,"absent "+fail)
-    frames=list(re.finditer(r"CP_HOME_SEARCH_FRAME mode=(\w+) phase=(\w+) home=(\d+) root=(\d+) controller=(\d+) leaf=(\d+) vm=(\d+) dialog=(\d+) dest=(\d+) depth=(\d+) state=([a-f0-9]{64}) controls=([a-f0-9]{64}|-) visibleMask=(\d+) stableFrames=2",log))
+    frames=list(re.finditer(r"CP_HOME_SEARCH_FRAME mode=(\w+) phase=(\w+) home=(\d+) root=(\d+) controller=(\d+) leaf=(\d+) vm=(\d+) dialog=(\d+) dest=(\d+) depth=(\d+) state=([a-f0-9]{64}) controls=([a-f0-9]{64}|-) visibleMask=(\d+) stableFrames=([23])",log))
     req([(f.group(1),f.group(2),f.group(9),f.group(10)) for f in frames]==[(mode,p,d,n) for p,d,n in (("before","3101","1"),("filter","3102","2"),("after","3101","1"))],"original graph 3101 -> 3102 -> 3101")
     a,b,c=frames
+    req([f.group(14) for f in frames]==["2","3","2"],"actual stable frame counts")
     req(len({f.group(3,4,5,6,7) for f in frames})==1 and a.group(8)==c.group(8)=="0" and b.group(8)!="0","same original Home/root/controller/leaf/model and actual dialog")
     req(a.group(12,13)==c.group(12,13)==("-","0") and b.group(12)!="-" and b.group(13)=="3","actual offline dialog control digest/mask")
     typed=list(re.finditer(r"CP_HOME_SEARCH_TYPED mode=(\w+) phase=(\w+) year=(\d+) state=([a-f0-9]{64}) dismiss=([a-f0-9]{64}|-)",log))
@@ -51,18 +52,18 @@ def check(mode,root):
     ret=f"CP_HOME_SEARCH_RETURN mode={mode} sameGraph=true sameModel=true originalDialogDismissed=true exactDismissDelta=true category=0:-1 count=0:1"
     req(log.count(input_line)==log.count(ret)==1,"specific original dismiss witnessed")
     # Explicit original status/IME witness in addition to the unchanged full state checks.
-    surface_pattern=r" mode=(\w+) home=(\d+) root=(\d+) controller=(\d+) leaf=(\d+) vm=(\d+) dialog=(\d+) state=([a-f0-9]{64}) mask=(\d+) model=(NONE|SUCCESS|ERROR|LOADING|EMPTY) status=(NONE|SUCCESS|ERROR|LOADING|EMPTY) shown=(true|false) progress=(true|false) error=(true|false) secondary=(true|false) retry=(true|false) labels=(true|false) ime=(true|false|unknown) digest=([a-f0-9]{64}) ready=(true|false)"
+    surface_pattern=r" mode=(\w+) home=(\d+) root=(\d+) controller=(\d+) leaf=(\d+) vm=(\d+) dialog=(\d+) state=([a-f0-9]{64}) mask=(\d+) category=(NONE|SUCCESS|ERROR|LOADING|EMPTY) binding=(NONE|SUCCESS|ERROR|LOADING|EMPTY) status=(NONE|SUCCESS|ERROR|LOADING|EMPTY) shown=(true|false) progress=(true|false) error=(true|false) secondary=(true|false) retry=(true|false) labels=(true|false) ime=(true|false|unknown) digest=([a-f0-9]{64}) ready=(true|false)"
     surface_samples=list(re.finditer("CP_HOME_SEARCH_SURFACE_SAMPLE"+surface_pattern,log))
     surface_settled=list(re.finditer("CP_HOME_SEARCH_SURFACE_SETTLED"+surface_pattern,log))
     surface_back=list(re.finditer("CP_HOME_SEARCH_SURFACE_PRE_BACK"+surface_pattern,log))
     req(len(surface_samples)>=3 and len(surface_settled)==len(surface_back)==1,"actual original surface samples, settled and pre-Back witness")
     for f in surface_samples+surface_settled+surface_back:
         req(f.group(1)==mode and f.group(2,3,4,5,6,7)==b.group(3,4,5,6,7,8) and f.group(8)==expected[0],"same actual original dialog and untouched state throughout natural settlement")
-        req(f.group(19)==digest("|".join(f.group(i) for i in range(10,19))),"recompute status/IME digest")
-        ready=f.group(9)=="3" and f.group(10,11,12,13,14,15,16,17,18)==("ERROR","ERROR","true","false","true","true","true","true","false")
-        req((f.group(20)=="true")==ready,"reclassify actual original error/IME sample")
+        req(f.group(20)==digest("|".join(f.group(i) for i in range(10,20))),"recompute status/IME digest")
+        ready=f.group(9)=="3" and f.group(10,11,12,13,14,15,16,17,18,19)==("EMPTY","ERROR","ERROR","true","false","true","true","true","true","false")
+        req((f.group(21)=="true")==ready,"reclassify actual separate category/binding/view/IME sample")
     sf=surface_settled[0]; sb=surface_back[0]
-    req(all(f.groups()==sf.groups() for f in surface_samples[-3:]) and sf.group(20)=="true" and sb.groups()==sf.groups(),"three consecutive same settled ERROR/no-IME samples and unchanged pre-Back")
+    req(all(f.groups()==sf.groups() for f in surface_samples[-3:]) and sf.group(21)=="true" and sb.groups()==sf.groups(),"three consecutive same settled category EMPTY, binding/view ERROR/no-IME samples and unchanged pre-Back")
     req(all(f.start()<sf.start() for f in surface_samples) and sf.start()<b.start()<sb.start(),"surface evidence before Back")
     home=a.group(3)
     settled=list(re.finditer(r"CP_HOME_SETTINGS_STARTUP_SETTLED home=(\d+) deferred=(true|false) pending=false running=false optout=false stableFrames=3",log))
@@ -106,7 +107,7 @@ def check(mode,root):
     req(not (root/"logs/crash.txt").read_text(errors="replace").strip(),"empty crash buffer")
     req("<no ANR has occurred since boot>" in (root/"logs/last-anr.txt").read_text(errors="replace") and not re.search(r"ANR in\s+com\.cinemana\.pro",log),"no app or system ANR")
     print("CP_HOME_SEARCH_FILTER_MODE_WITNESS_PASS",mode)
-    return (ident,(root/"qa-commit.txt").read_text().strip(),year,expected,b.group(12,13),dismiss(year),sf.group(19),count)
+    return (ident,(root/"qa-commit.txt").read_text().strip(),year,expected,b.group(12,13),dismiss(year),sf.group(20),count)
 
 if __name__=="__main__":
     mode=sys.argv[1]

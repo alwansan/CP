@@ -55,7 +55,7 @@ collect(){
             echo 'Comparison not invoked; readiness blocked before instrumentation. See preflight status and raw samples.'
         fi
         echo 'Fresh offline API35 x86_64, guest only; no seed/permission/authentication, app state injection, production changes, direct navigation call or replay.'
-        echo "Mode: $mode; fresh install, exact original search graph and actual filter dialog/Back, exact n:0->-1 p:0->1 delta, other measured fields unchanged; actual natural settled original model/StatusView ERROR, localized visible error/retry and no IME before Back; no manual filter edits, clear or submit, no remote results."
+        echo "Mode: $mode; fresh install, exact original search graph and actual filter dialog/Back, exact n:0->-1 p:0->1 delta, other measured fields unchanged; actual natural settled original category EMPTY and binding xk.d/StatusView ERROR, localized visible error/retry and no IME before Back; no manual filter edits, clear or submit, no remote results."
         echo 'Not remote content, all nine routes, animation performance, ARM64 or phone parity.'
     } > evidence/REPORT.md
     exit "$rc"
