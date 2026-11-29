@@ -8,6 +8,9 @@ for name,sha in {"derive.py":"0488b35d3ba60c9b04210be083e663353058ecb8","Setting
     assert subprocess.check_output(["git","hash-object",str(base/name)],text=True).strip()==sha,name
 subprocess.run([sys.executable,str(base/"derive.py"),str(out)],check=True)
 text=out.read_text(encoding="utf-8")
+anchor='remuxUi="true".equals(args.getString("remux_ui"));start();}'
+assert text.count(anchor)==1
+text=text.replace(anchor,anchor.replace("start();",'searchMode=args.getString("search_mode");start();'),1)
 marker="    @Override public void onStart(){"
 assert text.count(marker)==1
 out.write_text(text.split(marker,1)[0]+(here/"SearchEntry.inc").read_text(encoding="utf-8")+"\n}\n",encoding="utf-8")

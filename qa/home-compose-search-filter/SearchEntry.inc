@@ -1,16 +1,18 @@
 
     private static final int SEARCH_START=0xc1d, SEARCH_FILTER=0xc1e;
-    private static final String FILTER_PASS="CP_HOME_SEARCH_FILTER_PASS originalDialog=verified sameGraph=true values=equal taps=6 backs=2 requests=2 rollback=verified";
+    private String searchMode;
+    private static final String FILTER_PASS="CP_HOME_SEARCH_FILTER_PASS";
     private static final class SearchFrame{
         Activity home;
         Object root,ctrl,leaf,vm,fragment;
         Dialog dialog;
         Rect row;
         int dest,depth,visibleMask;
-        String state,controls;
+        String state,controls,raw,dismissRaw;
+        int year;
         boolean same(SearchFrame f){
             return f!=null&&home==f.home&&root==f.root&&ctrl==f.ctrl&&leaf==f.leaf&&vm==f.vm&&fragment==f.fragment&&dialog==f.dialog&&
-                dest==f.dest&&depth==f.depth&&visibleMask==f.visibleMask&&Objects.equals(row,f.row)&&Objects.equals(state,f.state)&&Objects.equals(controls,f.controls);
+                dest==f.dest&&depth==f.depth&&visibleMask==f.visibleMask&&Objects.equals(row,f.row)&&Objects.equals(state,f.state)&&Objects.equals(controls,f.controls)&&Objects.equals(dismissRaw,f.dismissRaw)&&year==f.year;
         }
     }
     private String filterScalar(Object v){
@@ -35,7 +37,30 @@
         b.append(";selected=").append(tabs.getClass().getMethod("getSelectedTabPosition").invoke(tabs));
         b.append(";page=").append(pager.getClass().getMethod("getCurrentItem").invoke(pager));
         b.append(";modelTab=").append(vm.getClass().getField("r").getInt(vm));
-        return settingsHash(b.toString());
+        return b.toString();
+    }
+    // Read-only prediction of exactly the source-observed offline normalization.
+    private String searchExpected(int year,int category,int count){
+        require(year>=1900&&year<=2100,"bounded model year");
+        StringBuilder b=new StringBuilder();
+        Object[] values={"",category,0,count,"1900",String.valueOf(year),""};
+        String[] keys={"m","n","o","p","t","u","v"};
+        for(int j=0;j<keys.length;j++)b.append(keys[j]).append('=').append(filterScalar(values[j])).append(';');
+        b.append("query=").append(filterScalar("")).append(";tabs=3;selected=0;page=0;modelTab=0");
+        return b.toString();
+    }
+    private String searchDismissValues(Object vm,android.view.View panel,Activity a)throws Exception{
+        Object live=vm.getClass().getField("s").get(vm);
+        String[] years=(String[])live.getClass().getMethod("getValue").invoke(live);
+        require(years!=null,"actual original year choices");
+        android.widget.NumberPicker first=(android.widget.NumberPicker)panel.findViewById(settingsId(a,"filter_first_year_picker","id"));
+        android.widget.NumberPicker last=(android.widget.NumberPicker)panel.findViewById(settingsId(a,"filter_second_year_picker","id"));
+        android.view.View spinner=panel.findViewById(settingsId(a,"filter_category_spinner","id"));
+        android.view.View rating=panel.findViewById(settingsId(a,"filter_rating_slider","id"));
+        android.widget.EditText input=(android.widget.EditText)panel.findViewById(settingsId(a,"textInputEditText","id"));
+        int n=(Integer)spinner.getClass().getMethod("getSelectedIndex").invoke(spinner);
+        int o=((Number)rating.getClass().getMethod("getValue").invoke(rating)).intValue();
+        return "m="+filterScalar(input.getText().toString())+";n="+filterScalar(n)+";o="+filterScalar(o)+";t="+filterScalar(years[first.getValue()])+";u="+filterScalar(years[last.getValue()])+";";
     }
     private SearchFrame searchInspect(HomeDockObserver o,int expected)throws Exception{
         final SearchFrame[] out={null};
@@ -66,7 +91,7 @@
             require("com.shabakaty.downloader.hz3".equals(vm.getClass().getName()),"actual original search model");
             Object fragment=child.getClass().getMethod("I",String.class).invoke(child,"androidx-nav-fragment:navigator:dialog:0");
             SearchFrame f=new SearchFrame();f.home=a;f.root=root;f.ctrl=ctrl;f.leaf=leaf;f.vm=vm;f.dest=id;f.depth=depth;
-            f.state=searchState(vm,leafView,a);
+            f.raw=searchState(vm,leafView,a);f.state=settingsHash(f.raw);f.year=vm.getClass().getField("l").getInt(vm);
             if(expected==SEARCH_START){
                 if(!a.hasWindowFocus()||fragment!=null)return;
                 android.view.View row=leafView.findViewById(settingsId(a,"search_adv_filter","id"));
@@ -105,7 +130,7 @@
                     }
                 }
                 require((f.visibleMask&1)!=0,"actual visible dialog close control");
-                f.fragment=fragment;f.dialog=dialog;f.controls=settingsHash(controls.toString());
+                f.fragment=fragment;f.dialog=dialog;f.controls=settingsHash(controls.toString());f.dismissRaw=searchDismissValues(vm,panel,a);
             }
             out[0]=f;
         });
@@ -136,6 +161,7 @@
                 Log.i(TAG,"CP_HOME_SEARCH_FRAME mode="+mode+" phase="+phase+" home="+nestedId(f.home)+" root="+nestedId(f.root)+" controller="+nestedId(f.ctrl)+
                     " leaf="+nestedId(f.leaf)+" vm="+nestedId(f.vm)+" dialog="+(f.fragment==null?0:nestedId(f.fragment))+" dest="+f.dest+" depth="+f.depth+
                     " state="+f.state+" controls="+f.controls+" visibleMask="+f.visibleMask+" stableFrames=2");
+                Log.i(TAG,"CP_HOME_SEARCH_TYPED mode="+mode+" phase="+phase+" year="+f.year+" state="+f.state+" dismiss="+(f.dismissRaw==null?"-":settingsHash(f.dismissRaw)));
                 return f;
             }
             last=f;SystemClock.sleep(200);
@@ -151,11 +177,16 @@
     private SearchFrame[] searchExercise(HomeDockObserver o,String mode)throws Exception{
         SearchFrame before=searchAwait(o,SEARCH_START,mode,"before");
         searchCapture(mode+"-before",before);
+        require(before.raw.equals(searchExpected(before.year,0,0)),"natural original default state, not seeded or reset");
         searchWindowGuard(before);
         Log.i(TAG,"CP_HOME_SEARCH_TAP mode="+mode+" target=originalFilter bounds="+before.row+" once=true");
         shell("input tap "+before.row.centerX()+" "+before.row.centerY());
         SearchFrame opened=searchAwait(o,SEARCH_FILTER,mode,"filter");
         searchCapture(mode+"-filter",opened);
+        require(before.year==opened.year&&before.raw.equals(opened.raw)&&opened.visibleMask==3,"untouched state at actual offline dialog open");
+        String expectedControls="m="+filterScalar("")+";n="+filterScalar(-1)+";o="+filterScalar(0)+";t="+filterScalar("1900")+";u="+filterScalar(String.valueOf(before.year))+";";
+        require(expectedControls.equals(opened.dismissRaw),"actual original hidden controls predict category -1 with unchanged years/rating/text");
+        Log.i(TAG,"CP_HOME_SEARCH_DISMISS_INPUT mode="+mode+" category=-1 rating=0 textEmpty=true firstYear=1900 lastYear="+before.year+" digest="+settingsHash(opened.dismissRaw));
         searchWindowGuard(opened);
         Log.i(TAG,"CP_HOME_SEARCH_BACK mode="+mode+" once=true");
         shell("input keyevent 4");
@@ -163,9 +194,9 @@
         searchCapture(mode+"-after",after);
         require(before.home==opened.home&&before.home==after.home&&before.root==opened.root&&before.root==after.root&&before.ctrl==opened.ctrl&&before.ctrl==after.ctrl&&
             before.leaf==opened.leaf&&before.leaf==after.leaf&&before.vm==opened.vm&&before.vm==after.vm,"same original search graph/model through dialog and Back");
-        require(before.state.equals(opened.state)&&before.state.equals(after.state),"untouched original measured search state stable");
+        require(before.year==after.year&&after.raw.equals(searchExpected(before.year,-1,1)),"exact original dismiss delta n:0->-1 p:0->1, every other measured field unchanged");
         onMainChecked(()->require(!opened.dialog.isShowing(),"original dialog dismissed"));
-        Log.i(TAG,"CP_HOME_SEARCH_RETURN mode="+mode+" sameGraph=true sameModel=true originalDialogDismissed=true stateStable=true");
+        Log.i(TAG,"CP_HOME_SEARCH_RETURN mode="+mode+" sameGraph=true sameModel=true originalDialogDismissed=true exactDismissDelta=true category=0:-1 count=0:1");
         return new SearchFrame[]{before,opened,after};
     }
     @Override public void onStart(){
@@ -186,43 +217,47 @@
             setStage("search-startup");
             settingsOpenHome(ctx,observer);
             Activity initial=observer.resumed.get();
-            HomeDockState old=awaitHomeDock(observer,0,"search-legacy-home");
-            avatarRequireUnobstructedFirstTap();tapHomeDock(old,2);
-            awaitHomeDock(observer,2,"search-legacy-entry");
-            setStage("search-legacy-filter");
-            SearchFrame[] first=searchExercise(observer,"legacy");
-            old=awaitHomeDock(observer,2,"search-legacy-return");
-            avatarRequireUnobstructedFirstTap();tapHomeDock(old,0);
-            awaitHomeDock(observer,0,"search-legacy-home-return");
-            setStage("search-mount");
-            mounted=mountActualHome(observer);final MountedHome h=mounted;
-            require(h.activity==initial,"same actual Home");final android.view.View compose=h.nav.getChildAt(1);
-            Rect[] bounds=awaitMountedHome(h,observer,0,0,"search-mounted");
-            avatarRequireUnobstructedFirstTap();tapMountedHome(bounds,2);
-            awaitMountedHome(h,observer,2,1,"search-compose-entry");
-            setStage("search-compose-filter");
-            SearchFrame[] second=searchExercise(observer,"compose");
-            require(first[0].home==second[0].home&&first[0].root==second[0].root&&first[0].ctrl==second[0].ctrl&&first[0].vm==second[0].vm&&
-                first[0].state.equals(second[0].state)&&first[1].controls.equals(second[1].controls)&&first[1].visibleMask==second[1].visibleMask&&first[1].fragment!=second[1].fragment&&first[1].dialog!=second[1].dialog,
-                "same original graph/model and measured controls, two distinct original dialogs");
-            Log.i(TAG,"CP_HOME_SEARCH_EQUAL state="+first[0].state+" controls="+first[1].controls+" visibleMask="+first[1].visibleMask+" distinctDialogs=true");
-            bounds=awaitMountedHome(h,observer,2,1,"search-compose-return");
-            avatarRequireUnobstructedFirstTap();tapMountedHome(bounds,0);
-            awaitMountedHome(h,observer,0,2,"search-compose-home-return");
-            setStage("search-rollback");
-            onMainChecked(()->{
-                h.handle.close();h.handle.close();
-                require(h.requests==2&&h.nav.getChildCount()==1&&h.nav.getChildAt(0)==h.legacy&&compose.getParent()==null&&!compose.isAttachedToWindow()&&
-                    h.legacy.getVisibility()==android.view.View.VISIBLE&&h.legacy.getImportantForAccessibility()==h.oldAccessibility&&h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"exact original dock rollback");
-            });
-            awaitHomeDock(observer,0,"search-restored");
-            avatarRequireUnobstructedFirstTap();requireFocused(HOME_DOCK_ACTIVITY);
-            shell("screencap -p /data/local/tmp/cp-home-search-rollback.png");
-            avatarRequireUnobstructedFirstTap();requireFocused(HOME_DOCK_ACTIVITY);Log.i(TAG,"CP_HOME_SEARCH_CAPTURE label=rollback");
+            require("legacy".equals(searchMode)||"compose".equals(searchMode),"explicit isolated comparison mode");
+            String mode=searchMode;
+            HomeDockState old=awaitHomeDock(observer,0,"search-"+mode+"-home");
+            if("legacy".equals(mode)){
+                avatarRequireUnobstructedFirstTap();tapHomeDock(old,2);
+                awaitHomeDock(observer,2,"search-legacy-entry");
+                setStage("search-legacy-filter");
+                searchExercise(observer,mode);
+                old=awaitHomeDock(observer,2,"search-legacy-return");
+                avatarRequireUnobstructedFirstTap();tapHomeDock(old,0);
+                awaitHomeDock(observer,0,"search-legacy-home-return");
+                require(observer.resumed.get()==initial,"same original Home without mount");
+                Log.i(TAG,"CP_HOME_SEARCH_LEGACY_INTACT noMount=true");
+            }else{
+                setStage("search-mount");
+                mounted=mountActualHome(observer);final MountedHome h=mounted;
+                require(h.activity==initial,"same actual Home");final android.view.View compose=h.nav.getChildAt(1);
+                Rect[] bounds=awaitMountedHome(h,observer,0,0,"search-mounted");
+                avatarRequireUnobstructedFirstTap();tapMountedHome(bounds,2);
+                awaitMountedHome(h,observer,2,1,"search-compose-entry");
+                setStage("search-compose-filter");
+                searchExercise(observer,mode);
+                bounds=awaitMountedHome(h,observer,2,1,"search-compose-return");
+                avatarRequireUnobstructedFirstTap();tapMountedHome(bounds,0);
+                awaitMountedHome(h,observer,0,2,"search-compose-home-return");
+                setStage("search-rollback");
+                onMainChecked(()->{
+                    h.handle.close();h.handle.close();
+                    require(h.requests==2&&h.nav.getChildCount()==1&&h.nav.getChildAt(0)==h.legacy&&compose.getParent()==null&&!compose.isAttachedToWindow()&&
+                        h.legacy.getVisibility()==android.view.View.VISIBLE&&h.legacy.getImportantForAccessibility()==h.oldAccessibility&&h.avatar.getParent()==h.nav.findViewById(h.ids[4]),"exact original dock rollback");
+                });
+                awaitHomeDock(observer,0,"search-restored");
+                avatarRequireUnobstructedFirstTap();requireFocused(HOME_DOCK_ACTIVITY);
+                shell("screencap -p /data/local/tmp/cp-home-search-rollback.png");
+                avatarRequireUnobstructedFirstTap();requireFocused(HOME_DOCK_ACTIVITY);Log.i(TAG,"CP_HOME_SEARCH_CAPTURE label=rollback");
+            }
             SettingsStartupState state=settingsStartupState(observer);
             require(state!=null&&state.home==initial&&state.focused&&!state.pending&&!state.running&&state.started>0&&!state.optout&&recoveries==0,"same original settled Home after rollback");
             Log.i(TAG,"CP_HOME_SEARCH_FINAL home="+nestedId(initial)+" pending=false running=false optout=false");
-            Log.i(TAG,FILTER_PASS);result.putString("stream",FILTER_PASS+"\n");code=Activity.RESULT_OK;
+            String pass=FILTER_PASS+" mode="+mode+" originalDialog=verified sameGraph=true exactDismissDelta=true taps=3 backs=1 requests="+("legacy".equals(mode)?0:2)+" rollback="+("legacy".equals(mode)?"notMounted":"verified");
+            Log.i(TAG,pass);result.putString("stream",pass+"\n");code=Activity.RESULT_OK;
         }catch(Throwable t){
             try{searchCapture("failure",null);diagnose();}catch(Throwable ignored){}
             Log.e(TAG,"CP_HOME_SEARCH_FILTER_FAIL",t);result.putString("stream","CP_HOME_SEARCH_FILTER_FAIL "+Log.getStackTraceString(t));

@@ -64,6 +64,10 @@ jobs:
     if: needs.prepare.outputs.locked == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [legacy, compose]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,7 +108,7 @@ jobs:
       - name: Enable KVM
         run: |
           if [[ -c /dev/kvm ]]; then sudo chmod a+rw /dev/kvm; fi
-      - name: Compare original search filter dialog and Back from both docks
+      - name: Observe exact original search dismiss transition from fresh install
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -114,7 +118,7 @@ jobs:
           disable-animations: false
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash qa/home-compose-search-filter/run.sh
+          script: bash qa/home-compose-search-filter/run.sh ${{ matrix.mode }}
       - name: Publish report
         if: always()
         run: |
@@ -122,7 +126,35 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: CP-QA-home-compose-search-filter-api35
+          name: CP-QA-home-compose-search-filter-api35-${{ matrix.mode }}
           path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  compare:
+    needs: contract
+    if: needs.contract.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/home-compose-search-filter
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: CP-QA-home-compose-search-filter-api35-*
+          path: pair
+      - name: Independently compare exact raw start, dialog and dismiss evidence
+        run: |
+          set -o pipefail
+          mkdir -p comparison
+          python3 qa/home-compose-search-filter/check.py compare pair | tee comparison/witness.txt
+          cat comparison/witness.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-home-compose-search-filter-comparison
+          path: comparison/
           if-no-files-found: warn
           retention-days: 14
