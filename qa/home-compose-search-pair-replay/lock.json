@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "repository": "alwansan/CP",
+  "run_id": 46277040498,
+  "qa_sha": "1e6ea3edd291d26710a88a57cb2b632b8b2aac3d",
+  "source_commit": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "candidate_artifact": 15311175135,
+  "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+  "artifacts": {
+    "legacy": {
+      "id": 15317130331,
+      "attempt": 1,
+      "job_id": 141390629152,
+      "bytes": 185817,
+      "entries": 26,
+      "sha256": "999ca80a3100cba8e6bfc0d1e46f597576c87d6401c4635d3e9ed2851ee9dcbf"
+    },
+    "compose": {
+      "id": 15316293643,
+      "attempt": 2,
+      "job_id": 141393542199,
+      "bytes": 238834,
+      "entries": 27,
+      "sha256": "e81841a41f9d303ea46c5ac3d43ac30afa4dccad78f2bf91e5de40910f11fd7d"
+    }
+  }
+}
