@@ -116,6 +116,51 @@ class DetailMount(
     var deliveries = 0
         private set
     private var observer: ViewTreeObserver? = null
+    var preDraws = 0
+        private set
+    var wakeups = 0
+        private set
+    private var lastGate = "not-drawn"
+    private var listening = false
+    val readinessListenersReleased: Boolean get() = !listening
+    private val focusListener = ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+        if (focused) wake("focus")
+    }
+    private val layoutListener = View.OnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
+        if (right > left && bottom > top) wake("layout")
+    }
+    private fun wake(reason: String) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        if (closed || committed) return
+        wakeups++
+        // One traversal request per real event, no polling or delayed retry loop.
+        lastGate = "wake-" + reason
+        host.postInvalidateOnAnimation()
+    }
+    fun readiness(): String {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        return "closed=$closed committed=$committed held=$held composed=$composed " +
+            "composition=${native.hasComposition} lifecycle=${life.lifecycle.currentState} " +
+            "attached=${host.isAttachedToWindow} shown=${host.isShown} focus=${host.hasWindowFocus()} " +
+            "width=${native.width} height=${native.height} predraws=$preDraws wakeups=$wakeups last=$lastGate"
+    }
+    private fun releaseReadinessListeners() {
+        if (!listening) return
+        listening = false
+        native.removeOnLayoutChangeListener(layoutListener)
+        observer?.let {
+            if (it.isAlive) {
+                it.removeOnPreDrawListener(this)
+                it.removeOnWindowFocusChangeListener(focusListener)
+            }
+        }
+        val current = host.viewTreeObserver
+        if (current.isAlive && current !== observer) {
+            current.removeOnPreDrawListener(this)
+            current.removeOnWindowFocusChangeListener(focusListener)
+        }
+        observer = null
+    }
     fun start() {
         check(Looper.myLooper() == Looper.getMainLooper())
         native.id = View.generateViewId()
@@ -126,18 +171,32 @@ class DetailMount(
         native.setContent {
             MaterialTheme {
                 Text(title, Modifier.testTag("native-detail-title"))
-                SideEffect { composed = true }
+                SideEffect {
+                    if (!closed && !composed) {
+                        composed = true
+                        wake("first-composition")
+                    }
+                }
             }
         }
-        host.addView(native, FrameLayout.LayoutParams(-1,-1))
         observer = host.viewTreeObserver
+        check(observer!!.isAlive)
+        listening = true
         observer!!.addOnPreDrawListener(this)
+        observer!!.addOnWindowFocusChangeListener(focusListener)
+        native.addOnLayoutChangeListener(layoutListener)
+        host.addView(native, FrameLayout.LayoutParams(-1,-1))
+        // The hidden child is already attached; explicitly ensure composition
+        // exists instead of relying on a subsequent visible draw.
+        check(native.isAttachedToWindow)
+        native.createComposition()
+        wake("stage")
     }
     fun releaseCommit() {
         check(Looper.myLooper() == Looper.getMainLooper())
         if (closed) return
         held = false
-        host.invalidate()
+        wake("released")
     }
     fun accept(next: String): Boolean {
         check(Looper.myLooper() == Looper.getMainLooper())
@@ -146,10 +205,18 @@ class DetailMount(
         return true
     }
     override fun onPreDraw(): Boolean {
-        if (closed || committed || held) return true
-        if (!life.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) ||
-            !host.isShown || !host.hasWindowFocus() || !composed ||
-            native.width <= 0 || native.height <= 0) return true
+        if (closed || committed) return true
+        preDraws++
+        lastGate = when {
+            held -> "held"
+            !life.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) -> "lifecycle"
+            !host.isAttachedToWindow || !host.isShown -> "host-hidden"
+            !host.hasWindowFocus() -> "focus"
+            !composed -> "composition"
+            native.width <= 0 || native.height <= 0 -> "size"
+            else -> "ready"
+        }
+        if (lastGate != "ready") return true
         check(legacy.parent === host && native.parent === host && host.childCount == 2)
         check(legacy.visibility == savedVisibility && native.visibility == View.INVISIBLE)
         // A single main-thread transfer; discard this traversal before drawing either state.
@@ -158,15 +225,14 @@ class DetailMount(
         native.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         native.visibility = View.VISIBLE
         committed = true
+        releaseReadinessListeners()
         return false
     }
     fun close() {
         check(Looper.myLooper() == Looper.getMainLooper())
         if (closed) return
         closed = true
-        observer?.let { if (it.isAlive) it.removeOnPreDrawListener(this) }
-        if (host.viewTreeObserver.isAlive) host.viewTreeObserver.removeOnPreDrawListener(this)
-        observer = null
+        releaseReadinessListeners()
         native.visibility = View.GONE
         native.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         try { native.disposeComposition() }

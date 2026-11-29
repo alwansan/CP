@@ -21,15 +21,21 @@ class DetailHostTest {
         s.onActivity { m = requireNotNull(it.detail().stage(held)) }
         return m
     }
-    private fun await(s: ActivityScenario<HostActivity>, predicate: () -> Boolean) {
-        compose.waitUntil(15000) {
-            var ok=false
-            s.onActivity { ok=predicate() }
-            ok
+    private fun await(s: ActivityScenario<HostActivity>, m: DetailMount, predicate: () -> Boolean) {
+        try {
+            compose.waitUntil(15000) {
+                var ok=false
+                s.onActivity { ok=predicate() }
+                ok
+            }
+        } catch (failure: Throwable) {
+            var diagnosis="unavailable"
+            s.onActivity { diagnosis=m.readiness() }
+            throw AssertionError("Detail mount readiness: "+diagnosis, failure)
         }
     }
     private fun visible(s: ActivityScenario<HostActivity>, m: DetailMount) {
-        await(s) { m.committed }
+        await(s,m) { m.committed }
         s.onActivity {
             val f=it.detail()
             assertEquals(View.VISIBLE,m.native.visibility)
@@ -37,12 +43,16 @@ class DetailHostTest {
             assertTrue(m.native.isShown)
             assertFalse(f.legacy.isShown)
             assertTrue(m.native.hasComposition)
+            assertTrue(m.preDraws>0)
+            assertTrue(m.wakeups>0)
+            assertTrue(m.readinessListenersReleased)
             assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,f.legacy.importantForAccessibility)
             assertEquals(2,f.host.childCount)
         }
     }
     private fun closed(m: DetailMount, legacy: TextView) {
         assertTrue(m.closed)
+        assertTrue(m.readinessListenersReleased)
         assertEquals(View.GONE,m.native.visibility)
         assertFalse(m.native.hasComposition)
         assertNull(m.native.parent)
@@ -53,7 +63,7 @@ class DetailHostTest {
     @Test fun stagingKeepsLegacyUntilRealPreDraw() {
         ActivityScenario.launch(HostActivity::class.java).use { s ->
             val m=stage(s,true)
-            await(s) { m.composed && m.native.width>0 && m.native.height>0 }
+            await(s,m) { m.composed && m.native.width>0 && m.native.height>0 }
             s.onActivity {
                 val f=it.detail()
                 assertFalse(m.committed)
