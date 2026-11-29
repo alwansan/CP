@@ -12,11 +12,11 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_group_mutation_parity_safety_verified_item_membership_contract_pending",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-mutation-safety-item-membership-contract-132.md",
+  "status": "legacy_item_membership_baseline_prepared_not_started",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-legacy-item-membership-baseline-133.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
-  "new_build_triggered": true,
+  "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
     "repo": "alwansan/CL",
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact same APK mutation parity and all three safety modes verified; new isolated item membership contract queued, not production build.",
-  "next": "عند Continue تحقق من HEAD الحي Native-Compose وQA fe18ddbc85fd417aeda68f9b9a38d57aa78304c4 ومن [46203836248](https://github.com/alwansan/CP/actions/runs/46203836248) item-membership-contract كان queued؛ لا تكرر التشغيل الجاري. المصدر a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 وlast verified candidate15285380465 run46196418172 attempt2، APK SHA256 df0794202a2bd07fb1acc7fc6e2a8e13028d6cea2365bcd4af4b721b50961b04 ZIP 2c05a195f726c151132bb0f99018b631933218abd3ab41031169408756d7878a. لا تعِد owner/companion/parity46199848147/safety46201363963 المغلقة. افحص prepare/contract jobs ثم ZIP actual SHA/CRC/identity/signatures/ABI/logcat/ANR/crash. اشترط CP_ITEM_MEMBERSHIP_CONTRACT_PASS originalNestedRollback=verified originalCommit=verified casRollback=verified wrongTask=verified staleSource=verified missingDestination=verified unassign=verified assign=verified return=verified file=stable، CP_ITEM_MEMBERSHIP_WITNESS_PASS stages=14 exactBindings=true otherData=stable file=stable وcleanup0 وinstrumentation -1. 14 stage witnesses exact groups [850001,850002,850003], A=[850001,850001,850002,0], B=[850001,850002,850002,0], Z=[850001,0,850002,0], E=[850001,850003,850002,0]; seed A/original-inner B/original-rollback A/original-commit-inner B/original-commit B/cas-negative B/cas-inner Z/cas-rollback B/unassign-inner Z/unassign Z/assign-inner E/assign E/return-inner A/return A. OtherData all fields except collectionID and four transport rows stable; bound nonmedia SHA 12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68 length4096 mtime unchanged. On failure exact diagnosis not automatic repeat. This contract test is not legacy item UI move or IPC authorization. Trace actual item completed-menu/collection picker original handler from pinned resources and smali; exact legacy UI baseline (only synthetic data, no playback/delete/engine) before owner item move. Original jw0.r -> kw0.r -> Commit105.prepare -> kw0$h -> kw0$t UPDATE OR REPLACE all24 WHERE id; prefer narrow conditional collectionID on current exact original identity/task/source and destination existence, atomic readback, current source/destination witness and bounded owner capability, explicit confirmation, one active ticket shared with existing owner reads/mutations, no auto retry/replay/fallback, invalidation/unknown rules; no production new engine/store. Prove actual ART/JVM/IPC/UI + same signed APK parity, then pause/retry/delete/open, selection/sort and other nine routes/RTL dock/search center/motion/performance/ARM64/phone. No old UI disable or final APK; CL/Html/feature/download-stability read-only.",
+  "build_note": "QA-only legacy completed-item membership baseline prepared; contract 46203836248 passed, not rerun. QA ref not yet moved.",
+  "next": "Check both refs and no active runs, fast-forward isolated QA to 4c53d3932dfcc20a2f854e3c778e5a15de8f6d7b; record the triggered run ID immediately, verify evidence before any new action wiring.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -10490,5 +10490,21 @@
     "final_apk": false,
     "legacy_disabled": false,
     "next": "عند Continue تحقق من HEAD الحي Native-Compose وQA fe18ddbc85fd417aeda68f9b9a38d57aa78304c4 ومن [46203836248](https://github.com/alwansan/CP/actions/runs/46203836248) item-membership-contract كان queued؛ لا تكرر التشغيل الجاري. المصدر a3af313fd0abf2a5e0413b1ff5e13c2edfb02505 وlast verified candidate15285380465 run46196418172 attempt2، APK SHA256 df0794202a2bd07fb1acc7fc6e2a8e13028d6cea2365bcd4af4b721b50961b04 ZIP 2c05a195f726c151132bb0f99018b631933218abd3ab41031169408756d7878a. لا تعِد owner/companion/parity46199848147/safety46201363963 المغلقة. افحص prepare/contract jobs ثم ZIP actual SHA/CRC/identity/signatures/ABI/logcat/ANR/crash. اشترط CP_ITEM_MEMBERSHIP_CONTRACT_PASS originalNestedRollback=verified originalCommit=verified casRollback=verified wrongTask=verified staleSource=verified missingDestination=verified unassign=verified assign=verified return=verified file=stable، CP_ITEM_MEMBERSHIP_WITNESS_PASS stages=14 exactBindings=true otherData=stable file=stable وcleanup0 وinstrumentation -1. 14 stage witnesses exact groups [850001,850002,850003], A=[850001,850001,850002,0], B=[850001,850002,850002,0], Z=[850001,0,850002,0], E=[850001,850003,850002,0]; seed A/original-inner B/original-rollback A/original-commit-inner B/original-commit B/cas-negative B/cas-inner Z/cas-rollback B/unassign-inner Z/unassign Z/assign-inner E/assign E/return-inner A/return A. OtherData all fields except collectionID and four transport rows stable; bound nonmedia SHA 12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68 length4096 mtime unchanged. On failure exact diagnosis not automatic repeat. This contract test is not legacy item UI move or IPC authorization. Trace actual item completed-menu/collection picker original handler from pinned resources and smali; exact legacy UI baseline (only synthetic data, no playback/delete/engine) before owner item move. Original jw0.r -> kw0.r -> Commit105.prepare -> kw0$h -> kw0$t UPDATE OR REPLACE all24 WHERE id; prefer narrow conditional collectionID on current exact original identity/task/source and destination existence, atomic readback, current source/destination witness and bounded owner capability, explicit confirmation, one active ticket shared with existing owner reads/mutations, no auto retry/replay/fallback, invalidation/unknown rules; no production new engine/store. Prove actual ART/JVM/IPC/UI + same signed APK parity, then pause/retry/delete/open, selection/sort and other nine routes/RTL dock/search center/motion/performance/ARM64/phone. No old UI disable or final APK; CL/Html/feature/download-stability read-only."
+  },
+  "native_compose_ui_rollout_133": {
+    "status": "prepared_not_started",
+    "main_base": "f529d1c01626cbce86d65541a8c91695e290aaa8",
+    "qa_base": "fe18ddbc85fd417aeda68f9b9a38d57aa78304c4",
+    "qa_prepared_commit": "4c53d3932dfcc20a2f854e3c778e5a15de8f6d7b",
+    "contract_run": 46203836248,
+    "contract_artifact": 15286544431,
+    "contract_sha256": "f67c185d689025ca0ee503792aaf69839d61e319f4919b26f41a67f2f1d7de1e",
+    "candidate_artifact": 15285380465,
+    "source": "a3af313fd0abf2a5e0413b1ff5e13c2edfb02505",
+    "stages": 7,
+    "app_code_changed": false,
+    "run_id": null,
+    "scope": "original UI only; synthetic data; no playback, file deletion or engine; no direct group-card browsing proof",
+    "session": "memory/sessions/2026-11-29_cp-dl-legacy-item-membership-baseline-133.md"
   }
 }
