@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "source_commit": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+  "source_run_id": 46219424413,
+  "run_attempt": 1,
+  "artifact_id": 15292909564,
+  "zip_sha256": "bc7b5452655b5e4344b494490170f13fd835f0d8bbe2455761f3533e1ac22de0",
+  "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b"
+}
