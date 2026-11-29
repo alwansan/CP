@@ -95,6 +95,23 @@ assert [r[:3] for r in rows]==expected and len({r[3:] for r in rows})==1 and int
 assert rows[0][4]=="12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68","exact synthetic witness"
 print("CP_REAL_OWNER_ITEM_MEMBERSHIP_WITNESS_PASS stages=9 exactBindings=verified otherData=stable file=stable")
 PY
+    grep -F 'CP_REAL_OWNER_ITEM_MEMBERSHIP_IPC_PASS exactPayload=verified capabilities=verified back=verified cancel=verified stale=verified retired=verified foreign=verified replay=verified move=verified unassign=verified assign=verified memberRoute=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
+    grep -F 'CP_REAL_OWNER_ITEM_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
+    python3 - "$OUT/report/live-owner-ui.txt" <<'PY_ITEM_IPC'
+import re,sys
+s=open(sys.argv[1],encoding="utf-8").read()
+rows=re.findall(r"CP_REAL_OWNER_ITEM_IPC_STATE stage=([a-z-]+) groups=(\[[^\]]+\]) bindings=(\[[^\]]+\]) otherData=([0-9a-f]{64}) file=([0-9a-f]{64}) length=4096 mtime=([0-9]+)",s)
+stages=["seed","picker-back","prepared","cancel","stale","retired","move","unassign","assign","return"]
+A="[850001, 850001, 850002, 0]"
+B="[850001, 850002, 850002, 0]"
+Z="[850001, 0, 850002, 0]"
+E="[850001, 850003, 850002, 0]"
+assert [r[0] for r in rows]==stages,rows
+assert all(r[1]=="[850001, 850002, 850003]" for r in rows),rows
+assert [r[2] for r in rows]==[A,A,A,A,A,A,B,Z,E,A],rows
+assert len({(r[3],r[4],r[5]) for r in rows})==1 and rows[0][4]=="12f51875c1545afac5b3bd4b3fd5131a9ed9f50ff248b84b01986d0934716f68" and int(rows[0][5])>0,rows
+print("CP_REAL_OWNER_ITEM_IPC_WITNESS_PASS stages=10 exactBindings=verified otherData=stable file=stable")
+PY_ITEM_IPC
     grep -F 'CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified' "$OUT/report/compose-owner-ui.txt"
     grep -F 'CP_REAL_OWNER_MUTATION_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed' "$OUT/report/live-owner-ui.txt"
     python3 - "$OUT/report/live-owner-ui.txt" <<'PY'

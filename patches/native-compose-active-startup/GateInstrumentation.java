@@ -1237,8 +1237,8 @@ public final class GateInstrumentation extends Instrumentation {
         require(file.equals(file.getCanonicalFile())&&file.isFile()&&file.length()==4096&&file.lastModified()==mtime,"file identity/mtime");
         String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(file.toPath())));
         require(fileSha.equals(sha),"file bytes");
-        boolean ipc=stage.startsWith("ipc-"),ui=stage.startsWith("ui-"),item=stage.startsWith("item-core-");
-        Log.i(TAG,(item?"CP_REAL_OWNER_ITEM_MEMBERSHIP_STATE stage=":ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":ui?"CP_REAL_OWNER_MUTATION_UI_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(item?stage.substring(10):ipc?stage.substring(4):ui?stage.substring(3):stage)+" groups="+groups.keySet()+" bindings="+bindings+
+        boolean ipc=stage.startsWith("ipc-"),ui=stage.startsWith("ui-"),item=stage.startsWith("item-core-"),itemIpc=stage.startsWith("item-ipc-");
+        Log.i(TAG,(itemIpc?"CP_REAL_OWNER_ITEM_IPC_STATE stage=":item?"CP_REAL_OWNER_ITEM_MEMBERSHIP_STATE stage=":ipc?"CP_REAL_OWNER_MUTATION_IPC_STATE stage=":ui?"CP_REAL_OWNER_MUTATION_UI_STATE stage=":"CP_REAL_OWNER_MUTATION_STATE stage=")+(itemIpc?stage.substring(9):item?stage.substring(10):ipc?stage.substring(4):ui?stage.substring(3):stage)+" groups="+groups.keySet()+" bindings="+bindings+
             " otherData="+data+" file="+sha+" length=4096 mtime="+mtime);
     }
     // Same signed candidate and real process-owned singleton, no new IPC
@@ -1539,7 +1539,10 @@ public final class GateInstrumentation extends Instrumentation {
             public void onServiceDisconnected(ComponentName c){binder.completeExceptionally(new IllegalStateException("owner disconnected"));}
         };
         Messenger remote;boolean bound;long generation;int serial;
-        MutationWire(Context ctx)throws Exception{
+        final boolean itemMode;
+        MutationWire(Context ctx)throws Exception{this(ctx,false);}
+        MutationWire(Context ctx,boolean itemMode)throws Exception{
+            this.itemMode=itemMode;
             app=ctx.getApplicationContext();thread.start();
             inbox=new Messenger(new Handler(thread.getLooper(),m->{require(replies.offer(new CreateReply(m)),"bounded mutation inbox");return true;}));
             foreign=new Messenger(new Handler(thread.getLooper(),m->{require(foreignReplies.offer(new CreateReply(m)),"bounded foreign inbox");return true;}));
@@ -1568,7 +1571,7 @@ public final class GateInstrumentation extends Instrumentation {
         void attach()throws Exception{
             long old=generation;
             if(old>0)send(3,0,0,meta());
-            send(1,0,0,null);CreateReply r=take(4,0);generation=r.data.getLong("generation");
+            send(itemMode?22:1,0,0,null);CreateReply r=take(itemMode?34:4,0);generation=r.data.getLong("generation");
             require(generation>old,"fresh owner generation");metaReply(r,false);serial=0;
         }
         void reject(int what,int nav,Bundle b)throws Exception{
@@ -1623,6 +1626,180 @@ public final class GateInstrumentation extends Instrumentation {
             try{if(remote!=null&&generation>0)send(3,0,0,meta());}
             finally{generation=0;if(bound){app.unbindService(connection);bound=false;}thread.quitSafely();}
         }
+    }
+    // Actual private Messenger transport, not direct calls to the owner core.
+    // This populated fixture probe runs in the signed main instrumentation;
+    // the separate empty probe exercises the real :nativeui process boundary.
+    private final class ItemWire implements AutoCloseable{
+        final MutationWire wire;
+        final String[] names={"CP membership source","CP membership destination","CP membership empty"};
+        ItemWire(Context ctx)throws Exception{wire=new MutationWire(ctx,true);}
+        Bundle meta(){return wire.meta();}
+        Bundle capability(String field,String value){Bundle b=meta();b.putString(field,value);return b;}
+        void reject(int what,int nav,Bundle data)throws Exception{wire.reject(what,nav,data);}
+        Bundle page(int what,int reply,int nav,Bundle request)throws Exception{
+            int s=++wire.serial;wire.send(what,s,nav,request);
+            CreateReply r=wire.take(reply,s);Bundle b=r.data;
+            require(b.get("generation") instanceof Long&&b.getLong("generation")==wire.generation&&
+                b.get("ownerPid") instanceof Integer&&b.getInt("ownerPid")==android.os.Process.myPid()&&
+                "OBSERVED".equals(b.get("status"))&&b.get("more") instanceof Boolean&&!b.getBoolean("more"),"exact observed item IPC page");
+            return b;
+        }
+        String item(Bundle b,String... expected){
+            require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","indices","progress","total","states","observations","titles","displayKeys","itemHandles"))),"exact item page fields");
+            String[] titles=b.getStringArray("titles"),keys=b.getStringArray("displayKeys"),handles=b.getStringArray("itemHandles");
+            int[] indices=b.getIntArray("indices");long[] progress=b.getLongArray("progress"),total=b.getLongArray("total");
+            String[] states=b.getStringArray("states"),observations=b.getStringArray("observations");
+            require(titles!=null&&Arrays.equals(titles,expected)&&keys!=null&&handles!=null&&indices!=null&&progress!=null&&total!=null&&states!=null&&observations!=null&&
+                keys.length==titles.length&&handles.length==titles.length&&indices.length==titles.length&&progress.length==titles.length&&total.length==titles.length&&states.length==titles.length&&observations.length==titles.length,"exact item page arrays");
+            String result=null;Set<String> unique=new HashSet<>();
+            for(int i=0;i<titles.length;i++){
+                require(keys[i]!=null&&keys[i].matches("[0-9a-f]{64}")&&unique.add(keys[i]),"opaque unique display key");
+                if("CP disposable UI 2".equals(titles[i])){
+                    require("COMPLETED".equals(states[i])&&"OBSERVED".equals(observations[i])&&handles[i]!=null&&handles[i].matches("u:[0-9a-f-]{36}"),"completed item capability");
+                    result=handles[i];
+                }else require("".equals(handles[i]),"noncompleted has no capability");
+            }
+            require(result!=null,"item not visible");
+            return result;
+        }
+        Bundle rootPage()throws Exception{return page(2,5,1,meta());}
+        String rootItem()throws Exception{return item(rootPage(),"CP disposable UI 1","CP disposable UI 2","CP disposable UI 3","CP disposable UI 4");}
+        Bundle picker(String h)throws Exception{return destinationPage(page(23,25,0,capability("itemHandle",h)));}
+        Bundle destinationPage(Bundle b){
+            require(b.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","more","titles","displayKeys","destinationHandles","rootHandle"))),"exact picker-only fields");
+            String[] titles=b.getStringArray("titles"),keys=b.getStringArray("displayKeys"),handles=b.getStringArray("destinationHandles");
+            require(Arrays.equals(titles,names)&&keys!=null&&keys.length==3&&handles!=null&&handles.length==3,"exact destination arrays");
+            Set<String> ks=new HashSet<>(),hs=new HashSet<>();
+            for(int i=0;i<3;i++)require(keys[i]!=null&&keys[i].matches("[0-9a-f]{64}")&&ks.add(keys[i])&&
+                handles[i]!=null&&handles[i].matches("m:[0-9a-f]{64}")&&hs.add(handles[i]),"opaque distinct destination handles");
+            String root=b.getString("rootHandle");
+            require(root==null||root.matches("r:[0-9a-f-]{36}"),"explicit root capability");
+            return b;
+        }
+        String destination(Bundle b,int i){return b.getStringArray("destinationHandles")[i];}
+        Bundle refresh()throws Exception{return destinationPage(page(24,25,3,meta()));}
+        void leave()throws Exception{
+            int s=++wire.serial;wire.send(26,s,0,meta());wire.metaReply(wire.take(27,s),false);
+        }
+        String prepare(String h,String source,String dest,boolean sourceRoot,boolean destRoot)throws Exception{
+            int s=++wire.serial;Bundle b=capability("destinationHandle",h);
+            wire.send(28,s,0,b);wire.send(28,s,0,b);CreateReply r=wire.take(29,s);Bundle out=r.data;
+            require(out.keySet().equals(new HashSet<>(Arrays.asList("generation","ownerPid","status","token","title","sourceTitle","destinationTitle","sourceRoot","destinationRoot")))&&
+                out.get("generation") instanceof Long&&out.getLong("generation")==wire.generation&&out.get("ownerPid") instanceof Integer&&out.getInt("ownerPid")==android.os.Process.myPid()&&
+                "PREPARED".equals(out.get("status"))&&"CP disposable UI 2".equals(out.get("title"))&&Objects.equals(source,out.get("sourceTitle"))&&Objects.equals(dest,out.get("destinationTitle"))&&
+                out.get("sourceRoot") instanceof Boolean&&out.getBoolean("sourceRoot")==sourceRoot&&out.get("destinationRoot") instanceof Boolean&&out.getBoolean("destinationRoot")==destRoot,"exact item confirmation payload");
+            String token=out.getString("token");require(token!=null&&token.matches("i:[0-9a-f-]{36}"),"distinct item token");
+            return token;
+        }
+        void confirm(String token,String status)throws Exception{
+            int s=++wire.serial;Bundle b=capability("token",token);wire.send(30,s,0,b);wire.send(30,s,0,b);
+            CreateReply r=wire.take(31,s);wire.metaReply(r,true);require(status.equals(r.data.get("status")),"exact item settlement");
+        }
+        void cancel(String token)throws Exception{
+            int s=++wire.serial;Bundle b=capability("token",token);wire.send(32,s,0,b);wire.send(32,s,0,b);
+            wire.metaReply(wire.take(33,s),false);
+        }
+        String member(int i,Map<Integer,List<String>> groups,String... titles)throws Exception{
+            Bundle group=wire.page(groups);
+            return item(page(11,13,0,capability("selectionHandle",wire.handle(group,i))),titles);
+        }
+        @Override public void close()throws Exception{wire.close();}
+    }
+    private void itemMembershipIpc(Context ctx)throws Exception{
+        UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
+        final String aName="CP membership source",bName="CP membership destination",cName="CP membership empty";
+        Map<Integer,List<String>> expected=new TreeMap<>();
+        expected.put(MUTATION_A,Arrays.asList(aName,MUTATION_IMAGE));
+        expected.put(MUTATION_B,Arrays.asList(bName,"B fixture"));
+        expected.put(MUTATION_EMPTY,Arrays.asList(cName,""));
+        File dir=ctx.getFilesDir().getCanonicalFile(),file=new File(dir,"cp-owner-item-ipc-witness.bin");
+        require(file.equals(file.getCanonicalFile())&&dir.equals(file.getParentFile())&&!file.exists()&&file.createNewFile(),"new exact item fixture file");
+        byte[] bytes=new byte[4096];for(int i=0;i<bytes.length;i++)bytes[i]=(byte)((i*31+17)&255);
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(bytes);out.getFD().sync();}
+        long mtime=file.lastModified();require(mtime>0,"file mtime");
+        String sha=mutationCoreHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));f.mutationPath=file.getAbsolutePath();
+        require(!f.mutationPath.contains("/downloads/")&&f.mutationPath.equals(f.type("re4").getMethod("h0",String.class,String.class,String.class,int.class)
+            .invoke(null,f.mutationPath,"/downloads/",null,2)),"original normalized path");
+        f.transaction(f.ar,()->{
+            Class<?> e=f.type("gz0");Object adapter=f.at.getField("f").get(f.ad);
+            for(Map.Entry<Integer,List<String>> g:expected.entrySet()){
+                Object row=e.getConstructor(int.class,String.class,String.class,List.class).newInstance(g.getKey(),g.getValue().get(0),g.getValue().get(1),Collections.emptyList());
+                require(((Long)f.type("x31").getMethod("g",Object.class).invoke(adapter,row)).longValue()==g.getKey(),"exact group fixture");
+            }return null;});
+        f.seed();
+        List<Integer> original=Arrays.asList(MUTATION_A,MUTATION_A,MUTATION_B,0),moved=Arrays.asList(MUTATION_A,MUTATION_B,MUTATION_B,0),
+            root=Arrays.asList(MUTATION_A,0,MUTATION_B,0),empty=Arrays.asList(MUTATION_A,MUTATION_EMPTY,MUTATION_B,0);
+        String data=mutationCoreOtherData(f,original);
+        mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-seed");
+        try(ItemWire client=new ItemWire(ctx)){
+            final String fake="u:00000000-0000-0000-0000-000000000001";
+            client.reject(23,0,client.capability("itemHandle",fake)); // no observed page
+            Bundle page=client.rootPage();
+            String old=client.item(page,"CP disposable UI 1","CP disposable UI 2","CP disposable UI 3","CP disposable UI 4");
+            client.reject(23,0,client.capability("itemHandle",f.id(2)));
+            client.reject(23,0,client.capability("itemHandle",page.getStringArray("displayKeys")[1]));
+            String current=client.rootItem();client.reject(23,0,client.capability("itemHandle",old));
+            Bundle picker=client.picker(current);String oldDest=client.destination(picker,1),oldRoot=picker.getString("rootHandle");
+            require(oldRoot!=null,"root option");
+            picker=client.refresh();
+            client.reject(28,0,client.capability("destinationHandle",oldDest));
+            client.reject(28,0,client.capability("destinationHandle",oldRoot));
+            client.reject(28,0,client.capability("destinationHandle","850002"));
+            client.reject(28,0,client.capability("destinationHandle",client.destination(picker,0))); // no-op
+            client.reject(11,0,client.capability("selectionHandle",client.destination(picker,1)));
+            Bundle injection=client.capability("destinationHandle",client.destination(picker,1));injection.putInt("groupId",MUTATION_B);
+            client.reject(28,0,injection);
+            client.leave();client.reject(28,0,client.capability("destinationHandle",client.destination(picker,1)));
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-picker-back");
+            picker=client.picker(client.rootItem());
+            String token=client.prepare(client.destination(picker,1),aName,bName,false,false);
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-prepared");
+            client.reject(18,0,client.capability("token",token)); // item token never confirms group mutation
+            client.cancel(token);client.reject(30,0,client.capability("token",token));
+            client.wire.noExtraReplies();
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-cancel");
+            picker=client.picker(client.rootItem());token=client.prepare(client.destination(picker,1),aName,bName,false,false);
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","item stale image",MUTATION_B,"B fixture");return null;});
+            expected.put(MUTATION_B,Arrays.asList(bName,"item stale image"));
+            client.confirm(token,"STALE");client.reject(30,0,client.capability("token",token));
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-stale");
+            f.transaction(f.ar,()->{f.delete(f.ar,"UPDATE DownloadsCollectionItem SET image = ? WHERE id = ? AND image = ?","B fixture",MUTATION_B,"item stale image");return null;});
+            expected.put(MUTATION_B,Arrays.asList(bName,"B fixture"));
+            picker=client.picker(client.rootItem());token=client.prepare(client.destination(picker,1),aName,bName,false,false);
+            client.wire.attach();client.reject(30,0,client.capability("token",token));
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-retired");
+            picker=client.picker(client.rootItem());token=client.prepare(client.destination(picker,1),aName,bName,false,false);
+            // A different Messenger on the same UID cannot settle the active lease.
+            sendCreateProbe(client.wire.remote,client.wire.foreign,30,client.wire.serial+1,0,client.capability("token",token));
+            client.wire.noExtraReplies();
+            client.confirm(token,"COMMITTED");client.reject(30,0,client.capability("token",token));
+            client.wire.noExtraReplies();
+            mutationCoreState(f,expected,moved,data,file,sha,mtime,"item-ipc-move");
+            String member=client.member(1,expected,"CP disposable UI 2","CP disposable UI 3");
+            picker=client.picker(member);token=client.prepare(picker.getString("rootHandle"),bName,null,false,true);
+            client.confirm(token,"COMMITTED");
+            mutationCoreState(f,expected,root,data,file,sha,mtime,"item-ipc-unassign");
+            picker=client.picker(client.rootItem());require(picker.getString("rootHandle")==null,"no root no-op");
+            token=client.prepare(client.destination(picker,2),null,cName,true,false);
+            client.confirm(token,"COMMITTED");
+            mutationCoreState(f,expected,empty,data,file,sha,mtime,"item-ipc-assign");
+            member=client.member(2,expected,"CP disposable UI 2");
+            picker=client.picker(member);token=client.prepare(client.destination(picker,0),cName,aName,false,false);
+            client.confirm(token,"COMMITTED");
+            mutationCoreState(f,expected,original,data,file,sha,mtime,"item-ipc-return");
+            client.member(0,expected,"CP disposable UI 1","CP disposable UI 2");
+            client.wire.noExtraReplies();
+        }
+        // Scoped teardown only after all transactions settled, same isolated
+        // fixture discipline as the existing gates; no production deletion action.
+        f.cleanup();f.transaction(f.ar,()->{
+            require(expected.equals(mutationCoreGroups(f)),"exact item cleanup groups");
+            for(Map.Entry<Integer,List<String>> g:expected.entrySet())f.delete(f.ar,"DELETE FROM DownloadsCollectionItem WHERE id = ? AND name = ? AND image = ?",g.getKey(),g.getValue().get(0),g.getValue().get(1));
+            require(mutationCoreGroups(f).isEmpty(),"item group cleanup");return null;
+        });
+        require(f.count(f.ar,"CinemanaDownloadItem")==0&&f.count(f.tr,"Downloads")==0&&file.delete()&&!file.exists(),"exact item fixture teardown");
+        Log.i(TAG,"CP_REAL_OWNER_ITEM_IPC_CLEANUP_PASS groups=0 items=0 transfers=0 file=removed");
     }
     private void groupMutationIpc(Context ctx)throws Exception{
         UiFixture f=new UiFixture(ctx);require(mutationCoreGroups(f).isEmpty(),"refuse existing group data");
@@ -2691,6 +2868,9 @@ public final class GateInstrumentation extends Instrumentation {
                 setStage("real-owner-item-membership-core");
                 itemMembershipArt(ctx);
                 markerResult+="CP_REAL_OWNER_ITEM_MEMBERSHIP_CORE_PASS worker=verified capabilities=verified cancel=verified stale=verified retired=verified move=verified unassign=verified assign=verified memberRoute=verified file=verified cleanup=verified\n";
+                setStage("real-owner-item-membership-ipc");
+                itemMembershipIpc(ctx);
+                markerResult+="CP_REAL_OWNER_ITEM_MEMBERSHIP_IPC_PASS exactPayload=verified capabilities=verified back=verified cancel=verified stale=verified retired=verified foreign=verified replay=verified move=verified unassign=verified assign=verified memberRoute=verified file=verified cleanup=verified\n";
                 setStage("real-owner-group-mutation-ipc");
                 groupMutationIpc(ctx);
                 markerResult+="CP_REAL_OWNER_GROUP_MUTATION_IPC_PASS exactPayload=verified replay=verified cancel=verified stale=verified retired=verified delete=verified file=verified cleanup=verified\n";
