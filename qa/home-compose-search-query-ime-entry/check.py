@@ -20,7 +20,7 @@ TRANSPORT=re.compile(r"CP_HOME_QUERY_IME_DUMP_TRANSPORT mode=(legacy|compose) st
 def expected_projection(raw):
     assert 0<len(raw)<=2097152 and raw.endswith(b"\n") and b"\x00" not in raw,"bounded complete raw IMMS file"
     lines=raw.split(b"\n")[:-1]
-    assert 0<len(lines)<=32768 and all(len(line)<=65536 for line in lines),"bounded raw IMMS lines"
+    assert 0<len(lines)<=32768 and all(len(line)<=524288 for line in lines),"bounded raw IMMS lines"
     selected=b"".join(line+b"\n" for line in lines if line.lstrip(b" \t").startswith((b"mInputShown=",b"mLiveEntries:")) or b"DUMP TIMEOUT" in line)
     assert len(selected)<=8192,"bounded IMMS projection"
     return b"CP_IME_DUMP_EXIT=0\n"+selected+f"CP_IME_FILTER_LINES={len(lines)} bytes={len(raw)}\nCP_IME_FILTER_EXIT=0\n".encode()
@@ -92,11 +92,19 @@ def projection_selftest():
         p=Path(tmp)/"raw.txt"
         p.write_bytes(raw)
         script=prefix+'\nscan_imms "$1"\nprintf "%s" "CP_IME_DUMP_EXIT=0\n${projection}CP_IME_FILTER_LINES=$scan_lines bytes=$scan_bytes\nCP_IME_FILTER_EXIT=0\n"\n'
-        result=subprocess.run(["sh","-c",script,"sh",str(p)],capture_output=True,check=True)
+        result=subprocess.run(["sh","-c",script,"sh",str(p)],capture_output=True,check=True,timeout=15)
         assert result.stdout==expected_projection(raw) and not result.stderr,"shell and host projection exact match"
-        for bad in (b"",b"missing final newline",b"x"*2097153):
+        # The actual two bootstrap dumps contained a 159706-byte line.
+        # A benign synthetic long line, not the original diagnostic crash.
+        for size in (159706,524288):
+            good=raw+b"ordinary long data "+b"x"*(size-19)+b"\n"
+            assert len(good.split(b"\n")[-2])==size
+            p.write_bytes(good)
+            result=subprocess.run(["sh","-c",script,"sh",str(p)],capture_output=True,check=True,timeout=15)
+            assert result.stdout==expected_projection(good) and not result.stderr,"complete valid long-line projection"
+        for bad in (b"",b"missing final newline",b"x"*2097153,b"x"*524289+b"\n",b"\n"*32769):
             p.write_bytes(bad)
-            result=subprocess.run(["sh","-c",script,"sh",str(p)],capture_output=True)
+            result=subprocess.run(["sh","-c",script,"sh",str(p)],capture_output=True,timeout=15)
             assert result.returncode!=0 and result.stderr,"bounded scanner fails with recorded error"
     print("CP_HOME_QUERY_IME_PROJECTION_SELFTEST_PASS")
 def main():

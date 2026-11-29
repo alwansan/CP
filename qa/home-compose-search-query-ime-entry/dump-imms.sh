@@ -20,8 +20,11 @@ scan_imms() {
     while IFS= read -r line; do
         scan_lines=$((scan_lines+1))
         scan_read_bytes=$((scan_read_bytes+${#line}+1))
-        [ "$scan_lines" -le 32768 ] && [ "${#line}" -le 65536 ] || {
-            printf 'IMMS scan line limit exceeded\n' >&2; return 4;
+        [ "$scan_lines" -le 32768 ] || {
+            printf 'IMMS scan line count exceeded: line=%s\n' "$scan_lines" >&2; return 4;
+        }
+        [ "${#line}" -le 524288 ] || {
+            printf 'IMMS scan line bytes exceeded: line=%s bytes=%s\n' "$scan_lines" "${#line}" >&2; return 4;
         }
         trimmed=${line#"${line%%[![:blank:]]*}"}
         case "$trimmed" in
