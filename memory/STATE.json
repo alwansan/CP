@@ -31,7 +31,7 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Session 137 pushed new negotiated private IPC source. Five actual new-source gates in_progress at snapshot; no new candidate or confirmed compilation/runtime.",
+  "build_note": "New source item IPC staged; JVM success with 394 assertions; four Android gates still running; IPC/UI not yet verified.",
   "next": "Inspect existing runs 46214866489/46214866430/46214866462/46214866428/46214866526 attempt1, do not duplicate. Require actual item IPC negative/populated/witness10/cleanup and signed artifact verification; then strict item client/Compose plus actual destination group card.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
@@ -10774,8 +10774,8 @@
       {
         "id": 46214866489,
         "name": "JVM model",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "attempt": 1,
         "job_id": 141196542058
       },
@@ -10812,6 +10812,8 @@
         "job_id": 141196541994
       }
     ],
-    "source_head": "2c70a52015719e29660bbfdba5e82248cb92acc4"
+    "source_head": "2c70a52015719e29660bbfdba5e82248cb92acc4",
+    "jvm_verified": true,
+    "model_assertions": 394
   }
 }
