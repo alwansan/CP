@@ -10,6 +10,17 @@ def req(ok, msg):
     print(msg, bool(ok))
     if not ok: raise AssertionError(msg)
 req(expected in inst and expected in log and "INSTRUMENTATION_CODE: -1" in inst, "actual lifecycle success in both streams")
+req(log.count("CP_HOME_LIFECYCLE_CLEANUP_COMPLETE beforeFinish=true")==1,"cleanup completed before finish")
+deferred=re.findall(r"CP_HOME_LIFECYCLE_UPDATE_DEFERRED phase=([^ ]+) instance=(\d+) count=1 optout_untouched=true",log)
+req(len(deferred)==log.count("CP_LEGACY_SURFACE_UPDATE_LATER clicked=true optout_untouched=true"),"all original Later actions tracked")
+req(len(deferred)<=2 and len({instance for _,instance in deferred})==len(deferred),"at most one Later per Home instance")
+first_tap=log.find("CP_HOME_HOST_PHYSICAL_TAP key=search once=true")
+third_tap=log.find("CP_HOME_HOST_PHYSICAL_TAP key=account once=true")
+for phase,instance in deferred:
+    req(phase in ("life-initial-legacy","life-mounted","life-remounted"),"bounded optional update phase")
+    pos=log.find("CP_HOME_LIFECYCLE_UPDATE_DEFERRED phase="+phase+" instance="+instance)
+    req(0<=pos<(third_tap if phase=="life-remounted" else first_tap),"Later before first route action on its instance")
+    req("CP_HOME_LIFECYCLE_EVENT event=created instance="+instance+" count=1" in log,"actual lifecycle instance")
 for marker in ("CP_HOME_LIFECYCLE_FAIL","CP_HOME_LIFECYCLE_CLEANUP_FAIL","CP_HOME_HOST_ROLLBACK","INSTRUMENTATION_FAILED"):
     req(marker not in log+inst, "absent "+marker)
 req(re.findall(r"CP_HOME_HOST_MOUNTED legacy=hidden owner=original motion=(\w+)",log)==["true","true"], "exact two motion-enabled mounts")
