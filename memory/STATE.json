@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "batch_pure_art_closed_detached_handoff_art_running_or_awaiting_artifact",
+  "status": "batch_pure_and_detached_handoff_art_closed_actual_boundaries_open",
   "last_session": "memory/sessions/2026-11-30_cp-dl-batch-handoff-art-223.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Pure batch 46310916550/15329688472 CLOSED detached only. New isolated QA 53fa901f2d634ec8b6571879fda9cf2be928aa1a, 46315548235/141511493829 in_progress/pending; candidate completed/success, compile/sign completed/success, ART in_progress/pending. No candidate change or runtime artifact closure.",
-  "next": "Inspect run46315548235 attempt1/job141511493829 at QA 53fa901f2d634ec8b6571879fda9cf2be928aa1a first. Last observed in_progress/pending; candidate verification completed/success, separate compile/sign completed/success, cold boot/ART in_progress/pending. Never duplicate an active run. On completion independently download exact artifact by ID; verify ZIP SHA256/CRC/size, QA/source 37 blob and 6 helper locks, candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, test APK hash/signature/no permissions, same original signer, AAPT/BUILD PASS, fresh API35 x86_64 and offline before install/after runtime, target before/after offline. Require exactly three ordered CP_BATCH_HANDOFF_STAGE records: wrapper-null-path cases=7, computed-path-string cases=6, detached-listener-registration cases=2, exact CP_BATCH_HANDOFF_PASS stages=3 dispatch=false screen=false offline=before_after, instrumentation -1, raw matching Logcat and CP_BATCH_HANDOFF_WITNESS_PASS stages=3 fixture_only=true dispatch=false actual_screen=false actual_path=false, empty crash/no ANR. If fail retain first predicate and evidence; correct only a proven QA defect or choose a distinct gate. Detached proxies/null scope and computed strings do not prove actual manager, callback delivery, storage access, picker, collection commit, durable acceptance or download. Do not call actual manager/queue/task, callbacks, native batch begin, permission or service/account writes. Preserve original owner, storage and route; do not add second owner/queue. Run46310916550/art15329688472 CLOSED only pure fixture scope, no rerun; 46308907058/art15329107481, 46307319302/art15328751609, 46305082370/art15327038885 remain CLOSED; failed46308108120/art15328309577 preserved. Guest Seek BLOCKED. Real loaded route/child replacement/fresh correlation, actual file destination and persistence, actual owner/dispatch, all renderer parity, phone/performance and ARM64 production remux OPEN. If further useful offline gate is possible choose distinct authorized read-only or detached scope; otherwise record blocked, never bypass network/identity/permission. No new candidate, final APK, legacy disable/default activation. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only; no secrets/force push. Verify heads and all active statuses before writes.",
+  "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
+  "next": "Both 46310916550/art15329688472 and 46315548235/art15332052041 are CLOSED only for their stated detached scopes after independent evidence review (first ZIP review supplied in handoff 222; second independently downloaded here). Never rerun these or prior closed 46308907058/15329107481, 46307319302/15328751609, 46305082370/15327038885. Preserve failed 46308108120/15328309577; Guest Seek BLOCKED. Next distinct useful source task: trace collection list/selection and result delivery (DownloadActionsHandlerScope h/ev0, kv0/lv0 and existing observer/presenter) into actual route and original owner boundary; distinguish registered listener, delivery, persistent collection/queue receipt and transfer. Do not execute mutating group callbacks or actual admission, create another owner, fake a picker or destination, inject production data or require an account/network bypass. Only a genuinely new authorized read-only observation or isolated detached gate if source supports it; otherwise record blocked. Real loaded detail/child replacement/fresh correlation, actual screen/owner/storage/collection/dispatch, all renderer parity, performance/phone and ARM64 production remux remain OPEN. Same signed intermediate 15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. No new candidate, final APK, default activation, legacy disable, service/account writes, secrets or force push. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify both heads and all active statuses before writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "93d7d1ef2a7bcb7dd50a6272b1a3df1b695f43a8",
+  "last_verified_head": "0cd47d0fb02fbb8f63176208486ce7274df4cd79",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -32819,11 +32819,11 @@
       "run": 46315548235,
       "job": 141511493829,
       "attempt": 1,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "candidate_verification": "completed/success",
       "compile_and_sign": "completed/success",
-      "cold_boot_art": "in_progress/pending",
+      "cold_boot_art": "completed/success",
       "source_locks": 37,
       "helper_locks": 6,
       "expected_stages": 3,
@@ -32838,13 +32838,50 @@
       "actual_owner": false,
       "actual_path": false,
       "callback_delivery": false,
-      "artifact_reviewed": false
+      "artifact_reviewed": true,
+      "artifact": 15332052041,
+      "zip_bytes": 436492,
+      "zip_sha256": "7770536b4d020078405b93194e138915733ac0460bea2c3dcba0b5cfd377980e",
+      "crc": "pass",
+      "probe_sha256": "4e6386a2d3feacc21a5ecf4fb24c85a0e85c068d276aaada158aba5072285661",
+      "source_locks_independent_match": 37,
+      "helper_locks_independent_match": 6,
+      "raw_instrumentation_logcat_match": true,
+      "offline_shell_original_predicate_independently_recomputed": true,
+      "offline_before_ready": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "offline_before_mobile_data": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "offline_after_ready": [
+        true,
+        true,
+        true
+      ],
+      "offline_after_mobile_data": [
+        0,
+        0,
+        0
+      ],
+      "app_offline_before_after": true,
+      "actual_arm64": false,
+      "crash": false,
+      "anr": false,
+      "closed_scope": "detached_wrapper_computed_path_string_listener_registration_only"
     },
     "closed_not_repeated": [
       46310916550,
       46308907058,
       46307319302,
-      46305082370
+      46305082370,
+      46315548235
     ],
     "preserved_failed_gate": {
       "run": 46308108120,
@@ -32857,6 +32894,6 @@
     "actual_arm64_verified": false,
     "legacy_retained": true,
     "final_apk": false,
-    "next": "Inspect run46315548235 attempt1/job141511493829 at QA 53fa901f2d634ec8b6571879fda9cf2be928aa1a first. Last observed in_progress/pending; candidate verification completed/success, separate compile/sign completed/success, cold boot/ART in_progress/pending. Never duplicate an active run. On completion independently download exact artifact by ID; verify ZIP SHA256/CRC/size, QA/source 37 blob and 6 helper locks, candidate15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe, test APK hash/signature/no permissions, same original signer, AAPT/BUILD PASS, fresh API35 x86_64 and offline before install/after runtime, target before/after offline. Require exactly three ordered CP_BATCH_HANDOFF_STAGE records: wrapper-null-path cases=7, computed-path-string cases=6, detached-listener-registration cases=2, exact CP_BATCH_HANDOFF_PASS stages=3 dispatch=false screen=false offline=before_after, instrumentation -1, raw matching Logcat and CP_BATCH_HANDOFF_WITNESS_PASS stages=3 fixture_only=true dispatch=false actual_screen=false actual_path=false, empty crash/no ANR. If fail retain first predicate and evidence; correct only a proven QA defect or choose a distinct gate. Detached proxies/null scope and computed strings do not prove actual manager, callback delivery, storage access, picker, collection commit, durable acceptance or download. Do not call actual manager/queue/task, callbacks, native batch begin, permission or service/account writes. Preserve original owner, storage and route; do not add second owner/queue. Run46310916550/art15329688472 CLOSED only pure fixture scope, no rerun; 46308907058/art15329107481, 46307319302/art15328751609, 46305082370/art15327038885 remain CLOSED; failed46308108120/art15328309577 preserved. Guest Seek BLOCKED. Real loaded route/child replacement/fresh correlation, actual file destination and persistence, actual owner/dispatch, all renderer parity, phone/performance and ARM64 production remux OPEN. If further useful offline gate is possible choose distinct authorized read-only or detached scope; otherwise record blocked, never bypass network/identity/permission. No new candidate, final APK, legacy disable/default activation. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only; no secrets/force push. Verify heads and all active statuses before writes."
+    "next": "Both 46310916550/art15329688472 and 46315548235/art15332052041 are CLOSED only for their stated detached scopes after independent evidence review (first ZIP review supplied in handoff 222; second independently downloaded here). Never rerun these or prior closed 46308907058/15329107481, 46307319302/15328751609, 46305082370/15327038885. Preserve failed 46308108120/15328309577; Guest Seek BLOCKED. Next distinct useful source task: trace collection list/selection and result delivery (DownloadActionsHandlerScope h/ev0, kv0/lv0 and existing observer/presenter) into actual route and original owner boundary; distinguish registered listener, delivery, persistent collection/queue receipt and transfer. Do not execute mutating group callbacks or actual admission, create another owner, fake a picker or destination, inject production data or require an account/network bypass. Only a genuinely new authorized read-only observation or isolated detached gate if source supports it; otherwise record blocked. Real loaded detail/child replacement/fresh correlation, actual screen/owner/storage/collection/dispatch, all renderer parity, performance/phone and ARM64 production remux remain OPEN. Same signed intermediate 15311175135/source c88acc8b3a17bdc03c4131c637b58afb4d7967da/APK ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe. No new candidate, final APK, default activation, legacy disable, service/account writes, secrets or force push. Only Native-Compose and qa/visual-smoke-45879366577 writable; CL/Html/feature/download-stability read-only. Verify both heads and all active statuses before writes."
   }
 }
