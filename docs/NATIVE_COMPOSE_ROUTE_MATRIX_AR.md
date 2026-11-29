@@ -90,3 +90,6 @@ IPC group Android pass على 25337cd4c10ae94d4292f54a4af420c0d3b2d134؛ rendere
 
 ## تحديث 146
 Original one-click delete on exact b503d8a candidate: [46226177608](https://github.com/alwansan/CP/actions/runs/46226177608) actual target rows/file absent, non-targets stable and intent persisted, but strict epoch changed after closing UI; failure, not final delete parity. [Diagnostic 46227399828](https://github.com/alwansan/CP/actions/runs/46227399828) running on isolated QA only. No destructive Compose wiring or other route promotion; legacy retained.
+
+## تحديث 147
+Original one-click diagnostic [46227399828](https://github.com/alwansan/CP/actions/runs/46227399828) PASS, exact candidate, independently verified 15 stable after witnesses and four PNGs; two actual metadata delete notifications 20ms apart, previous strict epoch failure retained. Not authoritative engine ACK or deterministic idempotence. Shared-path Delete94 preflight audit found cancellation/intent before shared guard. New [diagnostic 46228238275](https://github.com/alwansan/CP/actions/runs/46228238275) pending, separate API not UI parity; no production destructive Compose wiring or route promotion. Legacy retained.

@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "original_positive_observed_epoch_changed_diagnostic_started",
-  "last_session": "memory/sessions/2026-11-29_cp-dl-positive-delete-epoch-146.md",
+  "status": "legacy_delete_observed_dual_notification_shared_diagnostic_started",
+  "last_session": "memory/sessions/2026-11-29_cp-dl-delete-dual-notification-shared-diagnostic-147.md",
   "verified_at": "2026-11-29",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Exact unchanged candidate. One original positive deletion observed, strict gate failed on epoch change. Diagnostic only on fresh isolated emulator.",
-  "next": "Check existing run 46227399828 attempt1 at QA ebfcad8562375638aef589bb8e8bf221f94f5853. Verify jobs and actual artifact independently, exact target-only CA1_BATCH caller stack and all epoch/quiet/non-target witnesses. No duplicate dispatch, no relaxation without source/runtime proof, no raw SQL deletion. Legacy retained, no final APK.",
+  "build_note": "Same unchanged signed candidate; original positive observation and strict quiet gate passed diagnostic, actual dual metadata notifications observed; previous strict failure retained. New separate shared-path rejection diagnostic pending.",
+  "next": "Verify existing run 46228238275 attempt1 at QA 7f97e2f38becbe634d2826c89d2231f1e947f657; inspect exact artifact/callback/row and shared file preservation/intent+epoch/MKV phase. Distinguish pre-dispatch failure; no repeat of 46227399828, 46226177608, cancellation or UNKNOWN. No safe Compose destructive wiring until actual shared preflight/partial effects and engine result contract established. Legacy retained, no final APK.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "b9d3791b38c711fd8c419733985f643c137b11e8",
+  "last_verified_head": "40f0ad1853a26cdec230809af30944a0b1acbc6b",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11874,7 +11874,7 @@
     "session": "memory/sessions/2026-11-29_cp-dl-original-delete-contract-145.md"
   },
   "native_compose_ui_rollout_146": {
-    "status": "original_positive_observed_epoch_changed_diagnostic_started",
+    "status": "diagnostic_completed_dual_notification_observed",
     "entry_main": "b9d3791b38c711fd8c419733985f643c137b11e8",
     "entry_qa": "d1f2ce6544219514a7bec37c4c3b121ea5f117e5",
     "qa_head": "ebfcad8562375638aef589bb8e8bf221f94f5853",
@@ -11929,23 +11929,104 @@
     "diagnostic_run": {
       "id": 46227399828,
       "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 141235427049,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141235505654,
+          "name": "contract",
+          "conclusion": "success"
+        }
+      ],
+      "artifact": 15296866244
+    },
+    "app_code_changed": false,
+    "legacy_retained": true,
+    "arm64_runtime_verified": false,
+    "phone_verified": false,
+    "final_apk": false,
+    "diagnostic_artifact_verified": true,
+    "dual_notifications_observed": 2
+  },
+  "native_compose_ui_rollout_147": {
+    "status": "legacy_delete_observed_dual_notification_shared_diagnostic_started",
+    "entry_main": "40f0ad1853a26cdec230809af30944a0b1acbc6b",
+    "entry_qa": "ebfcad8562375638aef589bb8e8bf221f94f5853",
+    "qa_head": "7f97e2f38becbe634d2826c89d2231f1e947f657",
+    "session": "memory/sessions/2026-11-29_cp-dl-delete-dual-notification-shared-diagnostic-147.md",
+    "source": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712",
+    "apk_sha256": "920216376eb21a1b6c94e3d0c0462b3054cabb4fc3e61e2b3f2f4a0e5d13138b",
+    "cancellation_verified": true,
+    "positive_observed": true,
+    "positive_strict_diagnostic_pass": true,
+    "prior_strict_failure_retained": true,
+    "engine_ack_verified": false,
+    "deterministic_epoch_idempotence_verified": false,
+    "diagnostic_run": {
+      "id": 46227399828,
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 141235427049,
+          "name": "prepare",
+          "conclusion": "success"
+        },
+        {
+          "id": 141235505654,
+          "name": "contract",
+          "conclusion": "success"
+        }
+      ],
+      "artifact": 15296866244
+    },
+    "diagnostic_artifact": {
+      "id": 15296866244,
+      "sha256": "06199efa12c3da3d128b32a5c29a711c8d44fb2cad688c468c1c5e4f531b0e4a",
+      "bytes": 295764,
+      "entries": 20,
+      "crc_clean": true,
+      "pngs": 4,
+      "independently_verified": true,
+      "instrumentation_code": -1,
+      "clicks": 1,
+      "metadata_delete_requested": 2,
+      "event_delta_ms": 20,
+      "after_witnesses": 15,
+      "quiet_ms": 12045,
+      "epoch": "2d4ef503-1a19-40fb-acc8-de901f236453",
+      "crash": false,
+      "anr": false
+    },
+    "shared_source_audit": "prepareDelete writes intent/epoch and cancels before shared guard; shared rejection may be partial, success callback not transfer-row ACK",
+    "shared_runtime_verified": false,
+    "shared_diagnostic_run": {
+      "id": 46228238275,
+      "attempt": 1,
       "status": "in_progress",
       "conclusion": null,
       "jobs": [
         {
-          "id": 141235427049,
+          "id": 141238003716,
           "name": "prepare",
           "status": "completed",
           "conclusion": "success"
         },
         {
-          "id": 141235505654,
+          "id": 141238071623,
           "name": "contract",
           "status": "in_progress",
           "conclusion": null
         }
       ]
     },
+    "compose_item_delete_implemented": false,
     "app_code_changed": false,
     "legacy_retained": true,
     "arm64_runtime_verified": false,
