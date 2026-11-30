@@ -1,0 +1,46 @@
+info: kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)
+1da367bd8490f4b447809edf9718af22cad1e572
+d0f590bee4aa0d8e052c3f30f22d08268af82185
+9610e0b6254e93d071a773f38b3576d15f581786
+040c2624c233e1e1e9a85d460638ea8924692d14
+c41c12bafc97e52cbe33f23a389b44115763964f
+CaptureReceipt.kt:144:34: warning: unnecessary non-null assertion (!!) on a non-null receiver of type Path
+            Files.writeString(dir!!.resolve("verdict.txt"),"$reason\nvisual_qualified=false\n",CREATE_NEW)
+                                 ^
+PASS fresh explicit initialization and exact mirrored header
+PASS accepted only after persistent claim; new gate instance rejects replay
+PASS independent second ticket after first consumption
+PASS actual new JVM accepts; parent rejects across process boundary
+PASS abrupt child halt after forced claim never reopens ticket
+PASS two competing JVMs produce exactly one claim
+PASS failed image binding consumes and retains raw bytes
+PASS missing receipt consumes before original gate
+PASS duplicate receipts retained exactly; no resubmission
+PASS stale age remains original CP299 rejection
+PASS unknown shot never claims a registered ticket
+PASS foreign independent clock domain rejects and latches instance
+PASS changed issuance manifest rejects without modifying ledger
+PASS changed clock pin cannot reopen existing ledger
+PASS changed session pin cannot reopen existing ledger
+PASS foreign session receipt still rejected by CP299 and consumed
+PASS transfer of evidence cannot select or relocate authority
+PASS missing authority cannot be implicitly initialized
+PASS explicit reinitialization refuses existing authority
+PASS missing mirror rejects, no auto-repair
+PASS missing primary rejects, no auto-repair
+PASS one-sided partial append rejects and preserves both originals
+PASS aligned one-sided rollback rejected, no repair
+PASS matching partial tails rejected by decoder
+PASS matching but corrupt hash chains rejected
+PASS matching journal with unknown shot even valid chain rejects
+PASS matching journal with duplicate valid chained entry rejects
+PASS oversized mirrored journals rejected
+PASS symlink journal rejected
+PASS hardlink alias journal rejected
+PASS symlinked authority directory rejected
+PASS archive failure consumes ticket; raw bytes retained in result
+PASS diagnostic submission retained and consumed
+PASS actual CP299 encoding failure retains observations and image
+PASS pin defensively freezes registration manifest
+PASS raw submitted arrays are copied independently
+CP_300_PERSISTENT_RECEIPT_PASS cases=36 synthetic=true android_runtime=false visual_qualified=false
