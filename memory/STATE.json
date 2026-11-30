@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_compose_fixture_contract_pass_visual_direction_repair_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-pass-ink-direction-247.md",
+  "status": "appearance_fixture_horizontal_verified_row_geometry_back_prefs_gate_launched",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-direction-row-geometry-248.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original APK unchanged. Synthetic fixture 3 tests/2 mounts/2 closes and nine offline samples pass; actual PNG measurement shows Latin ink displaced and checkmark reversed, original/restored identical. Dormant fixture paragraph direction correction launched; no post-correction visual parity claim.",
-  "next": "Inspect only paragraph-direction repair run 46338761365 job 141585158439 on QA dc03951915ec5a010d53627eb6de37f3422990b0, source c697fe8def1997a981d5e4499639e5921f71ca03; no competing run. Verify 11 locks/build/signatures/permissions, pinned readiness, nine strict offline samples, three tests, two baseline markers, two mounts/closes, no crash/ANR, actual PNG CRC/SHA and visual review. Re-measure actual ink edges for Arabic Default, Dark word, separate checkmark and OLED original/Compose/restored with ROI/thresholds96/128/160/192/224, x/y/row geometry. Baseline success46337759372 contract pass but visual parity fail (Dark +834, OLED +818, checkmark reordered, OLED y -5; original/restored identical). Direction remedy unverified; vertical row metrics open. Preserve seven failures and successful non-parity baseline, fix only first supported failure. Dedicated synthetic prefs and actual Back/cleanup remain open; no original host integration until isolated evidence. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Candidate fixed, no default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
+  "build_note": "Original signed APK unchanged. Direction-only isolated fixture run 46338761365 verified 3 tests/2 mounts/2 closes and horizontal ink alignment; OLED y -5 and shape bounds differ. Measured row geometry, real fixture Back and synthetic preference gate launched; no new parity claim.",
+  "next": "Inspect only measured row-geometry/Back/prefs run 46343055077 job 141598942873 QA 8d626651e60a238983ea52146f0406fd2f02efaf source 9bc4b03c3c03c899d33880eea1845685a5e29c25; no competing or duplicate run. Verify exact 11 locks (3 changed/8 unchanged), build/signature/permissions, pinned cold readiness and nine offline samples; four tests, three original baseline receipts, three mounts/closes, original/Compose bounds and first-baseline arithmetic, real header Back destroys fixture Activity with one header call/zero row calls, original identity restored, detached/disposed Compose, three synthetic prefs before/during/after same disk SHA and zero listener changes, prefs clear, two package uninstalls and absence, crash/ANR, genuine PNG CRC/SHA and visual-measurement.json. Independently download/review actual artifact and remeasure four ink groups across thresholds 96/128/160/192/224 and three fill columns. Direction run 46338761365 horizontal alignment verified; OLED y -5 px and center fill ends -6 px, full parity false; preserve baseline 46337759372 and seven failures. If failure inspect first exact cause, no blind retry or weakened guard. No original host integration before isolated evidence. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Candidate 15311175135 unchanged; no theme action/default activation/TMDB/login/release/secrets/bypass, preserve owner/engine/Room/queue/MKV/signing/legacy. Nine loaded routes/live content/performance/accessibility/ARM64/phone open; only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "c697fe8def1997a981d5e4499639e5921f71ca03",
+  "last_verified_head": "9bc4b03c3c03c899d33880eea1845685a5e29c25",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -34478,5 +34478,109 @@
     "final_apk": false,
     "next": "Inspect only paragraph-direction repair run 46338761365 job 141585158439 on QA dc03951915ec5a010d53627eb6de37f3422990b0, source c697fe8def1997a981d5e4499639e5921f71ca03; no competing run. Verify 11 locks/build/signatures/permissions, pinned readiness, nine strict offline samples, three tests, two baseline markers, two mounts/closes, no crash/ANR, actual PNG CRC/SHA and visual review. Re-measure actual ink edges for Arabic Default, Dark word, separate checkmark and OLED original/Compose/restored with ROI/thresholds96/128/160/192/224, x/y/row geometry. Baseline success46337759372 contract pass but visual parity fail (Dark +834, OLED +818, checkmark reordered, OLED y -5; original/restored identical). Direction remedy unverified; vertical row metrics open. Preserve seven failures and successful non-parity baseline, fix only first supported failure. Dedicated synthetic prefs and actual Back/cleanup remain open; no original host integration until isolated evidence. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Candidate fixed, no default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-pass-ink-direction-247.md"
+  },
+  "native_compose_ui_rollout_248": {
+    "entry_head": "aa8d350da035dd5b26c5def4fddc6174a259b7b8",
+    "entry_qa": "dc03951915ec5a010d53627eb6de37f3422990b0",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "direction_run": {
+      "id": 46338761365,
+      "job": 141585158439,
+      "source": "c697fe8def1997a981d5e4499639e5921f71ca03",
+      "qa": "dc03951915ec5a010d53627eb6de37f3422990b0",
+      "conclusion": "success",
+      "artifact": 15340604050,
+      "bytes": 396823,
+      "sha256": "326e03a33dfdcd26226346e83822ccaaa819fb9816478f8275b568b2a9295922",
+      "crc_entries": 101,
+      "independent_download": true,
+      "tests": 3,
+      "mounts": 2,
+      "closes": 2,
+      "real_pngs": 3,
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "offline_accepted_samples": 9,
+      "crash": false,
+      "anr": false,
+      "original_restored_sha256": "a90ffd7e8df979361f57b3a9648f78bb1279350ab863430024758c1fd5b90476",
+      "compose_sha256": "900e11737c0c8615160b4385aa71a90e4d0198c014f312e12bffbff2c557ff4f",
+      "horizontal_match": true,
+      "thresholds": [
+        96,
+        128,
+        160,
+        192,
+        224
+      ],
+      "oled_dy": -5,
+      "original_fill_x30": [
+        [
+          309,
+          462
+        ],
+        [
+          467,
+          619
+        ],
+        [
+          624,
+          776
+        ]
+      ],
+      "compose_fill_x30": [
+        [
+          309,
+          462
+        ],
+        [
+          467,
+          620
+        ],
+        [
+          625,
+          770
+        ]
+      ],
+      "original_fill_x540": [
+        307,
+        778
+      ],
+      "compose_fill_x540": [
+        307,
+        772
+      ],
+      "original_compose_pixel_diff": 8529,
+      "original_restored_pixel_diff": 0,
+      "header_pixel_diff": 0,
+      "visual_parity": false
+    },
+    "repair_source": "9bc4b03c3c03c899d33880eea1845685a5e29c25",
+    "repair_qa": "8d626651e60a238983ea52146f0406fd2f02efaf",
+    "source_locks": 11,
+    "changed_locks": 3,
+    "unchanged_locks": 8,
+    "run": {
+      "id": 46343055077,
+      "job": 141598942873,
+      "status": "in_progress",
+      "conclusion": null,
+      "current_step": "Build independent debug fixture and lock exact source"
+    },
+    "fixture_back_and_preferences_verified": false,
+    "visual_parity": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect only measured row-geometry/Back/prefs run 46343055077 job 141598942873 QA 8d626651e60a238983ea52146f0406fd2f02efaf source 9bc4b03c3c03c899d33880eea1845685a5e29c25; no competing or duplicate run. Verify exact 11 locks (3 changed/8 unchanged), build/signature/permissions, pinned cold readiness and nine offline samples; four tests, three original baseline receipts, three mounts/closes, original/Compose bounds and first-baseline arithmetic, real header Back destroys fixture Activity with one header call/zero row calls, original identity restored, detached/disposed Compose, three synthetic prefs before/during/after same disk SHA and zero listener changes, prefs clear, two package uninstalls and absence, crash/ANR, genuine PNG CRC/SHA and visual-measurement.json. Independently download/review actual artifact and remeasure four ink groups across thresholds 96/128/160/192/224 and three fill columns. Direction run 46338761365 horizontal alignment verified; OLED y -5 px and center fill ends -6 px, full parity false; preserve baseline 46337759372 and seven failures. If failure inspect first exact cause, no blind retry or weakened guard. No original host integration before isolated evidence. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Candidate 15311175135 unchanged; no theme action/default activation/TMDB/login/release/secrets/bypass, preserve owner/engine/Room/queue/MKV/signing/legacy. Nine loaded routes/live content/performance/accessibility/ARM64/phone open; only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-direction-row-geometry-248.md"
   }
 }
