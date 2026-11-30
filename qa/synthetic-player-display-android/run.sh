@@ -6,8 +6,10 @@ mkdir -p "$OUT/live"
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
 test "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
-test -z "$(adb shell pm list packages "$PKG" | tr -d '\r')"
-test -z "$(adb shell pm list packages com.cinemana.pro | tr -d '\r')"
+fixture_packages="$(adb shell pm list packages "$PKG" | tr -d '\r')"
+production_packages="$(adb shell pm list packages com.cinemana.pro | tr -d '\r')"
+test -z "$fixture_packages"
+test -z "$production_packages"
 printf 'api=35\nabi=x86_64\nqemu=1\nproduction_absent=true\n' > "$OUT/device.txt"
 installed=0
 collect() {
@@ -15,7 +17,7 @@ collect() {
   trap - EXIT
   set +e
   if [[ "$installed" == 1 ]]; then
-    adb exec-out run-as "$PKG" tar -C files -cf - . > "$OUT/live.tar"
+    adb exec-out run-as "$PKG" tar -C files -cf - . > "$OUT/live.tar" || rc=1
     tar -xf "$OUT/live.tar" -C "$OUT/live" || rc=1
     adb uninstall "$PKG" > "$OUT/uninstall.txt" || rc=1
     grep -Fxq Success "$OUT/uninstall.txt" || rc=1
@@ -24,8 +26,8 @@ collect() {
   adb shell dumpsys -t 8 activity lastanr > "$OUT/last-anr.txt" || rc=1
   test ! -s "$OUT/crash.txt" || rc=1
   grep -Fq '<no ANR has occurred since boot>' "$OUT/last-anr.txt" || rc=1
-  test -z "$(adb shell pm list packages "$PKG" | tr -d '\r')" || rc=1
-  test -z "$(adb shell pm list packages com.cinemana.pro | tr -d '\r')" || rc=1
+  if fixture_packages="$(adb shell pm list packages "$PKG" | tr -d '\r')"; then test -z "$fixture_packages" || rc=1; else rc=1; fi
+  if production_packages="$(adb shell pm list packages com.cinemana.pro | tr -d '\r')"; then test -z "$production_packages" || rc=1; else rc=1; fi
   if [[ "$rc" == 0 ]]; then
     test "$(find "$OUT/live" -maxdepth 1 -name '*.png' | wc -l)" -eq 10 || rc=1
     test "$(find "$OUT/live" -maxdepth 1 -name '*.a11y.txt' | wc -l)" -eq 10 || rc=1

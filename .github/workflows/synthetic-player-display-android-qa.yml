@@ -12,7 +12,7 @@ jobs:
   fixture:
     if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,8 +53,8 @@ jobs:
           if grep -Fq 'e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee' "$OUT/debug-signature.txt"; then exit 1; fi
           (cd "$OUT"; sha256sum fixture.apk > SHA256SUMS.txt)
           printf '%s\n' "$GITHUB_SHA" > "$OUT/qa-commit.txt"
-      - name: Verify available KVM without permission changes
-        run: test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm
+      - name: Select supported software emulator mode without KVM
+        run: printf '%s\n' 'Software CPU emulation; no KVM or permission modifications.'
       - name: Actual isolated Android display-only fixture
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -63,7 +63,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-boot-timeout: 900
+          disable-linux-hw-accel: true
+          emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash qa/synthetic-player-display-android/run.sh
       - uses: actions/upload-artifact@v4
