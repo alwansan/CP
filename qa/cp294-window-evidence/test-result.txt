@@ -1,0 +1,22 @@
+test_anr_pre_and_post (test_collect.CollectorTests.test_anr_pre_and_post) ... ok
+test_complete (test_collect.CollectorTests.test_complete) ... ok
+test_corrupt_png_crc (test_collect.CollectorTests.test_corrupt_png_crc) ... ok
+test_empty_events_fail_closed (test_collect.CollectorTests.test_empty_events_fail_closed) ... ok
+test_foreign_overlay_even_false_clean_summary (test_collect.CollectorTests.test_foreign_overlay_even_false_clean_summary) ... ok
+test_fresh_destination_and_single_finalization (test_collect.CollectorTests.test_fresh_destination_and_single_finalization) ... ok
+test_lastanr_failure (test_collect.CollectorTests.test_lastanr_failure) ... ok
+test_missing_dumpsys (test_collect.CollectorTests.test_missing_dumpsys) ... ok
+test_missing_png_preserves_window (test_collect.CollectorTests.test_missing_png_preserves_window) ... ok
+test_missing_semantic_receipt (test_collect.CollectorTests.test_missing_semantic_receipt) ... ok
+test_missing_window_preserves_png_and_other_stages (test_collect.CollectorTests.test_missing_window_preserves_png_and_other_stages) ... ok
+test_no_preflight (test_collect.CollectorTests.test_no_preflight) ... ok
+test_post_crash (test_collect.CollectorTests.test_post_crash) ... ok
+test_transport_exception_continues (test_collect.CollectorTests.test_transport_exception_continues) ... ok
+test_truncated_png (test_collect.CollectorTests.test_truncated_png) ... ok
+test_upstream_failure_not_overwritten (test_collect.CollectorTests.test_upstream_failure_not_overwritten) ... ok
+test_window_parse_negatives (test_collect.CollectorTests.test_window_parse_negatives) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.118s
+
+OK
