@@ -1,0 +1,61 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -51,22 +51,35 @@
+-@Composable
+-private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,Int)->Unit)?,presentation:Boolean,groups:Boolean,switchGroups:(Boolean)->Unit,close:()->Unit) {
+-    val context=LocalContext.current
+-    val realOwner=context.packageName=="com.cinemana.pro"
+-    var client by remember { mutableStateOf<LabOwnerClient?>(null) }
+-    var reconnect by remember { mutableIntStateOf(0) }
+-    DisposableEffect(foreground, context, reconnect, presentation, groups) {
+-        val connection=if(foreground) LabOwnerClient(context,autoRefresh=realOwner && presentation && !groups,groupMode=groups,itemMode=realOwner&&presentation) else null
+-        client=connection
+-        onDispose { connection?.close() }
+-    }
+-    // Observe the screen exactly once at the route boundary. Header and
+-    // rows must never independently subscribe to different recomposition
+-    // scopes of a live IPC snapshot (the actual diagnostic tree showed
+-    // Reply:2 / 0 rows alongside four fresh rows). Pass the immutable value
+-    // explicitly; a metadata-only change still skips the equal list slice.
+-    val current=client
+-    val state=current?.screen ?: OwnerScreen()
+-    val actions=remember(current){current?.let(::LiveOwnerReadActions)}
+-    OwnerReadContent(state,actions,realOwner,presentation,groups,switchGroups,{reconnect++},close,onDrawState)
+-}
+-
++@Composable
++private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,Int)->Unit)?,presentation:Boolean,groups:Boolean,switchGroups:(Boolean)->Unit,close:()->Unit) {
++    val context=LocalContext.current
++    val realOwner=context.packageName=="com.cinemana.pro"
++    var reconnect by remember { mutableIntStateOf(0) }
++    OwnerReadBindingScope(foreground,context,reconnect,presentation,groups,
++        connect={LabOwnerClient(context,autoRefresh=realOwner && presentation && !groups,groupMode=groups,itemMode=realOwner&&presentation)},
++        disconnect={it.close()}) { current ->
++        // One immutable snapshot for this binding only. No old client,
++        // row selection, picker, dialog or scroll state crosses a lease.
++        val state=current?.screen ?: OwnerScreen()
++        val actions=remember(current){current?.let(::LiveOwnerReadActions)}
++        OwnerReadContent(state,actions,realOwner,presentation,groups,switchGroups,{reconnect++},close,onDrawState)
++    }
++}
++
++/** The UI subtree and the remembered client have exactly the same identity
++ * as the binding effect. A replacement first composes without a client;
++ * ordinary snapshots within an unchanged binding keep their local state.
++ * This is presentation lifetime only: the live client still owns IPC,
++ * command admission and asynchronous transport retirement. */
++@Composable
++internal fun <T:Any> OwnerReadBindingScope(foreground:Boolean,contextKey:Any,reconnect:Int,presentation:Boolean,groups:Boolean,
++    connect:()->T,disconnect:(T)->Unit,content:@Composable (T?)->Unit) {
++    key(foreground,contextKey,reconnect,presentation,groups) {
++        var client by remember { mutableStateOf<T?>(null) }
++        DisposableEffect(Unit) {
++            val connection=if(foreground) connect() else null
++            client=connection
++            onDispose { connection?.let(disconnect) }
++        }
++        content(client)
++    }
++}
++

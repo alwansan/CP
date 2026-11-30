@@ -1,0 +1,9 @@
+PASS exact original effect
+PASS old client remembered outside effect
+PASS single binding key in production helper
+PASS effect and content inside binding scope
+PASS live constructor flags unchanged
+PASS one immutable live read in scope
+PASS all subsequent source lines unchanged
+PASS all preceding source lines unchanged
+CP304_SOURCE_STRUCTURE_PASS checks=8 android_compile=false android_runtime=false visual_qualified=false

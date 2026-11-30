@@ -1,0 +1,8 @@
+# CP304 UI track: Downloads owner binding scope
+
+Pinned application source: 74921eb8f04a496ca647dda4d3324c8d894cf97f; exact OwnerReadPanel.kt blob bc3d0a2f533776b2f2dc3c046804325d65de2ff8.
+The original remembers the client outside the five-key DisposableEffect and renders the subtree outside that identity. A lifecycle or reconnect transition can compose with the previous client until the effect replaces it. The patch moves the client, effect, and entire downstream presentation into one keyed scope, keeping the reconnect counter outside it. Old group/item prompts, selection, scroll, and cached actions cannot be remembered by the replacement subtree. Same-binding snapshot updates keep local state. No new service, owner commands, data, fallback or signing changes.
+
+This is a staged patch against actual production-candidate source, not an installed product or fixture rerun. Do not apply directly to Native-Compose until its automatic Compose standalone release / Android owner gate can be coordinated without violating guest qualification and no-partial-release rules. The dedicated workflow compiles only; no APK/AAB, signing, device, emulator or release. The new Android test exercises the actual extracted scope with synthetic lease tokens, and is compiled only unless a later coordinated healthy guest runs it. No claim about real IPC retirement timing, coalesced lifecycle events, command outcome, Android runtime or visuals.
+
+Source-structure checks executed in the connector against the pinned text; see source-checks.txt. A successful compile is not a test execution. CP303 and all historical artifacts retained; qa/android-emulator-lab is read-only.
