@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "synthetic_player_projection_jvm_pass_appearance_runtime_admission_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-synthetic-player-projection-257.md",
+  "status": "synthetic_player_android_display_fixture_running_original_runtime_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-synthetic-player-display-android-258.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Pure Kotlin synthetic player projection JVM compile/run pass, 9 cases/198 assertions; no actual Android view or player runtime, Appearance signing admission open.",
-  "next": "Synthetic read-only player projection JVM scope CLOSED: QA 51a5e55803801999535a14acd53b4d8c1f2a7bae, exact tested Kotlin model/test and stdout, 9 cases/198 assertions pass. Next distinct safe step, if feasible: isolated Android display-only host fixture using this contract, real staged view/Compose overlay and actual legacy view identity/visibility/accessibility rollback, late callbacks, focus/pause/destroy cleanup and live screenshots. No actual player instance, media, production model or action dispatch; do not invoke original player lifecycle as an observation API. Synthetic success is not original renderer, playback, persistence or device parity. Appearance static qualified and payload verifier ready; actual ordinary signing admission still OPEN, no live signer attestation; don't rerun closed fixture/Appearance/subtitle/font or blocked IME/Guest Seek. Original candidate15311175135, failures46347986403/46348272031, engine/Room/queue/MKV/legacy retained. Only write Native-Compose and isolated QA. No release, default activation, permission/network/protection bypass.",
+  "build_note": "Independent Android Views test-only fixture pushed and isolated run46356064835 started; no verified Android outcome yet; JVM257 closed, Appearance admission open.",
+  "next": "Inspect only new isolated Android display-only run46356064835 job141640318047 QA32730f9400e5c8c5d2adc9a26a6dcb5f79e45c1c before any retry; if active do not duplicate. Require exact model lock, merged manifest zero permissions/no exported component/test-only package, disposable non-production debug certificate, real API35 x86_64 emulator and production package absent, 9 named Android cases, exclusive live accessibility/identity/visibility, actual queued late sample rejection, malformed rollback, real focus/pause/stop/resume/Back/destroy, ten live screenshots and ten node snapshots, cleanup/uninstall, no app/system crash/ANR in recorded logs. Download artifact, verify ZIP/QA/APK and screenshot evidence and review first failure if any; no claim of runtime success until reviewed. Local SDK/emulator unavailable; no chmod, permission changes or KVM workaround. If ordinary runner access is unavailable, record exact blocker; do not rerun closed JVM257/source256, Appearance static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Actual original player/Compose renderer/playback/persistence, original Appearance ordinary signing admission and phone/ARM64 remain open. Preserve fixed candidate15311175135, retained failures46347986403/46348272031, engine/Room/queue/MKV/legacy; no release, production network/data, new signer, default activation or external entry.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "c88f151ba1ec3f10121b6e15157148482a48ab08",
+  "last_verified_head": "7020a55604ef203faedd1c64e696ce350fa40b32",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -35056,5 +35056,53 @@
     ],
     "next": "Synthetic read-only player projection JVM scope CLOSED: QA 51a5e55803801999535a14acd53b4d8c1f2a7bae, exact tested Kotlin model/test and stdout, 9 cases/198 assertions pass. Next distinct safe step, if feasible: isolated Android display-only host fixture using this contract, real staged view/Compose overlay and actual legacy view identity/visibility/accessibility rollback, late callbacks, focus/pause/destroy cleanup and live screenshots. No actual player instance, media, production model or action dispatch; do not invoke original player lifecycle as an observation API. Synthetic success is not original renderer, playback, persistence or device parity. Appearance static qualified and payload verifier ready; actual ordinary signing admission still OPEN, no live signer attestation; don't rerun closed fixture/Appearance/subtitle/font or blocked IME/Guest Seek. Original candidate15311175135, failures46347986403/46348272031, engine/Room/queue/MKV/legacy retained. Only write Native-Compose and isolated QA. No release, default activation, permission/network/protection bypass.",
     "doc": "memory/sessions/2026-11-30_cp-dl-synthetic-player-projection-257.md"
+  },
+  "native_compose_ui_rollout_258": {
+    "entry_head": "7020a55604ef203faedd1c64e696ce350fa40b32",
+    "entry_qa": "51a5e55803801999535a14acd53b4d8c1f2a7bae",
+    "qa_head": "32730f9400e5c8c5d2adc9a26a6dcb5f79e45c1c",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "appearance_static_qualified": true,
+    "appearance_runtime_admission_open": true,
+    "current_derivative_signer_verified": false,
+    "synthetic_projection_jvm_pass": true,
+    "model_blob": "7f388a2d0a228c01eddd0100fcd769678ef60248",
+    "new_android_fixture_source_added": true,
+    "fixture_kind": "platform_android_views_not_compose",
+    "fixture_package": "com.alwansan.cp.syntheticplayerdisplay",
+    "fixture_run": 46356064835,
+    "fixture_job": 141640318047,
+    "run_status": "in_progress",
+    "run_conclusion": null,
+    "expected_cases": 9,
+    "expected_screenshots": 10,
+    "expected_a11y_snapshots": 10,
+    "actual_cases_verified": null,
+    "actual_screenshots_reviewed": 0,
+    "actual_view_disposal_verified": false,
+    "fixture_artifact_reviewed": false,
+    "android_fixture_verified": false,
+    "merged_manifest_verified": false,
+    "fixture_installed_verified": false,
+    "local_android_sdk_available": false,
+    "player_launched": false,
+    "player_runtime_verified": false,
+    "persistence_verified": false,
+    "original_derivative_assembled": false,
+    "original_derivative_signed": false,
+    "original_renderer_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": true,
+    "retained_failures": [
+      46347986403,
+      46348272031
+    ],
+    "next": "Inspect only new isolated Android display-only run46356064835 job141640318047 QA32730f9400e5c8c5d2adc9a26a6dcb5f79e45c1c before any retry; if active do not duplicate. Require exact model lock, merged manifest zero permissions/no exported component/test-only package, disposable non-production debug certificate, real API35 x86_64 emulator and production package absent, 9 named Android cases, exclusive live accessibility/identity/visibility, actual queued late sample rejection, malformed rollback, real focus/pause/stop/resume/Back/destroy, ten live screenshots and ten node snapshots, cleanup/uninstall, no app/system crash/ANR in recorded logs. Download artifact, verify ZIP/QA/APK and screenshot evidence and review first failure if any; no claim of runtime success until reviewed. Local SDK/emulator unavailable; no chmod, permission changes or KVM workaround. If ordinary runner access is unavailable, record exact blocker; do not rerun closed JVM257/source256, Appearance static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Actual original player/Compose renderer/playback/persistence, original Appearance ordinary signing admission and phone/ARM64 remain open. Preserve fixed candidate15311175135, retained failures46347986403/46348272031, engine/Room/queue/MKV/legacy; no release, production network/data, new signer, default activation or external entry.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-synthetic-player-display-android-258.md"
   }
 }

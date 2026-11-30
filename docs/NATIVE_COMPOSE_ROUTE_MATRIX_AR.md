@@ -562,3 +562,7 @@ Actual owner/route/collection transaction/path/dispatch and real parity remain O
 
 ## جلسة 257 — نموذج حالة المشغل المعزول (2026-11-30)
 - [QA 51a5e55803801999535a14acd53b4d8c1f2a7bae](https://github.com/alwansan/CP/commit/51a5e55803801999535a14acd53b4d8c1f2a7bae) synthetic pure Kotlin JVM PASS 9 cases/198 assertions, exact model/test/stdout blobs, explicit lease/owner/sequence/ready gate and legacy state restoration on close/pause/replacement/malformed update; wrong thread/late packets rejected. No player instance, Android runtime, actual view disposal, playback, persistence, or actual renderer parity. [Session257](../memory/sessions/2026-11-30_cp-dl-synthetic-player-projection-257.md). Next isolated Android display-only fixture if feasible; original player and Appearance runtime admission open, no route promotion or legacy removal.
+
+
+## جلسة 258 — fixture Android مستقل للعرض فقط (2026-11-30)
+- [QA 32730f9400e5c8c5d2adc9a26a6dcb5f79e45c1c](https://github.com/alwansan/CP/commit/32730f9400e5c8c5d2adc9a26a6dcb5f79e45c1c) new standalone test-only platform Android Views fixture, exact closed model257, no original player/production data or actions. [Run 46356064835](https://github.com/alwansan/CP/actions/runs/46356064835) in_progress; no verified Android evidence, runtime gate open. Original player/Compose renderer/playback/persistence and Appearance ordinary signing admission OPEN; no route promoted and legacy retained. [Session258](../memory/sessions/2026-11-30_cp-dl-synthetic-player-display-android-258.md).
