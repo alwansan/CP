@@ -1,0 +1,39 @@
+info: kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)
+1da367bd8490f4b447809edf9718af22cad1e572
+d0f590bee4aa0d8e052c3f30f22d08268af82185
+9610e0b6254e93d071a773f38b3576d15f581786
+c0bee3b0ba9f71bf7441955d302fdcf0aed8612c
+99c59df69bff7232118cc3abaad3267687ec3769
+CaptureReceipt.kt:144:34: warning: unnecessary non-null assertion (!!) on a non-null receiver of type Path
+            Files.writeString(dir!!.resolve("verdict.txt"),"$reason\nvisual_qualified=false\n",CREATE_NEW)
+                                 ^
+PASS same object encoded only after both observations, original CP299 accepts
+PASS producer buffer mutated during after observation cannot change retained frame
+PASS encoder accessor mutation cannot change retained frame
+PASS returned output and receipt copies cannot mutate subsequent submission
+PASS different frame valid PNG rejected even with same geometry
+PASS non-PNG bytes retained and rejected
+PASS truncated PNG rejected and retained
+PASS PNG with trailing bytes rejected
+PASS PNG CRC corruption rejected
+PASS empty output rejected
+PASS partial stream on encoder exception retained without retry
+PASS encoder assertion after valid bytes rejects without retry
+PASS bounded output retains prefix and rejects oversized stream
+PASS failed after observation retains raw frame and never encodes
+PASS missing before still captures and observes after but never encodes
+PASS capture exception preserves observations and no encoding
+PASS missing capture preserves observations and no encoding
+PASS focus identity change rejects before encoding
+PASS unknown display target not inferred from pixels
+PASS wrong frame dimensions rejected without encoding
+PASS invalid packed bytes retained without encoding
+PASS broken clock after capture retains frame and available observations
+PASS missing archive root fails closed and retains in-memory original
+PASS success cannot recapture with same one-shot object
+PASS failed encoder cannot recapture with same one-shot object
+PASS receipt serialization failure retains post-bracket encoded output
+PASS final archive collision blocks eligible receipt and does not overwrite
+PASS archive diagnostics bind retained and encoded byte hashes
+PASS reentrant call during encode cannot recapture
+CP_301_RETAINED_FRAME_PASS cases=29 synthetic=true android_runtime=false visual_qualified=false
