@@ -1,0 +1,33 @@
+# CP-DL session 274 — synthetic Filter Settings display-only JVM contract
+
+## جلسة 274 — عقد عرض اصطناعي معزول لإعدادات التصفية (2026-11-30)
+- Entry Native-Compose 34ef0d53c1f08430b93f386985926d60b75559ca, isolated QA 625008b7a713674e96b645013bf1d80aa4e16cd3 matched live; five active Actions statuses zero at entry and before QA write; checked QA head 728b2dd13e2871dceb7266979bddb7e9dd44bcb5 afterwards, all five zero and zero runs on that SHA. Read live restore/STATE via exact blobs, plan, sources, matrix and session273. QA directory listing did not show a dedicated Filter Settings display fixture. No replay 265–273. Local adb/emulator/sdkmanager absent, ANDROID_HOME/ANDROID_SDK_ROOT empty, /dev/kvm absent; no Android attempt. Initial URL for encoded QA branch ref was rejected; resolved via exact Git ref path before any write.
+- [QA commit 728b2dd13e2871dceb7266979bddb7e9dd44bcb5](https://github.com/alwansan/CP/commit/728b2dd13e2871dceb7266979bddb7e9dd44bcb5) adds only four files under [qa/synthetic-filter-settings-display](https://github.com/alwansan/CP/tree/728b2dd13e2871dceb7266979bddb7e9dd44bcb5/qa/synthetic-filter-settings-display). Actual local OpenJDK 21.0.12.1, javac --release 17 -Xlint:all -Werror, java FilterDisplayTest PASS 4 cases/1817 assertions/80 combinations/11 rejected snapshots/561 ignored simulated binding callbacks. Model, test and stdout exact local Git hash-object matched created blobs; all four remote blobs read back exactly. No app/workflow edit, no CI launch.
+- The display model receives only opaque fabricated owner/scope/option tokens and supplied synthetic approval, context epoch and generation. Context must match synthetic owner with strictly increasing epoch; new context clears prior snapshot. Snapshot must match exact context and approved marker, strictly increase generation within it, and have unique option IDs. Stale, equal, wrong context and unapproved snapshots rejected; invalid high generation does not poison watermark. A→B→A with a new epoch rejects old A. Marker is not authentication. One generic option-list model, not original multi-control layout or policy.
+- Known selected token rendered only when present, visible and available; otherwise unavailable without token or alternative selection. Missing distinct from unavailable. Hidden IDs never enter rendered rows or selection. Supplied visible unavailable row remains unselected. New accepted snapshot reconciles selection with same IDs; defensive copies protect input/output. Hide returns empty frame, newer hidden snapshot may be accepted, show uses latest accepted state. Repeated render and simulated binding callbacks do not change the projection or create requests; no mutation port or original invocation exists. 561 counts ignored simulated callbacks, not actual Android events or original operations. Sequential in-memory JVM only; no threading, process recreation, real owner, multiple controls or Android/Compose UI proven.
+- No original policy levels, filter action, owner invocation, account/data/preferences/DB/SQL, app network, settings mutation, permissions, Android invocation, production code, APK/signature, engine/Room/queue/MKV/legacy or release/default activation changed. No route promotion. 
+- NEXT 274 synthetic Filter Settings display-only JVM contract CLOSED only for exact local Java fixture (4 cases/1817 assertions/80 combinations/11 rejected snapshots/561 ignored binding callbacks); 273 pinned lexical audit remains CLOSED separately. Actual original filter policy/authorization, coherent owner scope/readiness, real setting values and all-control wiring, mutation/receipt, observer/lifecycle/concurrency, Compose/accessibility/Android/device parity OPEN. No guessed levels, hidden option exposure, real account or setting change, policy substitution or enforcement claim. No replay 265–274, dock/Cast/backup/font233/subtitle236/Appearance239 or Search/Home IME. If no authorized Android runtime, consult matrix and historical evidence for a genuinely independent unclosed safe source-only boundary, otherwise stop explicitly. No original filter/clear/history/DAO/SQL/data/account/preferences/DB reads or writes, original owner/API/query/hydrate/init/scan/dispatch/cancel/list/subscription mutation, app network, permissions, restart or Compose activation. Player Android BLOCKED: no repeat46356064835/46356379596, force TCG, permission change, rebuild/resign, remote ADB or user phone; only exact artifact15349673345 and handoff260 on genuinely available authorized already booted isolated local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and actual runtime OPEN, no bypass or repeat static46349901961/fixture46344901709 or blocked Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device OPEN; no name/hashCode identity or remote closure by hiding display. Language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; engine/Room/queue/MKV/legacy retained; no release, default activation, new external entry, signing or physical ARM64 claim.
+- [Session evidence](2026-11-30_cp-dl-synthetic-filter-settings-display-274.md).
+
+### Reproducible evidence
+- Source model Git blob: 02865b88f4cf0e0998fc99f1e0d892d907d7b242
+- Test Git blob: 085a98f0fac65be75c903470dba1747cc0851a88
+- Captured stdout Git blob: 403e3f63e3054609cea4356b5bb674e9c7629035
+- README Git blob: f7fc31e6e3b3ba114be5999d17106c3986a2fecf
+- [Captured stdout](https://github.com/alwansan/CP/blob/728b2dd13e2871dceb7266979bddb7e9dd44bcb5/qa/synthetic-filter-settings-display/stdout.txt)
+
+```text
+CP_FILTER_DISPLAY_ONLY_PASS cases=4 assertions=1817 combinations=80 rejected_snapshots=11 ignored_binding_callbacks=561
+```
+
+Four test groups: projection matrix (16 visibility/availability bit patterns × five supplied states), generation and scope including hidden arrivals and A→B→A, admission and immutable copies, visibility/availability transitions. 11 rejected snapshot attempts do not count separately rejected context attempts. No independent framework invocation or enforcement test. The zero mutation scope is by absence of mutation interface and inert simulated callbacks, not a count of observed production calls.
+
+Reproduce the exact committed sources locally with JDK 17+:
+```sh
+out=$(mktemp -d)
+javac --release 17 -Xlint:all -Werror -d "$out" FilterDisplay.java FilterDisplayTest.java
+java -cp "$out" FilterDisplayTest
+rm -rf "$out"
+```
+
+Player artifact 15349673345 was not rebuilt, signed, downloaded again or installed; handoff260 only on an authorized ready emulator. No new APK. Native checkpoint documentation only.
