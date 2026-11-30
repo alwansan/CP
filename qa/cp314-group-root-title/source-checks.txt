@@ -1,0 +1,13 @@
+PASS CP313 cumulative source exact
+PASS one exact-context hunk applies
+PASS inverse restores entire CP313 source
+PASS root group title no explicit line cap or ellipsis
+PASS same projected title and blank fallback
+PASS same exact row click and enablement
+PASS stable display keys and scroll state unchanged
+PASS unavailable handle message and enablement unchanged
+PASS manage callback and contextual semantics unchanged
+PASS two test tags and all other routes unchanged
+10/10 exact source checks PASS; no Android execution.
+CP313 panel d81cc6c0ea975d83fe0539d5b51d7496d7208019
+CP314 panel 62cca8b90605f99977de9b9a963bccc3d26564af

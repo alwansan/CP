@@ -1,0 +1,18 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -484,9 +484,11 @@
+         itemsIndexed(rows,key={_,row->row.displayKey},contentType={_,_->"group"}) { index,row ->
+             val enabled=!state.busy&&!groupMutationLocked(state)&&!itemLocked(state)&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
+             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+-                Card(onClick={open(row)},enabled=enabled,modifier=Modifier.weight(1f)) {
+-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+-                        Text(row.title.ifEmpty { "مجموعة دون اسم" },style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
++                Card(onClick={open(row)},enabled=enabled,modifier=Modifier.weight(1f).testTag("owner-group-card")) {
++                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
++                        // Show the complete bounded owner title before opening or managing a group.
++                        Text(row.title.ifEmpty { "مجموعة دون اسم" },modifier=Modifier.testTag("owner-group-row-title"),
++                            style=MaterialTheme.typography.titleMedium)
+                         if(row.selectionHandle.isEmpty()&&!state.busy)Text("الاسم طويل، افتح المجموعة من الواجهة القديمة",style=MaterialTheme.typography.bodySmall)
+                     }
+                 }
