@@ -38,13 +38,38 @@ class AppearanceHostTest {
             }
         } finally { image.recycle() }
     }
-    private fun restored(a: FixtureActivity) {
+    private data class OriginalRows(
+        val header: View,
+        val rows: List<TextView>,
+        val accessibility: List<Int>
+    )
+
+    // Capture once, before any attach or invalid-shape mutation. Android can
+    // promote clickable rows from AUTO to YES; restore the exact observed flag.
+    private fun captureOriginal(a: FixtureActivity): OriginalRows {
         assertEquals(4,a.body.childCount)
-        assertSame(a.header,a.body.getChildAt(0))
-        a.rows.forEachIndexed { index,row ->
+        assertEquals(3,a.rows.size)
+        val original = OriginalRows(a.header,a.rows.toList(),
+            a.rows.map { it.importantForAccessibility })
+        assertTrue("original rows must be accessible",
+            original.accessibility.all { it == View.IMPORTANT_FOR_ACCESSIBILITY_AUTO ||
+                it == View.IMPORTANT_FOR_ACCESSIBILITY_YES })
+        restored(a,original)
+        println("CP_APPEARANCE_FIXTURE_BASELINE_ACCESSIBILITY flags="+original.accessibility.joinToString(","))
+        return original
+    }
+
+    private fun restored(a: FixtureActivity, original: OriginalRows) {
+        assertEquals(4,a.body.childCount)
+        assertSame(original.header,a.header)
+        assertSame(original.header,a.body.getChildAt(0))
+        assertEquals(original.rows.size,a.rows.size)
+        original.rows.forEachIndexed { index,row ->
+            assertSame(row,a.rows[index])
             assertSame(row,a.body.getChildAt(index+1))
             assertEquals(View.VISIBLE,row.visibility)
-            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO,row.importantForAccessibility)
+            assertEquals("original accessibility row "+index,
+                original.accessibility[index],row.importantForAccessibility)
         }
     }
 
@@ -69,7 +94,7 @@ class AppearanceHostTest {
 
     @Test fun explicitMountRollbackAndPause() {
         val a = rule.activity
-        rule.runOnIdle { restored(a); assertTrue(a.hasWindowFocus()) }
+        val original = rule.runOnIdle { assertTrue(a.hasWindowFocus()); captureOriginal(a) }
         screenshot("fixture-original")
         lateinit var mount: AutoCloseable
         rule.runOnIdle {
@@ -96,7 +121,7 @@ class AppearanceHostTest {
         rule.runOnIdle {
             assertEquals(0,a.rowCalls); assertEquals(0,a.backCalls)
             mount.close(); mount.close()
-            restored(a)
+            restored(a,original)
         }
         rule.onNodeWithTag("cp-appearance-preset-1").assertDoesNotExist()
         screenshot("fixture-restored")
@@ -109,7 +134,7 @@ class AppearanceHostTest {
         rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         rule.runOnIdle {
-            restored(a); mount.close(); restored(a)
+            restored(a,original); mount.close(); restored(a,original)
             assertEquals(1,a.rowCalls); assertEquals(0,a.backCalls)
         }
         rule.onNodeWithTag("cp-appearance-preset-1").assertDoesNotExist()
@@ -118,8 +143,9 @@ class AppearanceHostTest {
 
     @Test fun rejectInvalidOriginalShape() {
         val a = rule.activity
+        val original = rule.runOnIdle { captureOriginal(a) }
         rule.runOnIdle {
-            restored(a)
+            restored(a,original)
             val text = a.rows[1].text
             a.rows[1].text = "Dark"
             reject { AppearancePresetMount.attachFixture(a) }
@@ -132,7 +158,7 @@ class AppearanceHostTest {
             a.body.addView(extra)
             reject { AppearancePresetMount.attachFixture(a) }
             a.body.removeView(extra)
-            restored(a); assertEquals(0,a.rowCalls)
+            restored(a,original); assertEquals(0,a.rowCalls)
         }
         println("CP_APPEARANCE_FIXTURE_REJECT_PASS shape=3")
     }
