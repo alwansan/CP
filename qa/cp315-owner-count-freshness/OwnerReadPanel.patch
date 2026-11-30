@@ -1,0 +1,25 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -339,7 +339,11 @@
+             Text("Reply: ${state.responseSerial}",Modifier.testTag("owner-serial"))
+         }
+         if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN" && state.mutationStatus!="UNKNOWN"&&state.itemStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
+-        Text(if(groupRoot) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
++        val countObserved=state.state=="observed"&&state.page>0&&!memberTransition
++        Text(if(presentation&&!countObserved) {
++            if(groupRoot) "عدد المجموعات غير مؤكد الآن" else "عدد العناصر غير مؤكد الآن"
++        } else if(groupRoot) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",
++            Modifier.testTag("owner-count"))
+         OwnerActionFlow {
+             if(!state.memberRoute)TextButton(onClick={current?.request(1)},enabled=!state.busy && !mutationLocked && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
+             TextButton(onClick={current?.request(2)},enabled=!state.busy&&!mutationLocked&&state.more,modifier=Modifier.testTag("owner-next")){Text("التالي")}
+@@ -354,7 +358,7 @@
+             GroupMutationResult(state)
+         }
+         if(groupRoot&&state.memberNotice=="unavailable"&&!state.busy)Text("تعذر قراءة أعضاء المجموعة، اخترها من جديد")
+-        if(presentation && state.state=="observed") {
++        if(presentation && countObserved) {
+             if(groupRoot && state.groupRows.isEmpty()) Text("لا توجد مجموعات")
+             if(!groupRoot && state.rows.isEmpty()) Text(if(groups)"لا توجد عناصر في هذه الصفحة" else "لا توجد تنزيلات")
+         }

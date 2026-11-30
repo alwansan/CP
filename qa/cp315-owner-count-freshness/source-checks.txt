@@ -1,0 +1,13 @@
+PASS CP314 cumulative source exact
+PASS two exact-context hunks apply
+PASS inverse restores entire CP314 source
+PASS no page zero count in presentation
+PASS manual reading and failure do not claim current count
+PASS opening and returning do not claim confirmed count
+PASS observed count text and diagnostics unchanged
+PASS automatic observed busy remains same count
+PASS empty text uses same confirmed page predicate
+PASS all actions, list rendering and ownership unchanged
+10/10 exact source checks PASS; no Android execution.
+CP314 panel 62cca8b90605f99977de9b9a963bccc3d26564af
+CP315 panel 4f25ed2dc4e8394cd0adb576b37e384e75f537ae
