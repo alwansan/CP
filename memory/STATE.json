@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_compose_fixture_packaging_stacktrace_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-packaging-stacktrace-242.md",
+  "status": "appearance_compose_fixture_heap_repair_launched",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-packaging-heap-repair-243.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original APK unchanged; AndroidX repair reached packageDebug then failed with IncrementalSplitterRunnable and no nested cause. QA-only stacktrace diagnostic launched; no runtime proof.",
-  "next": "Inspect only diagnostic run 46333373229 job 141568054003 on QA 4fe166346e9b3d6d7a0d822d635cf5bc62e68e49, source 3a38787969103ff7429522277e188ed05ca0a315; no competing run. Diagnose nested stacktrace before packaging change; preserve both failures. If successful, verify build, 11 source locks, 3 tests, 2 mounts/closes, offline and PNGs; actually measure Arabic and Latin Dark/OLED glyph left/right bounds in original/Compose/restored with pixel ROIs and deltas. TextAlign.Start vs Gravity.START in RTL is unmeasured hypothesis, not parity. Dedicated synthetic preference snapshots and actual Back/cleanup remain necessary. No original host integration before evidence, no default activation, theme application, release, TMDB, secrets or bypass. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked, no retry. Nine full loaded routes/live content/accessibility/performance/ARM64/phone open. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
+  "build_note": "Original APK unchanged; diagnostic proved Java heap exhaustion in ZipFlinger. Isolated fixture Gradle heap set to 2048 MiB; exact locked QA run launched, no build/runtime proof yet.",
+  "next": "Inspect only heap-repair run 46334442796 job 141571419793 on QA 2e61f51e03549dc232fb68b64732433980e35113, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify exact 11 locks, both APKs/signatures/permissions, offline, 3 tests, 2 mounts/closes, PNGs and visual review. On failure preserve all three previous failures and inspect nested cause. If runtime succeeds measure actual Arabic Default and Latin Dark/OLED ink left/right edges in original/Compose/restored, ROI/threshold/row bounds/px/deltas; TextAlign.Start vs Gravity.START in RTL is unmeasured hypothesis. Dedicated synthetic preference snapshots and actual Back/cleanup still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "87c385150068b6ca8e2f896fb2c47b9bf2918f88",
+  "last_verified_head": "f6884a2d6def9ca8c11d82b818a678aa7c0a5727",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33956,5 +33956,53 @@
     "final_apk": false,
     "next": "Inspect only diagnostic run 46333373229 job 141568054003 on QA 4fe166346e9b3d6d7a0d822d635cf5bc62e68e49, source 3a38787969103ff7429522277e188ed05ca0a315; no competing run. Diagnose nested stacktrace before packaging change; preserve both failures. If successful, verify build, 11 source locks, 3 tests, 2 mounts/closes, offline and PNGs; actually measure Arabic and Latin Dark/OLED glyph left/right bounds in original/Compose/restored with pixel ROIs and deltas. TextAlign.Start vs Gravity.START in RTL is unmeasured hypothesis, not parity. Dedicated synthetic preference snapshots and actual Back/cleanup remain necessary. No original host integration before evidence, no default activation, theme application, release, TMDB, secrets or bypass. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked, no retry. Nine full loaded routes/live content/accessibility/performance/ARM64/phone open. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-packaging-stacktrace-242.md"
+  },
+  "native_compose_ui_rollout_243": {
+    "entry_head": "fa22ed7723a5a49ccb4ff412ea8debc339680d22",
+    "entry_qa": "4fe166346e9b3d6d7a0d822d635cf5bc62e68e49",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "diagnostic_failure": {
+      "run": 46333373229,
+      "job": 141568054003,
+      "conclusion": "failure",
+      "stage": ":app:packageDebug",
+      "cause": "java.lang.OutOfMemoryError: Java heap space",
+      "stack": "ZipFlinger NoCopyByteArrayOutputStream.<init>:27 -> Compressor.deflate:35 -> BytesSource.build:89; ApkFlinger.close:246; NoIsolationWorkerFactory",
+      "artifact": 15338858377,
+      "bytes": 4720,
+      "sha256": "4e8042d8fd15890d532ea75fc6f2a594e5e5180622f2f89db0c25cedacdd1192",
+      "crc_entries": 4,
+      "independent_download": true,
+      "source_locks": 11,
+      "raw_log_lines": 1768,
+      "build_log_lines": 291,
+      "runtime_skipped": true
+    },
+    "repair_source": "f6884a2d6def9ca8c11d82b818a678aa7c0a5727",
+    "repair_qa": "2e61f51e03549dc232fb68b64732433980e35113",
+    "heap_mib": 2048,
+    "metaspace_mib": 512,
+    "source_blob": "36cf0ed392a59e841bee292afae264708b3f50f9",
+    "unchanged_source_locks": 10,
+    "changed_source_locks": 1,
+    "run": {
+      "id": 46334442796,
+      "job": 141571419793,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "original_candidate_changed": false,
+    "fixture_back_and_preferences_verified": false,
+    "visual_alignment_measured": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect only heap-repair run 46334442796 job 141571419793 on QA 2e61f51e03549dc232fb68b64732433980e35113, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify exact 11 locks, both APKs/signatures/permissions, offline, 3 tests, 2 mounts/closes, PNGs and visual review. On failure preserve all three previous failures and inspect nested cause. If runtime succeeds measure actual Arabic Default and Latin Dark/OLED ink left/right edges in original/Compose/restored, ROI/threshold/row bounds/px/deltas; TextAlign.Start vs Gravity.START in RTL is unmeasured hypothesis. Dedicated synthetic preference snapshots and actual Back/cleanup still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-packaging-heap-repair-243.md"
   }
 }
