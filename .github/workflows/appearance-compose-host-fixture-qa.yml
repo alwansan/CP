@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: '9bc4b03c3c03c899d33880eea1845685a5e29c25'
+          ref: 'b94fc866b0c248993d6e45d8fcc45b30e9686a4a'
           path: source
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -41,7 +41,7 @@ jobs:
           mkdir -p "$out"
           git -C source rev-parse HEAD > "$out/source-head.txt"
           git -C qa-checkout rev-parse HEAD > "$out/qa-head.txt"
-          test "$(cat "$out/source-head.txt")" = '9bc4b03c3c03c899d33880eea1845685a5e29c25'
+          test "$(cat "$out/source-head.txt")" = 'b94fc866b0c248993d6e45d8fcc45b30e9686a4a'
           test "$(cat "$out/qa-head.txt")" = "$GITHUB_SHA"
           while read -r sha path; do
             test "$(git -C source hash-object "$path")" = "$sha"

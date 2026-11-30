@@ -125,6 +125,7 @@ def verify_visual(report,log):
     (report/'visual-measurement.json').write_text(json.dumps(witness,indent=2)+'\n')
     assert witness['original_restored_diff']==0,witness['original_restored_diff']
     assert witness['header_diff']==0,witness['header_diff']
+    assert witness['original_compose_diff']==0,witness['original_compose_diff']
     assert measured[labels[0]]==measured[labels[2]],'rollback image geometry changed'
     assert measured[labels[0]]['ink']==measured[labels[1]]['ink'],'ink alignment/coverage mismatch; inspect visual-measurement.json'
     assert measured[labels[0]]['fill']==measured[labels[1]]['fill'],'row fill boundaries mismatch; inspect visual-measurement.json'
