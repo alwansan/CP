@@ -1,0 +1,36 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -13,5 +13,7 @@
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.semantics.contentDescription
+-import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.semantics.LiveRegionMode
++import androidx.compose.ui.semantics.liveRegion
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.text.style.TextOverflow
+@@ -278,5 +280,6 @@
+         else->""
+     }
+-    if(message.isNotEmpty())Text(message,Modifier.testTag("item-membership-result"),style=MaterialTheme.typography.bodySmall)
++    if(message.isNotEmpty())Text(message,Modifier.testTag("item-membership-result").semantics { liveRegion = LiveRegionMode.Polite },
++        style=MaterialTheme.typography.bodySmall)
+ }
+ 
+@@ -359,5 +362,6 @@
+         else -> ""
+     }
+-    if(message.isNotEmpty())Text(message,Modifier.testTag("group-create-result"),style=MaterialTheme.typography.bodySmall)
++    if(message.isNotEmpty())Text(message,Modifier.testTag("group-create-result").semantics { liveRegion = LiveRegionMode.Polite },
++        style=MaterialTheme.typography.bodySmall)
+     TextButton(onClick={name="";dialog=true},enabled=canCreate,modifier=Modifier.testTag("group-create-open")){Text("مجموعة جديدة")}
+     if(dialog){
+@@ -443,5 +447,6 @@
+         else -> ""
+     }
+-    if(message.isNotEmpty())Text(message,Modifier.testTag("group-mutation-result"),style=MaterialTheme.typography.bodySmall)
++    if(message.isNotEmpty())Text(message,Modifier.testTag("group-mutation-result").semantics { liveRegion = LiveRegionMode.Polite },
++        style=MaterialTheme.typography.bodySmall)
+ }
+ 

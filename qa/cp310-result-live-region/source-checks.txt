@@ -1,0 +1,14 @@
+PASS CP309 cumulative source exact
+PASS patch exact-context application
+PASS inverse restores CP309 byte-for-byte
+PASS exactly three polite live regions
+PASS nonempty gate and original tag/text item-membership-result
+PASS nonempty gate and original tag/text group-create-result
+PASS nonempty gate and original tag/text group-mutation-result
+PASS no live region on owner status
+PASS no live region on picker status
+PASS no assertive mode
+PASS all other source text and commands unchanged
+11/11 exact source checks PASS; no Android execution.
+CP309 panel ce47684c835c2d220dbc431e3b63ece888708d64
+CP310 panel ec5c354081b34cedda59185ce3eaf91ca93caaec

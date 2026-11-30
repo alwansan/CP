@@ -1,0 +1,16 @@
+CP309 independent closure: run 46519719799 job 142204873087 completed/success.
+Artifact 15425298900 actual ZIP 4379 bytes; SHA256 607562e3a88415bb1eec906d13a2141427cbbadbe4b9f27236e4668c5c0b0e17 matches API and upload log; all eight CRCs pass, no APK/AAB.
+source.txt 74921eb8f04a496ca647dda4d3324c8d894cf97f, qa.txt 8f9267ae3579f4ff597ab1b7071476e42e9b7243.
+Member bytes CRC32 SHA256:
+blobs.txt 709 c60231ff 1f54cb06a50dca2f2023c8de1da67286bee6f3b703414d223136852e8d6eb32b
+compileDebugAndroidTestKotlin-plan.txt 1798 249003aa 3a3b591af023c94a958491dcec9edaa426ccc3ae39fd567eec7c3bb6dcb6e2ac
+compileDebugAndroidTestKotlin-plan-guard.txt 1791 bf38f332 ed7d57172e660b17a9769a5a4905f4b2dde28b0192f8beeccc5129a969c30603
+compileDebugAndroidTestKotlin.txt 9032 b6f7a3e5 acbd95aa9f0d6ea6a7856af7a53eff7f21226723e2a5091038be7055d7b38649
+qa.txt 41 a830faf7 65631f72e0be1cbc45d037e3540828d776a2a05724f81dfb4813e990df5e353e
+result.txt 112 47307c58 d42ccd32be7377d455015ba53f36e6ebe4ad97085f075ca4b4dea7874251cbeb
+source-only.init.gradle 659 1e342482 8508dfb701cbe07cd40d91cc9206e6a6372aa2a8fd65aec89f13553fdc3cb5f8
+source.txt 41 708257eb 7de768263b60cb6fe5cd82fc967c53b0b73159e357ee9f61aad730303eea7e05
+Independent exact-context cumulative Git blob SHA1 proof:
+bc3d0a2f533776b2f2dc3c046804325d65de2ff8 -> 693121e3f5d1e11d4070b890656e03cff1c517cc -> 8bac7d13c3846e73457876d95fce5bff2d58cad5 -> b2b7b5f04af78e05209a332d44e6daea2c9a3d15 -> c74cb515630f46f3a27b628450a47af8dc024d30 -> 02cc2a8518998a40285c13013c428e50d9239e5e -> ce47684c835c2d220dbc431e3b63ece888708d64
+Live main panel equals pinned base. Other independently hashed artifact blobs match policy de86029ba63391f3fa4483fc03c9f7255f09cd12, labels 0809c24396e3e99c9e05eb75ff80bb3793acc06c, test 0b9a07d8acbc825c8e164466518e08c49d5ff724, patch e5c886664336a35d7d785c8b02130cb7ea13d8e9, checks ee4185f535e51dbaf29e2cd70410920a4ee08443.
+Dry run 47s; actual compile 48s, 25/25 executed, Kotlin/Java/AndroidTest Kotlin. No APK/sign/install/connected/guest; no Android execution, RTL, or visuals. No previous run or fixture replay.
