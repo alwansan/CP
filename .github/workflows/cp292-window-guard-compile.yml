@@ -1,0 +1,84 @@
+name: CP 292 Android window evidence source-only compile
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp292-window-guard-compile.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp292-window-guard-compile-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a17ccaccb8be882c0816ee4c4190b63c511959f7
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile source only, no package or signing
+        working-directory: patches/compose-lab
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp292-compile"
+          mkdir -p "$E"
+          git rev-parse HEAD | tee "$E/source.txt"
+          test "$(git rev-parse HEAD)" = a17ccaccb8be882c0816ee4c4190b63c511959f7
+          test ! -e ../../signing/checkpoint145-debug.keystore
+          D=app/src/androidTest/java/com/alwansan/cinemana/composelab
+          for f in OwnerCompactRouteTest.kt CompactWindowEvidence.kt CompactWindowPolicyChecks.kt; do
+            printf '%s %s\n' "$(git hash-object "$D/$f")" "$f" | tee -a "$E/test-blobs.txt"
+          done
+          test "$(git hash-object "$D/OwnerCompactRouteTest.kt")" = f480936664bcadcfeb629b1267771266170661c5
+          test "$(git hash-object "$D/CompactWindowEvidence.kt")" = 1da367bd8490f4b447809edf9718af22cad1e572
+          test "$(git hash-object "$D/CompactWindowPolicyChecks.kt")" = 5b71414e2ed0a64ca8a244985e48a84c453efe5b
+          # Also reject forbidden tasks in the actual graph, before any task executes.
+          cat > "$E/source-only.init.gradle" <<'GRADLE'
+          gradle.taskGraph.whenReady { graph ->
+              graph.allTasks.each { t ->
+                  def n = t.name.toLowerCase(java.util.Locale.ROOT)
+                  def compilerJar = t.path == ':app:bundleDebugClassesToCompileJar'
+                  if (!compilerJar && (n.startsWith('validatesigning') || n.startsWith('sign') ||
+                      n == 'packagedebug' || n == 'packagedebugandroidtest' ||
+                      n.startsWith('assemble') || n.startsWith('bundle') ||
+                      n.startsWith('publish') || n.startsWith('install') ||
+                      n.startsWith('connected') || n.startsWith('manageddevice'))) {
+                      throw new GradleException("Source-only gate refused " + t.path)
+                  }
+              }
+          }
+          GRADLE
+          for task in compileDebugAndroidTestKotlin; do
+            gradle --no-daemon ":app:$task" --dry-run | tee "$E/$task-plan.txt"
+            sed -E 's/^(:app:bundleDebugClassesToCompileJar) SKIPPED$/CP_292_ALLOWED_INTERNAL_COMPILER_JAR/' "$E/$task-plan.txt" > "$E/$task-plan-guard.txt"
+            if grep -E '^:app:(validateSigning|sign|packageDebug( |$)|packageDebugAndroidTest( |$)|assemble|bundle|publish|install)' "$E/$task-plan-guard.txt"; then
+              echo "Packaging/signing task refused" >&2
+              exit 1
+            fi
+            gradle --no-daemon --init-script "$E/source-only.init.gradle" ":app:$task" | tee "$E/$task.txt"
+          done
+          if find app/build -type f \( -name '*.apk' -o -name '*.aab' \) -print | grep .; then exit 1; fi
+          printf 'CP_292_WINDOW_GUARD_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false\n' | tee "$E/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP292-window-guard-compile
+          path: ${{ runner.temp }}/cp292-compile/
+          if-no-files-found: warn
+          retention-days: 14
