@@ -1,0 +1,76 @@
+name: CP Appearance original-host link preflight (build only)
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/appearance-original-link-preflight-qa.yml','qa/appearance-original-link-preflight/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp-appearance-original-link-preflight
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa-checkout
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c88acc8b3a17bdc03c4131c637b58afb4d7967da
+          path: pinned
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+            patches/native-compose-isolation
+            patches/native-compose-audit
+            patches/native-compose-minified-combined
+            patches/native-compose-parcel-isolation
+            patches/native-compose-combined-probe
+            patches/native-compose-resource-transform
+            patches/native-compose-resource-coexistence
+            Cinemana_PATCH252_Project/app/res/values
+            Cinemana_PATCH252_Project/tools
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b94fc866b0c248993d6e45d8fcc45b30e9686a4a
+          path: fixture
+          sparse-checkout: |
+            patches/native-compose-appearance-host
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Download immutable comparator ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cp-appearance-link-scratch"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15311175135/zip" > "$RUNNER_TEMP/cp-appearance-link-scratch/candidate.zip"
+          echo '76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d  '"$RUNNER_TEMP/cp-appearance-link-scratch/candidate.zip" | sha256sum -c -
+      - name: Qualify unsigned standalone overlay only
+        shell: bash
+        run: |
+          bash -n qa-checkout/qa/appearance-original-link-preflight/run.sh
+          bash qa-checkout/qa/appearance-original-link-preflight/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-Appearance-Original-Link-Preflight-Evidence
+          path: ${{ runner.temp }}/cp-appearance-original-link/
+          if-no-files-found: warn
+          retention-days: 14
