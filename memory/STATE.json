@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_fixture_lifecycle_repair_isolated_gate_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-lifecycle-249.md",
+  "status": "appearance_fixture_clean_gate_closed_original_host_pending",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-clean-closure-250.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original signed APK unchanged. Failed run46343055077 limited pixel-identical geometry; lifecycle and capture provenance correction pending isolated run46344901709.",
-  "next": "Inspect only run 46344901709 job 141604814924 on exact source b94fc866b0c248993d6e45d8fcc45b30e9686a4a / QA 4af3d18d261f8ee6c5c3a1b982d65439e6ad278b. Verify actual job/artifact independently: 11 locks, build, signatures/permissions, strict readiness and nine offline samples, 5 tests/4 mounts/exits/closes, exact reason flags, direct finish pre-draw false twice, actual header Back and same synthetic prefs before/during/after, cleanup, no ABORT/REJECT/crash/ANR, 3 fresh capture receipts (actual tree state/time/bytes/hash) and exact RGB/ink/row geometry, both uninstalls. If failure preserve first exact cause; no duplicate run. No original host before clean overall pass. Candidate 15311175135 fixed; no release/default activation/TMDB/login/theme action or closed Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek replay. Preserve engine/Room/queue/MKV/signing/legacy; only Native-Compose and isolated QA writable.",
+  "build_note": "Original signed APK unchanged. Isolated Appearance fixture run46344901709 verified clean overall success, exact RGB parity, real fixture header touch and preferences/cleanup. Original host integration remains OPEN.",
+  "next": "Fixture gate CLOSED: do not repeat run46344901709. Next distinct gate: isolated same-package read-only actual ThemeStudio142 renderer. First audit current candidate Compose relocation/merge, entry keep rule and exact resource/DEX collisions. Use fixed signed 15311175135 as untouched comparator; any derived QA APK must be separately identified, ephemeral, no release/default activation, no fixture entry, no new manifest permission or production behavior. Instrument actual original Activity only on explicit opt-in; verify real header touch/return, live row identities and accessibility, no preset actions, exact original theme prefs unchanged, lifecycle/cleanup and original restoration, real PNG measurements. Do not invoke preset setMode/restartApp, TMDB/login, closed original Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek. Preserve engine/Room/queue/MKV/signing/legacy; only Native-Compose and isolated QA writable. Full route/phone/ARM64 remain OPEN.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "b94fc866b0c248993d6e45d8fcc45b30e9686a4a",
+  "last_verified_head": "ca0a372044d1af42a8ce25512dda5d55940114b5",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -34635,5 +34635,110 @@
       "conclusion": null,
       "current_step": "checkout"
     }
+  },
+  "native_compose_ui_rollout_250": {
+    "entry_head": "ca0a372044d1af42a8ce25512dda5d55940114b5",
+    "entry_qa": "4af3d18d261f8ee6c5c3a1b982d65439e6ad278b",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "run": {
+      "id": 46344901709,
+      "job": 141604814924,
+      "source": "b94fc866b0c248993d6e45d8fcc45b30e9686a4a",
+      "qa": "4af3d18d261f8ee6c5c3a1b982d65439e6ad278b",
+      "conclusion": "success",
+      "artifact": 15343504113,
+      "bytes": 349760,
+      "sha256": "c0e1b50f722e3ae61b8099d98c72c5c978103808e7d7b8c1c5ef5268d3f76b8c",
+      "crc_entries": 101,
+      "independent_download": true,
+      "raw_job_lines": 1970,
+      "logcat_lines": 4595,
+      "source_locks": 11,
+      "tests": 5,
+      "seconds": 42.894,
+      "mounts": 4,
+      "exits": [
+        "EXPLICIT",
+        "ACTIVITY_PAUSED",
+        "PRE_DRAW_FINISHING",
+        "PRE_DRAW_FINISHING"
+      ],
+      "closes": 4,
+      "abort": 0,
+      "reject": 0,
+      "finish_predraw_suppressed": 2,
+      "actual_header_touch": true,
+      "header_calls": 1,
+      "row_calls": 0,
+      "prefs_entries": 3,
+      "prefs_phases": 3,
+      "prefs_changes": 0,
+      "prefs_sha256": "b18c2dd3ff94bbafb360d8394b378808473919e5400abe4b35b1711d637c24f1",
+      "offline_accepted_samples": 9,
+      "offline_rejected_initial_samples": 1,
+      "readiness_wait": 4,
+      "readiness_ready": 3,
+      "uninstall": 2,
+      "crash": false,
+      "anr": false,
+      "png_files": 3,
+      "png_bytes_each": 35336,
+      "png_sha256_each": "98298f80f9245b90a9d51e54eb19887b6738f751b366e8815229ce0ec490e1fe",
+      "dimensions": [
+        1080,
+        2400
+      ],
+      "original_compose_pixel_diff": 0,
+      "original_restored_pixel_diff": 0,
+      "header_pixel_diff": 0,
+      "ink_thresholds": [
+        96,
+        128,
+        160,
+        192,
+        224
+      ],
+      "fill_columns": [
+        29,
+        540,
+        1050
+      ],
+      "row_rects": [
+        [
+          21,
+          307,
+          1038,
+          158
+        ],
+        [
+          21,
+          465,
+          1038,
+          157
+        ],
+        [
+          21,
+          622,
+          1038,
+          157
+        ]
+      ],
+      "baseline_measurements": 24
+    },
+    "fixture_contract_pass": true,
+    "fixture_back_and_preferences_verified": true,
+    "fixture_visual_parity": true,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": false,
+    "next": "Fixture gate CLOSED: do not repeat run46344901709. Next distinct gate: isolated same-package read-only actual ThemeStudio142 renderer. First audit current candidate Compose relocation/merge, entry keep rule and exact resource/DEX collisions. Use fixed signed 15311175135 as untouched comparator; any derived QA APK must be separately identified, ephemeral, no release/default activation, no fixture entry, no new manifest permission or production behavior. Instrument actual original Activity only on explicit opt-in; verify real header touch/return, live row identities and accessibility, no preset actions, exact original theme prefs unchanged, lifecycle/cleanup and original restoration, real PNG measurements. Do not invoke preset setMode/restartApp, TMDB/login, closed original Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek. Preserve engine/Room/queue/MKV/signing/legacy; only Native-Compose and isolated QA writable. Full route/phone/ARM64 remain OPEN.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-clean-closure-250.md"
   }
 }
