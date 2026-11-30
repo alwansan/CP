@@ -1,0 +1,60 @@
+name: CP 287 test source compile only
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp287-test-compile.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp287-test-compile-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fedcbda4a7c610aaf8f14b2f3acf83052fc06e99
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile source only, no package or signing
+        working-directory: patches/compose-lab
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp287-compile"
+          mkdir -p "$E"
+          git rev-parse HEAD | tee "$E/source.txt"
+          test "$(git rev-parse HEAD)" = fedcbda4a7c610aaf8f14b2f3acf83052fc06e99
+          test ! -e ../../signing/checkpoint145-debug.keystore
+          for task in compileDebugAndroidTestKotlin; do
+            gradle --no-daemon ":app:$task" --dry-run | tee "$E/$task-plan.txt"
+            sed -E 's/^(:app:bundleDebugClassesToCompileJar) SKIPPED$/CP_287_ALLOWED_INTERNAL_COMPILER_JAR/' "$E/$task-plan.txt" > "$E/$task-plan-guard.txt"
+            if grep -E '^:app:(validateSigning|sign|packageDebug( |$)|packageDebugAndroidTest( |$)|assemble|bundle|publish|install)' "$E/$task-plan-guard.txt"; then
+              echo "Packaging/signing task refused" >&2
+              exit 1
+            fi
+            gradle --no-daemon ":app:$task" | tee "$E/$task.txt"
+          done
+          printf 'CP_287_COMPOSE_COMPILE_PASS source_only=true android_runtime=false\n' | tee "$E/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP287-compose-test-compile
+          path: ${{ runner.temp }}/cp287-compile/
+          if-no-files-found: warn
+          retention-days: 14
