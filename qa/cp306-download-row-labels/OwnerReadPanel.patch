@@ -1,0 +1,38 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -10,7 +10,9 @@
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.drawWithContent
+ import androidx.compose.ui.platform.LocalContext
+-import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.text.style.TextOverflow
+ import com.shabakaty.cinemana.htmlbridge.model.OwnerGroupCreate
+@@ -448,7 +450,10 @@
+                         if(row.selectionHandle.isEmpty()&&!state.busy)Text("الاسم طويل، افتح المجموعة من الواجهة القديمة",style=MaterialTheme.typography.bodySmall)
+                     }
+                 }
+-                if(manage!=null)TextButton(onClick={manage(row)},enabled=enabled,modifier=Modifier.testTag("group-manage-${index+1}")){
++                if(manage!=null)TextButton(onClick={manage(row)},enabled=enabled,
++                    modifier=Modifier.testTag("group-manage-${index+1}").semantics {
++                        contentDescription=ownerGroupManageLabel(index,row.title)
++                    }){
+                     Text("إدارة ${index+1}")
+                 }
+             }
+@@ -517,7 +522,10 @@
+                 Text("${row.progress} بايت · الحجم غير معروف")
+             }
+             if(itemAction!=null&&observed&&row.transport=="COMPLETED"){
+-                TextButton(onClick=itemAction,enabled=itemEnabled,modifier=Modifier.testTag("item-membership-open")){Text("نقل العنصر بين المجموعات")}
++                TextButton(onClick=itemAction,enabled=itemEnabled,
++                    modifier=Modifier.testTag("item-membership-open").semantics {
++                        contentDescription=ownerItemMembershipLabel(row.index,row.title)
++                    }){Text("نقل العنصر بين المجموعات")}
+             }
+         }
+     }

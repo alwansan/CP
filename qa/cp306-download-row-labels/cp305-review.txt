@@ -1,0 +1,20 @@
+# CP306 independent review of CP305
+Actual downloaded artifact 15423767702 / run 46512639045 / job 142179751269 / attempt 1 success.
+ZIP bytes 3913; SHA256 6e5e54d050fa9ac241bf112a735bef7c1794aabf81e653f01c86feedb0db6cd9 matches API and upload log. All eight member CRCs verified by Python zipfile.testzip; no APK/AAB. Member SHA256 and CRC:
+blobs.txt 2bd5fb32e9db9d2e9a06193776839807b187e76742763112bfaa79a8255a6076 f81c2e5d
+compileDebugKotlin-plan-guard.txt 5417fde65b2bbaa864a88635af7a99e283f7453b671a32fb841457615223e5b5 397c455f
+compileDebugKotlin-plan.txt 5417fde65b2bbaa864a88635af7a99e283f7453b671a32fb841457615223e5b5 397c455f
+compileDebugKotlin.txt 568e684864f8d200a40edbdbd7513db54202528289d79846e18e229687827f68 44634f0b
+qa.txt 523c826b599ab2db9d468d88b9eff20bbd2790fe000d4bfc594f415a70311b34 ece25dab
+result.txt 566e1e22d69b5522b61a6c56e85f7c8c87b39142753cf4a466d94de0392e16e6 38d93916
+source-only.init.gradle 8508dfb701cbe07cd40d91cc9206e6a6372aa2a8fd65aec89f13553fdc3cb5f8 1e342482
+source.txt 7de768263b60cb6fe5cd82fc967c53b0b73159e357ee9f61aad730303eea7e05 708257eb
+source 74921eb8f04a496ca647dda4d3324c8d894cf97f; QA afe79a04f0be7d78c967c265e07eb944793894be.
+Independent exact-context unified patch application and computed Git blob SHA1 (UTF8 bytes with blob header), not another Gradle run:
+base and current main panel bc3d0a2f533776b2f2dc3c046804325d65de2ff8
+CP304 patch e6e2cfbce896a9ef8eeb48d63a6260149bfb02f4 -> panel 693121e3f5d1e11d4070b890656e03cff1c517cc
+CP305 patch 2e89b07d6e3425ae73542465bef397bb9696a9a3 -> panel 8bac7d13c3846e73457876d95fce5bff2d58cad5
+policy de86029ba63391f3fa4483fc03c9f7255f09cd12
+checks 6f6071060f351d21c85aa369ea551e280712fd31
+transcript 9d878c72afa0f26e4cd68c899eecd6ac407c804d
+All match remote and evidence. Dry run 45s, actual compile 31s, 14 actionable executed. Guarded task graph only main Kotlin/resource/manifest dependencies; packageDebugResources is resource processing, not APK packaging. No compileAndroidTest, sign/assemble/install/connected/guest or APK/AAB. Warnings include deprecated APIs and OwnerReadPanel line170 always true. Marker CP305_ROOT_TABS_ANDROID_MAIN_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false. No replay of CP304/305 tests or workflows. No Android or visual evidence.
