@@ -1,0 +1,1 @@
+CP_AUTO_CACHE_DISPLAY_JVM_PASS combinations=700 admission_orders=16800 correlation_cases=6 rejected=38 invalid=9 callbacks=336296 assertions=975252 runtime=JVM source=synthetic ports=none
