@@ -5,6 +5,7 @@ import android.app.Application
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Looper
+import android.text.Layout
 import android.util.Log
 import android.view.View
 import android.view.ViewTreeObserver
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -68,7 +71,8 @@ class AppearancePresetMount private constructor(
     ViewTreeObserver.OnPreDrawListener, ViewTreeObserver.OnWindowFocusChangeListener {
     private data class RowSpec(
         val label: PresetLabel, val foreground: Int, val background: Int,
-        val textPx: Float, val startPx: Int, val topPx: Int, val endPx: Int, val bottomPx: Int
+        val textPx: Float, val startPx: Int, val topPx: Int, val endPx: Int, val bottomPx: Int,
+        val paragraphDirection: TextDirection
     )
 
     companion object {
@@ -92,8 +96,17 @@ class AppearancePresetMount private constructor(
                 check(row.textSize.isFinite() && row.textSize > 0)
                 val surface = (row.background as? GradientDrawable)?.color?.defaultColor
                     ?: error("unrecognized original row background")
+                // Preserve the actual resolved paragraph direction of each original
+                // TextView, not the RTL/LTR layout direction of the containing body.
+                val layout = row.layout ?: error("missing original text layout")
+                check(layout.lineCount == 1)
+                val paragraphDirection = when (layout.getParagraphDirection(0)) {
+                    Layout.DIR_LEFT_TO_RIGHT -> TextDirection.Ltr
+                    Layout.DIR_RIGHT_TO_LEFT -> TextDirection.Rtl
+                    else -> error("unrecognized original paragraph direction")
+                }
                 RowSpec(labels[index], row.currentTextColor, surface, row.textSize,
-                    row.paddingStart, row.paddingTop, row.paddingEnd, row.paddingBottom)
+                    row.paddingStart, row.paddingTop, row.paddingEnd, row.paddingBottom, paragraphDirection)
             }
         }
 
@@ -184,7 +197,8 @@ class AppearancePresetMount private constructor(
                             .padding(start = row.startPx.toDp(), top = row.topPx.toDp(),
                                 end = row.endPx.toDp(), bottom = row.bottomPx.toDp()),
                         color = Color(row.foreground), fontSize = row.textPx.toSp(),
-                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Start)
+                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Start,
+                        style = LocalTextStyle.current.copy(textDirection = row.paragraphDirection))
                 }
             }
         }
