@@ -86,8 +86,10 @@ class AppearanceHostTest {
         val location = IntArray(2)
         row.getLocationInWindow(location)
         val bounds = Rect(location[0], location[1], location[0]+row.width, location[1]+row.height)
+        val screen = IntArray(2)
+        row.getLocationOnScreen(screen)
         val layout = checkNotNull(row.layout)
-        println("CP_APPEARANCE_ORIGINAL_GEOMETRY index=$index left=${bounds.left} top=${bounds.top} width=${row.width} height=${row.height} baseline=${row.baseline} lineBaseline=${layout.getLineBaseline(0)} lineHeight=${layout.height} fontPadding=${row.includeFontPadding}")
+        println("CP_APPEARANCE_ORIGINAL_GEOMETRY index=$index left=${bounds.left} top=${bounds.top} screenLeft=${screen[0]} screenTop=${screen[1]} width=${row.width} height=${row.height} baseline=${row.baseline} lineBaseline=${layout.getLineBaseline(0)} lineHeight=${layout.height} fontPadding=${row.includeFontPadding}")
         bounds
     }
 

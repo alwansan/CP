@@ -165,6 +165,8 @@ class AppearancePresetMount private constructor(
     private val oldAccessibility = rows.map { it.importantForAccessibility }
     private val oldVisibility = rows.map { it.visibility }
     private var composed = false
+    private val geometryMeasured = BooleanArray(3)
+    private var geometryCompatible = true
     private var hidden = false
     private var closed = false
     private var registered = false
@@ -209,18 +211,29 @@ class AppearancePresetMount private constructor(
                                 // and its actual single-line font metrics. Match its measured
                                 // rectangle and baseline, not Compose's inherited line height
                                 // or a screenshot-specific pixel offset.
-                                check(constraints.hasBoundedWidth && constraints.maxWidth == row.widthPx)
-                                check(row.heightPx in constraints.minHeight..constraints.maxHeight)
-                                val child = measurable.measure(constraints.copy(
-                                    minHeight = 0, maxHeight = Constraints.Infinity))
+                                val compatibleConstraints = constraints.hasBoundedWidth &&
+                                    constraints.maxWidth == row.widthPx &&
+                                    row.heightPx in constraints.minHeight..constraints.maxHeight
+                                val child = measurable.measure(if (compatibleConstraints)
+                                    constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+                                    else constraints)
                                 val childBaseline = child[FirstBaseline]
-                                check(childBaseline in 1 until child.height)
-                                val top = row.baselinePx - childBaseline
-                                check(top >= 0 && top + child.height <= row.heightPx)
-                                layout(row.widthPx, row.heightPx) {
-                                    child.placeRelative(0, top)
-                                    if (activity.packageName == "com.alwansan.cinemana.appearanceprobe") {
-                                        Log.i("CPAppearanceHost", "CP_APPEARANCE_MEASURE index=$index originalWidth=${row.widthPx} originalHeight=${row.heightPx} originalBaseline=${row.baselinePx} childHeight=${child.height} childBaseline=$childBaseline placedTop=$top")
+                                val top = if (childBaseline in 1 until child.height)
+                                    row.baselinePx - childBaseline else -1
+                                val valid = compatibleConstraints && child.width == row.widthPx &&
+                                    top >= 0 && top + child.height <= row.heightPx
+                                geometryMeasured[index] = valid
+                                if (!valid) {
+                                    // A layout mismatch must never render a substitute or crash
+                                    // the original host: pre-draw suppresses it and rolls back.
+                                    geometryCompatible = false
+                                    layout(constraints.minWidth, constraints.minHeight) {}
+                                } else {
+                                    layout(row.widthPx, row.heightPx) {
+                                        child.placeRelative(0, top)
+                                        if (activity.packageName == "com.alwansan.cinemana.appearanceprobe") {
+                                            Log.i("CPAppearanceHost", "CP_APPEARANCE_MEASURE index=$index originalWidth=${row.widthPx} originalHeight=${row.heightPx} originalBaseline=${row.baselinePx} childHeight=${child.height} childBaseline=$childBaseline placedTop=$top")
+                                        }
                                     }
                                 }
                             }
@@ -243,8 +256,10 @@ class AppearancePresetMount private constructor(
                 body.getChildAt(0) === header && header.isShown && body.getChildAt(4) === view &&
                 rows.indices.all { body.getChildAt(it + 1) === rows[it] })
             check(snapshot(rows) == specs)
+            check(geometryCompatible)
+            if (hidden) check(geometryMeasured.all { it })
             check((body.layoutDirection == View.LAYOUT_DIRECTION_RTL) == (direction == LayoutDirection.Rtl))
-            if (!hidden && composed && view.width > 0 && view.height > 0) {
+            if (!hidden && composed && geometryMeasured.all { it } && view.width > 0 && view.height > 0) {
                 hidden = true
                 rows.forEach {
                     it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
