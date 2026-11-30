@@ -578,3 +578,7 @@ Actual owner/route/collection transaction/path/dispatch and real parity remain O
 
 ## جلسة 261 — تدقيق حدود ملكية Cast وDLNA من المصدر فقط (2026-11-30)
 - [QA ef032d24fb647ac95ff1979bb1867a57736ecc56](https://github.com/alwansan/CP/commit/ef032d24fb647ac95ff1979bb1867a57736ecc56) source-only ownership audit of original Cast/DLNA, 10 locked source blobs/23 witnesses/138 anchors/6 scoped absence observations/22 negative mutations rejected. Original controls/service/receiver are not read-only preview APIs. No app/service/discovery/media/receiver/network/permission invocation, no device or actual cleanup/renderer parity claim. Cast/DLNA runtime OPEN; player Android gate BLOCKED, Appearance ordinary signing admission OPEN, legacy retained. [Session261](../memory/sessions/2026-11-30_cp-dl-cast-dlna-ownership-boundary-261.md).
+
+
+## جلسة 262 — عقد عرض Cast/DLNA اصطناعي معزول (2026-11-30)
+- [QA 358059d5dffb9d42fe71a20c5d2acb1a050ab377](https://github.com/alwansan/CP/commit/358059d5dffb9d42fe71a20c5d2acb1a050ab377) independent synthetic Cast/DLNA display state envelope, actual Kotlin/JVM 11 cases/1346 checks PASS, exact tested source/receipt. No original mapping/observer, Android/Compose, discovery/device/session/cleanup parity claim. Cast/DLNA runtime OPEN; player Android fixture BLOCKED, Appearance ordinary signing admission OPEN, legacy retained. [Session262](../memory/sessions/2026-11-30_cp-dl-synthetic-cast-projection-262.md).
