@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "notification_downstream_mapper_binding_source_audit_pass_android_runtime_blocked",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-notification-mapper-binding-identity-267.md",
+  "status": "synthetic_notification_dto_admission_pass_android_runtime_blocked",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-synthetic-notification-dto-admission-268.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Pinned downstream notification mapper/binding/identity source audit PASS 17 blobs/53 witnesses/287 anchors/53 deletion negatives/9 absence scopes/38 terms; no actual runtime, QA or production source change; player Android remains blocked.",
-  "next": "267 concrete downstream inbox mapper/binding/adapter identity source audit CLOSED only within pinned lexical scope (17 matching blobs/53 ordered witnesses/287 anchors/53 first-anchor removal negatives/9 scoped absence checks/38 terms); 265 source ownership and 266 synthetic JVM contract remain CLOSED in their distinct scopes. No replay 267/266/265/263/264/261/262/257 or nested navigation46266210090. Actual notification owner scope/generation, authentic inbox keys/counter semantics, missing/null provenance, read/delivery semantics, real refresh/content rebinding, original runtime, Android/Compose/device parity OPEN. If no authorized Android runtime, select only a genuinely distinct unclosed safe boundary after consulting the matrix and historical evidence, or a separate synthetic-only DTO-admission fixture for the newly established lossy mapping boundary (raw counter provenance, unavailable vs mapped empty, missing identity, independent display content revision vs legacy equality); do not repeat the paging contract266 or execute the original mapper/API. This is a suggested next bounded gate, not original behavior or completion. No original API/query/hydrate/account/init/scan/dispatch/cancel/clear/list/subscription mutation, user files/DB/preferences/data/permissions/network or Android invocation. Player Android BLOCKED: no repeat46356064835/46356379596, force TCG, change permissions, rebuild/resign, remote ADB or phone; only exact artifact15349673345 + handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and original runtime OPEN, no bypass or repeat static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device OPEN; no name/hashCode identity or remote session closure by hiding display. Fixed candidate15311175135, failures46347986403/46348272031/46356064835/46356379596 retained; engine/Room/queue/MKV/legacy retained; no release/default activation/new permission/external entry/signing, production data/network or physical ARM64 claim.",
+  "build_note": "Synthetic-only notification DTO admission PASS 8 cases/742 assertions, exact tested blobs on isolated QA; no original mapper/API/Android/Compose or production changes.",
+  "next": "268 synthetic-only DTO admission CLOSED within exact tested Kotlin/JVM fixture scope (8 cases/742 assertions); 267 pinned downstream source audit, 266 synthetic paging, 265 source ownership remain CLOSED in their distinct scopes. No replay 268/267/266/265/263/264/261/262/257 or closed nested navigation46266210090. Original owner and raw/mapped provenance carrier, actual mapping correspondence and completeness, authentic inbox identity and counter semantics, receipt/delivery/read, real refresh/content rebinding, original runtime, Android/Compose/device parity OPEN. If no authorized Android runtime, consult current matrix and prior evidence; choose only a genuinely distinct unclosed source-only boundary, or stop with explicit blocker if no safe independent work remains. No original mapper/API/query/hydrate/account/init/scan/dispatch/cancel/clear/list/subscription mutation, user files/DB/preferences/data/permissions/network or Android invocation. Player Android BLOCKED: no repeat46356064835/46356379596, force TCG, change permissions, rebuild/resign, remote ADB or phone; only exact artifact15349673345 + handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and original runtime OPEN, no bypass or repeat static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device OPEN; no name/hashCode identity or remote session closure by hiding display. Fixed candidate15311175135, failures46347986403/46348272031/46356064835/46356379596 retained; engine/Room/queue/MKV/legacy retained; no release/default activation/new permission/external entry/signing, production data/network or physical ARM64 claim.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "68f7238c8c6e0b76ab5281512f57dc35e0e186af",
+  "last_verified_head": "89f6ab70d7bb13ac5a9a38dcb6c4a250b95e488a",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -35730,5 +35730,67 @@
     ],
     "next": "267 concrete downstream inbox mapper/binding/adapter identity source audit CLOSED only within pinned lexical scope (17 matching blobs/53 ordered witnesses/287 anchors/53 first-anchor removal negatives/9 scoped absence checks/38 terms); 265 source ownership and 266 synthetic JVM contract remain CLOSED in their distinct scopes. No replay 267/266/265/263/264/261/262/257 or nested navigation46266210090. Actual notification owner scope/generation, authentic inbox keys/counter semantics, missing/null provenance, read/delivery semantics, real refresh/content rebinding, original runtime, Android/Compose/device parity OPEN. If no authorized Android runtime, select only a genuinely distinct unclosed safe boundary after consulting the matrix and historical evidence, or a separate synthetic-only DTO-admission fixture for the newly established lossy mapping boundary (raw counter provenance, unavailable vs mapped empty, missing identity, independent display content revision vs legacy equality); do not repeat the paging contract266 or execute the original mapper/API. This is a suggested next bounded gate, not original behavior or completion. No original API/query/hydrate/account/init/scan/dispatch/cancel/clear/list/subscription mutation, user files/DB/preferences/data/permissions/network or Android invocation. Player Android BLOCKED: no repeat46356064835/46356379596, force TCG, change permissions, rebuild/resign, remote ADB or phone; only exact artifact15349673345 + handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and original runtime OPEN, no bypass or repeat static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device OPEN; no name/hashCode identity or remote session closure by hiding display. Fixed candidate15311175135, failures46347986403/46348272031/46356064835/46356379596 retained; engine/Room/queue/MKV/legacy retained; no release/default activation/new permission/external entry/signing, production data/network or physical ARM64 claim.",
     "doc": "memory/sessions/2026-11-30_cp-dl-notification-mapper-binding-identity-267.md"
+  },
+  "native_compose_ui_rollout_268": {
+    "entry_head": "89f6ab70d7bb13ac5a9a38dcb6c4a250b95e488a",
+    "entry_qa": "7110f191187ed5bf68b1557d6f79e247062b80e9",
+    "qa_head": "9ac4b80a1e49e71087ac0fa454f6eb0e4311ec6e",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "synthetic_dto_admission_pass": true,
+    "runtime": "local Kotlin/JVM",
+    "cases": 8,
+    "assertions": 742,
+    "source_matrix_combinations": 36,
+    "known_shape_combinations": 9,
+    "missing_mapped_shape_combinations": 12,
+    "counter_pairs": 100,
+    "exact_tested_blobs": {
+      "model": "b3dd4f9ca7932c01adc3a02279cfa50422902cf7",
+      "test": "48d51bda2d1ac0c739ee88b41f094a3e3caa1bf4",
+      "stdout": "60d45cba4ff8cc66a7a8598a1e28b5669c3dc9cb",
+      "readme": "f18d938ab7f1107d620e425125b3064a9509ff98"
+    },
+    "sha256": {
+      "model": "75db63501a593711939f94a55bc64078c313e4e1f0c8f35df0c200b871d324d4",
+      "test": "b9210ce2132b0bbd351849337ebc559d5048652b229b8132c37967480ab9b935",
+      "stdout": "f2d037fff193b871589c8e38e3ef543a0fec94946d83ce9c59c9a1520c99a8ae"
+    },
+    "prior_source_audits_closed": true,
+    "prior_paging_contract_closed": true,
+    "original_mapper_invoked": false,
+    "original_api_invoked": false,
+    "original_account_invoked": false,
+    "account_or_user_data_accessed": false,
+    "app_network_used": false,
+    "persistence_mutated": false,
+    "permission_changes": false,
+    "notification_dispatched": false,
+    "list_mutated": false,
+    "actual_owner_mapping_verified": false,
+    "actual_inbox_identity_verified": false,
+    "actual_counter_semantics_verified": false,
+    "actual_notification_delivery_verified": false,
+    "actual_read_receipt_verified": false,
+    "actual_refresh_rebinding_verified": false,
+    "actual_android_runtime_verified": false,
+    "compose_account_list_parity_verified": false,
+    "player_android_fixture_blocked": true,
+    "appearance_runtime_admission_open": true,
+    "cast_runtime_verified": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": false,
+    "qa_runs_on_new_sha_at_check": 0,
+    "retained_failures": [
+      46347986403,
+      46348272031,
+      46356064835,
+      46356379596
+    ],
+    "next": "268 synthetic-only DTO admission CLOSED within exact tested Kotlin/JVM fixture scope (8 cases/742 assertions); 267 pinned downstream source audit, 266 synthetic paging, 265 source ownership remain CLOSED in their distinct scopes. No replay 268/267/266/265/263/264/261/262/257 or closed nested navigation46266210090. Original owner and raw/mapped provenance carrier, actual mapping correspondence and completeness, authentic inbox identity and counter semantics, receipt/delivery/read, real refresh/content rebinding, original runtime, Android/Compose/device parity OPEN. If no authorized Android runtime, consult current matrix and prior evidence; choose only a genuinely distinct unclosed source-only boundary, or stop with explicit blocker if no safe independent work remains. No original mapper/API/query/hydrate/account/init/scan/dispatch/cancel/clear/list/subscription mutation, user files/DB/preferences/data/permissions/network or Android invocation. Player Android BLOCKED: no repeat46356064835/46356379596, force TCG, change permissions, rebuild/resign, remote ADB or phone; only exact artifact15349673345 + handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and original runtime OPEN, no bypass or repeat static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device OPEN; no name/hashCode identity or remote session closure by hiding display. Fixed candidate15311175135, failures46347986403/46348272031/46356064835/46356379596 retained; engine/Room/queue/MKV/legacy retained; no release/default activation/new permission/external entry/signing, production data/network or physical ARM64 claim.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-synthetic-notification-dto-admission-268.md"
   }
 }
