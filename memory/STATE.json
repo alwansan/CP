@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_compose_fixture_actual_wifi_reconnect_cold_readiness_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-cold-readiness-245.md",
+  "status": "appearance_compose_fixture_sampled_offline_pass_accessibility_baseline_repair_launched",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-accessibility-baseline-246.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original APK unchanged; strict offline guard correctly blocked actual Wi-Fi reconnection before fixture installation. Pinned read-only launcher readiness and extra pre-runtime offline observations added; runtime unverified.",
-  "next": "Inspect only cold-readiness run 46336439808 job 141577745396 on QA f62b81c0b74aa7f23e7e0f0fa4a32d6069899291, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify boot/preflight exact hashes and selftests, raw three ready focused/resumed/drawn launcher samples no ANR and isolation start within5s; reclassify all raw offline triples before install/pre-runtime/after runtime, three consecutive each; reject wifi2/reconnection. Verify build/signatures/permissions/11 source locks, 3 tests, 2 mounts/closes, crash/ANR and actual PNGs. Preserve 5 failures; repair only first supported cause, boot timing hypothesis not proven. Measure Arabic Default and Latin Dark/OLED ink edges original/Compose/restored with bounds/ROI/thresholds/px/deltas if screenshots exist. Dedicated synthetic prefs and actual Back/cleanup still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
+  "build_note": "Original APK unchanged. Sampled isolation passed; fixture tests failed at initial AUTO versus YES accessibility assumption. Exact baseline restoration test and screenshot validation repaired. Intermediate QA syntax failure preserved and corrected using locally compiled exact blob; corrected run launched.",
+  "next": "Inspect only corrected run 46337759372 job 141581937517 on QA daccc77f255950fb8ea52daa51835452407081af, source e22298ec1e6b3297d995464f4dbc5a06955093ca; no competing run. Verify 11 locks, build/signatures/permissions, readiness and three strict offline triples each phase, 3 tests, exact two baseline markers, 2 mounts/2 closes, original identities and exact accessibility restoration, no click dispatch/crash/ANR, genuine PNGs and visual review. Preserve seven failed runs including 46336439808 and QA syntax failure 46337533923; fix only first supported cause. If genuine screenshots exist measure Arabic Default and Latin Dark/OLED actual ink left/right edges original/Compose/restored with row bounds/ROI/thresholds/px/deltas. Dedicated synthetic prefs and actual Back/cleanup still open. Original host integration only after isolated evidence; original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. No default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "c0f4618a262c5d4f01691f9a7d8a1be059e5c347",
+  "last_verified_head": "e22298ec1e6b3297d995464f4dbc5a06955093ca",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -34136,5 +34136,101 @@
     "final_apk": false,
     "next": "Inspect only cold-readiness run 46336439808 job 141577745396 on QA f62b81c0b74aa7f23e7e0f0fa4a32d6069899291, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify boot/preflight exact hashes and selftests, raw three ready focused/resumed/drawn launcher samples no ANR and isolation start within5s; reclassify all raw offline triples before install/pre-runtime/after runtime, three consecutive each; reject wifi2/reconnection. Verify build/signatures/permissions/11 source locks, 3 tests, 2 mounts/closes, crash/ANR and actual PNGs. Preserve 5 failures; repair only first supported cause, boot timing hypothesis not proven. Measure Arabic Default and Latin Dark/OLED ink edges original/Compose/restored with bounds/ROI/thresholds/px/deltas if screenshots exist. Dedicated synthetic prefs and actual Back/cleanup still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-cold-readiness-245.md"
+  },
+  "native_compose_ui_rollout_246": {
+    "entry_head": "02e2aca590be3fd6d2263c4b3d574b55f5fe023d",
+    "entry_qa": "f62b81c0b74aa7f23e7e0f0fa4a32d6069899291",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "run_result": {
+      "id": 46336439808,
+      "job": 141577745396,
+      "conclusion": "failure",
+      "build": "pass",
+      "source_locks": 11,
+      "readiness_samples": [
+        "wait",
+        "wait",
+        "wait",
+        "ready",
+        "ready",
+        "ready"
+      ],
+      "readiness_seconds": 11.659571908,
+      "isolation_delay_seconds": 0.036983631,
+      "offline_before": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "offline_pre_runtime": [
+        true,
+        true,
+        true
+      ],
+      "offline_after": [
+        true,
+        true,
+        true
+      ],
+      "sampled_isolation": "pass",
+      "tests": 3,
+      "passed": 1,
+      "failed": 2,
+      "first_failure": "AppearanceHostTest.kt:47 baseline expected AUTO=0 actual YES=1 before attach",
+      "mounts": 0,
+      "closes": 0,
+      "real_pngs": 0,
+      "invalid_png_placeholder_bytes": [
+        59,
+        58,
+        59
+      ],
+      "artifact": 15339849799,
+      "bytes": 317547,
+      "sha256": "0420a01e39aa466139899029ed0486fb6f9fb1f19d45003dbfca51d41c070aa1",
+      "crc_entries": 93,
+      "independent_download": true
+    },
+    "repair_source": "e22298ec1e6b3297d995464f4dbc5a06955093ca",
+    "changed_test_blob": "0d4f0acf2c3d82fc52e8f2b693364ad28d1a7c39",
+    "unchanged_locks": 10,
+    "intermediate_qa_failure": {
+      "qa": "4a373bdf9f3a6757ff498c07b4d4bd7c727d5209",
+      "run": 46337533923,
+      "job": 141581235497,
+      "conclusion": "failure",
+      "cause": "QA replacement expansion produced SyntaxError before Gradle",
+      "artifact": 15340862112,
+      "bytes": 1014,
+      "sha256": "edb876606991b60da02ed6436c8d43a76d86e4f4284cd3f18b0f3d3368a63a3f",
+      "independent_download": false
+    },
+    "repair_qa": "daccc77f255950fb8ea52daa51835452407081af",
+    "verifier_blob": "314b03165ae293853b945c16ace76a3274e0ffdf",
+    "local_py_compile": "pass",
+    "baseline_verifier_selftest": {
+      "positive": 1,
+      "negative": 5
+    },
+    "run": {
+      "id": 46337759372,
+      "job": 141581937517,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "fixture_back_and_preferences_verified": false,
+    "visual_alignment_measured": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect only corrected run 46337759372 job 141581937517 on QA daccc77f255950fb8ea52daa51835452407081af, source e22298ec1e6b3297d995464f4dbc5a06955093ca; no competing run. Verify 11 locks, build/signatures/permissions, readiness and three strict offline triples each phase, 3 tests, exact two baseline markers, 2 mounts/2 closes, original identities and exact accessibility restoration, no click dispatch/crash/ANR, genuine PNGs and visual review. Preserve seven failed runs including 46336439808 and QA syntax failure 46337533923; fix only first supported cause. If genuine screenshots exist measure Arabic Default and Latin Dark/OLED actual ink left/right edges original/Compose/restored with row bounds/ROI/thresholds/px/deltas. Dedicated synthetic prefs and actual Back/cleanup still open. Original host integration only after isolated evidence; original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. No default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-accessibility-baseline-246.md"
   }
 }
