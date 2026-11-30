@@ -156,7 +156,7 @@ private fun ItemMembershipPanel(state:OwnerScreen,current:LabOwnerClient,modifie
         },Modifier.testTag("item-membership-status"))
         if(picker){
             Text("صفحة ${state.destinationPage} · الوجهات",Modifier.testTag("item-destination-page"))
-            Row {
+            OwnerActionFlow {
                 TextButton(onClick={current.leaveItemDestinations()},modifier=Modifier.testTag("item-picker-back")){Text("رجوع")}
                 TextButton(onClick={current.itemDestinationPage(false)},enabled=!state.busy&&state.destinationPage>0,
                     modifier=Modifier.testTag("item-picker-refresh")){Text("تحديث")}
@@ -211,6 +211,15 @@ private fun ItemMembershipResult(state:OwnerScreen){
     if(message.isNotEmpty())Text(message,Modifier.testTag("item-membership-result"),style=MaterialTheme.typography.bodySmall)
 }
 
+/** Wrap only the existing route actions when available width is small.
+ * Keep logical order, host layout direction and callback ownership; no action
+ * becomes hidden merely because the row cannot fit in one line. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun OwnerActionFlow(content:@Composable FlowRowScope.()->Unit) {
+    FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp),content=content)
+}
+
 @Composable
 private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
     val groupRoot=groups&&!state.memberRoute
@@ -246,7 +255,7 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
         }
         if (!state.busy && state.pid==0 && state.createStatus!="UNKNOWN" && state.mutationStatus!="UNKNOWN"&&state.itemStatus!="UNKNOWN") TextButton(onClick={reconnect()},modifier=Modifier.testTag("owner-reconnect")) {Text("إعادة الاتصال")}
         Text(if(groupRoot) "صفحة ${state.page} · ${state.groupRows.size} مجموعة" else "صفحة ${state.page} · ${state.rows.size} عنصر",Modifier.testTag("owner-count"))
-        Row {
+        OwnerActionFlow {
             if(!state.memberRoute)TextButton(onClick={current?.request(1)},enabled=!state.busy && !mutationLocked && state.pid>0,modifier=Modifier.testTag("owner-first")){Text("الأولى")}
             TextButton(onClick={current?.request(2)},enabled=!state.busy&&!mutationLocked&&state.more,modifier=Modifier.testTag("owner-next")){Text("التالي")}
             TextButton(onClick={current?.request(3)},enabled=!state.busy&&!mutationLocked&&state.page>0,modifier=Modifier.testTag("owner-refresh")){Text("تحديث")}
