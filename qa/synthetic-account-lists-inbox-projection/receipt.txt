@@ -1,0 +1,11 @@
+CASE scope_and_initial_states checks=85
+CASE owner_scope_generation checks=121
+CASE ordered_pages_and_replay checks=33
+CASE supplied_identity_only checks=18
+CASE inbox_total_and_unknowns checks=60
+CASE error_unavailable_and_partial checks=560
+CASE continuation_and_empty checks=435
+CASE hide_and_reentry checks=24
+CASE copy_and_repeated_display checks=109
+CASE bounds_and_thread checks=16
+CP_ACCOUNT_LIST_INBOX_DISPLAY_JVM_PASS cases=10 assertions=1461 runtime=JVM source=synthetic actions=none
