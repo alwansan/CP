@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_original_host_r8_mapping_continuity_pending",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-r8-mapping-continuity-252.md",
+  "status": "appearance_original_host_static_link_qualified_runtime_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-static-link-qualified-253.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Unsigned isolated lab reproducibility and mapping continuity preflight only; not an original-app build, release, or runtime.",
-  "next": "Inspect only mapping continuity build-only run46349901961 job141620788339 QA0976ddc27796f7afb5c6568495efadc0e504d583. Require exact fixed classes12 DEX byte reproduction before applying mapping, exact original source-name sets for eight observed ABI aliases and three service aliases, then unchanged strict ABI/resource/JNI/service guards. Preserve failures46347986403 and46348272031. No runtime, signing, original derivative, candidate change or replays until qualified; see session252.",
+  "build_note": "Static qualification successful; no derived original APK assembled, signed, installed, or runtime linkage tested.",
+  "next": "Static qualification closed; evaluate only the already-authorized ordinary same-certificate QA signing route by read-only review. Do not assume public certificate or historical signing proves current availability. No assembly/sign/install/run until authorization, actual certificate, payload/identity/permissions boundaries and no default activation/export/production change are satisfied; otherwise document blocker and continue safe read-only verification. Actual ThemeStudio142 header/rows/accessibility, real header back, unchanged disk prefs, cleanup/restoration and live PNGs remain OPEN. Do not replay fixture46344901709, Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, or failures46347986403/46348272031. Fixed candidate15311175135 unchanged.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "c9a0168be5389464af10a06d7bef7da33e78257e",
+  "last_verified_head": "5b6cbf3d5dce402f897fd2d8bfffb453c0774b83",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": true,
+  "new_qa_run_triggered": false,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -34849,5 +34849,53 @@
     "new_qa_run_triggered": true,
     "next": "Inspect only mapping continuity build-only run46349901961 job141620788339 QA0976ddc27796f7afb5c6568495efadc0e504d583. Require exact fixed classes12 DEX byte reproduction before applying mapping, exact original source-name sets for eight observed ABI aliases and three service aliases, then unchanged strict ABI/resource/JNI/service guards. Preserve failures46347986403 and46348272031. No runtime, signing, original derivative, candidate change or replays until qualified; see session252.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-r8-mapping-continuity-252.md"
+  },
+  "native_compose_ui_rollout_253": {
+    "entry_head": "5b6cbf3d5dce402f897fd2d8bfffb453c0774b83",
+    "qa_head": "0976ddc27796f7afb5c6568495efadc0e504d583",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "run": 46349901961,
+    "job": 141620788339,
+    "artifact": 15345683850,
+    "artifact_size": 9277,
+    "artifact_sha256": "df327e3d147ba4f4adb496c2c780a8f48217da587362b141544e1a77bc7ff2e0",
+    "artifact_crc_regular_files": 20,
+    "artifact_directory_entries": 1,
+    "conclusion": "success",
+    "fixed_dex_sha256": "32b93b69f79af5aed2ac1b2548c4e203f79fc944832a744de7d20683b7d1c837",
+    "baseline_byte_identical": true,
+    "mapping_aliases_exact": 11,
+    "new_isolated_dex_sha256": "890153f3b09781f7c19cfad47e6d6eed898ff7150c3a97744fbbd7ad6b3f8af4",
+    "retained_classes": 17763,
+    "new_classes": 2505,
+    "class_overlap": 0,
+    "boundary_abi_differences": 0,
+    "jni_service_identical": 6,
+    "original_resources": 7162,
+    "isolated_resources": 263,
+    "resource_differences": 0,
+    "drawable_variants_identical": 12,
+    "static_qualified": true,
+    "retained_failures": [
+      46347986403,
+      46348272031
+    ],
+    "fixture_repeated": false,
+    "original_derivative_assembled": false,
+    "original_derivative_signed": false,
+    "installed": false,
+    "runtime_linkage": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": false,
+    "next": "Static qualification closed; evaluate only the already-authorized ordinary same-certificate QA signing route by read-only review. Do not assume public certificate or historical signing proves current availability. No assembly/sign/install/run until authorization, actual certificate, payload/identity/permissions boundaries and no default activation/export/production change are satisfied; otherwise document blocker and continue safe read-only verification. Actual ThemeStudio142 header/rows/accessibility, real header back, unchanged disk prefs, cleanup/restoration and live PNGs remain OPEN. Do not replay fixture46344901709, Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, or failures46347986403/46348272031. Fixed candidate15311175135 unchanged.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-static-link-qualified-253.md"
   }
 }
