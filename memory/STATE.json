@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_fixture_geometry_limited_lifecycle_abort_failed",
+  "status": "appearance_fixture_lifecycle_repair_isolated_gate_launched",
   "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-lifecycle-249.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Isolated fixture geometry pixel-identical per prior artifact inspection, overall failed CP_APPEARANCE_HOST_ABORT; signed candidate unchanged.",
-  "next": "Repair dormant isolated pre-draw lifecycle exit: preserve active-host guards, suppress exit frames, explicit state/reason receipts and guaranteed main-thread cleanup; generic ABORT remains fatal. One isolated QA only; no original host, theme action, TMDB/login, release, blocked/closed gate replay; candidate 15311175135 fixed; preserve engine/Room/queue/MKV/signing/legacy.",
+  "build_note": "Original signed APK unchanged. Failed run46343055077 limited pixel-identical geometry; lifecycle and capture provenance correction pending isolated run46344901709.",
+  "next": "Inspect only run 46344901709 job 141604814924 on exact source b94fc866b0c248993d6e45d8fcc45b30e9686a4a / QA 4af3d18d261f8ee6c5c3a1b982d65439e6ad278b. Verify actual job/artifact independently: 11 locks, build, signatures/permissions, strict readiness and nine offline samples, 5 tests/4 mounts/exits/closes, exact reason flags, direct finish pre-draw false twice, actual header Back and same synthetic prefs before/during/after, cleanup, no ABORT/REJECT/crash/ANR, 3 fresh capture receipts (actual tree state/time/bytes/hash) and exact RGB/ink/row geometry, both uninstalls. If failure preserve first exact cause; no duplicate run. No original host before clean overall pass. Candidate 15311175135 fixed; no release/default activation/TMDB/login/theme action or closed Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek replay. Preserve engine/Room/queue/MKV/signing/legacy; only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "14e044f780ba2e9bf044d666c3d027243ca3e779",
+  "last_verified_head": "b94fc866b0c248993d6e45d8fcc45b30e9686a4a",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -34601,8 +34601,10 @@
       "bytes": 380270,
       "crc_entries": 95,
       "sha256": "dbe42addbe85792a325010682c6f9ce3c4c255671504a7bdd4f08503280fb2fc",
-      "artifact_review": "prior session handoff",
-      "isolated_rgb_differences": 0
+      "artifact_review": "prior independent measurement plus current targeted exact PNG rehash",
+      "isolated_rgb_differences": 0,
+      "png_bytes_each": 35199,
+      "png_sha256_each": "8232364887569afda3953cbe2852a8f6751150ee862a4fc3ebe3051436f5715c"
     },
     "limited_fixture_geometry_match": true,
     "fixture_back_and_preferences_verified": false,
@@ -34613,7 +34615,25 @@
     "legacy_retained": true,
     "physical_arm64_verified": false,
     "final_apk": false,
-    "next": "Repair dormant isolated pre-draw lifecycle exit: preserve active-host guards, suppress exit frames, explicit state/reason receipts and guaranteed main-thread cleanup; generic ABORT remains fatal. One isolated QA only; no original host, theme action, TMDB/login, release, blocked/closed gate replay; candidate 15311175135 fixed; preserve engine/Room/queue/MKV/signing/legacy.",
-    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-lifecycle-249.md"
+    "next": "Inspect only run 46344901709 job 141604814924 on exact source b94fc866b0c248993d6e45d8fcc45b30e9686a4a / QA 4af3d18d261f8ee6c5c3a1b982d65439e6ad278b. Verify actual job/artifact independently: 11 locks, build, signatures/permissions, strict readiness and nine offline samples, 5 tests/4 mounts/exits/closes, exact reason flags, direct finish pre-draw false twice, actual header Back and same synthetic prefs before/during/after, cleanup, no ABORT/REJECT/crash/ANR, 3 fresh capture receipts (actual tree state/time/bytes/hash) and exact RGB/ink/row geometry, both uninstalls. If failure preserve first exact cause; no duplicate run. No original host before clean overall pass. Candidate 15311175135 fixed; no release/default activation/TMDB/login/theme action or closed Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek replay. Preserve engine/Room/queue/MKV/signing/legacy; only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-lifecycle-249.md",
+    "repair_source": "b94fc866b0c248993d6e45d8fcc45b30e9686a4a",
+    "repair_qa": "4af3d18d261f8ee6c5c3a1b982d65439e6ad278b",
+    "source_locks": 11,
+    "changed_locks": 2,
+    "unchanged_locks": 9,
+    "local_verifier": {
+      "blob": "f0bffb7d0486c3e0fb8ebb55756af2f07cc28594",
+      "py_compile": true,
+      "synthetic_positive": 1,
+      "synthetic_negative": 8
+    },
+    "run": {
+      "id": 46344901709,
+      "job": 141604814924,
+      "status": "in_progress",
+      "conclusion": null,
+      "current_step": "checkout"
+    }
   }
 }
