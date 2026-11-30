@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
 import android.os.Looper
 import android.text.Layout
 import android.util.Log
@@ -170,6 +171,9 @@ class AppearancePresetMount private constructor(
     private var hidden = false
     private var closed = false
     private var registered = false
+    private var closeRequested = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val deferredClose = Runnable { close() }
 
     private fun start() {
         owners.lifecycle.currentState = Lifecycle.State.RESUMED
@@ -246,19 +250,64 @@ class AppearancePresetMount private constructor(
         }
     }
 
+    // Window focus callbacks and Activity lifecycle callbacks can arrive after
+    // pre-draw observes an exit (e.g. the untouched header calls finish()).
+    // Never authorize a frame from an inactive host. Defer structural cleanup
+    // out of traversal on the main looper, not on a possibly detached body.
+    private fun logExit(reason: String, focus: Boolean, finishing: Boolean,
+        destroyed: Boolean, suppressFrame: Boolean) {
+        Log.i("CPAppearanceHost", "CP_APPEARANCE_HOST_EXIT reason=" + reason +
+            " focus=" + focus + " finishing=" + finishing + " destroyed=" + destroyed +
+            " hidden=" + hidden + " frameSuppressed=" + suppressFrame)
+    }
+
+    private fun lifecycleExit(reason: String, defer: Boolean,
+        focus: Boolean = activity.hasWindowFocus(),
+        finishing: Boolean = activity.isFinishing, destroyed: Boolean = activity.isDestroyed) {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        if (closed) return
+        if (!closeRequested) {
+            closeRequested = true
+            logExit(reason, focus, finishing, destroyed, defer)
+            if (defer) check(mainHandler.post(deferredClose))
+        }
+        if (!defer) close()
+    }
+
     override fun onPreDraw(): Boolean {
         if (closed) return true
+        if (closeRequested) return false
+        var guard = "active_host"
         try {
-            check(activity.hasWindowFocus() && !activity.isFinishing && !activity.isDestroyed)
+            val focus = activity.hasWindowFocus()
+            val finishing = activity.isFinishing
+            val destroyed = activity.isDestroyed
+            val exitReason = when {
+                destroyed -> "PRE_DRAW_DESTROYED"
+                finishing -> "PRE_DRAW_FINISHING"
+                !focus -> "PRE_DRAW_FOCUS_LOST"
+                else -> null
+            }
+            if (exitReason != null) {
+                lifecycleExit(exitReason, true, focus, finishing, destroyed)
+                return false
+            }
+            // The active-host predicate is still mandatory for all rendering.
+            check(focus && !finishing && !destroyed)
+            guard = "host_shape"
             check(content.childCount == 1 && content.getChildAt(0) === scroll &&
                 scroll.childCount == 1 && scroll.getChildAt(0) === body &&
                 body.childCount == 5 && body.layoutTransition == null &&
                 body.getChildAt(0) === header && header.isShown && body.getChildAt(4) === view &&
                 rows.indices.all { body.getChildAt(it + 1) === rows[it] })
+            guard = "original_snapshot"
             check(snapshot(rows) == specs)
+            guard = "geometry"
             check(geometryCompatible)
             if (hidden) check(geometryMeasured.all { it })
+            guard = "layout_direction"
             check((body.layoutDirection == View.LAYOUT_DIRECTION_RTL) == (direction == LayoutDirection.Rtl))
+            guard = "surface_transition"
             if (!hidden && composed && geometryMeasured.all { it } && view.width > 0 && view.height > 0) {
                 hidden = true
                 rows.forEach {
@@ -276,8 +325,12 @@ class AppearancePresetMount private constructor(
             })
             return true
         } catch (failure: Throwable) {
+            Log.e("CPAppearanceHost", "CP_APPEARANCE_HOST_REJECT guard=" + guard +
+                " focus=" + activity.hasWindowFocus() + " finishing=" + activity.isFinishing +
+                " destroyed=" + activity.isDestroyed)
             Log.e("CPAppearanceHost","CP_APPEARANCE_HOST_ABORT",failure)
-            body.post { close() }
+            closeRequested = true
+            check(mainHandler.post(deferredClose))
             return false
         }
     }
@@ -285,7 +338,13 @@ class AppearancePresetMount private constructor(
     override fun close() {
         check(Looper.myLooper() == Looper.getMainLooper())
         if (closed) return
+        if (!closeRequested) {
+            closeRequested = true
+            logExit("EXPLICIT", activity.hasWindowFocus(), activity.isFinishing,
+                activity.isDestroyed, false)
+        }
         closed = true
+        mainHandler.removeCallbacks(deferredClose)
         if (observer.isAlive) {
             observer.removeOnPreDrawListener(this)
             observer.removeOnWindowFocusChangeListener(this)
@@ -294,7 +353,10 @@ class AppearancePresetMount private constructor(
             body.viewTreeObserver.removeOnPreDrawListener(this)
             body.viewTreeObserver.removeOnWindowFocusChangeListener(this)
         }
-        if (registered) activity.application.unregisterActivityLifecycleCallbacks(this)
+        if (registered) {
+            activity.application.unregisterActivityLifecycleCallbacks(this)
+            registered = false
+        }
         val transition = body.layoutTransition
         if (transition != null) body.layoutTransition = null
         try {
@@ -303,14 +365,19 @@ class AppearancePresetMount private constructor(
             finally {
                 try {
                     if (view.parent === body) body.removeView(view)
-                    if (hidden) rows.forEachIndexed { index, row ->
-                        row.visibility = oldVisibility[index]
-                        row.importantForAccessibility = oldAccessibility[index]
-                    }
                 } finally {
-                    owners.lifecycle.currentState = Lifecycle.State.DESTROYED
-                    recomposer.cancel()
-                    scope.cancel()
+                    try {
+                        if (hidden) rows.forEachIndexed { index, row ->
+                            row.visibility = oldVisibility[index]
+                            row.importantForAccessibility = oldAccessibility[index]
+                        }
+                    } finally {
+                        try { owners.lifecycle.currentState = Lifecycle.State.DESTROYED }
+                        finally {
+                            try { recomposer.cancel() }
+                            finally { scope.cancel() }
+                        }
+                    }
                 }
             }
         } finally { if (transition != null) body.layoutTransition = transition }
@@ -320,12 +387,14 @@ class AppearancePresetMount private constructor(
             " scopeCancelled="+(scope.coroutineContext[Job]?.isCancelled == true))
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) { if (!hasFocus) close() }
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        if (!hasFocus) lifecycleExit("WINDOW_FOCUS_LOST", false, focus = hasFocus)
+    }
     override fun onActivityCreated(a: Activity, b: Bundle?) {}
     override fun onActivityStarted(a: Activity) {}
     override fun onActivityResumed(a: Activity) {}
-    override fun onActivityPaused(a: Activity) { if (a === activity) close() }
-    override fun onActivityStopped(a: Activity) { if (a === activity) close() }
+    override fun onActivityPaused(a: Activity) { if (a === activity) lifecycleExit("ACTIVITY_PAUSED", false) }
+    override fun onActivityStopped(a: Activity) { if (a === activity) lifecycleExit("ACTIVITY_STOPPED", false) }
     override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
-    override fun onActivityDestroyed(a: Activity) { if (a === activity) close() }
+    override fun onActivityDestroyed(a: Activity) { if (a === activity) lifecycleExit("ACTIVITY_DESTROYED", false) }
 }

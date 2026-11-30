@@ -39,13 +39,40 @@ class AppearanceHostTest {
     }
     private fun screenshot(label: String) {
         rule.waitForIdle()
+        val a = rule.activity
         val i = InstrumentationRegistry.getInstrumentation()
+        val replacement = label == "fixture-compose"
+        assertTrue(replacement || label == "fixture-original" || label == "fixture-restored")
+        fun requireLiveSurface() = rule.runOnIdle {
+            assertTrue(a.hasWindowFocus() && !a.isFinishing && !a.isDestroyed)
+            assertSame(a.header,a.body.getChildAt(0))
+            assertTrue(a.header.isShown)
+            assertEquals(if (replacement) 5 else 4,a.body.childCount)
+            a.rows.forEachIndexed { index, row ->
+                assertSame(row,a.body.getChildAt(index+1))
+                assertEquals(if (replacement) View.GONE else View.VISIBLE,row.visibility)
+                if (replacement) assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS,
+                    row.importantForAccessibility)
+            }
+            if (replacement) {
+                val compose = a.body.getChildAt(4) as ComposeView
+                assertTrue(compose.isShown && compose.isAttachedToWindow && compose.hasComposition)
+            }
+        }
+        requireLiveSurface()
+        val file = File(i.targetContext.filesDir, label + ".png")
+        assertFalse("capture must be fresh",file.exists())
+        val start = SystemClock.elapsedRealtimeNanos()
         val image = i.uiAutomation.takeScreenshot() ?: error("no actual fixture screenshot")
         try {
-            File(i.targetContext.filesDir, label + ".png").outputStream().use {
-                assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,it))
-            }
+            file.outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,it)) }
         } finally { image.recycle() }
+        requireLiveSurface()
+        val end = SystemClock.elapsedRealtimeNanos()
+        val bytes = file.readBytes()
+        println("CP_APPEARANCE_FIXTURE_CAPTURE label=" + label + " startNs=" + start +
+            " endNs=" + end + " originalVisible=" + (if (replacement) 0 else 3) +
+            " composeActive=" + replacement + " bytes=" + bytes.size + " sha256=" + sha256(bytes))
     }
     private data class OriginalRows(
         val header: View,
@@ -167,6 +194,49 @@ class AppearanceHostTest {
             }
         }
         println("CP_APPEARANCE_FIXTURE_PREFS_CLEANUP_PASS empty=true")
+    }
+
+    // Force the exact lifecycle boundary within one main-thread turn. This
+    // is an additional diagnostic, not a substitute for the real header touch.
+    @Test fun finishingPreDrawSuppressesAndRestores() {
+        val a = rule.activity
+        val i = InstrumentationRegistry.getInstrumentation()
+        val original = rule.runOnIdle { assertTrue(a.hasWindowFocus()); captureOriginal(a) }
+        lateinit var mount: AppearancePresetMount
+        var cleanup: AutoCloseable? = null
+        lateinit var compose: ComposeView
+        try {
+            rule.runOnIdle {
+                mount = AppearancePresetMount.attachFixture(a) as AppearancePresetMount
+                cleanup = mount
+            }
+            rule.onNodeWithTag("cp-appearance-preset-1").assertIsDisplayed()
+            i.runOnMainSync {
+                compose = a.body.getChildAt(4) as ComposeView
+                assertTrue(compose.isAttachedToWindow && compose.hasComposition)
+                a.finish()
+                assertTrue(a.isFinishing)
+                assertFalse("finishing pre-draw must suppress the frame",mount.onPreDraw())
+                assertFalse("pending close must suppress subsequent frames",mount.onPreDraw())
+                println("CP_APPEARANCE_FIXTURE_FINISH_PREDRAW_SUPPRESSED frames=2 finishing=true")
+            }
+            val deadline = SystemClock.uptimeMillis()+5000
+            while (rule.activityRule.scenario.state != Lifecycle.State.DESTROYED &&
+                SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            assertEquals(Lifecycle.State.DESTROYED,rule.activityRule.scenario.state)
+            i.waitForIdleSync()
+            i.runOnMainSync {
+                assertTrue(a.isDestroyed)
+                assertEquals(0,a.backCalls); assertEquals(0,a.rowCalls)
+                restored(a,original)
+                assertNull(compose.parent); assertFalse(compose.isAttachedToWindow)
+                assertFalse(compose.hasComposition)
+                mount.close(); restored(a,original)
+            }
+            println("CP_APPEARANCE_FIXTURE_FINISH_PREDRAW_PASS frames=2 activityDestroyed=true originalRowsRestored=true parentNull=true attached=false disposed=true rowCalls=0 headerCalls=0")
+        } finally {
+            i.runOnMainSync { cleanup?.close() }
+        }
     }
 
     @Test fun exactLabels() {
