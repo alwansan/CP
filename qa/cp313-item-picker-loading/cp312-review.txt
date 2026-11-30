@@ -1,0 +1,15 @@
+CP312 independent closure, no replay: run 46536319015 attempt 1 job 142263080669 completed/success; artifact 15433448523 actual ZIP downloaded, 4372 bytes SHA256 2905d2ad0a4473d3a1489d5723693d817cbffdf0f473e51b5650e5a80f25c8ac matches API. Python zipfile.testzip() None, all eight entries, no APK/AAB.
+source.txt 74921eb8f04a496ca647dda4d3324c8d894cf97f; qa.txt 799919583bd45ef4ca387a77d326157339aa956c.
+Member bytes CRC32 SHA256:
+blobs.txt 696 2d980772 347dc067990b5d1b7695094d2f7596c5e5bff1294701ed146db092c620f28abc
+compileDebugAndroidTestKotlin-plan-guard.txt 1791 d574914c b136962deaddbcc98be984a3ae35ebd122a92584dd0b708fd7ca94aef834f220
+compileDebugAndroidTestKotlin-plan.txt 1798 708351a7 efeaa45fa3e1cf3f4363b53c62bc8684fb3ab6df219e4a3537ce20d1490de8e1
+compileDebugAndroidTestKotlin.txt 9032 9ae394cc beae6e4b5c7c5197cb0c038bf27b5e5ffea0538cf5e745983acef8e4401023df
+qa.txt 41 185a2adf b97fa83ce9450be52feb4338c2c9bc0626595e51085298e478d3aa0a1e58b49a
+result.txt 108 82546603 fcda476d40efa8822a20e08de038a463569c43c9b2fb46ec2700d23d0af2c434
+source-only.init.gradle 659 1e342482 8508dfb701cbe07cd40d91cc9206e6a6372aa2a8fd65aec89f13553fdc3cb5f8
+source.txt 41 708257eb 7de768263b60cb6fe5cd82fc967c53b0b73159e357ee9f61aad730303eea7e05
+Independently reconstructed exact-context UTF8 Git blobs CP304-312:
+bc3d0a2f533776b2f2dc3c046804325d65de2ff8 -> 693121e3f5d1e11d4070b890656e03cff1c517cc -> 8bac7d13c3846e73457876d95fce5bff2d58cad5 -> b2b7b5f04af78e05209a332d44e6daea2c9a3d15 -> c74cb515630f46f3a27b628450a47af8dc024d30 -> 02cc2a8518998a40285c13013c428e50d9239e5e -> ce47684c835c2d220dbc431e3b63ece888708d64 -> ec5c354081b34cedda59185ce3eaf91ca93caaec -> 3e4069a78dead967cd247225077c6acb0e63c4e2 -> c845f6026a9e209a40379f956b17bd2e39a8f453.
+Live main panel equals pinned base. Other five artifact Git blobs independently matched: policy de86029ba63391f3fa4483fc03c9f7255f09cd12; labels 0809c24396e3e99c9e05eb75ff80bb3793acc06c; test 7d726106df835ca75f325d99f06093842554f5ce; patch 19665e1b34060cf87ec157a346b7634194258570; checks e9e93a741b9c7e4609c5015b787d4ae716d5e0e7.
+Dry run 47s, compile 48s, 25/25 executed, main Kotlin/Java/AndroidTest Kotlin; resource processing and internal compiler jar only, graph guard present, no packaging/signing/install/connected/guest. Existing compiler warnings retained. CP312 test methods compiled, NOT executed. No Android/RTL/layout/TalkBack/visual/performance qualification.

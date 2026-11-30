@@ -1,0 +1,26 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -232,7 +232,11 @@
+             else->"جارٍ الرجوع إلى القائمة"
+         },Modifier.testTag("item-membership-status"))
+         if(picker){
+-            Text("صفحة ${state.destinationPage} · الوجهات",Modifier.testTag("item-destination-page"))
++            Text(when {
++                state.busy && state.destinationPage>0 -> "جارٍ تحديث الوجهات · آخر صفحة ${state.destinationPage}"
++                state.busy || state.destinationPage<=0 -> "جارٍ تحميل الوجهات"
++                else -> "صفحة ${state.destinationPage} · الوجهات"
++            },Modifier.testTag("item-destination-page"))
+             OwnerActionFlow {
+                 TextButton(onClick={current.leaveItemDestinations()},modifier=Modifier.testTag("item-picker-back")){Text("رجوع")}
+                 TextButton(onClick={current.itemDestinationPage(false)},enabled=!state.busy&&state.destinationPage>0,
+@@ -240,7 +244,8 @@
+                 TextButton(onClick={current.itemDestinationPage(true)},enabled=!state.busy&&state.destinationMore,
+                     modifier=Modifier.testTag("item-picker-next")){Text("التالي")}
+             }
+-            if(!state.busy&&state.destinations.isEmpty())Text("لا توجد وجهات متاحة")
++            if(state.busy)LinearProgressIndicator(modifier=Modifier.fillMaxWidth().testTag("item-picker-loading"))
++            if(!state.busy&&state.destinations.isEmpty())Text("لا توجد وجهات متاحة")
+             LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                 items(state.destinations,key={it.displayKey},contentType={"destination"}){destination->
+                     Card(onClick={current.prepareItem(destination)},enabled=!state.busy&&destination.handle.isNotEmpty(),

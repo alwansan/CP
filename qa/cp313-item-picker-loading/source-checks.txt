@@ -1,0 +1,13 @@
+PASS CP312 cumulative source exact
+PASS two exact-context hunks apply
+PASS inverse restores entire CP312 source
+PASS initial pending page has no fabricated page number
+PASS later pending read distinguishes last observed page
+PASS ready page label unchanged
+PASS indeterminate progress only while busy picker
+PASS empty result remains suppressed while busy
+PASS existing back, refresh and next guards unchanged
+PASS exact destination and decision callbacks unchanged
+10/10 exact source checks PASS; no Android execution.
+CP312 panel c845f6026a9e209a40379f956b17bd2e39a8f453
+CP313 panel d81cc6c0ea975d83fe0539d5b51d7496d7208019
