@@ -2,6 +2,8 @@ package com.alwansan.cinemana.composelab
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -125,6 +127,17 @@ internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwne
 private fun groupMutationLocked(state:OwnerScreen)=state.mutationPrompt!=null||state.state.startsWith("mutation-")||state.mutationStatus=="UNKNOWN"
 private fun itemLocked(state:OwnerScreen)=state.state.startsWith("item-")||state.itemPrompt!=null||state.itemStatus=="UNKNOWN"
 
+/** Keep every owner-published confirmation detail reachable at compact heights
+ * or large font scales; a new prompt starts at the top. The caller retains
+ * decision/cancellation ownership and the dialog's separate action buttons. */
+@Composable
+internal fun OwnerReviewBody(prompt:Any,tag:String,content:@Composable ColumnScope.()->Unit) {
+    key(prompt) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag(tag),
+            verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
+    }
+}
+
 @Composable
 private fun ItemMembershipPanel(state:OwnerScreen,current:LabOwnerClient,modifier:Modifier) {
     val picker=state.state.startsWith("item-picker")
@@ -170,7 +183,7 @@ private fun ItemMembershipPanel(state:OwnerScreen,current:LabOwnerClient,modifie
         val cancel={if(!decided){decided=true;current.cancelItem(prompt)}}
         val confirm={if(!decided){decided=true;current.confirmItem(prompt)}}
         AlertDialog(onDismissRequest=cancel,title={Text("مراجعة نقل العنصر")},
-            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            text={OwnerReviewBody(prompt,"item-review-scroll"){
                 Text(prompt.title)
                 Text("من: "+(if(prompt.sourceRoot)"دون مجموعة" else prompt.sourceTitle.orEmpty()))
                 Text("إلى: "+(if(prompt.destinationRoot)"دون مجموعة" else prompt.destinationTitle.orEmpty()))
@@ -299,7 +312,7 @@ private fun GroupMutationDialogs(state:OwnerScreen,current:LabOwnerClient,select
         AlertDialog(
             onDismissRequest=cancel,
             title={Text(if(rename)"مراجعة إعادة التسمية" else "مراجعة حذف المجموعة")},
-            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            text={OwnerReviewBody(prompt,"group-review-scroll"){
                 Text(prompt.title)
                 Text("عدد العناصر: ${prompt.memberCount}")
                 if(rename)Text("الاسم الجديد: ${prompt.name.orEmpty()}")
