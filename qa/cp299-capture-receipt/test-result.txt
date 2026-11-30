@@ -1,0 +1,47 @@
+info: kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)
+1da367bd8490f4b447809edf9718af22cad1e572
+d0f590bee4aa0d8e052c3f30f22d08268af82185
+9610e0b6254e93d071a773f38b3576d15f581786
+e1c97e12c90c5926defe6194fdd0c5c3ee4507b7
+CaptureReceipt.kt:144:34: warning: unnecessary non-null assertion (!!) on a non-null receiver of type Path
+            Files.writeString(dir!!.resolve("verdict.txt"),"$reason\nvisual_qualified=false\n",CREATE_NEW)
+                                 ^
+PASS canonical round trip and known SHA256
+PASS missing receipt
+PASS missing image
+PASS duplicate receipt
+PASS duplicate image
+PASS old session
+PASS wrong shot
+PASS old ticket
+PASS expired
+PASS future
+PASS pre-ticket capture
+PASS changed same-size image
+PASS swapped capture image
+PASS truncated image
+PASS empty image
+PASS truncated wire
+PASS trailing wire
+PASS wrong version
+PASS wrong digest
+PASS wrong length
+PASS bad digest syntax
+PASS failed bracket retains image and both snapshots
+PASS forged success flag still fails original policy
+PASS unknown capture display
+PASS missing capture preserves observations
+PASS unknown shot
+PASS first use
+PASS replay same shot
+PASS failure consumes ticket
+PASS no replacement after failure
+PASS capture copies mutable bytes
+PASS archive failure fails closed
+PASS noncanonical presence tag
+PASS distinct ticket one
+PASS distinct ticket two
+PASS cross-shot receipt replay
+PASS serialization failure retains diagnostic and exact bytes
+PASS duplicate ticket registration rejected
+CP_299_CAPTURE_RECEIPT_PASS cases=38 synthetic=true android_runtime=false visual_qualified=false
