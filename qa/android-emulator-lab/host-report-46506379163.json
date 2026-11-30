@@ -1,0 +1,55 @@
+{
+  "apk_attempted": false,
+  "conflicting_process_names": [],
+  "cp_guest_qualified": false,
+  "ended_utc": "2026-11-30T20:27:56Z",
+  "environment": {
+    "GITHUB_REF": "refs/heads/qa/android-emulator-lab",
+    "GITHUB_REPOSITORY": "alwansan/CP",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "46506379163",
+    "GITHUB_SHA": "1c08de72e07fb857277148b56e045e0852eedca2",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261122.23.1",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_ENVIRONMENT": "github-hosted",
+    "RUNNER_OS": "Linux"
+  },
+  "euid": 1001,
+  "groups": [
+    4,
+    100,
+    117,
+    999,
+    1001
+  ],
+  "guest_attempted": false,
+  "kernel": "7.0.0-1020-azure",
+  "kind": "host_access_only",
+  "kvm_after": {
+    "acl_hex": null,
+    "ctime_ns": 1796070455122835563,
+    "device": 7,
+    "gid": 993,
+    "inode": 438,
+    "mode": "0o20660",
+    "rdev": 2792,
+    "uid": 0
+  },
+  "kvm_before": {
+    "acl_hex": null,
+    "ctime_ns": 1796070455122835563,
+    "device": 7,
+    "gid": 993,
+    "inode": 438,
+    "mode": "0o20660",
+    "rdev": 2792,
+    "uid": 0
+  },
+  "machine": "x86_64",
+  "metadata_unchanged": true,
+  "reason": "PermissionError: [Errno 13] Permission denied: '/dev/kvm'",
+  "started_utc": "2026-11-30T20:27:56Z",
+  "status": "BLOCKED_BEFORE_GUEST",
+  "uid": 1001
+}
