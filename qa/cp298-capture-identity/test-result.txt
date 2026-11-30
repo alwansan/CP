@@ -1,0 +1,36 @@
+info: kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)
+1da367bd8490f4b447809edf9718af22cad1e572
+d0f590bee4aa0d8e052c3f30f22d08268af82185
+31e83fd758f729afbb8ed3da912be4ea0c8a536e
+PASS accept same actual IDs and display
+PASS accept same dialog identity
+PASS reject same package and bounds different ID
+PASS reject root mismatch
+PASS reject root missing
+PASS reject duplicate ID
+PASS reject negative window ID
+PASS reject window on wrong display
+PASS reject unexpected window display map
+PASS reject multiple displays
+PASS reject wrong logical display
+PASS reject mode changed
+PASS reject rotation changed
+PASS reject display not on
+PASS reject same ID bounds changed
+PASS reject foreign overlay
+PASS reject foreign focused app
+PASS reject window-only screenshot
+PASS reject unverified display target
+PASS reject different capture display
+PASS reject wrong image dimensions
+PASS reject nonmonotonic step
+PASS reject overlapping timing
+PASS reject long bracket
+PASS reject before observer throws
+PASS reject capture throws retains both observations
+PASS reject after observer throws retains image
+PASS reject null screenshot
+PASS reject missing before
+PASS reject reused mutable observation buffers
+PASS reject capture assertion retains after observation
+CP_298_CAPTURE_IDENTITY_PASS cases=31 synthetic=true android_runtime=false visual_qualified=false
