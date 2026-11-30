@@ -12,9 +12,9 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp305_root_tab_policy_local_pass_cumulative_compile_in_progress",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-downloads-root-tab-admission-305.md",
-  "verified_at": "2026-11-30",
+  "status": "cp306_contextual_row_labels_local_pass_cumulative_compile_in_progress",
+  "last_session": "memory/sessions/2026-12-01_cp-dl-downloads-row-action-labels-306.md",
+  "verified_at": "2026-12-01",
   "app_code_changed": false,
   "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "CP304 corrected source+Android-test compile artifact verified; CP305 actual published-state root-tab guard staged in QA, 284 JVM checks and 8 wiring checks passed; main-only cumulative compile in_progress. No app merge/Android runtime/visual approval.",
-  "next": "CP305 UI: verify live Native-Compose and qa/visual-smoke-45879366577 refs, read-only lab ref and all five active Actions statuses before writes. CP304 corrected compile 46511311806/job142175054566/artifact15423083090 verified SUCCESS, downloaded ZIP SHA256 d83a071290cf5459578bca6eb0d0549f35e197516924628b9fb99c7b702e5262 CRC clean, pinned source 74921eb8f04a496ca647dda4d3324c8d894cf97f, QA 01112f2655551338dddece34835c9814d8f7ef14, patched panel blob 693121e3f5d1e11d4070b890656e03cff1c517cc and test f676459cb34d1bb83f6217b1ebf75ee359c39fd3; compile only, no Android test execution. Do not repeat CP304 compile/fixtures. CP305 QA afe79a04f0be7d78c967c265e07eb944793894be adds incremental real-source patch to both Downloads root tab chips and event-time current binding's published snapshot check; prevents switch during published creating or createStatus UNKNOWN, preserves previous member/mutation/item locks and explicit exit/ordinary reads. Actual Kotlin/JVM pure policy tests 284/284 PASS, local and remote blobs matched, 8 source wiring checks. Review source-only main compile 46512639045/job142179751269, in_progress at checkpoint; verify exact cumulative CP304+305 source blobs, artifact digest/CRC and guarded tasks before declaring compile pass. No Android runtime/visual proof; CP305 does not cover pre-publication worker race, disposed-tree callback, lifecycle/coalescing, command outcome or app death. Keep patches staged in QA; direct Native-Compose Compose path writes currently auto-trigger emulator and possible prerelease, do not change those gates or promote until coordinated. Continue independent actual route source work without repeating synthetic fixtures; later use independently qualified healthy guest and coordination for Android regressions. CP303 23/23 synthetic closed; no CP304 clock authority work or lab tools here. Lab read-only 5c354d336d2fef48ed54b48db9cc4ab7f27dc800, run46506379163 failed before guest; no retry. Preserve CP295 closed failure, Player original evidence/failure, signing/engine/data/fallback/legacy and original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da. No partial release/device/paid services/remote ADB/protection bypass.",
+  "next": "CP307 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before writes. CP305 compile 46512639045/job142179751269/artifact15423767702 independently verified completed success, downloaded ZIP 3913 bytes SHA256 6e5e54d050fa9ac241bf112a735bef7c1794aabf81e653f01c86feedb0db6cd9, eight CRC clean, source 74921eb8f04a496ca647dda4d3324c8d894cf97f, exact CP304+305 patched panel blob 8bac7d13c3846e73457876d95fce5bff2d58cad5 reconstructed and matched. No repeat CP304/305 compile or fixtures. CP306 QA 2df6b6a400690c060e26816115db68c0e2ca7c1f stages incremental actual OwnerReadPanel accessibility patch (b08c012f38a0ffb2272a66205c00b168985d7b18), cumulative panel b2b7b5f04af78e05209a332d44e6daea2c9a3d15 and label helper 0809c24396e3e99c9e05eb75ff80bb3793acc06c. New local JVM label checks 41/41 and 10 source wiring assertions PASS, not Android. Review source-only main compile 46514520174/job142186414777, in_progress at checkpoint; obtain actual log/artifact ZIP digest/CRC and pinned blobs/task graph before closing, no duplicate run. Contextual descriptions for the two existing row buttons only; visible labels, tags, callbacks, enabled rules, owner authority unchanged. TalkBack, actual merged semantics, focus and action delivery, full title announcements, RTL/font and visuals remain OPEN, as do CP304/305 lifecycle/prepublication race boundaries. Keep patches isolated in QA; no direct app writes causing emulator or prerelease. Continue another independent actual route source gap if useful, no Android runtime/visual approval until independently qualified healthy guest and coordination. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, host KVM failure 46506379163, no retry or clock/CP303 work. Preserve CP295 closed failure, Player original evidence/failure, original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "f7be4dd3d35572fa346899fed614b55a8e1b0d1f",
+  "last_verified_head": "ae1c7b60e602e3b79bf326eb4458029ff5ea0ad1",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -38054,5 +38054,57 @@
     "original_candidate_changed": false,
     "release": false,
     "next": "CP305 UI: verify live Native-Compose and qa/visual-smoke-45879366577 refs, read-only lab ref and all five active Actions statuses before writes. CP304 corrected compile 46511311806/job142175054566/artifact15423083090 verified SUCCESS, downloaded ZIP SHA256 d83a071290cf5459578bca6eb0d0549f35e197516924628b9fb99c7b702e5262 CRC clean, pinned source 74921eb8f04a496ca647dda4d3324c8d894cf97f, QA 01112f2655551338dddece34835c9814d8f7ef14, patched panel blob 693121e3f5d1e11d4070b890656e03cff1c517cc and test f676459cb34d1bb83f6217b1ebf75ee359c39fd3; compile only, no Android test execution. Do not repeat CP304 compile/fixtures. CP305 QA afe79a04f0be7d78c967c265e07eb944793894be adds incremental real-source patch to both Downloads root tab chips and event-time current binding's published snapshot check; prevents switch during published creating or createStatus UNKNOWN, preserves previous member/mutation/item locks and explicit exit/ordinary reads. Actual Kotlin/JVM pure policy tests 284/284 PASS, local and remote blobs matched, 8 source wiring checks. Review source-only main compile 46512639045/job142179751269, in_progress at checkpoint; verify exact cumulative CP304+305 source blobs, artifact digest/CRC and guarded tasks before declaring compile pass. No Android runtime/visual proof; CP305 does not cover pre-publication worker race, disposed-tree callback, lifecycle/coalescing, command outcome or app death. Keep patches staged in QA; direct Native-Compose Compose path writes currently auto-trigger emulator and possible prerelease, do not change those gates or promote until coordinated. Continue independent actual route source work without repeating synthetic fixtures; later use independently qualified healthy guest and coordination for Android regressions. CP303 23/23 synthetic closed; no CP304 clock authority work or lab tools here. Lab read-only 5c354d336d2fef48ed54b48db9cc4ab7f27dc800, run46506379163 failed before guest; no retry. Preserve CP295 closed failure, Player original evidence/failure, signing/engine/data/fallback/legacy and original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da. No partial release/device/paid services/remote ADB/protection bypass."
+  },
+  "native_compose_ui_rollout_306": {
+    "entry_head": "ae1c7b60e602e3b79bf326eb4458029ff5ea0ad1",
+    "entry_qa": "afe79a04f0be7d78c967c265e07eb944793894be",
+    "qa_head": "2df6b6a400690c060e26816115db68c0e2ca7c1f",
+    "session": "memory/sessions/2026-12-01_cp-dl-downloads-row-action-labels-306.md",
+    "lab_read_only": true,
+    "lab_head": "5c354d336d2fef48ed54b48db9cc4ab7f27dc800",
+    "lab_guest_qualified": false,
+    "cp305_compile_run": 46512639045,
+    "cp305_compile_job": 142179751269,
+    "cp305_compile_artifact": 15423767702,
+    "cp305_compile_success": true,
+    "cp305_compile_zip_sha256": "6e5e54d050fa9ac241bf112a735bef7c1794aabf81e653f01c86feedb0db6cd9",
+    "cp305_compile_zip_bytes": 3913,
+    "cp305_compile_zip_members": 8,
+    "cp305_compile_crc_clean": true,
+    "cp305_cumulative_panel": "8bac7d13c3846e73457876d95fce5bff2d58cad5",
+    "cp305_cumulative_reconstructed": true,
+    "patch_blob": "b08c012f38a0ffb2272a66205c00b168985d7b18",
+    "cumulative_panel_blob": "b2b7b5f04af78e05209a332d44e6daea2c9a3d15",
+    "helper_blob": "0809c24396e3e99c9e05eb75ff80bb3793acc06c",
+    "test_blob": "f7f2395caeb6d2abfcb9b803fa156148de049a62",
+    "transcript_blob": "0e2166bb501a4f82573c152400e34cd5828fdedf",
+    "local_label_checks": 41,
+    "local_label_pass": 41,
+    "source_wiring_checks": 10,
+    "source_wiring_pass": 10,
+    "compile_run": 46514520174,
+    "compile_job": 142186414777,
+    "compile_status": "in_progress",
+    "active_before_docs": {
+      "queued": [],
+      "in_progress": [
+        46514520174
+      ],
+      "requested": [],
+      "waiting": [],
+      "pending": []
+    },
+    "scope": "contextual additive row button semantics; source-only, no runtime",
+    "source_patch_staged": true,
+    "source_patch_merged": false,
+    "android_runtime": false,
+    "visual_qualified": false,
+    "talkback_verified": false,
+    "app_code_changed": false,
+    "engine_data_unchanged": true,
+    "legacy_retained": true,
+    "original_candidate_changed": false,
+    "release": false,
+    "next": "CP307 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before writes. CP305 compile 46512639045/job142179751269/artifact15423767702 independently verified completed success, downloaded ZIP 3913 bytes SHA256 6e5e54d050fa9ac241bf112a735bef7c1794aabf81e653f01c86feedb0db6cd9, eight CRC clean, source 74921eb8f04a496ca647dda4d3324c8d894cf97f, exact CP304+305 patched panel blob 8bac7d13c3846e73457876d95fce5bff2d58cad5 reconstructed and matched. No repeat CP304/305 compile or fixtures. CP306 QA 2df6b6a400690c060e26816115db68c0e2ca7c1f stages incremental actual OwnerReadPanel accessibility patch (b08c012f38a0ffb2272a66205c00b168985d7b18), cumulative panel b2b7b5f04af78e05209a332d44e6daea2c9a3d15 and label helper 0809c24396e3e99c9e05eb75ff80bb3793acc06c. New local JVM label checks 41/41 and 10 source wiring assertions PASS, not Android. Review source-only main compile 46514520174/job142186414777, in_progress at checkpoint; obtain actual log/artifact ZIP digest/CRC and pinned blobs/task graph before closing, no duplicate run. Contextual descriptions for the two existing row buttons only; visible labels, tags, callbacks, enabled rules, owner authority unchanged. TalkBack, actual merged semantics, focus and action delivery, full title announcements, RTL/font and visuals remain OPEN, as do CP304/305 lifecycle/prepublication race boundaries. Keep patches isolated in QA; no direct app writes causing emulator or prerelease. Continue another independent actual route source gap if useful, no Android runtime/visual approval until independently qualified healthy guest and coordination. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, host KVM failure 46506379163, no retry or clock/CP303 work. Preserve CP295 closed failure, Player original evidence/failure, original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass."
   }
 }
