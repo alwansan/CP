@@ -1,8 +1,15 @@
 package com.alwansan.cinemana.appearancehost
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.*
@@ -12,6 +19,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.alwansan.cinemana.appearanceprobe.FixtureActivity
 import java.io.File
+import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -73,6 +82,91 @@ class AppearanceHostTest {
         }
     }
 
+    private fun originalGeometry(a: FixtureActivity): List<Rect> = a.rows.mapIndexed { index, row ->
+        val location = IntArray(2)
+        row.getLocationInWindow(location)
+        val bounds = Rect(location[0], location[1], location[0]+row.width, location[1]+row.height)
+        val layout = checkNotNull(row.layout)
+        println("CP_APPEARANCE_ORIGINAL_GEOMETRY index=$index left=${bounds.left} top=${bounds.top} width=${row.width} height=${row.height} baseline=${row.baseline} lineBaseline=${layout.getLineBaseline(0)} lineHeight=${layout.height} fontPadding=${row.includeFontPadding}")
+        bounds
+    }
+
+    private fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
+        .digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
+
+    @Test fun actualHeaderBackAndSyntheticPreferences() {
+        val a = rule.activity
+        val i = InstrumentationRegistry.getInstrumentation()
+        val original = rule.runOnIdle { assertTrue(a.hasWindowFocus()); captureOriginal(a) }
+        val name = "cp_appearance_fixture_witness"
+        val prefs = a.getSharedPreferences(name,Context.MODE_PRIVATE)
+        val expected = mapOf("preset" to "synthetic-dark", "scale" to 130, "motion" to false)
+        assertTrue(prefs.edit().clear().putString("preset","synthetic-dark")
+            .putInt("scale",130).putBoolean("motion",false).commit())
+        val disk = File(a.applicationInfo.dataDir,"shared_prefs/$name.xml")
+        val diskSha = sha256(disk.readBytes())
+        val changes = AtomicInteger()
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _,_ -> changes.incrementAndGet() }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        var mount: AutoCloseable? = null
+        lateinit var compose: ComposeView
+        fun witness(phase: String) {
+            assertEquals(expected,prefs.all)
+            assertEquals(diskSha,sha256(disk.readBytes()))
+            assertEquals(0,changes.get())
+            println("CP_APPEARANCE_FIXTURE_PREFS phase=$phase entries=3 diskSha=$diskSha changes=0")
+        }
+        try {
+            rule.runOnIdle {
+                witness("before")
+                mount = AppearancePresetMount.attachFixture(a)
+            }
+            rule.onNodeWithTag("cp-appearance-preset-1").assertIsDisplayed()
+            val point = rule.runOnIdle {
+                witness("during")
+                assertEquals(0,a.rowCalls); assertEquals(0,a.backCalls)
+                compose = a.body.getChildAt(4) as ComposeView
+                assertTrue(compose.isAttachedToWindow && compose.hasComposition)
+                val back = a.header.getChildAt(1)
+                assertTrue(back.isShown && back.isClickable)
+                val pos = IntArray(2)
+                back.getLocationOnScreen(pos)
+                floatArrayOf(pos[0]+back.width/2f,pos[1]+back.height/2f)
+            }
+            // Deliver a real touch through Android to the unchanged original-header
+            // object in this synthetic fixture. No direct callback or theme click.
+            val downTime = SystemClock.uptimeMillis()
+            for (action in intArrayOf(MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(downTime,SystemClock.uptimeMillis(),action,point[0],point[1],0)
+                event.source = InputDevice.SOURCE_TOUCHSCREEN
+                try { i.sendPointerSync(event) } finally { event.recycle() }
+            }
+            val deadline = SystemClock.uptimeMillis()+5000
+            while (rule.activityRule.scenario.state != Lifecycle.State.DESTROYED &&
+                SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50)
+            assertEquals(Lifecycle.State.DESTROYED,rule.activityRule.scenario.state)
+            i.waitForIdleSync()
+            i.runOnMainSync {
+                assertTrue(a.isDestroyed); assertEquals(1,a.backCalls); assertEquals(0,a.rowCalls)
+                restored(a,original)
+                assertNull(compose.parent); assertFalse(compose.isAttachedToWindow)
+                assertFalse(compose.hasComposition)
+                witness("after")
+                mount?.close()
+                restored(a,original)
+            }
+            println("CP_APPEARANCE_FIXTURE_BACK_PASS actualTouch=true headerCalls=1 rowCalls=0 activityDestroyed=true originalRowsRestored=true parentNull=true attached=false disposed=true")
+        } finally {
+            i.runOnMainSync {
+                mount?.close()
+                prefs.unregisterOnSharedPreferenceChangeListener(listener)
+                assertTrue(prefs.edit().clear().commit())
+                assertTrue(prefs.all.isEmpty())
+            }
+        }
+        println("CP_APPEARANCE_FIXTURE_PREFS_CLEANUP_PASS empty=true")
+    }
+
     @Test fun exactLabels() {
         for (selected in 0..2) {
             val labels = listOf("Default","Dark","OLED").mapIndexed { index, value ->
@@ -95,6 +189,7 @@ class AppearanceHostTest {
     @Test fun explicitMountRollbackAndPause() {
         val a = rule.activity
         val original = rule.runOnIdle { assertTrue(a.hasWindowFocus()); captureOriginal(a) }
+        val originalBounds = rule.runOnIdle { originalGeometry(a) }
         screenshot("fixture-original")
         lateinit var mount: AutoCloseable
         rule.runOnIdle {
@@ -116,6 +211,11 @@ class AppearanceHostTest {
             reject { AppearancePresetMount.attachFixture(a) }
         }
         screenshot("fixture-compose")
+        val composeBounds = (0..2).map { index ->
+            val b = rule.onNodeWithTag("cp-appearance-preset-" + index).fetchSemanticsNode().boundsInWindow
+            println("CP_APPEARANCE_COMPOSE_GEOMETRY index=$index left=${b.left} top=${b.top} right=${b.right} bottom=${b.bottom}")
+            b
+        }
         rule.onNodeWithTag("cp-appearance-preset-0").performTouchInput { click() }
         rule.onNodeWithTag("cp-appearance-preset-2").performTouchInput { click() }
         rule.runOnIdle {
@@ -138,6 +238,13 @@ class AppearanceHostTest {
             assertEquals(1,a.rowCalls); assertEquals(0,a.backCalls)
         }
         rule.onNodeWithTag("cp-appearance-preset-1").assertDoesNotExist()
+        originalBounds.zip(composeBounds).forEachIndexed { index, (expected, actual) ->
+            assertEquals("row $index left",expected.left.toFloat(),actual.left,0f)
+            assertEquals("row $index top",expected.top.toFloat(),actual.top,0f)
+            assertEquals("row $index right",expected.right.toFloat(),actual.right,0f)
+            assertEquals("row $index bottom",expected.bottom.toFloat(),actual.bottom,0f)
+        }
+        println("CP_APPEARANCE_GEOMETRY_MATCH_PASS rows=3")
         println("CP_APPEARANCE_FIXTURE_MOUNT_PASS readOnly=true oldRows=same header=same clicks=0 doubleClose=true pauseRollback=true")
     }
 

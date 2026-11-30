@@ -41,7 +41,7 @@ class FixtureActivity : ComponentActivity() {
         header.addView(ImageButton(this).apply {
             tag = "ca1_theme142_back"; contentDescription = "رجوع"
             setImageResource(android.R.drawable.ic_media_previous)
-            setOnClickListener { backCalls++ }
+            setOnClickListener { backCalls++; finish() }
         }, FrameLayout.LayoutParams(dp(52),-1,Gravity.END or Gravity.CENTER_VERTICAL))
         body.addView(header,LinearLayout.LayoutParams(-1,dp(60)))
         rows = listOf("الافتراضي","Dark   ✓","OLED").mapIndexed { index, label ->

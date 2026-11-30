@@ -27,6 +27,8 @@ import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
@@ -37,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -72,7 +75,8 @@ class AppearancePresetMount private constructor(
     private data class RowSpec(
         val label: PresetLabel, val foreground: Int, val background: Int,
         val textPx: Float, val startPx: Int, val topPx: Int, val endPx: Int, val bottomPx: Int,
-        val paragraphDirection: TextDirection
+        val paragraphDirection: TextDirection,
+        val widthPx: Int, val heightPx: Int, val baselinePx: Int, val cornerRadiusPx: Float
     )
 
     companion object {
@@ -94,8 +98,13 @@ class AppearancePresetMount private constructor(
                 check(row.tag == "ca1_theme142_preset_" + index)
                 check(row.isEnabled && row.isClickable && row.typeface?.isBold == true)
                 check(row.textSize.isFinite() && row.textSize > 0)
-                val surface = (row.background as? GradientDrawable)?.color?.defaultColor
+                val drawable = row.background as? GradientDrawable
                     ?: error("unrecognized original row background")
+                val surface = drawable.color?.defaultColor ?: error("missing original row color")
+                check(drawable.cornerRadii == null)
+                val radius = drawable.cornerRadius
+                check(radius.isFinite() && radius >= 0f)
+                check(row.width > 0 && row.height > 0 && row.baseline in 1 until row.height)
                 // Preserve the actual resolved paragraph direction of each original
                 // TextView, not the RTL/LTR layout direction of the containing body.
                 val layout = row.layout ?: error("missing original text layout")
@@ -106,7 +115,8 @@ class AppearancePresetMount private constructor(
                     else -> error("unrecognized original paragraph direction")
                 }
                 RowSpec(labels[index], row.currentTextColor, surface, row.textSize,
-                    row.paddingStart, row.paddingTop, row.paddingEnd, row.paddingBottom, paragraphDirection)
+                    row.paddingStart, row.paddingTop, row.paddingEnd, row.paddingBottom, paragraphDirection,
+                    row.width, row.height, row.baseline, radius)
             }
         }
 
@@ -191,11 +201,30 @@ class AppearancePresetMount private constructor(
                     // selected marker and deliberately cannot apply a preset.
                     Text(row.label.text,
                         modifier = Modifier.fillMaxWidth()
-                            .background(Color(row.background), RoundedCornerShape(6.dp))
+                            .background(Color(row.background), RoundedCornerShape(row.cornerRadiusPx.toDp()))
                             .semantics { selected = row.label.selected }
                             .testTag("cp-appearance-preset-" + index)
-                            .padding(start = row.startPx.toDp(), top = row.topPx.toDp(),
-                                end = row.endPx.toDp(), bottom = row.bottomPx.toDp()),
+                            .layout { measurable, constraints ->
+                                // The original TextView resolves includeFontPadding, gravity,
+                                // and its actual single-line font metrics. Match its measured
+                                // rectangle and baseline, not Compose's inherited line height
+                                // or a screenshot-specific pixel offset.
+                                check(constraints.hasBoundedWidth && constraints.maxWidth == row.widthPx)
+                                check(row.heightPx in constraints.minHeight..constraints.maxHeight)
+                                val child = measurable.measure(constraints.copy(
+                                    minHeight = 0, maxHeight = Constraints.Infinity))
+                                val childBaseline = child[FirstBaseline]
+                                check(childBaseline in 1 until child.height)
+                                val top = row.baselinePx - childBaseline
+                                check(top >= 0 && top + child.height <= row.heightPx)
+                                layout(row.widthPx, row.heightPx) {
+                                    child.placeRelative(0, top)
+                                    if (activity.packageName == "com.alwansan.cinemana.appearanceprobe") {
+                                        Log.i("CPAppearanceHost", "CP_APPEARANCE_MEASURE index=$index originalWidth=${row.widthPx} originalHeight=${row.heightPx} originalBaseline=${row.baselinePx} childHeight=${child.height} childBaseline=$childBaseline placedTop=$top")
+                                    }
+                                }
+                            }
+                            .padding(start = row.startPx.toDp(), end = row.endPx.toDp()),
                         color = Color(row.foreground), fontSize = row.textPx.toSp(),
                         fontWeight = FontWeight.Bold, textAlign = TextAlign.Start,
                         style = LocalTextStyle.current.copy(textDirection = row.paragraphDirection))
