@@ -216,8 +216,8 @@ private fun ItemMembershipResult(state:OwnerScreen){
  * becomes hidden merely because the row cannot fit in one line. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun OwnerActionFlow(content:@Composable FlowRowScope.()->Unit) {
-    FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp),content=content)
+internal fun OwnerActionFlow(content:@Composable ()->Unit) {
+    FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) { content() }
 }
 
 @Composable

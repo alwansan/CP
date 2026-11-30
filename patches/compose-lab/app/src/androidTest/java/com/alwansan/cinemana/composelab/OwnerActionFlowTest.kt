@@ -36,7 +36,7 @@ class OwnerActionFlowTest {
                         OwnerActionFlow {
                             labels.forEachIndexed { index,label ->
                                 TextButton(onClick={clicks.add(index)},
-                                    enabled=index!=1,modifier=Modifier.testTag("cp-flow-$"+"index")) {
+                                    enabled=index!=1,modifier=Modifier.testTag("cp-flow-${index}")) {
                                     Text(label)
                                 }
                             }
@@ -45,7 +45,7 @@ class OwnerActionFlowTest {
                 }
             }
         }
-        val nodes=(0..3).map { rule.onNodeWithTag("cp-flow-$"+"it") }
+        val nodes=(0..3).map { rule.onNodeWithTag("cp-flow-${it}") }
         nodes.forEach { it.assertIsDisplayed() }
         nodes[1].assertIsNotEnabled()
         val first=nodes.first().getUnclippedBoundsInRoot()
