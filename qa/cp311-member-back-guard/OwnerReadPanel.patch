@@ -1,0 +1,16 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -145,7 +145,11 @@
+     val rootTabsAllowed=ownerRootTabsAllowed(state)
+     var selected by remember(current,state.responseSerial){mutableStateOf<OwnerGroupRow?>(null)}
+     BackHandler(enabled=groups&&groupMutationLocked(state)&&state.mutationStatus!="UNKNOWN") { /* wait for explicit decision/result */ }
+-    BackHandler(enabled=groups&&memberTransition&&!itemActive) { current?.leaveMembers() }
++    BackHandler(enabled=groups&&memberTransition&&!itemActive) {
++        // Consume Back during the published return transition, just like
++        // the disabled member-back button; do not forward another request.
++        if(!state.memberReturning) current?.leaveMembers()
++    }
+     BackHandler(enabled=itemActive&&state.itemPrompt==null) {
+         if(state.state.startsWith("item-picker"))current?.leaveItemDestinations()
+         // While prepare/decision is pending, Back cannot silently replay or

@@ -1,0 +1,16 @@
+CP310 independent closure: run 46521590954 job 142211506217 completed/success.
+Artifact 15428166745 actual ZIP 4385 bytes; SHA256 109839ed24c0a031c0ee63d0259cc4dd3e78b9a585e0421830afc0417003df22 matches local file/API/upload log; Python zipfile.testzip() None; all eight CRCs pass; no APK/AAB.
+source.txt 74921eb8f04a496ca647dda4d3324c8d894cf97f, qa.txt 2aec1fdd7616d66fbe15c484e957d536619a8aa3.
+Member bytes CRC32 SHA256:
+blobs.txt 711 15ca9b0a a932d86b7a385790d2337b0cdfdc0608992ac59416cd0ecd5fe59a1538e0afa7
+compileDebugAndroidTestKotlin-plan.txt 1798 e3405741 47876bb75bb7a58ce1e456b89edf700b05b09b9178501a514c885f454c645a10
+compileDebugAndroidTestKotlin-plan-guard.txt 1791 b435634c b974f6033209a2f2534b38fe54993b89cf05200750afb0534cbedbf30b49e334
+compileDebugAndroidTestKotlin.txt 9032 0ff77085 23f6f019ab1719ceb4778ccf6774c79c02be55c50b269cea35f857acd22803d2
+qa.txt 41 06abde15 f69d8dd213ef3c4d57300a5f5d62fd6b5d8e829cc72711c67121f270d8053031
+source-only.init.gradle 659 1e342482 8508dfb701cbe07cd40d91cc9206e6a6372aa2a8fd65aec89f13553fdc3cb5f8
+result.txt 113 25d901d0 c4ea531c4e6b4c2315d5e65096fe7b2319a93adc3113604337c251b9d7fc0fef
+source.txt 41 708257eb 7de768263b60cb6fe5cd82fc967c53b0b73159e357ee9f61aad730303eea7e05
+Independently reconstructed exact-context cumulative Git blob SHA1:
+bc3d0a2f533776b2f2dc3c046804325d65de2ff8 -> 693121e3f5d1e11d4070b890656e03cff1c517cc -> 8bac7d13c3846e73457876d95fce5bff2d58cad5 -> b2b7b5f04af78e05209a332d44e6daea2c9a3d15 -> c74cb515630f46f3a27b628450a47af8dc024d30 -> 02cc2a8518998a40285c13013c428e50d9239e5e -> ce47684c835c2d220dbc431e3b63ece888708d64 -> ec5c354081b34cedda59185ce3eaf91ca93caaec
+Live main panel equals pinned base; other independently hashed artifact blobs match policy de86029ba63391f3fa4483fc03c9f7255f09cd12, labels 0809c24396e3e99c9e05eb75ff80bb3793acc06c, test 2eff28b86c15ac1b5d2f5acb40529987c5326b91, patch e7661b89b0994fdc06609a282326167201ac5ec8, checks 7d9a4d72bc89ecc173113bb353d00887149e62bf.
+Dry run 56s; actual compile 54s, 25/25 executed, Kotlin/Java/AndroidTest Kotlin. No APK/sign/install/connected/guest; no Android execution, TalkBack, RTL or visuals. No previous run or fixture replay.

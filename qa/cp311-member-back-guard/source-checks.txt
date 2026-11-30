@@ -1,0 +1,12 @@
+PASS CP310 cumulative source exact
+PASS one exact-context hunk
+PASS inverse restores CP310 byte-for-byte
+PASS member handler remains enabled during transition
+PASS returning consumes Back without dispatch
+PASS member button still disabled during return
+PASS item handler priority/exclusion unchanged
+PASS group mutation Back guard unchanged
+PASS all other source text and callbacks unchanged
+9/9 exact source checks PASS; no Android execution.
+CP310 panel ec5c354081b34cedda59185ce3eaf91ca93caaec
+CP311 panel 3e4069a78dead967cd247225077c6acb0e63c4e2
