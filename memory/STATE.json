@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_original_host_link_preflight_corrected_pending",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-original-link-preflight-251.md",
+  "status": "appearance_original_host_r8_mapping_continuity_pending",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-r8-mapping-continuity-252.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Only QA unsigned standalone link preflight, no original-app build or release.",
-  "next": "Inspect corrected unsigned build-only preflight 46348272031 job 141615622368 at QA eb25fbb5e14e593f2d98b9551f36bb68de44528a; preserve failure 46347986403, no blind retry. Verify exact artifact and receipts, stable DEX/ABI/resource/JNI/service boundaries before any ephemeral normally signed same-package runtime gate. No actual ThemeStudio142 pass yet. Do not repeat closed fixture or other closed/blocked gates; original candidate unchanged, legacy retained.",
+  "build_note": "Unsigned isolated lab reproducibility and mapping continuity preflight only; not an original-app build, release, or runtime.",
+  "next": "Inspect only mapping continuity build-only run46349901961 job141620788339 QA0976ddc27796f7afb5c6568495efadc0e504d583. Require exact fixed classes12 DEX byte reproduction before applying mapping, exact original source-name sets for eight observed ABI aliases and three service aliases, then unchanged strict ABI/resource/JNI/service guards. Preserve failures46347986403 and46348272031. No runtime, signing, original derivative, candidate change or replays until qualified; see session252.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "2f2935fe5b470c20532e98570f277db2cbe22578",
+  "last_verified_head": "c9a0168be5389464af10a06d7bef7da33e78257e",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -34793,5 +34793,61 @@
     "new_qa_run_triggered": true,
     "next": "Inspect corrected unsigned build-only preflight 46348272031 job 141615622368 at QA eb25fbb5e14e593f2d98b9551f36bb68de44528a; preserve failure 46347986403, no blind retry. Verify exact artifact and receipts, stable DEX/ABI/resource/JNI/service boundaries before any ephemeral normally signed same-package runtime gate. No actual ThemeStudio142 pass yet. Do not repeat closed fixture or other closed/blocked gates; original candidate unchanged, legacy retained.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-original-link-preflight-251.md"
+  },
+  "native_compose_ui_rollout_252": {
+    "entry_head": "c9a0168be5389464af10a06d7bef7da33e78257e",
+    "entry_qa": "eb25fbb5e14e593f2d98b9551f36bb68de44528a",
+    "qa_head": "0976ddc27796f7afb5c6568495efadc0e504d583",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "fixed_dex_sha256": "32b93b69f79af5aed2ac1b2548c4e203f79fc944832a744de7d20683b7d1c837",
+    "fixture_gate_closed": true,
+    "fixture_repeated": false,
+    "failed_preflight": {
+      "run": 46348272031,
+      "job": 141615622368,
+      "artifact": 15344933116,
+      "artifact_size": 5442,
+      "artifact_sha256": "69a5ced235952b3c50e316c69da50dcffce40a6671533c49fbbe240e79bfaa0b",
+      "artifact_crc_entries": 11,
+      "status": "completed",
+      "conclusion": "failure",
+      "gradle_success": true,
+      "signature_v1_v2_v3_verified_ci": true,
+      "isolated_classes": 2474,
+      "resources_stable": 263,
+      "abi_differences": 25,
+      "first_failure": "verify.py line69 existing boundary ABI changed",
+      "final_resource_and_jni_service_checks_reached": false
+    },
+    "mapping_search": {
+      "artifact": 15310807002,
+      "bytes": 5513778,
+      "entries": 122,
+      "sha256": "6eb8851d28307078c27f419c02286685fc12247bd63fc622ba01de1a5c1d28b8",
+      "old_mapping_found": false
+    },
+    "repair": {
+      "commit": "0976ddc27796f7afb5c6568495efadc0e504d583",
+      "mapping_blob": "89340243d7c1b13715b371d86f4ad2c309edf396",
+      "original_guard_blob": "5eed85572a5b20bb5b45dd79a13e329f95be0e54",
+      "exact_baseline_bytes_required": true,
+      "local_selftest_positive": 1,
+      "local_selftest_negative": 6,
+      "run": 46349901961,
+      "job": 141620788339,
+      "status": "in_progress"
+    },
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": true,
+    "next": "Inspect only mapping continuity build-only run46349901961 job141620788339 QA0976ddc27796f7afb5c6568495efadc0e504d583. Require exact fixed classes12 DEX byte reproduction before applying mapping, exact original source-name sets for eight observed ABI aliases and three service aliases, then unchanged strict ABI/resource/JNI/service guards. Preserve failures46347986403 and46348272031. No runtime, signing, original derivative, candidate change or replays until qualified; see session252.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-r8-mapping-continuity-252.md"
   }
 }
