@@ -1,0 +1,1 @@
+CP_FOREGROUND_DISPLAY_PASS grid=15625 orders=2880 rejected=49 malformed=82 ignored_returns=518260 assertions=2424621
