@@ -1,0 +1,30 @@
+name: CP isolated host access gate 002 (no guest)
+on:
+  push:
+    branches: [qa/android-emulator-lab]
+    paths:
+      - 'qa/android-emulator-lab/host-probe-once-002.json'
+permissions:
+  contents: read
+concurrency:
+  group: cp-android-emulator-lab-host-gate
+  cancel-in-progress: false
+jobs:
+  host-access:
+    if: github.repository == 'alwansan/CP' && github.ref == 'refs/heads/qa/android-emulator-lab' && github.event.repository.private == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/android-emulator-lab
+      - name: Read existing non-root KVM access only
+        run: |
+          set -eu
+          printf '%s  %s\n' f961c945dd006301df44107663c8a5e78daf1493da269f8c99e0aa323edea97b qa/android-emulator-lab/host_gate.py | sha256sum -c -
+          python3 -B qa/android-emulator-lab/host_gate.py

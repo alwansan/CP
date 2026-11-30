@@ -1,0 +1,8 @@
+{
+  "batch": 2,
+  "kind": "one_shot_host_access_only",
+  "guest_boot": false,
+  "apk": false,
+  "permission_changes": false,
+  "rerun": false
+}
