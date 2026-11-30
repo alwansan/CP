@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="CP Synthetic Player Display QA"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:allowBackup="false" android:testOnly="true" android:supportsRtl="true">
+        <activity android:name=".HostActivity" android:exported="false"/>
+        <activity android:name=".CoverActivity" android:exported="false"/>
+    </application>
+    <instrumentation android:name=".DisplayInstrumentation"
+        android:targetPackage="com.alwansan.cp.syntheticplayerdisplay"
+        android:functionalTest="true"/>
+</manifest>

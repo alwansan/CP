@@ -1,0 +1,75 @@
+name: CP isolated synthetic player display-only Android QA
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['qa/synthetic-player-display-android/**', '.github/workflows/synthetic-player-display-android-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: cp-synthetic-player-display-android-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  fixture:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/synthetic-player-display-android
+            qa/synthetic-player-projection
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build only isolated test package and lock exact model
+        working-directory: qa/synthetic-player-display-android
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/cp-synthetic-player-display-android"
+          mkdir -p "$OUT"
+          MODEL="../synthetic-player-projection/PlayerProjection.kt"
+          test "$(git hash-object "$MODEL")" = 7f388a2d0a228c01eddd0100fcd769678ef60248
+          printf 'e1b5f383235b4b09847aa9c05a845dff6de2deca80d6e260cce4c0434865684f  %s\n' "$MODEL" | sha256sum -c | tee "$OUT/model-lock.txt"
+          mkdir -p app/src/main/java/cp/qa/player
+          cp "$MODEL" app/src/main/java/cp/qa/player/PlayerProjection.kt
+          bash -n run.sh
+          python3 -m py_compile verify_manifest.py
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$OUT/fixture.apk"
+          T="$ANDROID_HOME/build-tools/35.0.0"
+          "$T/aapt2" dump permissions "$OUT/fixture.apk" > "$OUT/permissions.txt"
+          apkanalyzer manifest print "$OUT/fixture.apk" > "$OUT/manifest.xml"
+          python3 verify_manifest.py "$OUT/manifest.xml" "$OUT/permissions.txt" | tee "$OUT/isolation.txt"
+          "$T/apksigner" verify --verbose --print-certs "$OUT/fixture.apk" > "$OUT/debug-signature.txt"
+          if grep -Fq 'e0e4879ed041af1273691e3c6965f966ab0daa51cb8d7647accc881cfc7d8eee' "$OUT/debug-signature.txt"; then exit 1; fi
+          (cd "$OUT"; sha256sum fixture.apk > SHA256SUMS.txt)
+          printf '%s\n' "$GITHUB_SHA" > "$OUT/qa-commit.txt"
+      - name: Verify available KVM without permission changes
+        run: test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm
+      - name: Actual isolated Android display-only fixture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash qa/synthetic-player-display-android/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-QA-synthetic-player-display-android-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cp-synthetic-player-display-android/
+          if-no-files-found: warn
+          retention-days: 14
