@@ -8,4 +8,4 @@ d8bae76e4070c577b3a5257ed6e5c985a3fa2fdc patches/native-compose-appearance-host/
 49d023f2c572db45b1cf941f0169d0f4d533d43a patches/native-compose-appearance-host/app/src/main/java/com/alwansan/cinemana/appearanceprobe/FixtureActivity.kt
 1b4481acf060315324230e9286ded1ced3deaaf4 patches/native-compose-appearance-host/build.gradle.kts
 039b8ffee166200673272518c12006628d1872cb patches/native-compose-appearance-host/settings.gradle.kts
-5bac8ac504623a676070370da81ec518639e4829 patches/native-compose-appearance-host/gradle.properties
+36cf0ed392a59e841bee292afae264708b3f50f9 patches/native-compose-appearance-host/gradle.properties
