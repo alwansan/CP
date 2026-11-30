@@ -1,0 +1,1 @@
+CP_FILTER_DISPLAY_ONLY_PASS cases=4 assertions=1817 combinations=80 rejected_snapshots=11 ignored_binding_callbacks=561
