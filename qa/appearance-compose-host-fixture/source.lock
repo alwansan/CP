@@ -1,7 +1,7 @@
 5943008f6e0dd63e94206e473deec12553983233 Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/ThemeStudio142.smali
 bc245adffb6bf43a6d11f3fb37a3111c8937d424 patches/native-compose-appearance-host/README.md
 6a6cef2dc3458f8845e88174f5eea2f19b442cea patches/native-compose-appearance-host/app/build.gradle.kts
-d8bae76e4070c577b3a5257ed6e5c985a3fa2fdc patches/native-compose-appearance-host/app/src/androidTest/java/com/alwansan/cinemana/appearancehost/AppearanceHostTest.kt
+0d4f0acf2c3d82fc52e8f2b693364ad28d1a7c39 patches/native-compose-appearance-host/app/src/androidTest/java/com/alwansan/cinemana/appearancehost/AppearanceHostTest.kt
 064cc388e3276e5299dd6be3757f0f105fd3b251 patches/native-compose-appearance-host/app/src/main/AndroidManifest.xml
 72c9fe4cab24120c6106b6e3c88962bc8f4dd0f5 patches/native-compose-appearance-host/app/src/main/java/com/alwansan/cinemana/appearancehost/AppearancePresetMount.kt
 1d40138f360307858fe6daab5c16004d4d6e0edd patches/native-compose-appearance-host/app/src/main/java/com/alwansan/cinemana/appearancehost/PresetLabels.kt

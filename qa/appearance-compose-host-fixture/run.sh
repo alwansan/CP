@@ -50,7 +50,13 @@ adb logcat -d -v threadtime > "$report/logcat.txt"
 adb logcat -b crash -d > "$report/crash.txt"
 adb shell dumpsys activity lastanr > "$report/lastanr.txt"
 for label in fixture-original fixture-compose fixture-restored; do
-  adb exec-out run-as "$pkg" cat "files/$label.png" > "$report/$label.png" || true
+  if adb exec-out run-as "$pkg" cat "files/$label.png" > "$report/$label.capture.tmp" 2> "$report/$label-pull.stderr.txt" &&
+      python3 -c 'import sys; from pathlib import Path; p=Path(sys.argv[1]); assert p.stat().st_size > 8 and p.open("rb").read(8)==b"\x89PNG\r\n\x1a\n"' "$report/$label.capture.tmp"; then
+    mv "$report/$label.capture.tmp" "$report/$label.png"
+  else
+    mv "$report/$label.capture.tmp" "$report/$label-pull-output.bin"
+    echo "CP_APPEARANCE_CAPTURE_MISSING_OR_INVALID $label" | tee -a "$report/capture-errors.txt"
+  fi
 done
 offline_samples after
 test "$status" = 0
