@@ -1,0 +1,36 @@
+{
+  "artifacts": {
+    "15301572556": {
+      "facts": {
+        "abi": "x86_64",
+        "boot": true,
+        "kvm": true,
+        "permission_unchanged_proven": false,
+        "synthetic_gles": true
+      },
+      "sha256": "522ad7f624d10628a09cd765e73f08f6fd1fc063bca2eb7b788360017cc5395d"
+    },
+    "15347189468": {
+      "facts": {
+        "boot_seconds": [
+          55.189,
+          51.164
+        ],
+        "native_arm": false,
+        "permission_unchanged_proven": false,
+        "stock_x86_64": true
+      },
+      "sha256": "5a5a04b41b229d11a7e4218692a0f9eeb8918ac4ed4cf14a011ce3f34a13b61a"
+    },
+    "15347653691": {
+      "facts": {
+        "android_guest_attempted": false,
+        "kvm": false,
+        "native_linux_arm_cpu": true
+      },
+      "sha256": "abf4694aa92c42a6455062425dcfd74dfd0f33dfed44d4b8f5235d476e8049b7"
+    }
+  },
+  "cp_guest_qualified": false,
+  "kind": "historical_reference_only"
+}
