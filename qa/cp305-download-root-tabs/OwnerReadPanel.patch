@@ -1,0 +1,51 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -60,7 +60,9 @@
+         // row selection, picker, dialog or scroll state crosses a lease.
+         val state=current?.screen ?: OwnerScreen()
+         val actions=remember(current){current?.let(::LiveOwnerReadActions)}
+-        OwnerReadContent(state,actions,realOwner,presentation,groups,switchGroups,{reconnect++},close,onDrawState)
++        OwnerReadContent(state,actions,realOwner,presentation,groups,
++            { next -> if(ownerRootTabsAllowed(current?.screen ?: OwnerScreen())) switchGroups(next) },
++            {reconnect++},close,onDrawState)
+     }
+ }
+ 
+@@ -135,9 +137,9 @@
+     val memberRoute=state.memberRoute
+     val memberTransition=state.memberRoute||state.memberOpening||state.memberReturning
+     val groupScroll=rememberLazyListState()
+-    val itemActive=state.state.startsWith("item-")
+-    val mutationLocked=groupMutationLocked(state)||itemLocked(state)
+-    var selected by remember(current,state.responseSerial){mutableStateOf<OwnerGroupRow?>(null)}
++    val itemActive=state.state.startsWith("item-")
++    val rootTabsAllowed=ownerRootTabsAllowed(state)
++    var selected by remember(current,state.responseSerial){mutableStateOf<OwnerGroupRow?>(null)}
+     BackHandler(enabled=groups&&groupMutationLocked(state)&&state.mutationStatus!="UNKNOWN") { /* wait for explicit decision/result */ }
+     BackHandler(enabled=groups&&memberTransition&&!itemActive) { current?.leaveMembers() }
+     BackHandler(enabled=itemActive&&state.itemPrompt==null) {
+@@ -151,8 +153,8 @@
+     }
+     Column(Modifier.fillMaxSize().then(drawObserver),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+         if(realOwner&&presentation&&!memberRoute) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+-            FilterChip(selected=!groups,onClick={switchGroups(false)},enabled=!memberTransition&&!mutationLocked,label={Text("العناصر")})
+-            FilterChip(selected=groups,onClick={switchGroups(true)},enabled=!memberTransition&&!mutationLocked,label={Text("المجموعات")})
++            FilterChip(selected=!groups,onClick={if(rootTabsAllowed) switchGroups(false)},enabled=rootTabsAllowed,label={Text("العناصر")})
++            FilterChip(selected=groups,onClick={if(rootTabsAllowed) switchGroups(true)},enabled=rootTabsAllowed,label={Text("المجموعات")})
+         }
+         OwnerReadHeader(state,current,realOwner,presentation,groups,reconnect,close)
+         if(groups&&!memberRoute) {
+@@ -176,7 +178,11 @@
+ }
+ 
+ private fun groupMutationLocked(state:OwnerScreen)=state.mutationPrompt!=null||state.state.startsWith("mutation-")||state.mutationStatus=="UNKNOWN"
+-private fun itemLocked(state:OwnerScreen)=state.state.startsWith("item-")||state.itemPrompt!=null||state.itemStatus=="UNKNOWN"
++private fun itemLocked(state:OwnerScreen)=state.state.startsWith("item-")||state.itemPrompt!=null||state.itemStatus=="UNKNOWN"
++
++private fun ownerRootTabsAllowed(state:OwnerScreen)=ownerRootTabSwitchAllowed(
++    state.memberRoute||state.memberOpening||state.memberReturning,
++    groupMutationLocked(state)||itemLocked(state),state.state,state.createStatus)
+ 
+ /** Keep every owner-published confirmation detail reachable at compact heights
+  * or large font scales; a new prompt starts at the top. The caller retains

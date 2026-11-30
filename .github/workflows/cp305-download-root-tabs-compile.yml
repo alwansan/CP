@@ -1,0 +1,107 @@
+name: CP305 Downloads root tabs source-only compile
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp305-download-root-tabs-compile.yml', 'qa/cp305-download-root-tabs/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp305-download-root-tabs-compile-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa-input
+          sparse-checkout: |
+            qa/cp304-download-binding
+            qa/cp305-download-root-tabs
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 74921eb8f04a496ca647dda4d3324c8d894cf97f
+          path: source
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile cumulative UI source only
+        working-directory: source/patches/compose-lab
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp305-compile"
+          mkdir -p "$E"
+          Q="$GITHUB_WORKSPACE/qa-input/qa/cp305-download-root-tabs"
+          P="$GITHUB_WORKSPACE/qa-input/qa/cp304-download-binding/OwnerReadPanel.patch"
+          S="$GITHUB_WORKSPACE/source"
+          F=app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+          D=app/src/main/java/com/alwansan/cinemana/composelab
+          test "$(git rev-parse HEAD)" = 74921eb8f04a496ca647dda4d3324c8d894cf97f
+          test ! -e ../../signing/checkpoint145-debug.keystore
+          git rev-parse HEAD | tee "$E/source.txt"
+          git -C "$GITHUB_WORKSPACE/qa-input" rev-parse HEAD | tee "$E/qa.txt"
+          test "$(git hash-object "$F")" = bc3d0a2f533776b2f2dc3c046804325d65de2ff8
+          test "$(git hash-object "$P")" = e6e2cfbce896a9ef8eeb48d63a6260149bfb02f4
+          git -C "$S" apply --check "$P"
+          git -C "$S" apply "$P"
+          test "$(git hash-object "$F")" = 693121e3f5d1e11d4070b890656e03cff1c517cc
+          git -C "$S" apply --check "$Q/OwnerReadPanel.patch"
+          git -C "$S" apply "$Q/OwnerReadPanel.patch"
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test "$(git hash-object "$Q/OwnerRootTabPolicy.kt")" = de86029ba63391f3fa4483fc03c9f7255f09cd12
+          test "$(git hash-object "$Q/OwnerRootTabPolicyChecks.kt")" = 6f6071060f351d21c85aa369ea551e280712fd31
+          test "$(git hash-object "$Q/test-result.txt")" = 9d878c72afa0f26e4cd68c899eecd6ac407c804d
+          test ! -e "$D/OwnerRootTabPolicy.kt"
+          cp "$Q/OwnerRootTabPolicy.kt" "$D/"
+          for f in "$F" "$D/OwnerRootTabPolicy.kt" "$Q/OwnerReadPanel.patch" "$Q/OwnerRootTabPolicyChecks.kt" "$Q/test-result.txt"; do
+            printf '%s %s\n' "$(git hash-object "$f")" "$f" | tee -a "$E/blobs.txt"
+          done
+          # Also reject forbidden tasks in the actual graph, before any task executes.
+          cat > "$E/source-only.init.gradle" <<'GRADLE'
+          gradle.taskGraph.whenReady { graph ->
+              graph.allTasks.each { t ->
+                  def n = t.name.toLowerCase(java.util.Locale.ROOT)
+                  def compilerJar = t.path == ':app:bundleDebugClassesToCompileJar'
+                  if (!compilerJar && (n.startsWith('validatesigning') || n.startsWith('sign') ||
+                      n == 'packagedebug' || n == 'packagedebugandroidtest' ||
+                      n.startsWith('assemble') || n.startsWith('bundle') ||
+                      n.startsWith('publish') || n.startsWith('install') ||
+                      n.startsWith('connected') || n.startsWith('manageddevice'))) {
+                      throw new GradleException("Source-only gate refused " + t.path)
+                  }
+              }
+          }
+          GRADLE
+          for task in compileDebugKotlin; do
+            gradle --no-daemon ":app:$task" --dry-run | tee "$E/$task-plan.txt"
+            sed -E 's/^(:app:bundleDebugClassesToCompileJar) SKIPPED$/CP_305_ALLOWED_INTERNAL_COMPILER_JAR/' "$E/$task-plan.txt" > "$E/$task-plan-guard.txt"
+            if grep -E '^:app:(validateSigning|sign|packageDebug( |$)|packageDebugAndroidTest( |$)|assemble|bundle|publish|install)' "$E/$task-plan-guard.txt"; then
+              echo "Packaging/signing task refused" >&2
+              exit 1
+            fi
+            gradle --no-daemon --init-script "$E/source-only.init.gradle" ":app:$task" | tee "$E/$task.txt"
+          done
+          if find app/build -type f \( -name '*.apk' -o -name '*.aab' \) -print | grep .; then exit 1; fi
+          printf 'CP305_ROOT_TABS_ANDROID_MAIN_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false\n' | tee "$E/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP305-download-root-tabs-compile
+          path: ${{ runner.temp }}/cp305-compile/
+          if-no-files-found: warn
+          retention-days: 14

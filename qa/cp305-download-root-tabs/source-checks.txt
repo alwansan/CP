@@ -1,0 +1,9 @@
+PASS unique exact context 63 old=1 new=3
+PASS unique exact context 138 old=3 new=3
+PASS unique exact context 154 old=2 new=2
+PASS unique exact context 179 old=1 new=5
+PASS both visible chip enables and click guards use policy
+PASS event-time live binding screen rechecked before root replacement
+PASS owner header close unchanged
+PASS existing member/mutation/item lock derivation unchanged
+CP305_SOURCE_WIRING_PASS checks=8
