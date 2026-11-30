@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp303_durable_pre_capture_jvm_pass_independent_session_clock_live_provenance_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-durable-pre-capture-admission-303.md",
+  "status": "cp304_downloads_binding_scope_staged_compile_in_progress",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-downloads-binding-scope-304.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "CP303 durable pre-capture admission 23 synthetic JVM tests PASS; four actual child JVMs, no repeat capture through same pin after successful claim. Independent session/clock authority, durable abandonment, live Android provenance and integration open; CP295 closed failure.",
-  "next": "303: Verify live Native-Compose and qa/visual-smoke-45879366577 refs and all five active Actions statuses before writes. QA 485b8c3e0fc1fb1399b5f7836163124910474186 closes isolated CP303 durable one-shot PRE-capture admission for cooperative JVM callers, 23 new synthetic tests PASS, including four actual child JVM processes (halt before observation, halt inside synthetic capture, two competing for one ticket). Pinned CP291/298/299/300/301/302 sources unchanged; no prior standalone suite repeated. Fixed separate capture-v1 and receipt-v1 CP300 mirrored journals at independent canonical session root; pre claim forced and read back before any callback, including clock, followed by read-only locked post validation and canonical disjoint roots. Every successful pre claim burns slot even on early abort/death; post ticket can remain unused on early abort, never resume capture. CP301 -> CP302 chain only, failures preserve available evidence, invalid final clock rejects, no visual approval. Only cooperative CP303 outer verdict may accept. Remaining gap: independent authority that issues unique session/ticket/root and proves shared actual monotonic clock origin; durable session abandonment across processes on uncertain pre-write/clock failure is not implemented. Next useful bounded source-only work: review/qualify actual supported independent clock/session authority and durable no-reuse/abandonment contract without repeating prior suites or creating another capture wrapper; if no trustworthy free supported environment exists, retain explicit blocker and choose meaningful independent Compose source work rather than treating synthetic tests as live evidence. No Android until independently qualified healthy supported free guest. CP303 post preflight is not a cross-stage transaction; direct lower-level bypass disallowed, no hostile filesystem/simultaneous rollback/physical power-loss proof, source death may lose in-memory data. Exact API35 capture provenance, actual Bitmap format, CP297 transport, live collector integration, original gates and manual review remain open. CP295 macOS26 CLOSED FAILURE run46479976889 attempt1 artifact15407289362, no retry/retrigger/extension/AVD/CPU changes/services disabled. Preserve both failed 46458590022 attempts artifacts15399246794/15400874331; Player original15349673345/failure15397207055 no replay/derivative. Original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/legacy/Player unchanged. Production owner/IPC, Appearance signing/runtime, ARM64/device parity open. Preserve original signing/semantic/ANR/crash/cleanup/manual visual gates. No release/upgrade/promotion/user device/paid infrastructure/remote ADB/TCG/permission changes/system dialog dismissal/log clearing/Bluetooth disable. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only.",
+  "build_note": "CP304 real Downloads source patch staged in QA; 8 structure checks pass. Initial strict apply failed; corrected context only. Second source-only compile in_progress; no Android or visual approval. Lab separate/read-only; CP303 retained.",
+  "next": "CP304 UI split: verify live Native-Compose, QA and read-only lab heads plus all five active Actions statuses. Do not resume the old CP304 clock/session authority or CP303 capture wrappers; CP303 closed synthetic 23/23 and historical evidence unchanged. QA 01112f2655551338dddece34835c9814d8f7ef14 stages actual OwnerReadPanel.kt patch against 74921eb8f04a496ca647dda4d3324c8d894cf97f, eight source-structure checks passed; first strict git apply failed run46511127860/job142174419792/artifact15421793932, only unified diff context fixed. Review run46511311806 job142175054566 (in_progress at checkpoint), its actual logs/artifact and exact patched source/test blobs; no repeat while active. Compilation is not test execution or visual approval. New Android regression on production binding scope is not executed; only run on independently qualified healthy supported guest with coordination. Main application source unchanged because compose-lab auto-emulator/prerelease and owner-ui auto-emulator gates would trigger on direct source push. Do not promote/merge until coordinated admission and no-partial-release constraint satisfied. Continue other independent real Compose source work if guest is not available; do not create lab tooling here. Lab qa/android-emulator-lab read-only, last checked 5c354d336d2fef48ed54b48db9cc4ab7f27dc800; run46506379163 host-access failure before guest, no retry. CP295 closed failure, original Player and all previous evidence retained, original signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da unchanged. No device/paid infrastructure/release/upgrade/promotion/permission changes/remote ADB or protection bypass; no engine/data/signing/legacy changes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "d3a69571825a50370bc18dfcf64c1439c8fdb341",
+  "last_verified_head": "74921eb8f04a496ca647dda4d3324c8d894cf97f",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -37944,5 +37944,58 @@
     "original_candidate_changed": false,
     "release": false,
     "next": "303: Verify live Native-Compose and qa/visual-smoke-45879366577 refs and all five active Actions statuses before writes. QA 485b8c3e0fc1fb1399b5f7836163124910474186 closes isolated CP303 durable one-shot PRE-capture admission for cooperative JVM callers, 23 new synthetic tests PASS, including four actual child JVM processes (halt before observation, halt inside synthetic capture, two competing for one ticket). Pinned CP291/298/299/300/301/302 sources unchanged; no prior standalone suite repeated. Fixed separate capture-v1 and receipt-v1 CP300 mirrored journals at independent canonical session root; pre claim forced and read back before any callback, including clock, followed by read-only locked post validation and canonical disjoint roots. Every successful pre claim burns slot even on early abort/death; post ticket can remain unused on early abort, never resume capture. CP301 -> CP302 chain only, failures preserve available evidence, invalid final clock rejects, no visual approval. Only cooperative CP303 outer verdict may accept. Remaining gap: independent authority that issues unique session/ticket/root and proves shared actual monotonic clock origin; durable session abandonment across processes on uncertain pre-write/clock failure is not implemented. Next useful bounded source-only work: review/qualify actual supported independent clock/session authority and durable no-reuse/abandonment contract without repeating prior suites or creating another capture wrapper; if no trustworthy free supported environment exists, retain explicit blocker and choose meaningful independent Compose source work rather than treating synthetic tests as live evidence. No Android until independently qualified healthy supported free guest. CP303 post preflight is not a cross-stage transaction; direct lower-level bypass disallowed, no hostile filesystem/simultaneous rollback/physical power-loss proof, source death may lose in-memory data. Exact API35 capture provenance, actual Bitmap format, CP297 transport, live collector integration, original gates and manual review remain open. CP295 macOS26 CLOSED FAILURE run46479976889 attempt1 artifact15407289362, no retry/retrigger/extension/AVD/CPU changes/services disabled. Preserve both failed 46458590022 attempts artifacts15399246794/15400874331; Player original15349673345/failure15397207055 no replay/derivative. Original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/legacy/Player unchanged. Production owner/IPC, Appearance signing/runtime, ARM64/device parity open. Preserve original signing/semantic/ANR/crash/cleanup/manual visual gates. No release/upgrade/promotion/user device/paid infrastructure/remote ADB/TCG/permission changes/system dialog dismissal/log clearing/Bluetooth disable. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only."
+  },
+  "native_compose_ui_rollout_304": {
+    "entry_head": "74921eb8f04a496ca647dda4d3324c8d894cf97f",
+    "entry_qa": "485b8c3e0fc1fb1399b5f7836163124910474186",
+    "qa_initial": "118e1eda29129ae288a97a03d167cf22d03dfae4",
+    "qa_head": "01112f2655551338dddece34835c9814d8f7ef14",
+    "session": "memory/sessions/2026-11-30_cp-dl-downloads-binding-scope-304.md",
+    "lab_read_only": true,
+    "lab_entry_head": "5c354d336d2fef48ed54b48db9cc4ab7f27dc800",
+    "lab_last_checked": "5c354d336d2fef48ed54b48db9cc4ab7f27dc800",
+    "lab_host_failure_run": 46506379163,
+    "lab_guest_qualified": false,
+    "cp303_closed_synthetic": true,
+    "cp303_tests": 23,
+    "cp304_old_clock_work_skipped": true,
+    "source_file": "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt",
+    "source_blob": "bc3d0a2f533776b2f2dc3c046804325d65de2ff8",
+    "patch_blob": "e6e2cfbce896a9ef8eeb48d63a6260149bfb02f4",
+    "test_blob": "f676459cb34d1bb83f6217b1ebf75ee359c39fd3",
+    "source_structure_checks": 8,
+    "source_structure_pass": 8,
+    "first_run": 46511127860,
+    "first_job": 142174419792,
+    "first_artifact": 15421793932,
+    "first_failure": "strict git apply --check; no compile",
+    "first_artifact_downloaded": false,
+    "second_run": 46511311806,
+    "second_job": 142175054566,
+    "second_run_status": "in_progress",
+    "second_run_conclusion": null,
+    "active_before_docs": {
+      "queued": [],
+      "in_progress": [
+        {
+          "id": 46511311806,
+          "branch": "qa/visual-smoke-45879366577"
+        }
+      ],
+      "requested": [],
+      "waiting": [],
+      "pending": []
+    },
+    "source_patch_staged": true,
+    "source_patch_merged": false,
+    "android_regression_executed": false,
+    "android_runtime": false,
+    "visual_qualified": false,
+    "app_code_changed": false,
+    "engine_data_unchanged": true,
+    "legacy_retained": true,
+    "original_candidate_changed": false,
+    "release": false,
+    "next": "CP304 UI split: verify live Native-Compose, QA and read-only lab heads plus all five active Actions statuses. Do not resume the old CP304 clock/session authority or CP303 capture wrappers; CP303 closed synthetic 23/23 and historical evidence unchanged. QA 01112f2655551338dddece34835c9814d8f7ef14 stages actual OwnerReadPanel.kt patch against 74921eb8f04a496ca647dda4d3324c8d894cf97f, eight source-structure checks passed; first strict git apply failed run46511127860/job142174419792/artifact15421793932, only unified diff context fixed. Review run46511311806 job142175054566 (in_progress at checkpoint), its actual logs/artifact and exact patched source/test blobs; no repeat while active. Compilation is not test execution or visual approval. New Android regression on production binding scope is not executed; only run on independently qualified healthy supported guest with coordination. Main application source unchanged because compose-lab auto-emulator/prerelease and owner-ui auto-emulator gates would trigger on direct source push. Do not promote/merge until coordinated admission and no-partial-release constraint satisfied. Continue other independent real Compose source work if guest is not available; do not create lab tooling here. Lab qa/android-emulator-lab read-only, last checked 5c354d336d2fef48ed54b48db9cc4ab7f27dc800; run46506379163 host-access failure before guest, no retry. CP295 closed failure, original Player and all previous evidence retained, original signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da unchanged. No device/paid infrastructure/release/upgrade/promotion/permission changes/remote ADB or protection bypass; no engine/data/signing/legacy changes."
   }
 }
