@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_original_preset_route_qa_running_known_label_mismatch",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-preset-entry-237.md",
+  "status": "appearance_capture_label_failure_corrected_qa_launched",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-capture-label-correction-238.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect existing Appearance run46328475819/job141552710223, no duplicate while active. Known QA-only defect: APPEARANCE_CAPTURE_LABELS at exact QA 82ea026975d58bfda1ee2d58570f14bbe1764b8d incorrectly spells legacy-appearances/compose-appearances, but actual capture caller, pull and checker use singular appearance. Prepare passed; deterministic mismatch if route reaches capture #3, not app fault. No cancellation tool available. Preserve actual completed result, raw first failure and artifact independently (do not assume the anticipated assertion was first). After all active statuses zero and heads verified, correct precisely those two Java labels and add cross-language static label equality test against route-check/check.py and run.sh pull list plus actual caller; verify negative plural mismatch rejection before fresh single run. If another first fault exists inspect it before deciding correction; no predicate weakening or unchanged retry. Require original three fully visible preset rows, selected checkmark and source-known absent custom controls, distinct actual studio activities, same Settings graph/leaf each Back, 28 unchanged dedicated theme snapshots and zero listener callbacks (not proof against same-value writes), 26 app offline records, 14 raw clear+14+14 receipt matches actual PNG hashes and sizes and visual review, 8 taps/4 Back/2 req+ack/rollback, actual source/ZIP/QA/signer/boot/preflight/offline/clean crash+ANR, both independent witness pass and instrumentation -1. Never activate presets, theme restart, TMDB, credentials, identity or bypass. Previous subtitle/font closed, no replay. Search/Home IME BLOCKED, Guest Seek BLOCKED, loaded routes/full renderer/full accessibility/performance/physical ARM64/phone OPEN; no default/final release. Only Native-Compose and isolated QA writable.",
+  "next": "Inspect exact corrected Appearance run46329588878 on QA 8ce7a206e1b7a0cdd860aa8cfc7b7e18b4af45a6, prepare141556073714 and contract when available, no duplicate while active. Require raw CP_HOME_APPEARANCE_CAPTURE_LABEL_SELFTEST_PASS cases=8 and prior parser/receipt/offline/boot/preflight selftests, source locks and SDK35 static pass, actual three fully visible preset rows and selected checkmark/old preview absent, distinct original studio Activities, same Settings graph/leaf on Back, 28 equal dedicated theme prefs samples with zero callbacks, 26 exact ordered app offline, 14 clear plus 14+14 matching receipts/JSON and every actual pulled PNG hash/size, independently visually review all PNGs, 8 taps/4 Back/2 req+ack/rollback, instrumentation -1 and both original route and receipt witness pass, source/ZIP/QA/signer/boot/preflight/offline/clean crash+ANR. If fails preserve exact first fault and artifact; no weakened predicates, no unchanged replay; only correct independent evidenced QA fault or choose distinct unclosed offline gate. Prior subtitle/font closed, do not repeat. No preset activation/restart/TMDB/credentials, auth bypass, app/source change, default/final release or old UI disable. Search/Home IME BLOCKED no retry, Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone OPEN. Only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "d2665f38df18ad5e392d22472408e1671e0aae26",
+  "last_verified_head": "a80d05a7a28968f50a1e93792cb2c64f0235a69a",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33722,5 +33722,88 @@
     "final_apk": false,
     "next": "Inspect existing Appearance run46328475819/job141552710223, no duplicate while active. Known QA-only defect: APPEARANCE_CAPTURE_LABELS at exact QA 82ea026975d58bfda1ee2d58570f14bbe1764b8d incorrectly spells legacy-appearances/compose-appearances, but actual capture caller, pull and checker use singular appearance. Prepare passed; deterministic mismatch if route reaches capture #3, not app fault. No cancellation tool available. Preserve actual completed result, raw first failure and artifact independently (do not assume the anticipated assertion was first). After all active statuses zero and heads verified, correct precisely those two Java labels and add cross-language static label equality test against route-check/check.py and run.sh pull list plus actual caller; verify negative plural mismatch rejection before fresh single run. If another first fault exists inspect it before deciding correction; no predicate weakening or unchanged retry. Require original three fully visible preset rows, selected checkmark and source-known absent custom controls, distinct actual studio activities, same Settings graph/leaf each Back, 28 unchanged dedicated theme snapshots and zero listener callbacks (not proof against same-value writes), 26 app offline records, 14 raw clear+14+14 receipt matches actual PNG hashes and sizes and visual review, 8 taps/4 Back/2 req+ack/rollback, actual source/ZIP/QA/signer/boot/preflight/offline/clean crash+ANR, both independent witness pass and instrumentation -1. Never activate presets, theme restart, TMDB, credentials, identity or bypass. Previous subtitle/font closed, no replay. Search/Home IME BLOCKED, Guest Seek BLOCKED, loaded routes/full renderer/full accessibility/performance/physical ARM64/phone OPEN; no default/final release. Only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-preset-entry-237.md"
+  },
+  "native_compose_ui_rollout_238": {
+    "entry_head": "a80d05a7a28968f50a1e93792cb2c64f0235a69a",
+    "entry_qa": "82ea026975d58bfda1ee2d58570f14bbe1764b8d",
+    "qa": "8ce7a206e1b7a0cdd860aa8cfc7b7e18b4af45a6",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "failed_gate": {
+      "run": 46328475819,
+      "prepare_job": 141552597647,
+      "job": 141552710223,
+      "artifact": 15337511531,
+      "conclusion": "failure",
+      "zip_bytes": 669656,
+      "zip_sha256": "841b8e8fa5c76e4999a3a981c1af6a2ac2fb79f3f97dd740186eaf05683d4877",
+      "entries": 76,
+      "crc": "pass",
+      "instrumentation_code": 0,
+      "first_assertion": "exact ordered capture receipt",
+      "cause": "actual singular legacy-appearance vs plural Java capture-label array index2",
+      "prefs_samples": 7,
+      "prefs_mode": 1,
+      "prefs_keys": 0,
+      "prefs_changes": 0,
+      "app_offline": 6,
+      "actual_legacy_studio_observed": true,
+      "presets": 3,
+      "custom_preview": false,
+      "original_clear_markers": 2,
+      "dual_receipts": 2,
+      "raw_png_match": true,
+      "png_files": 4,
+      "distinct_pngs": 3,
+      "visual_review": true,
+      "taps": 3,
+      "backs": 0,
+      "compose_mount": false,
+      "crash_anr": "clean",
+      "rollback": false,
+      "parity": false
+    },
+    "correction": {
+      "changed_files": 2,
+      "java_label_replacements": 2,
+      "static_label_selftest_cases": 8,
+      "source_locks_unchanged": true,
+      "guard_relaxed": false
+    },
+    "new_gate": {
+      "run": 46329588878,
+      "prepare_job": 141556073714,
+      "jobs": [
+        {
+          "id": 141556073714,
+          "name": "prepare",
+          "status": "completed",
+          "conclusion": "success",
+          "step": []
+        },
+        {
+          "id": 141556224516,
+          "name": "contract",
+          "status": "in_progress",
+          "conclusion": null,
+          "step": [
+            "Build separate same-signed instrumentation"
+          ]
+        }
+      ],
+      "status": "observed_at_session238",
+      "runtime_verified": false
+    },
+    "new_qa_run_triggered": true,
+    "qa_code_changed": true,
+    "app_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect exact corrected Appearance run46329588878 on QA 8ce7a206e1b7a0cdd860aa8cfc7b7e18b4af45a6, prepare141556073714 and contract when available, no duplicate while active. Require raw CP_HOME_APPEARANCE_CAPTURE_LABEL_SELFTEST_PASS cases=8 and prior parser/receipt/offline/boot/preflight selftests, source locks and SDK35 static pass, actual three fully visible preset rows and selected checkmark/old preview absent, distinct original studio Activities, same Settings graph/leaf on Back, 28 equal dedicated theme prefs samples with zero callbacks, 26 exact ordered app offline, 14 clear plus 14+14 matching receipts/JSON and every actual pulled PNG hash/size, independently visually review all PNGs, 8 taps/4 Back/2 req+ack/rollback, instrumentation -1 and both original route and receipt witness pass, source/ZIP/QA/signer/boot/preflight/offline/clean crash+ANR. If fails preserve exact first fault and artifact; no weakened predicates, no unchanged replay; only correct independent evidenced QA fault or choose distinct unclosed offline gate. Prior subtitle/font closed, do not repeat. No preset activation/restart/TMDB/credentials, auth bypass, app/source change, default/final release or old UI disable. Search/Home IME BLOCKED no retry, Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone OPEN. Only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-capture-label-correction-238.md"
   }
 }
