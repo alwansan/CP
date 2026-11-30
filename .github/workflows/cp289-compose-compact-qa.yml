@@ -1,0 +1,161 @@
+name: CP 289 compact downloads Compose route QA
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp289-compose-compact-qa.yml', 'qa/cp289-compose/**']
+permissions:
+  contents: read
+concurrency:
+  group: cp289-compose-compact-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dd5d66dbda8594c21398798841675af47f4e456f
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile source only, no package or signing
+        working-directory: patches/compose-lab
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp289-compose-compile"
+          mkdir -p "$E"
+          git rev-parse HEAD | tee "$E/source.txt"
+          test "$(git rev-parse HEAD)" = dd5d66dbda8594c21398798841675af47f4e456f
+          test ! -e ../../signing/checkpoint145-debug.keystore
+          for task in compileDebugKotlin compileDebugAndroidTestKotlin; do
+            gradle --no-daemon ":app:$task" --dry-run | tee "$E/$task-plan.txt"
+            sed -E 's/^(:app:bundleDebugClassesToCompileJar) SKIPPED$/CP_289_COMPOSE_ALLOWED_INTERNAL_COMPILER_JAR/' "$E/$task-plan.txt" > "$E/$task-plan-guard.txt"
+            if grep -E '^:app:(validateSigning|sign|packageDebug( |$)|packageDebugAndroidTest( |$)|assemble|bundle|publish|install)' "$E/$task-plan-guard.txt"; then
+              echo "Packaging/signing task refused" >&2
+              exit 1
+            fi
+            gradle --no-daemon ":app:$task" | tee "$E/$task.txt"
+          done
+          printf 'CP_289_COMPOSE_COMPOSE_COMPILE_PASS source_only=true android_runtime=false\n' | tee "$E/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP289-compose-compile
+          path: ${{ runner.temp }}/cp289-compose-compile/
+          if-no-files-found: warn
+          retention-days: 14
+
+  compact:
+    needs: compile
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/cp287-macos
+            qa/cp289-compose
+          persist-credentials: false
+      - name: Verify existing Intel Hypervisor framework
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp289-compose-readiness"
+          mkdir -p "$E"
+          test "$(uname -m)" = x86_64
+          test "$(sysctl -n kern.hv_support)" = 1
+          test -x "$ANDROID_HOME/emulator/emulator"
+          "$ANDROID_HOME/emulator/emulator" -accel-check > "$E/pre-accel-check.txt" 2>&1
+          python3 qa/cp287-macos/check-accel.py "$E/pre-accel-check.txt" | tee "$E/pre-accel-validation.txt"
+      - uses: actions/checkout@v4
+        with:
+          ref: dd5d66dbda8594c21398798841675af47f4e456f
+          path: source
+          sparse-checkout: |
+            patches/compose-lab/
+            patches/html-bridge/src/
+            signing/checkpoint145-debug.keystore
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35 emulator platform-tools system-images;android-35;default;x86_64'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Ordinary existing lab signing, no production or release build
+        working-directory: source/patches/compose-lab
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp289-compose-build"
+          mkdir -p "$E"
+          git rev-parse HEAD | tee "$E/source.txt"
+          test "$(git rev-parse HEAD)" = dd5d66dbda8594c21398798841675af47f4e456f
+          test "$(git hash-object ../../signing/checkpoint145-debug.keystore)" = adc33989411007d6eb63496b3b6ce2f4c73c8222
+          gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest | tee "$E/build.txt"
+          MAIN="$PWD/app/build/outputs/apk/debug/app-debug.apk"
+          TEST="$PWD/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+          T="$ANDROID_HOME/build-tools/35.0.0"
+          "$T/apksigner" verify --verbose --print-certs "$MAIN" > "$E/main-signature.txt"
+          "$T/apksigner" verify --verbose --print-certs "$TEST" > "$E/test-signature.txt"
+          for n in main test; do
+            grep -Fxq 'Number of signers: 1' "$E/$n-signature.txt"
+            grep -F 'Signer #1 certificate SHA-256 digest:' "$E/$n-signature.txt" > "$E/$n-cert.txt"
+          done
+          cmp "$E/main-cert.txt" "$E/test-cert.txt"
+          "$T/aapt2" dump badging "$MAIN" > "$E/main-badging.txt"
+          "$T/aapt2" dump badging "$TEST" > "$E/test-badging.txt"
+          grep -E "^package: name='com\.alwansan\.cinemana\.composelab' " "$E/main-badging.txt"
+          grep -E "^package: name='com\.alwansan\.cinemana\.composelab\.test' " "$E/test-badging.txt"
+          "$T/aapt2" dump permissions "$MAIN" > "$E/main-permissions.txt"
+          "$T/aapt2" dump permissions "$TEST" > "$E/test-permissions.txt"
+          if grep -E 'uses-permission.*(android.permission.INTERNET|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL_STORAGE|ACCESS_NETWORK_STATE)' "$E/"*-permissions.txt; then exit 1; fi
+          shasum -a 256 "$MAIN" "$TEST" > "$E/apk-sha256.txt"
+          printf 'CP_289_LAB_SIGNING_ADMITTED existing_key=true production=false release=false\n' | tee "$E/result.txt"
+          printf 'CP289_LAB_APK=%s\nCP289_TEST_APK=%s\n' "$MAIN" "$TEST" >> "$GITHUB_ENV"
+      - name: Provide standard user-space CLI tools
+        run: |
+          set -euo pipefail
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          if ! brew list --versions bash >/dev/null 2>&1; then brew install bash; fi
+          if ! brew list --versions coreutils >/dev/null 2>&1; then brew install coreutils; fi
+          B="$(brew --prefix bash)/bin"
+          C="$(brew --prefix coreutils)/libexec/gnubin"
+          test -x "$B/bash"
+          test -x "$C/timeout"
+          test -x "$C/sha256sum"
+          printf '%s\n%s\n' "$B" "$C" >> "$GITHUB_PATH"
+      - name: Boot fresh local AOSP and run the exact compact route
+        run: |
+          bash -n qa/cp289-compose/boot-and-test.sh
+          bash qa/cp289-compose/boot-and-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP289-compose-compact-runtime-evidence
+          path: |
+            ${{ runner.temp }}/cp289-compose-build/
+            ${{ runner.temp }}/cp289-compose-readiness/
+          if-no-files-found: warn
+          retention-days: 14
