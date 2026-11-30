@@ -1,7 +1,10 @@
 diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
 --- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
 +++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
-@@ -51,22 +51,35 @@
+@@ -48,28 +48,41 @@
+     }
+ }
+ 
 -@Composable
 -private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,Int)->Unit)?,presentation:Boolean,groups:Boolean,switchGroups:(Boolean)->Unit,close:()->Unit) {
 -    val context=LocalContext.current
@@ -59,3 +62,6 @@ diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/compose
 +    }
 +}
 +
+ /**
+  * UI event boundary only. Production supplies the existing live client adapter;
+  * Android tests supply synthetic snapshots/events without starting or binding an owner.
