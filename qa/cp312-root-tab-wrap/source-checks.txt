@@ -1,0 +1,13 @@
+PASS CP311 cumulative hash exact
+PASS two exact-context hunks apply
+PASS inverse restores entire CP311 source
+PASS same root visibility condition
+PASS wrap using FlowRow, original horizontal spacing
+PASS same two selected/guarded callbacks
+PASS same logical order and label
+PASS distinct stable test tags
+PASS existing live binding guard unchanged
+PASS existing Back handlers unchanged
+10/10 exact source checks PASS; no Android execution.
+CP311 panel 3e4069a78dead967cd247225077c6acb0e63c4e2
+CP312 panel c845f6026a9e209a40379f956b17bd2e39a8f453
