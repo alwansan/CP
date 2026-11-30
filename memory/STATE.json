@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "per_task_notification_source_audit_pass_runtime_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-per-task-notification-source-boundary-285.md",
+  "status": "app_owned_task_notification_source_trace_closed_runtime_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-app-owned-task-notification-source-boundary-286.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "285 source-only FileDownloader per-task notification boundary PASS; 9 pinned matching blobs/62 witnesses/320 anchors/62 deletion negatives/10 absence scopes/44 absent literals. No app or QA change.",
-  "next": "285 FileDownloader library per-task notification item/helper/listener and supporting task-counter/lookup lexical boundary CLOSED only for 9 pinned matching source blobs/62 ordered witnesses/320 anchors/62 first-anchor-removal negatives/10 scoped absences/44 absent literals. Distinct from 283 foreground-service notification and 265–268 account inbox; 284 synthetic display closed separately. Actual registration/concrete subclass/create/show/override selection, application-specific notification producer, original task identity/reuse, scheduling/concurrency, Android post/cancel/visibility/permissions/channel/pending intents and action delivery, real progress mapping/Compose/localization/accessibility/device parity OPEN. Never use BaseNotificationItem.getStatus as passive observation: it writes lastStatus. Never treat helper membership, show return, cancel/remove return or capped/equal int counters as OS visibility, removal receipt or file readiness. If genuinely useful and distinct, next trace a concrete app-owned per-task producer/registration and its actual notification build/post boundary by pinned source only; require positive evidence, do not infer absence from path names/default-branch search, and stop explicitly if no safe independent evidence. No replay 265–285, dock/Cast/backup/font233/subtitle236/Appearance239 or Search/Home IME; no repetitive synthetic fixture for its own sake. Verify both refs and all five active Actions statuses before writes. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, post/clear notification, restart or Compose activation. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only.",
+  "next": "286 positive pinned source trace CLOSED for the specific app-owned ey0→mc4→i13/g13/h13→x41/bc1→xj registration/build/post boundary, 18 matching existing source blobs; error conditional notify, finished bc1 skips notify, and error retry extra defaults to zero and receiver requests RenewPathsWorker rather than direct per-task restart. No tests or execution. Do not infer runtime delivery, channel, permission, active visibility, action receipt, real identity, output readiness or all-program absence. STOP this source-only chain here unless a genuinely independent useful positive source path exists and remains within authorization; no repeat 265–286 or redundant synthetic test. Preserve 285 library and 283 foreground-service boundaries. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, notification posting/clearing, restart or Compose activation. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only. Verify both refs and five active Actions statuses before writes.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "63d7cfc127bf5c312a0c9c4496d20a1bf56d2fb4",
+  "last_verified_head": "76adfc3de18af28142483434476d8e9f0134ec90",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -37028,5 +37028,64 @@
     "android_runtime": "not tested; no authorized ready local emulator established",
     "route_promoted": false,
     "next": "285 FileDownloader library per-task notification item/helper/listener and supporting task-counter/lookup lexical boundary CLOSED only for 9 pinned matching source blobs/62 ordered witnesses/320 anchors/62 first-anchor-removal negatives/10 scoped absences/44 absent literals. Distinct from 283 foreground-service notification and 265–268 account inbox; 284 synthetic display closed separately. Actual registration/concrete subclass/create/show/override selection, application-specific notification producer, original task identity/reuse, scheduling/concurrency, Android post/cancel/visibility/permissions/channel/pending intents and action delivery, real progress mapping/Compose/localization/accessibility/device parity OPEN. Never use BaseNotificationItem.getStatus as passive observation: it writes lastStatus. Never treat helper membership, show return, cancel/remove return or capped/equal int counters as OS visibility, removal receipt or file readiness. If genuinely useful and distinct, next trace a concrete app-owned per-task producer/registration and its actual notification build/post boundary by pinned source only; require positive evidence, do not infer absence from path names/default-branch search, and stop explicitly if no safe independent evidence. No replay 265–285, dock/Cast/backup/font233/subtitle236/Appearance239 or Search/Home IME; no repetitive synthetic fixture for its own sake. Verify both refs and all five active Actions statuses before writes. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, post/clear notification, restart or Compose activation. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only."
+  },
+  "native_compose_ui_rollout_286": {
+    "entry_head": "76adfc3de18af28142483434476d8e9f0134ec90",
+    "entry_qa": "8669b63f20f75de33935e1bdad5d707133724afa",
+    "qa_head": "8669b63f20f75de33935e1bdad5d707133724afa",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "session": "memory/sessions/2026-11-30_cp-dl-app-owned-task-notification-source-boundary-286.md",
+    "source_only": true,
+    "scope": "Specific app-owned ey0/mc4 registration and g13/h13 error/finished construction, conditional post vs suppression, and retry action identity boundary; direct source inspection only",
+    "source_trace_closed": true,
+    "source_tests_run": false,
+    "original_execution": false,
+    "tree_entries": {
+      "entry": 24162,
+      "candidate": 24023,
+      "truncated": false
+    },
+    "matching_blobs": 18,
+    "blobs": {
+      "smali/com/shabakaty/downloader/ey0.smali": "4374c517e3e013175b41529c5cb6e57605efb9ed",
+      "smali/com/shabakaty/downloader/mc4.smali": "715aeef72c88e70fd4467ee85f952733b4681b64",
+      "smali/com/shabakaty/downloader/mc4$b.smali": "fe7480a5d33f2f3565d48f9d86d4ce98cf6f1178",
+      "smali/com/shabakaty/downloader/i13.smali": "bdb07945af3df0767ef4fc6312feff6a70d5f002",
+      "smali/com/shabakaty/downloader/g13.smali": "b010430251f69d56dc62f469e090c55717a8a434",
+      "smali/com/shabakaty/downloader/h13.smali": "5f399f5ff81ecba94ad6eff364abbb3a9f7a3938",
+      "smali/com/shabakaty/downloader/xj.smali": "86f07a6404b3d98a2c2e9f1c8b2d92c974addcb5",
+      "smali/com/shabakaty/downloader/xj$a.smali": "9eb8448f2ef381bfecaef89190610f1c5ed496f1",
+      "smali/com/shabakaty/downloader/x41.smali": "efb06cfcf00b6d8583d91ebd21656d1f9671a719",
+      "smali/com/shabakaty/downloader/bc1.smali": "5530e70e8728ebe876fd3841b362adef4e725503",
+      "smali/com/shabakaty/downloader/d13.smali": "3044c71d4eb5cd81a62bfe63926350e69109e8c0",
+      "smali/com/shabakaty/downloader/b13.smali": "73f28bfc94e6a94f9bdc1f9eb35e8b288717f9fc",
+      "smali/com/shabakaty/downloader/m03.smali": "b6b08863462ff5efd7f983e7a9e300eece8fcaae",
+      "smali/com/shabakaty/downloader/receivers/RetryDownloadBR.smali": "ff96cc10771e82e1edbf7e78622262d153de2fba",
+      "smali/com/shabakaty/downloader/tp6.smali": "7ae9c6ed17ad2a42fd70b66fc9a3aa6a3e9ec949",
+      "smali/com/shabakaty/downloader/z24.smali": "6bb61ae088c4e728a8d57ff036bf46a3e09610d8",
+      "smali_classes2/com/shabakaty/downloader/w21.smali": "70d7094a6497916f7c785942a199991452edbb7c",
+      "AndroidManifest.xml": "c5b5cd23a99b8f00b943089aebed64f35735f2f9"
+    },
+    "findings": {
+      "listener": "ey0.o sets typed mc4; mc4 directly extends FileDownloadListener",
+      "error": "mc4$b -> g13 -> x41 -> xj.a conditional notify with d13.r",
+      "finished": "h13 -> bc1 -> xj.a builds but skips notify",
+      "retry": "b13 defaults list to empty, extra zero; RetryDownloadBR calls tp6.g for RenewPathsWorker, no direct per-task restart"
+    },
+    "active_actions_at_entry": {
+      "queued": 0,
+      "in_progress": 0,
+      "waiting": 0,
+      "pending": 0,
+      "requested": 0
+    },
+    "app_code_changed": false,
+    "qa_changed": false,
+    "new_build_triggered": false,
+    "new_qa_run_triggered": false,
+    "android_runtime": "not attempted; prior authorized-ready-emulator blocker retained",
+    "route_promoted": false,
+    "next": "286 positive pinned source trace CLOSED for the specific app-owned ey0→mc4→i13/g13/h13→x41/bc1→xj registration/build/post boundary, 18 matching existing source blobs; error conditional notify, finished bc1 skips notify, and error retry extra defaults to zero and receiver requests RenewPathsWorker rather than direct per-task restart. No tests or execution. Do not infer runtime delivery, channel, permission, active visibility, action receipt, real identity, output readiness or all-program absence. STOP this source-only chain here unless a genuinely independent useful positive source path exists and remains within authorization; no repeat 265–286 or redundant synthetic test. Preserve 285 library and 283 foreground-service boundaries. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, notification posting/clearing, restart or Compose activation. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only. Verify both refs and five active Actions statuses before writes."
   }
 }
