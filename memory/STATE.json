@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_compose_fixture_sampled_offline_pass_accessibility_baseline_repair_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-accessibility-baseline-246.md",
+  "status": "appearance_compose_fixture_contract_pass_visual_direction_repair_launched",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-pass-ink-direction-247.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original APK unchanged. Sampled isolation passed; fixture tests failed at initial AUTO versus YES accessibility assumption. Exact baseline restoration test and screenshot validation repaired. Intermediate QA syntax failure preserved and corrected using locally compiled exact blob; corrected run launched.",
-  "next": "Inspect only corrected run 46337759372 job 141581937517 on QA daccc77f255950fb8ea52daa51835452407081af, source e22298ec1e6b3297d995464f4dbc5a06955093ca; no competing run. Verify 11 locks, build/signatures/permissions, readiness and three strict offline triples each phase, 3 tests, exact two baseline markers, 2 mounts/2 closes, original identities and exact accessibility restoration, no click dispatch/crash/ANR, genuine PNGs and visual review. Preserve seven failed runs including 46336439808 and QA syntax failure 46337533923; fix only first supported cause. If genuine screenshots exist measure Arabic Default and Latin Dark/OLED actual ink left/right edges original/Compose/restored with row bounds/ROI/thresholds/px/deltas. Dedicated synthetic prefs and actual Back/cleanup still open. Original host integration only after isolated evidence; original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. No default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
+  "build_note": "Original APK unchanged. Synthetic fixture 3 tests/2 mounts/2 closes and nine offline samples pass; actual PNG measurement shows Latin ink displaced and checkmark reversed, original/restored identical. Dormant fixture paragraph direction correction launched; no post-correction visual parity claim.",
+  "next": "Inspect only paragraph-direction repair run 46338761365 job 141585158439 on QA dc03951915ec5a010d53627eb6de37f3422990b0, source c697fe8def1997a981d5e4499639e5921f71ca03; no competing run. Verify 11 locks/build/signatures/permissions, pinned readiness, nine strict offline samples, three tests, two baseline markers, two mounts/closes, no crash/ANR, actual PNG CRC/SHA and visual review. Re-measure actual ink edges for Arabic Default, Dark word, separate checkmark and OLED original/Compose/restored with ROI/thresholds96/128/160/192/224, x/y/row geometry. Baseline success46337759372 contract pass but visual parity fail (Dark +834, OLED +818, checkmark reordered, OLED y -5; original/restored identical). Direction remedy unverified; vertical row metrics open. Preserve seven failures and successful non-parity baseline, fix only first supported failure. Dedicated synthetic prefs and actual Back/cleanup remain open; no original host integration until isolated evidence. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Candidate fixed, no default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "e22298ec1e6b3297d995464f4dbc5a06955093ca",
+  "last_verified_head": "c697fe8def1997a981d5e4499639e5921f71ca03",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -34232,5 +34232,251 @@
     "final_apk": false,
     "next": "Inspect only corrected run 46337759372 job 141581937517 on QA daccc77f255950fb8ea52daa51835452407081af, source e22298ec1e6b3297d995464f4dbc5a06955093ca; no competing run. Verify 11 locks, build/signatures/permissions, readiness and three strict offline triples each phase, 3 tests, exact two baseline markers, 2 mounts/2 closes, original identities and exact accessibility restoration, no click dispatch/crash/ANR, genuine PNGs and visual review. Preserve seven failed runs including 46336439808 and QA syntax failure 46337533923; fix only first supported cause. If genuine screenshots exist measure Arabic Default and Latin Dark/OLED actual ink left/right edges original/Compose/restored with row bounds/ROI/thresholds/px/deltas. Dedicated synthetic prefs and actual Back/cleanup still open. Original host integration only after isolated evidence; original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. No default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-accessibility-baseline-246.md"
+  },
+  "native_compose_ui_rollout_247": {
+    "entry_head": "f7636ebcff856c4dcc131422a2371b3ca7226550",
+    "entry_qa": "daccc77f255950fb8ea52daa51835452407081af",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "fixture_contract_success": {
+      "id": 46337759372,
+      "job": 141581937517,
+      "source": "e22298ec1e6b3297d995464f4dbc5a06955093ca",
+      "qa": "daccc77f255950fb8ea52daa51835452407081af",
+      "conclusion": "success",
+      "scope": "synthetic-only",
+      "source_locks": 11,
+      "readiness_samples": [
+        "wait",
+        "wait",
+        "wait",
+        "ready",
+        "ready",
+        "ready"
+      ],
+      "readiness_seconds": 12.124539016,
+      "isolation_delay_seconds": 0.025378699,
+      "offline_before": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "offline_pre_runtime": [
+        true,
+        true,
+        true
+      ],
+      "offline_after": [
+        true,
+        true,
+        true
+      ],
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "baseline_flags": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "mounts": 2,
+      "closes": 2,
+      "real_pngs": 3,
+      "crash": false,
+      "anr": false,
+      "artifact": 15340852678,
+      "bytes": 419358,
+      "sha256": "7c3068ccd0cceddcad73f8a246695e43508bbb5ce13fa3f049c1f25699d005c2",
+      "crc_entries": 97,
+      "independent_download": true,
+      "recorded_app_apk_sha256": "ae489516a406f44b199df10b23e69ff5c233885515a25c935648a8cf8d43a12e",
+      "recorded_test_apk_sha256": "bdc2ffc3ac4adb1635e40be6879a3bfa3e5dfda0115a5fb079e222e21885f503",
+      "apk_bytes_in_zip": false
+    },
+    "visual_measurement": {
+      "result": "FAIL parity",
+      "width": 1080,
+      "height": 2400,
+      "coordinates": "zero-based inclusive ink bounds; half-open ROI",
+      "threshold": 128,
+      "threshold_sensitivity": [
+        96,
+        128,
+        160,
+        192,
+        224
+      ],
+      "mask": "min(R,G,B)>=threshold",
+      "roi_x": [
+        22,
+        1058
+      ],
+      "roi_y": {
+        "Default": [
+          310,
+          463
+        ],
+        "Dark": [
+          466,
+          620
+        ],
+        "OLED": [
+          624,
+          780
+        ]
+      },
+      "original_restored_sha256": "4372684c3f85c14459e9576239cd278bc2efddd67317ce8b9a028e6a91166978",
+      "compose_sha256": "11c2389831872168a29bbc812f595404998f15af0ec3d18748fe06377d8bd6b2",
+      "original_restored_pixel_diff": 0,
+      "original_compose_pixel_diff": 15376,
+      "header_status_pixel_diff": 0,
+      "original_restored": {
+        "Default": {
+          "x": [
+            832,
+            1003
+          ],
+          "y": [
+            365,
+            415
+          ],
+          "ink": 1898
+        },
+        "Dark": {
+          "x": [
+            77,
+            171
+          ],
+          "full_row_y": [
+            526,
+            564
+          ],
+          "full_row_ink": 2031
+        },
+        "checkmark": {
+          "x": [
+            210,
+            245
+          ]
+        },
+        "OLED": {
+          "x": [
+            76,
+            185
+          ],
+          "y": [
+            685,
+            719
+          ],
+          "ink": 1928
+        }
+      },
+      "compose": {
+        "Default": {
+          "x": [
+            832,
+            1003
+          ],
+          "y": [
+            365,
+            415
+          ],
+          "ink": 1898
+        },
+        "Dark": {
+          "x": [
+            911,
+            1005
+          ],
+          "full_row_y": [
+            526,
+            564
+          ],
+          "full_row_ink": 2031
+        },
+        "checkmark": {
+          "x": [
+            835,
+            870
+          ]
+        },
+        "OLED": {
+          "x": [
+            894,
+            1003
+          ],
+          "y": [
+            680,
+            714
+          ],
+          "ink": 1928
+        }
+      },
+      "dark_dx": 834,
+      "checkmark_dx": 625,
+      "oled_dx": 818,
+      "oled_dy": -5,
+      "checkmark_order_reversed": true,
+      "original_fill_x30": [
+        [
+          309,
+          462
+        ],
+        [
+          467,
+          619
+        ],
+        [
+          624,
+          776
+        ]
+      ],
+      "compose_fill_x30": [
+        [
+          309,
+          462
+        ],
+        [
+          467,
+          620
+        ],
+        [
+          625,
+          770
+        ]
+      ]
+    },
+    "repair_source": "c697fe8def1997a981d5e4499639e5921f71ca03",
+    "changed_renderer_blob": "0769d916bba16b369178958943d97a5ec4fab7cd",
+    "unchanged_locks": 10,
+    "repair_qa": "dc03951915ec5a010d53627eb6de37f3422990b0",
+    "run": {
+      "id": 46338761365,
+      "job": 141585158439,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "fixture_contract_pass": true,
+    "fixture_back_and_preferences_verified": false,
+    "visual_alignment_measured": true,
+    "visual_parity": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect only paragraph-direction repair run 46338761365 job 141585158439 on QA dc03951915ec5a010d53627eb6de37f3422990b0, source c697fe8def1997a981d5e4499639e5921f71ca03; no competing run. Verify 11 locks/build/signatures/permissions, pinned readiness, nine strict offline samples, three tests, two baseline markers, two mounts/closes, no crash/ANR, actual PNG CRC/SHA and visual review. Re-measure actual ink edges for Arabic Default, Dark word, separate checkmark and OLED original/Compose/restored with ROI/thresholds96/128/160/192/224, x/y/row geometry. Baseline success46337759372 contract pass but visual parity fail (Dark +834, OLED +818, checkmark reordered, OLED y -5; original/restored identical). Direction remedy unverified; vertical row metrics open. Preserve seven failures and successful non-parity baseline, fix only first supported failure. Dedicated synthetic prefs and actual Back/cleanup remain open; no original host integration until isolated evidence. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Candidate fixed, no default activation/theme application/release/TMDB/secrets/bypass. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-pass-ink-direction-247.md"
   }
 }
