@@ -1,0 +1,1 @@
+CP_SPEED_DISPLAY_JVM_PASS combinations=6561 admission_orders=157464 domain_cases=420 rejected=29 invalid=17 callbacks=314932 assertions=11497850 runtime=JVM source=synthetic ports=none
