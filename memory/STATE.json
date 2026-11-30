@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_capture_label_failure_corrected_qa_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-capture-label-correction-238.md",
+  "status": "appearance_original_preset_entry_closed",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-preset-entry-closure-239.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Inspect exact corrected Appearance run46329588878 on QA 8ce7a206e1b7a0cdd860aa8cfc7b7e18b4af45a6, prepare141556073714 and contract when available, no duplicate while active. Require raw CP_HOME_APPEARANCE_CAPTURE_LABEL_SELFTEST_PASS cases=8 and prior parser/receipt/offline/boot/preflight selftests, source locks and SDK35 static pass, actual three fully visible preset rows and selected checkmark/old preview absent, distinct original studio Activities, same Settings graph/leaf on Back, 28 equal dedicated theme prefs samples with zero callbacks, 26 exact ordered app offline, 14 clear plus 14+14 matching receipts/JSON and every actual pulled PNG hash/size, independently visually review all PNGs, 8 taps/4 Back/2 req+ack/rollback, instrumentation -1 and both original route and receipt witness pass, source/ZIP/QA/signer/boot/preflight/offline/clean crash+ANR. If fails preserve exact first fault and artifact; no weakened predicates, no unchanged replay; only correct independent evidenced QA fault or choose distinct unclosed offline gate. Prior subtitle/font closed, do not repeat. No preset activation/restart/TMDB/credentials, auth bypass, app/source change, default/final release or old UI disable. Search/Home IME BLOCKED no retry, Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone OPEN. Only Native-Compose and isolated QA writable.",
+  "build_note": "Appearance original read-only preset entry/return/rollback CLOSED on intermediate artifact15311175135; no new build, no preset activation or new renderer. Exact report15336934149 independently checked.",
+  "next": "Appearance original entry/observation/return scope CLOSED; no replay of 46329588878, subtitle236/font233, or historical failed 46328475819. Review remaining route matrix and move to a distinct reversible opt-in Compose presentation seam for the three actual preset rows (source-pinned labels, selected mode, original header and owners), first prove isolated attach/rollback and no preference/action dispatch; do not claim actual original host integration until exact same-package runtime gate. If unsupported, choose independent non-repeated safe verification. No default activation, preset application/restart, TMDB, secrets or identity/service bypass. Search/Home IME FAILED/BLOCKED and Guest Seek BLOCKED, no retry. Full loaded nine routes, actual renderer/accessibility/performance, physical ARM64/phone OPEN. Only Native-Compose and isolated QA writable; preserve engine/owner/queue/legacy.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "a80d05a7a28968f50a1e93792cb2c64f0235a69a",
+  "last_verified_head": "49ad47db8383402543a2ec5af30671312108a27c",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33805,5 +33805,66 @@
     "final_apk": false,
     "next": "Inspect exact corrected Appearance run46329588878 on QA 8ce7a206e1b7a0cdd860aa8cfc7b7e18b4af45a6, prepare141556073714 and contract when available, no duplicate while active. Require raw CP_HOME_APPEARANCE_CAPTURE_LABEL_SELFTEST_PASS cases=8 and prior parser/receipt/offline/boot/preflight selftests, source locks and SDK35 static pass, actual three fully visible preset rows and selected checkmark/old preview absent, distinct original studio Activities, same Settings graph/leaf on Back, 28 equal dedicated theme prefs samples with zero callbacks, 26 exact ordered app offline, 14 clear plus 14+14 matching receipts/JSON and every actual pulled PNG hash/size, independently visually review all PNGs, 8 taps/4 Back/2 req+ack/rollback, instrumentation -1 and both original route and receipt witness pass, source/ZIP/QA/signer/boot/preflight/offline/clean crash+ANR. If fails preserve exact first fault and artifact; no weakened predicates, no unchanged replay; only correct independent evidenced QA fault or choose distinct unclosed offline gate. Prior subtitle/font closed, do not repeat. No preset activation/restart/TMDB/credentials, auth bypass, app/source change, default/final release or old UI disable. Search/Home IME BLOCKED no retry, Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone OPEN. Only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-capture-label-correction-238.md"
+  },
+  "native_compose_ui_rollout_239": {
+    "entry_head": "49ad47db8383402543a2ec5af30671312108a27c",
+    "entry_qa": "8ce7a206e1b7a0cdd860aa8cfc7b7e18b4af45a6",
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "gate": {
+      "run": 46329588878,
+      "prepare_job": 141556073714,
+      "job": 141556224516,
+      "artifact": 15336934149,
+      "conclusion": "success",
+      "zip_bytes": 1348280,
+      "zip_sha256": "0430599c85276c270ce9062d7b3ea4fcee101c474fa5051e2cdaac7ca0398221",
+      "entries": 86,
+      "crc": "pass",
+      "label_selftest_cases": 8,
+      "receipt_selftest_cases": 9,
+      "source_locks": [
+        12,
+        12
+      ],
+      "runtime_verified": true,
+      "instrumentation_code": -1,
+      "clear_markers": 14,
+      "dual_receipts": [
+        14,
+        14
+      ],
+      "png_files": 14,
+      "distinct_pngs": 9,
+      "raw_png_match": true,
+      "visual_review": true,
+      "prefs_samples": 28,
+      "prefs_mode": 1,
+      "prefs_keys": 0,
+      "prefs_changes": 0,
+      "app_offline": 26,
+      "presets": 3,
+      "custom_preview": false,
+      "taps": 8,
+      "backs": 4,
+      "requests": 2,
+      "acks": 2,
+      "rollback": true,
+      "crash_anr": "clean",
+      "original_theme_entry_only": true
+    },
+    "new_qa_run_triggered": false,
+    "qa_code_changed": false,
+    "app_code_changed": false,
+    "original_theme_application_verified": false,
+    "compose_settings_renderer_verified": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "next": "Appearance original entry/observation/return scope CLOSED; no replay of 46329588878, subtitle236/font233, or historical failed 46328475819. Review remaining route matrix and move to a distinct reversible opt-in Compose presentation seam for the three actual preset rows (source-pinned labels, selected mode, original header and owners), first prove isolated attach/rollback and no preference/action dispatch; do not claim actual original host integration until exact same-package runtime gate. If unsupported, choose independent non-repeated safe verification. No default activation, preset application/restart, TMDB, secrets or identity/service bypass. Search/Home IME FAILED/BLOCKED and Guest Seek BLOCKED, no retry. Full loaded nine routes, actual renderer/accessibility/performance, physical ARM64/phone OPEN. Only Native-Compose and isolated QA writable; preserve engine/owner/queue/legacy.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-preset-entry-closure-239.md"
   }
 }
