@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "parallel_qa_and_compose_287_source_compile_pass_runtime_pending",
+  "status": "parallel_qa_and_compose_287_both_source_compiles_pass_runtime_pending",
   "last_session": "memory/sessions/2026-11-30_cp-dl-parallel-api35-compose-review-287.md",
   "verified_at": "2026-11-30",
   "app_code_changed": true,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "287 main Kotlin compile PASS; instrumentation-source compile guard false-positive corrected separately. No APK built or signed/release. Mac HVF, SDK and CLI setup PASS; runtime not established.",
-  "next": "287: review exact runs 46450675328/job141960015919 (HVF, SDK and CLI setup passed, boot/handoff in progress; runtime unproven) and 46451031230/job141961325539 (test source compile, in progress) before further writes/rerun. Main Kotlin compile PASS at fedcbda4a7c610aaf8f14b2f3acf83052fc06e99. Require actual clean local API35 x86_64 boot, unchanged artifact15349673345/handoff260, nine cases, ten screenshots, ten accessibility snapshots and cleanup/uninstall. No repeat265–286 or failed Linux probes, forced TCG, permission/security change, phone/remote ADB/paid runner, APK rebuild/resign, release/promotion, engine/data/legacy change. Fixed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da; Appearance new signing admission/runtime open. Write only Native-Compose and qa/visual-smoke-45879366577; verify both heads and all five active statuses before writing.",
+  "build_note": "287 actual main and instrumentation Kotlin source compilation PASS, artifacts15394690395 and15393593756. No APK built/signed/released or Android UI execution. Mac HVF/SDK/CLI PASS; actual boot/handoff pending.",
+  "next": "287: review remaining run 46450675328/job141960015919 (HVF, SDK and CLI setup passed, boot/handoff in progress; runtime unproven); 46451031230 test source compile PASS before further writes/rerun. Main and instrumentation Kotlin source compile PASS at fedcbda4a7c610aaf8f14b2f3acf83052fc06e99. Require actual clean local API35 x86_64 boot, unchanged artifact15349673345/handoff260, nine cases, ten screenshots, ten accessibility snapshots and cleanup/uninstall. No repeat265–286 or failed Linux probes, forced TCG, permission/security change, phone/remote ADB/paid runner, APK rebuild/resign, release/promotion, engine/data/legacy change. Fixed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da; Appearance new signing admission/runtime open. Write only Native-Compose and qa/visual-smoke-45879366577; verify both heads and all five active statuses before writing.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "fedcbda4a7c610aaf8f14b2f3acf83052fc06e99",
+  "last_verified_head": "300e4a3744f49ce3581cea23616bd236260cd139",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -37101,7 +37101,7 @@
     "main_compile_artifact": 15394690395,
     "test_compile_run": 46451031230,
     "test_compile_job": 141961325539,
-    "test_compile_status": "in_progress",
+    "test_compile_status": "success",
     "android_ui_runtime_verified": false,
     "player_runtime_verified": false,
     "fixture_id": 15349673345,
@@ -37125,6 +37125,9 @@
     "release": false,
     "legacy_preserved": true,
     "engine_data_unchanged": true,
-    "next": "287: review exact runs 46450675328/job141960015919 (HVF, SDK and CLI setup passed, boot/handoff in progress; runtime unproven) and 46451031230/job141961325539 (test source compile, in progress) before further writes/rerun. Main Kotlin compile PASS at fedcbda4a7c610aaf8f14b2f3acf83052fc06e99. Require actual clean local API35 x86_64 boot, unchanged artifact15349673345/handoff260, nine cases, ten screenshots, ten accessibility snapshots and cleanup/uninstall. No repeat265–286 or failed Linux probes, forced TCG, permission/security change, phone/remote ADB/paid runner, APK rebuild/resign, release/promotion, engine/data/legacy change. Fixed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da; Appearance new signing admission/runtime open. Write only Native-Compose and qa/visual-smoke-45879366577; verify both heads and all five active statuses before writing."
+    "next": "287: review remaining run 46450675328/job141960015919 (HVF, SDK and CLI setup passed, boot/handoff in progress; runtime unproven); 46451031230 test source compile PASS before further writes/rerun. Main and instrumentation Kotlin source compile PASS at fedcbda4a7c610aaf8f14b2f3acf83052fc06e99. Require actual clean local API35 x86_64 boot, unchanged artifact15349673345/handoff260, nine cases, ten screenshots, ten accessibility snapshots and cleanup/uninstall. No repeat265–286 or failed Linux probes, forced TCG, permission/security change, phone/remote ADB/paid runner, APK rebuild/resign, release/promotion, engine/data/legacy change. Fixed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da; Appearance new signing admission/runtime open. Write only Native-Compose and qa/visual-smoke-45879366577; verify both heads and all five active statuses before writing.",
+    "test_compile_artifact": 15393593756,
+    "test_compile_artifact_sha256": "cf34bdfb6269b71fab19847d9ffce5845f671dc2bc6d14533bf40ad06f8e9c29",
+    "test_source_compile_pass": true
   }
 }

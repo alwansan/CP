@@ -15,3 +15,6 @@ Ordinary historical signing checked read-only workflows and run46261076787/job14
 
 ## Resume
 Read exact runs 46450675328 and 46451031230 before any rerun/write. At checkpoint active [{"id":46451031230,"status":"in_progress"},{"id":46450675328,"status":"in_progress"}]. No repeat 265–286, original failed runs or Linux probes. Only Native-Compose and qa/visual-smoke-45879366577 writable; references read-only. Verify both live heads and all five statuses before writes. 
+
+## Verified follow-up
+Run46451031230/job141961325539 completed SUCCESS. Downloaded artifact15393593756 (3269 bytes, SHA256 cf34bdfb6269b71fab19847d9ffce5845f671dc2bc6d14533bf40ad06f8e9c29), ZIP CRC verified. Exact source fedcbda4a7c610aaf8f14b2f3acf83052fc06e99, guard allowed only compiler JAR, actual compileDebugAndroidTestKotlin BUILD SUCCESSFUL 58s/25 tasks, CP_287_COMPOSE_COMPILE_PASS source_only=true android_runtime=false. Both source compiles pass; no APK build/sign/install or Android runtime. Do not rerun compilation. Remaining Mac run46450675328 boot/handoff step active at latest observed checkpoint, no artifact yet. Review its final evidence before runtime closure or further mutation.
