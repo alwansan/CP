@@ -3,7 +3,7 @@ bc245adffb6bf43a6d11f3fb37a3111c8937d424 patches/native-compose-appearance-host/
 6a6cef2dc3458f8845e88174f5eea2f19b442cea patches/native-compose-appearance-host/app/build.gradle.kts
 0d4f0acf2c3d82fc52e8f2b693364ad28d1a7c39 patches/native-compose-appearance-host/app/src/androidTest/java/com/alwansan/cinemana/appearancehost/AppearanceHostTest.kt
 064cc388e3276e5299dd6be3757f0f105fd3b251 patches/native-compose-appearance-host/app/src/main/AndroidManifest.xml
-72c9fe4cab24120c6106b6e3c88962bc8f4dd0f5 patches/native-compose-appearance-host/app/src/main/java/com/alwansan/cinemana/appearancehost/AppearancePresetMount.kt
+0769d916bba16b369178958943d97a5ec4fab7cd patches/native-compose-appearance-host/app/src/main/java/com/alwansan/cinemana/appearancehost/AppearancePresetMount.kt
 1d40138f360307858fe6daab5c16004d4d6e0edd patches/native-compose-appearance-host/app/src/main/java/com/alwansan/cinemana/appearancehost/PresetLabels.kt
 49d023f2c572db45b1cf941f0169d0f4d533d43a patches/native-compose-appearance-host/app/src/main/java/com/alwansan/cinemana/appearanceprobe/FixtureActivity.kt
 1b4481acf060315324230e9286ded1ced3deaaf4 patches/native-compose-appearance-host/build.gradle.kts
