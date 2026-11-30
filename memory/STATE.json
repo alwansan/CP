@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_compose_fixture_packaging_pass_offline_repair_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-offline-witness-repair-244.md",
+  "status": "appearance_compose_fixture_actual_wifi_reconnect_cold_readiness_launched",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-cold-readiness-245.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original APK unchanged; isolated heap repair passed build/signatures/permissions, emulator booted but offline parser rejected raw empty networks and APM-disabled wifi state. Strict corrected checker with live WiFi corroboration launched; no runtime proof yet.",
-  "next": "Inspect only corrected offline witness run 46335416166 job 141574527218 on QA 7fc5f1d04a6e9158ba8221d9a84a647099b4709a, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify selftest 2 positive/12 negative, 11 source locks, both APK signatures/permissions, three consecutive before/after raw samples with airplane=1, wifi_setting 0 or 3 AND actual Wifi is disabled, no default and empty networks; reclassify all attempts. Inspect 3 tests, 2 mounts/closes, no crash/ANR and actual PNGs. On failure preserve all 4 previous failures and inspect first supported cause. Measure Arabic Default and Latin Dark/OLED actual ink edges original/Compose/restored with ROI/threshold/bounds/px/deltas when screenshots exist; TextAlign.Start vs Gravity.START is unmeasured hypothesis. Dedicated synthetic preference snapshots and actual Back/cleanup proof still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
+  "build_note": "Original APK unchanged; strict offline guard correctly blocked actual Wi-Fi reconnection before fixture installation. Pinned read-only launcher readiness and extra pre-runtime offline observations added; runtime unverified.",
+  "next": "Inspect only cold-readiness run 46336439808 job 141577745396 on QA f62b81c0b74aa7f23e7e0f0fa4a32d6069899291, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify boot/preflight exact hashes and selftests, raw three ready focused/resumed/drawn launcher samples no ANR and isolation start within5s; reclassify all raw offline triples before install/pre-runtime/after runtime, three consecutive each; reject wifi2/reconnection. Verify build/signatures/permissions/11 source locks, 3 tests, 2 mounts/closes, crash/ANR and actual PNGs. Preserve 5 failures; repair only first supported cause, boot timing hypothesis not proven. Measure Arabic Default and Latin Dark/OLED ink edges original/Compose/restored with bounds/ROI/thresholds/px/deltas if screenshots exist. Dedicated synthetic prefs and actual Back/cleanup still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "3edaa0c78b770b5a0c36b24c1788372bf8922ce7",
+  "last_verified_head": "c0f4618a262c5d4f01691f9a7d8a1be059e5c347",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -34070,5 +34070,71 @@
     "final_apk": false,
     "next": "Inspect only corrected offline witness run 46335416166 job 141574527218 on QA 7fc5f1d04a6e9158ba8221d9a84a647099b4709a, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify selftest 2 positive/12 negative, 11 source locks, both APK signatures/permissions, three consecutive before/after raw samples with airplane=1, wifi_setting 0 or 3 AND actual Wifi is disabled, no default and empty networks; reclassify all attempts. Inspect 3 tests, 2 mounts/closes, no crash/ANR and actual PNGs. On failure preserve all 4 previous failures and inspect first supported cause. Measure Arabic Default and Latin Dark/OLED actual ink edges original/Compose/restored with ROI/threshold/bounds/px/deltas when screenshots exist; TextAlign.Start vs Gravity.START is unmeasured hypothesis. Dedicated synthetic preference snapshots and actual Back/cleanup proof still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-offline-witness-repair-244.md"
+  },
+  "native_compose_ui_rollout_245": {
+    "entry_head": "c0f4618a262c5d4f01691f9a7d8a1be059e5c347",
+    "entry_qa": "7fc5f1d04a6e9158ba8221d9a84a647099b4709a",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "source": "f6884a2d6def9ca8c11d82b818a678aa7c0a5727",
+    "offline_repair_run": {
+      "id": 46335416166,
+      "job": 141574527218,
+      "conclusion": "failure",
+      "build": "pass",
+      "build_seconds": 146,
+      "source_locks": 11,
+      "offline_selftest": {
+        "positive": 2,
+        "negative": 12
+      },
+      "fixture_apk_sha256_recorded": "8fe1ab5c516ebeada0f63494174a4687e7e3fb7bb43092c349670bf28347bab5",
+      "test_apk_sha256_recorded": "8ddbcf44f38970ef4694a2589d6b3bc69cabc2b07719f98de7a473f0f894fbd1",
+      "apk_bytes_in_zip": false,
+      "boot_ms": 36756,
+      "runtime": "blocked before install",
+      "raw_attempts": 30,
+      "ready_attempts": [
+        1
+      ],
+      "wifi_override_from_attempt": 2,
+      "wifi_enabled_from_attempt": 3,
+      "active_default_100_from_attempt": 8,
+      "actual_reconnection": true,
+      "actor_and_root_cause_verified": false,
+      "artifact": 15339688629,
+      "bytes": 213428,
+      "sha256": "cd7836d3c7d514bec71964186d271b2804db8894bb21695c939b1077d7e76334",
+      "crc_entries": 104,
+      "independent_download": true
+    },
+    "repair_qa": "f62b81c0b74aa7f23e7e0f0fa4a32d6069899291",
+    "readiness_helper_blob": "f1f6e90b322a3859274d5cc228241d584123f8ba",
+    "pinned_boot": "d70940ba745e7c445d3fbd51889f74d4dc0b7d86",
+    "pinned_preflight": "4f08d3f741e9b582991f7305d1f856e543868be8",
+    "local_mock_wrapper_replay": {
+      "positive": 1,
+      "negative": 3
+    },
+    "offline_classifier_unchanged": true,
+    "extra_pre_runtime_offline_samples": 3,
+    "run": {
+      "id": 46336439808,
+      "job": 141577745396,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "fixture_back_and_preferences_verified": false,
+    "visual_alignment_measured": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect only cold-readiness run 46336439808 job 141577745396 on QA f62b81c0b74aa7f23e7e0f0fa4a32d6069899291, source f6884a2d6def9ca8c11d82b818a678aa7c0a5727; no competing run. Verify boot/preflight exact hashes and selftests, raw three ready focused/resumed/drawn launcher samples no ANR and isolation start within5s; reclassify all raw offline triples before install/pre-runtime/after runtime, three consecutive each; reject wifi2/reconnection. Verify build/signatures/permissions/11 source locks, 3 tests, 2 mounts/closes, crash/ANR and actual PNGs. Preserve 5 failures; repair only first supported cause, boot timing hypothesis not proven. Measure Arabic Default and Latin Dark/OLED ink edges original/Compose/restored with bounds/ROI/thresholds/px/deltas if screenshots exist. Dedicated synthetic prefs and actual Back/cleanup still required. No original host integration before evidence, no default activation/theme application/release/TMDB/secrets/bypass. Original Appearance239/subtitle236/font233 closed, Search/Home IME and Guest Seek blocked no retry. Nine full loaded routes/live content/performance/accessibility/ARM64/phone open. Preserve owner/engine/queue/legacy; only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-cold-readiness-245.md"
   }
 }
