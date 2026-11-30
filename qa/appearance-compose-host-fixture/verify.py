@@ -23,7 +23,7 @@ assert 'CP_APPEARANCE_HOST_ABORT' not in l
 assert 'FATAL EXCEPTION' not in (r/'crash.txt').read_text()
 anr=(r/'lastanr.txt').read_text()
 assert 'no anr has occurred since boot' in anr.lower(),anr
-for phase in ['before','after']:
+for phase in ['before','pre-runtime','after']:
     for n in range(1,4):
         offline(r/f'{phase}-offline-{n}.txt',r/f'{phase}-settings-{n}.txt',r/f'{phase}-wifi-{n}.txt')
 rows=[]

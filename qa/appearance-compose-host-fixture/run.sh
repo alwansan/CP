@@ -8,8 +8,12 @@ mkdir -p "$report"
 test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
 test "$(adb shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+readiness="$GITHUB_WORKSPACE/qa-checkout/qa/appearance-compose-host-fixture/readiness.py"
+python3 "$readiness" observe "$report" | tee "$report/cold-readiness.txt"
+python3 -c 'import time; print(time.monotonic_ns())' > "$report/isolation-start.ns"
 adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable
+python3 "$readiness" verify "$report" | tee "$report/cold-readiness-witness.txt"
 offline_samples(){
   local phase="$1" n=0
   for attempt in $(seq 1 30); do
@@ -35,6 +39,7 @@ offline_samples(){
 offline_samples before
 adb install "$project/app/build/outputs/apk/debug/app-debug.apk"
 adb install "$project/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+offline_samples pre-runtime
 adb logcat -c
 set +e
 adb shell am instrument -w -r -e class com.alwansan.cinemana.appearancehost.AppearanceHostTest "$pkg.test/androidx.test.runner.AndroidJUnitRunner" > "$report/instrumentation.txt"
