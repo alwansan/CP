@@ -1,0 +1,4 @@
+CP307_GROUP_DIALOG_SOURCE_WIRING_PASS checks=14 source_only=true android_runtime=false visual_qualified=false
+Computed exact UTF8 Git blob SHA1 using pinned connector text and git blob header; verified all CP304/305/306 intermediate blobs. Applied unified diff using exact context and hunk counts. CP307 patch b59c58edfc7099384c8dcbe6edf1e7e0175a03fd -> panel c74cb515630f46f3a27b628450a47af8dc024d30.
+14 source checks passed: one shared helper, one new scroll-state modifier, each of three exact dialog-body bindings, unchanged name validation occurrence count, create click and enablement, rename prepare callback, rename enablement, delete prepare callback, rename menu callback, existing group review body, existing item review body, inverse edits restore entire cumulative CP306 source exactly.
+No Android test executed. Two new Compose tests staged for test-source compilation, not local JVM execution or a runtime receipt.

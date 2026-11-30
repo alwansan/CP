@@ -1,0 +1,55 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -197,8 +197,16 @@
+     }
+ }
+ 
+-@Composable
+-private fun ItemMembershipPanel(state:OwnerScreen,current:OwnerReadActions,modifier:Modifier) {
++/** Group input/menu content scrolls independently of dialog decisions.
++ * Keep this state at the call site, never keyed by the draft text. */
++@Composable
++internal fun OwnerGroupDialogBody(tag:String,content:@Composable ColumnScope.()->Unit) {
++    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).testTag(tag),
++        verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
++}
++
++@Composable
++private fun ItemMembershipPanel(state:OwnerScreen,current:OwnerReadActions,modifier:Modifier) {
+     val picker=state.state.startsWith("item-picker")
+     val prompt=state.itemPrompt
+     Column(modifier,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+@@ -354,8 +362,8 @@
+         val valid=OwnerGroupCreate.validName(name)
+         AlertDialog(
+             onDismissRequest={dialog=false},
+-            title={Text("إنشاء مجموعة")},
+-            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
++            title={Text("إنشاء مجموعة")},
++            text={OwnerGroupDialogBody("group-create-draft-scroll") {
+                 OutlinedTextField(value=name,onValueChange={name=it},label={Text("اسم المجموعة")},singleLine=true,
+                     isError=name.isNotEmpty()&&!valid,modifier=Modifier.fillMaxWidth().testTag("group-create-name"),
+                     supportingText={Text(if(name.isNotEmpty()&&!valid)"اسم غير صالح (حتى 160 حرفًا، دون محارف تحكم أو مسافات طرفية)" else "حتى 160 حرفًا")})
+@@ -398,8 +406,8 @@
+         var name by remember(current,selected){mutableStateOf(selected.title)}
+         if(rename) {
+             val valid=OwnerGroupCreate.validName(name)
+-            AlertDialog(onDismissRequest=clear,title={Text("إعادة تسمية المجموعة")},
+-                text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
++            AlertDialog(onDismissRequest=clear,title={Text("إعادة تسمية المجموعة")},
++                text={OwnerGroupDialogBody("group-rename-draft-scroll") {
+                     Text(selected.title)
+                     OutlinedTextField(value=name,onValueChange={name=it},label={Text("الاسم الجديد")},singleLine=true,
+                         isError=name.isNotEmpty()&&!valid,modifier=Modifier.fillMaxWidth().testTag("group-rename-name"))
+@@ -407,8 +415,8 @@
+                 confirmButton={TextButton(onClick={clear();current.prepareGroupMutation(selected,OwnerGroupMutation.Action.RENAME,name)},
+                     enabled=valid,modifier=Modifier.testTag("group-rename-prepare")){Text("متابعة")}},
+                 dismissButton={TextButton(onClick=clear){Text("إلغاء")}})
+-        } else AlertDialog(onDismissRequest=clear,title={Text("إدارة المجموعة")},
+-            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
++        } else AlertDialog(onDismissRequest=clear,title={Text("إدارة المجموعة")},
++            text={OwnerGroupDialogBody("group-manage-scroll") {
+                 Text(selected.title)
+                 Text("يُراجع المالك المجموعة الحالية قبل عرض أي تأكيد.")
+                 TextButton(onClick={rename=true},modifier=Modifier.testTag("group-rename-open")){Text("إعادة التسمية")}
