@@ -1,0 +1,273 @@
+package com.alwansan.cinemana.appearancehost
+
+import android.app.Activity
+import android.app.Application
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.Looper
+import android.util.Log
+import android.view.View
+import android.view.ViewTreeObserver
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.AndroidUiDispatcher
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/**
+ * Dormant, read-only presentation seam. This module is NOT assembled into
+ * Cinemana and has no manifest/intent/preference/default activation there.
+ * Keep the original Activity, ScrollView, header/back and all row identities.
+ * No click/performClick, callback, theme mutation, preference read, IPC or IO.
+ * The fixture entry is for the separate non-production package only.
+ */
+class AppearancePresetMount private constructor(
+    private val activity: Activity,
+    private val content: FrameLayout,
+    private val scroll: ScrollView,
+    private val body: LinearLayout,
+    private val header: FrameLayout,
+    private val rows: List<TextView>,
+    private val specs: List<RowSpec>,
+    private val direction: LayoutDirection
+) : AutoCloseable, Application.ActivityLifecycleCallbacks,
+    ViewTreeObserver.OnPreDrawListener, ViewTreeObserver.OnWindowFocusChangeListener {
+    private data class RowSpec(
+        val label: PresetLabel, val foreground: Int, val background: Int,
+        val textPx: Float, val startPx: Int, val topPx: Int, val endPx: Int, val bottomPx: Int
+    )
+
+    companion object {
+        @JvmStatic fun attachReadOnly(activity: Activity): AutoCloseable {
+            check(activity.packageName == "com.cinemana.pro")
+            check(activity.javaClass.name == "com.shabakaty.cinemana.ca1.ThemeStudio142")
+            return attachKnownHost(activity)
+        }
+
+        internal fun attachFixture(activity: Activity): AutoCloseable {
+            check(activity.packageName == "com.alwansan.cinemana.appearanceprobe")
+            check(activity.javaClass.name == "com.alwansan.cinemana.appearanceprobe.FixtureActivity")
+            return attachKnownHost(activity)
+        }
+
+        private fun snapshot(rows: List<TextView>): List<RowSpec> {
+            val labels = presetLabels(rows.map { it.text.toString() })
+            return rows.mapIndexed { index, row ->
+                check(row.tag == "ca1_theme142_preset_" + index)
+                check(row.isEnabled && row.isClickable && row.typeface?.isBold == true)
+                check(row.textSize.isFinite() && row.textSize > 0)
+                val surface = (row.background as? GradientDrawable)?.color?.defaultColor
+                    ?: error("unrecognized original row background")
+                RowSpec(labels[index], row.currentTextColor, surface, row.textSize,
+                    row.paddingStart, row.paddingTop, row.paddingEnd, row.paddingBottom)
+            }
+        }
+
+        private fun attachKnownHost(activity: Activity): AppearancePresetMount {
+            check(Looper.myLooper() == Looper.getMainLooper())
+            check(activity.hasWindowFocus() && !activity.isFinishing && !activity.isDestroyed)
+            val content = activity.findViewById<FrameLayout>(android.R.id.content)
+                ?: error("missing original content")
+            check(content.childCount == 1)
+            val scroll = content.getChildAt(0) as? ScrollView ?: error("unexpected original scroll")
+            check(scroll.childCount == 1 && scroll.isFillViewport)
+            val body = scroll.getChildAt(0) as? LinearLayout ?: error("unexpected original body")
+            check(body.orientation == LinearLayout.VERTICAL && body.childCount == 4 &&
+                body.layoutTransition == null && body.isAttachedToWindow && body.isShown)
+            val header = body.getChildAt(0) as? FrameLayout ?: error("unexpected header")
+            check(header.childCount == 2 && header.getChildAt(0) is TextView &&
+                header.getChildAt(1) is ImageButton &&
+                header.getChildAt(1).tag == "ca1_theme142_back" && header.isShown)
+            val rows = (1..3).map { body.getChildAt(it) as? TextView ?: error("unexpected preset") }
+            check(rows.all { it.isAttachedToWindow && it.isShown && it.visibility == View.VISIBLE &&
+                it.width > 0 && it.height > 0 })
+            val direction = if (body.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+                LayoutDirection.Rtl else LayoutDirection.Ltr
+            val mount = AppearancePresetMount(activity,content,scroll,body,header,rows,snapshot(rows),direction)
+            try { mount.start(); return mount }
+            catch (failure: Throwable) { mount.close(); throw failure }
+        }
+    }
+
+    private class Owners : SavedStateRegistryOwner {
+        override val lifecycle = LifecycleRegistry(this)
+        private val controller = SavedStateRegistryController.create(this)
+        override val savedStateRegistry get() = controller.savedStateRegistry
+        init {
+            controller.performAttach()
+            controller.performRestore(null)
+            lifecycle.currentState = Lifecycle.State.CREATED
+        }
+    }
+
+    private val owners = Owners()
+    private val scope = CoroutineScope(SupervisorJob() + AndroidUiDispatcher.Main)
+    private val recomposer = Recomposer(scope.coroutineContext)
+    private val view = ComposeView(activity)
+    private val observer = body.viewTreeObserver
+    private val oldAccessibility = rows.map { it.importantForAccessibility }
+    private val oldVisibility = rows.map { it.visibility }
+    private var composed = false
+    private var hidden = false
+    private var closed = false
+    private var registered = false
+
+    private fun start() {
+        owners.lifecycle.currentState = Lifecycle.State.RESUMED
+        view.id = View.generateViewId()
+        view.isSaveEnabled = false
+        view.visibility = View.INVISIBLE
+        view.setViewTreeLifecycleOwner(owners)
+        view.setViewTreeSavedStateRegistryOwner(owners)
+        view.setParentCompositionContext(recomposer)
+        scope.launch { recomposer.runRecomposeAndApplyChanges() }
+        view.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                PresetRows(specs)
+            }
+            SideEffect { composed = true }
+        }
+        activity.application.registerActivityLifecycleCallbacks(this)
+        registered = true
+        observer.addOnPreDrawListener(this)
+        observer.addOnWindowFocusChangeListener(this)
+        body.addView(view, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    }
+
+    @Composable private fun PresetRows(values: List<RowSpec>) {
+        val density = LocalDensity.current
+        Column(Modifier.fillMaxWidth()) {
+            values.forEachIndexed { index, row ->
+                with(density) {
+                    // No clickable/selectable: this gate observes the original
+                    // selected marker and deliberately cannot apply a preset.
+                    Text(row.label.text,
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Color(row.background), RoundedCornerShape(6.dp))
+                            .semantics { selected = row.label.selected }
+                            .testTag("cp-appearance-preset-" + index)
+                            .padding(start = row.startPx.toDp(), top = row.topPx.toDp(),
+                                end = row.endPx.toDp(), bottom = row.bottomPx.toDp()),
+                        color = Color(row.foreground), fontSize = row.textPx.toSp(),
+                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Start)
+                }
+            }
+        }
+    }
+
+    override fun onPreDraw(): Boolean {
+        if (closed) return true
+        try {
+            check(activity.hasWindowFocus() && !activity.isFinishing && !activity.isDestroyed)
+            check(content.childCount == 1 && content.getChildAt(0) === scroll &&
+                scroll.childCount == 1 && scroll.getChildAt(0) === body &&
+                body.childCount == 5 && body.layoutTransition == null &&
+                body.getChildAt(0) === header && header.isShown && body.getChildAt(4) === view &&
+                rows.indices.all { body.getChildAt(it + 1) === rows[it] })
+            check(snapshot(rows) == specs)
+            check((body.layoutDirection == View.LAYOUT_DIRECTION_RTL) == (direction == LayoutDirection.Rtl))
+            if (!hidden && composed && view.width > 0 && view.height > 0) {
+                hidden = true
+                rows.forEach {
+                    it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                    it.visibility = View.GONE
+                }
+                view.visibility = View.VISIBLE
+                Log.i("CPAppearanceHost","CP_APPEARANCE_HOST_MOUNTED readOnly=true rows=3 header=original")
+                // Suppress the transition frame: never draw both surfaces.
+                return false
+            }
+            if (hidden) check(view.visibility == View.VISIBLE && rows.all {
+                it.visibility == View.GONE &&
+                    it.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            })
+            return true
+        } catch (failure: Throwable) {
+            Log.e("CPAppearanceHost","CP_APPEARANCE_HOST_ABORT",failure)
+            body.post { close() }
+            return false
+        }
+    }
+
+    override fun close() {
+        check(Looper.myLooper() == Looper.getMainLooper())
+        if (closed) return
+        closed = true
+        if (observer.isAlive) {
+            observer.removeOnPreDrawListener(this)
+            observer.removeOnWindowFocusChangeListener(this)
+        }
+        if (body.viewTreeObserver.isAlive) {
+            body.viewTreeObserver.removeOnPreDrawListener(this)
+            body.viewTreeObserver.removeOnWindowFocusChangeListener(this)
+        }
+        if (registered) activity.application.unregisterActivityLifecycleCallbacks(this)
+        val transition = body.layoutTransition
+        if (transition != null) body.layoutTransition = null
+        try {
+            view.visibility = View.GONE
+            try { view.disposeComposition() }
+            finally {
+                try {
+                    if (view.parent === body) body.removeView(view)
+                    if (hidden) rows.forEachIndexed { index, row ->
+                        row.visibility = oldVisibility[index]
+                        row.importantForAccessibility = oldAccessibility[index]
+                    }
+                } finally {
+                    owners.lifecycle.currentState = Lifecycle.State.DESTROYED
+                    recomposer.cancel()
+                    scope.cancel()
+                }
+            }
+        } finally { if (transition != null) body.layoutTransition = transition }
+        Log.i("CPAppearanceHost","CP_APPEARANCE_HOST_CLOSED parentNull="+(view.parent == null)+
+            " attached="+view.isAttachedToWindow+" disposed="+(!view.hasComposition)+
+            " ownerDestroyed="+(owners.lifecycle.currentState == Lifecycle.State.DESTROYED)+
+            " scopeCancelled="+(scope.coroutineContext[Job]?.isCancelled == true))
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) { if (!hasFocus) close() }
+    override fun onActivityCreated(a: Activity, b: Bundle?) {}
+    override fun onActivityStarted(a: Activity) {}
+    override fun onActivityResumed(a: Activity) {}
+    override fun onActivityPaused(a: Activity) { if (a === activity) close() }
+    override fun onActivityStopped(a: Activity) { if (a === activity) close() }
+    override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
+    override fun onActivityDestroyed(a: Activity) { if (a === activity) close() }
+}
