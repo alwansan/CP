@@ -33,8 +33,7 @@ jobs:
           test "$(sysctl -n kern.hv_support)" = 1
           test -x "$ANDROID_HOME/emulator/emulator"
           "$ANDROID_HOME/emulator/emulator" -accel-check > "$E/pre-accel-check.txt" 2>&1
-          grep -Fq 'Hypervisor.Framework' "$E/pre-accel-check.txt"
-          grep -Fq 'installed and usable' "$E/pre-accel-check.txt"
+          python3 qa/cp287-macos/check-accel.py "$E/pre-accel-check.txt" | tee "$E/pre-accel-validation.txt"
           printf 'CP_287_HVF_PRESENT\n' | tee "$E/hypervisor.txt"
       - uses: actions/setup-java@v4
         with:

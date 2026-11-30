@@ -14,8 +14,7 @@ for tool in timeout sha256sum; do command -v "$tool" >/dev/null; done
 for tool in "$A" "$EMU" "$T/apksigner" "$T/aapt2" "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"; do [[ -x "$tool" ]]; done
 "$EMU" -version > "$E/emulator-version.txt" 2>&1
 "$EMU" -accel-check > "$E/accel-check.txt" 2>&1
-grep -Fq 'Hypervisor.Framework' "$E/accel-check.txt"
-grep -Fq 'installed and usable' "$E/accel-check.txt"
+python3 qa/cp287-macos/check-accel.py "$E/accel-check.txt" | tee "$E/accel-validation.txt"
 "$A" devices -l > "$E/before-devices.txt"
 [[ $(sed '/^List of devices attached$/d; /^[[:space:]]*$/d' "$E/before-devices.txt" | wc -l) == 0 ]]
 export ANDROID_AVD_HOME="$RUNNER_TEMP/cp287-avd"
