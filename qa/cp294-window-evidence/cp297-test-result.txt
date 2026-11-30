@@ -1,0 +1,21 @@
+test_actual_subprocess_partial_timeout_no_adb (test_local_read.Test.test_actual_subprocess_partial_timeout_no_adb) ... ok
+test_allowlist_and_identity_bracket (test_local_read.Test.test_allowlist_and_identity_bracket) ... ok
+test_audit_manifest_and_real_collector_contract (test_local_read.Test.test_audit_manifest_and_real_collector_contract) ... ok
+test_boot_changed_before (test_local_read.Test.test_boot_changed_before) ... ok
+test_boot_not_complete (test_local_read.Test.test_boot_not_complete) ... ok
+test_duplicate_transport_field_refused (test_local_read.Test.test_duplicate_transport_field_refused) ... ok
+test_identity_changed_after_retains_bytes_and_latches (test_local_read.Test.test_identity_changed_after_retains_bytes_and_latches) ... ok
+test_invalid_budget_refused (test_local_read.Test.test_invalid_budget_refused) ... ok
+test_malformed_tuple_refused (test_local_read.Test.test_malformed_tuple_refused) ... ok
+test_missing_file_keeps_partial_and_allows_forensics (test_local_read.Test.test_missing_file_keeps_partial_and_allows_forensics) ... ok
+test_mutating_and_traversal_rejected (test_local_read.Test.test_mutating_and_traversal_rejected) ... ok
+test_override_refused (test_local_read.Test.test_override_refused) ... ok
+test_path_traversal_rejected (test_local_read.Test.test_path_traversal_rejected) ... ok
+test_second_device_refused (test_local_read.Test.test_second_device_refused) ... ok
+test_timeout_budget_and_partial (test_local_read.Test.test_timeout_budget_and_partial) ... ok
+test_transport_change_refused (test_local_read.Test.test_transport_change_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.654s
+
+OK
