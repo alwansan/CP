@@ -1,0 +1,9 @@
+PASS source_provenance_matrix
+PASS known_shape_matrix
+PASS lossy_defaults_distinguished
+PASS raw_counter_matrix
+PASS duplicate_rows_not_identity
+PASS content_changes_independent_of_legacy
+PASS no_stale_or_cross_observation_fallback
+PASS snapshot_isolation
+CP_NOTIFICATION_DTO_ADMISSION_JVM_PASS cases=8 assertions=742 runtime=JVM source=synthetic actions=none
