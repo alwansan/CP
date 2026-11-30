@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp311_member_back_guard_source_checks_pass_test_compile_in_progress",
-  "last_session": "memory/sessions/2026-12-01_cp-dl-member-back-guard-311.md",
+  "status": "cp312_root_tab_wrap_source_checks_pass_test_compile_in_progress",
+  "last_session": "memory/sessions/2026-12-01_cp-dl-root-tab-wrap-312.md",
   "verified_at": "2026-12-01",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "CP310 actual ZIP and source/test compilation independently verified. CP311 isolated member-return Back guard in actual Compose QA; 9 exact source checks pass and two test methods authored; source-only compile observed in progress. No app merge or Android runtime/visual approval.",
-  "next": "CP312 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before any writes or runs. CP310 source/test compile 46521590954/job142211506217/artifact15428166745 independently verified completed success; actual ZIP 4385 bytes SHA256 109839ed24c0a031c0ee63d0259cc4dd3e78b9a585e0421830afc0417003df22 matches local/API/upload log; eight CRC clean, six artifact Git blobs independently matched after exact-context CP304–310 reconstruction, base 74921eb8f04a496ca647dda4d3324c8d894cf97f, cumulative ec5c354081b34cedda59185ce3eaf91ca93caaec; dry run56s, compile54s, 25 executed. No CP304–310 run/fixture replay or Android execution. CP311 QA 95ffb924bd63902f912762e1859d548c7a963971 stages actual OwnerReadPanel patch 2a9bd874afe7babc9e19cb5cb0683f2b9a9a1c30 -> cumulative panel 3e4069a78dead967cd247225077c6acb0e63c4e2: system Back remains consumed during published memberReturning but does not forward leaveMembers, matching existing disabled header button; all other BackHandler enablement/priority, item picker, mutation guard and owner/client behavior preserved. LabOwnerClient already guards return, no observed duplicate IPC. 9/9 exact source checks including inverse whole-source equality. Two new synthetic Compose methods OwnerMemberBackGuardTest.kt ebc91906facf0ad4c3569f0e9a6a99017d27bc99 authored, NOT executed. Review only new source compile run46524716843/job142222555737 (in_progress at docs observation; don't rerun) and download ZIP, independently match SHA/CRC/source/test/patch/task graph. Correct exact compile failure in isolated QA only if needed. No claim of repeated Back before returning snapshot is composed, physical or predictive Back, actual owner IPC, Android runtime/RTL/device/visual/performance or product qualification. Continue a distinct actual Compose gap if useful. Keep patches QA-isolated, do not merge, package/sign/release or trigger device tests until product gates and independently qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, KVM failure 46506379163 before guest; no lab retry/write or CP303/clock/CP295/Player retry. Preserve original signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass.",
+  "build_note": "CP311 actual ZIP and all six blob identities independently verified; CP312 isolated root tab FlowRow layout patch in actual Compose QA; 10/10 source checks, two new synthetic test methods authored not executed, source-only compile observed in progress. No product merge or runtime/visual approval.",
+  "next": "CP313 UI: verify live Native-Compose, QA, read-only lab and five active Actions statuses. CP311 ZIP artifact15428632586 independently verified (4384 bytes SHA256 82847459795531a284894ac6e2dae7f6f78dc17f52b75705b1826895289a5f06; 8 CRC clean; six blobs matched, cumulative panel 3e4069a78dead967cd247225077c6acb0e63c4e2; run46524716843/job142222555737 success, dry run63s compile62s 25/25 tasks). No replay. CP312 QA 799919583bd45ef4ca387a77d326157339aa956c, patch 19665e1b34060cf87ec157a346b7634194258570 -> panel c845f6026a9e209a40379f956b17bd2e39a8f453. Root Elements/Groups tabs FlowRow only, same selection/guards/callbacks; 10/10 source checks; two new actual-route synthetic Compose methods 7d726106df835ca75f325d99f06093842554f5ce authored not executed. Inspect only run46536319015/job142263080669 (observed in_progress), no rerun. Download actual ZIP and verify SHA/CRC/source/test/patch/graph, correct only exact compile failure in QA if needed. Continue distinct useful Compose gap. No runtime/RTL/visual/device/TalkBack/performance/product qualification. Keep QA isolated, no merge/package/sign/release/device until gates and qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only; KVM failure46506379163 before guest, no lab/CP303/clock/CP295/Player retry. Preserve candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/paid infra/remote ADB/protection bypass.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "acfab70d402a70bfc9bcecb3e444721c9d618887",
+  "last_verified_head": "9db688f077d43b03d87feda673e26cf9fc30a80b",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -38330,5 +38330,42 @@
     "app_code_changed": false,
     "product_gate": false,
     "next": "CP312 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before any writes or runs. CP310 source/test compile 46521590954/job142211506217/artifact15428166745 independently verified completed success; actual ZIP 4385 bytes SHA256 109839ed24c0a031c0ee63d0259cc4dd3e78b9a585e0421830afc0417003df22 matches local/API/upload log; eight CRC clean, six artifact Git blobs independently matched after exact-context CP304–310 reconstruction, base 74921eb8f04a496ca647dda4d3324c8d894cf97f, cumulative ec5c354081b34cedda59185ce3eaf91ca93caaec; dry run56s, compile54s, 25 executed. No CP304–310 run/fixture replay or Android execution. CP311 QA 95ffb924bd63902f912762e1859d548c7a963971 stages actual OwnerReadPanel patch 2a9bd874afe7babc9e19cb5cb0683f2b9a9a1c30 -> cumulative panel 3e4069a78dead967cd247225077c6acb0e63c4e2: system Back remains consumed during published memberReturning but does not forward leaveMembers, matching existing disabled header button; all other BackHandler enablement/priority, item picker, mutation guard and owner/client behavior preserved. LabOwnerClient already guards return, no observed duplicate IPC. 9/9 exact source checks including inverse whole-source equality. Two new synthetic Compose methods OwnerMemberBackGuardTest.kt ebc91906facf0ad4c3569f0e9a6a99017d27bc99 authored, NOT executed. Review only new source compile run46524716843/job142222555737 (in_progress at docs observation; don't rerun) and download ZIP, independently match SHA/CRC/source/test/patch/task graph. Correct exact compile failure in isolated QA only if needed. No claim of repeated Back before returning snapshot is composed, physical or predictive Back, actual owner IPC, Android runtime/RTL/device/visual/performance or product qualification. Continue a distinct actual Compose gap if useful. Keep patches QA-isolated, do not merge, package/sign/release or trigger device tests until product gates and independently qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, KVM failure 46506379163 before guest; no lab retry/write or CP303/clock/CP295/Player retry. Preserve original signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass."
+  },
+  "native_compose_ui_rollout_312": {
+    "entry_main": "9db688f077d43b03d87feda673e26cf9fc30a80b",
+    "entry_qa": "95ffb924bd63902f912762e1859d548c7a963971",
+    "lab_read_only": "5c354d336d2fef48ed54b48db9cc4ab7f27dc800",
+    "cp311_compile": {
+      "run_id": 46524716843,
+      "job_id": 142222555737,
+      "artifact_id": 15428632586,
+      "status": "completed/success",
+      "zip_bytes": 4384,
+      "sha256": "82847459795531a284894ac6e2dae7f6f78dc17f52b75705b1826895289a5f06",
+      "crc_entries": 8,
+      "source": "74921eb8f04a496ca647dda4d3324c8d894cf97f",
+      "panel": "3e4069a78dead967cd247225077c6acb0e63c4e2",
+      "compile_tasks": 25,
+      "android_runtime": false,
+      "review": "https://github.com/alwansan/CP/blob/799919583bd45ef4ca387a77d326157339aa956c/qa/cp312-root-tab-wrap/cp311-review.txt"
+    },
+    "qa_sha": "799919583bd45ef4ca387a77d326157339aa956c",
+    "patch": "19665e1b34060cf87ec157a346b7634194258570",
+    "cumulative_panel": "c845f6026a9e209a40379f956b17bd2e39a8f453",
+    "source_checks": "10/10 pass",
+    "test_blob": "7d726106df835ca75f325d99f06093842554f5ce",
+    "test_methods": 2,
+    "tests_executed": false,
+    "workflow_blob": "bd362770eb81d113a5dba47b86d3a8507edc7007",
+    "run_id": 46536319015,
+    "job_id": 142263080669,
+    "observed_status": "in_progress",
+    "source_only": true,
+    "android_runtime": false,
+    "visual_qualified": false,
+    "lab_changed": false,
+    "app_code_changed": false,
+    "product_gate": false,
+    "next": "CP313 UI: verify live Native-Compose, QA, read-only lab and five active Actions statuses. CP311 ZIP artifact15428632586 independently verified (4384 bytes SHA256 82847459795531a284894ac6e2dae7f6f78dc17f52b75705b1826895289a5f06; 8 CRC clean; six blobs matched, cumulative panel 3e4069a78dead967cd247225077c6acb0e63c4e2; run46524716843/job142222555737 success, dry run63s compile62s 25/25 tasks). No replay. CP312 QA 799919583bd45ef4ca387a77d326157339aa956c, patch 19665e1b34060cf87ec157a346b7634194258570 -> panel c845f6026a9e209a40379f956b17bd2e39a8f453. Root Elements/Groups tabs FlowRow only, same selection/guards/callbacks; 10/10 source checks; two new actual-route synthetic Compose methods 7d726106df835ca75f325d99f06093842554f5ce authored not executed. Inspect only run46536319015/job142263080669 (observed in_progress), no rerun. Download actual ZIP and verify SHA/CRC/source/test/patch/graph, correct only exact compile failure in QA if needed. Continue distinct useful Compose gap. No runtime/RTL/visual/device/TalkBack/performance/product qualification. Keep QA isolated, no merge/package/sign/release/device until gates and qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only; KVM failure46506379163 before guest, no lab/CP303/clock/CP295/Player retry. Preserve candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/paid infra/remote ADB/protection bypass."
   }
 }
