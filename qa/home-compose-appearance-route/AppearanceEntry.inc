@@ -385,7 +385,7 @@
 
 
     private final java.util.ArrayList<String> appearanceCaptureReceipts=new java.util.ArrayList<>();
-    private static final String[] APPEARANCE_CAPTURE_LABELS={"legacy-profile","legacy-list","legacy-appearances","legacy-list-return","legacy-account-return","legacy-home-return","mounted","compose-profile","compose-list","compose-appearances","compose-list-return","compose-account-return","compose-home-return","rollback"};
+    private static final String[] APPEARANCE_CAPTURE_LABELS={"legacy-profile","legacy-list","legacy-appearance","legacy-list-return","legacy-account-return","legacy-home-return","mounted","compose-profile","compose-list","compose-appearance","compose-list-return","compose-account-return","compose-home-return","rollback"};
     private static final String APPEARANCE_RECEIPTS_PASS="CP_HOME_APPEARANCE_CAPTURE_RECEIPTS_PASS count=14";
     private Activity appearanceCaptureActivity(String component)throws Exception{
         final Activity[] out={null};

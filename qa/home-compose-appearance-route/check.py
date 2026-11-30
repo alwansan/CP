@@ -52,7 +52,69 @@ def selftest():
         except AssertionError:continue
         raise AssertionError("negative case accepted "+str(i))
     print("CP_HOME_APPEARANCE_CAPTURE_RECEIPT_SELFTEST_PASS cases=9")
+
+def check_label_contract(java,route,checker,runner):
+    """Compare all independent capture label lists to expanded actual call order."""
+    import ast
+    def literal_list(source,name):
+        matches=[node.value for node in ast.parse(source).body
+                 if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id==name for t in node.targets)]
+        req(len(matches)==1,"exact literal label definition "+name)
+        return ast.literal_eval(matches[0])
+    raw=re.findall(r"APPEARANCE_CAPTURE_LABELS=\{([^}]+)\};",java)
+    req(len(raw)==1,"exact Java capture label definition")
+    java_labels=ast.literal_eval("["+raw[0]+"]")
+    route_labels=literal_list(route,"labels")
+    checker_labels=literal_list(checker,"LABELS")
+    pulls=re.findall(r"^\s*for label in ([a-z -]+); do$",runner,re.M)
+    req(len(pulls)==1,"exact shell pull list")
+    pull_labels=pulls[0].split()
+    start=java.index("    private AppearanceVisit settingsExercise(")
+    end=java.index("    @Override public void onStart()",start)
+    route_body=java[start:end]
+    main_body=java[end:]
+    route_calls=re.findall(r'settingsCapture\(mode\+"(-[a-z-]+)",([A-Z_]+)\);',route_body)
+    req(len(route_calls)==5 and route_body.count("settingsCapture(")==len(route_calls),"all five mode-specific capture callers")
+    events=re.findall(r'settingsExercise\([^\n;]+,"(legacy|compose)",[12]\);|settingsCapture\("([a-z-]+)",([A-Z_]+)\);',main_body)
+    req(len(events)==6 and [m for m,_,_ in events if m]==["legacy","compose"],"exact main visit and capture call count")
+    req(main_body.count("settingsCapture(")==5 and main_body.count('settingsCapture("failure","")')==1,"all main capture callers including diagnostic")
+    req(java.count("settingsCapture(")==1+route_body.count("settingsCapture(")+main_body.count("settingsCapture("),"no unaccounted capture call sites")
+    calls=[]
+    for mode,label,comp in events:
+        if mode:
+            calls.extend((mode+suffix,kind) for suffix,kind in route_calls)
+        else:
+            calls.append((label,comp))
+    expanded=[x[0] for x in calls]
+    req(len(expanded)==len(set(expanded))==14,"exact fourteen unique expanded labels")
+    req(java_labels==route_labels==checker_labels==pull_labels==expanded,"Java/route/receipt/pull/actual caller labels agree")
+    components={"home":"HOME_DOCK_ACTIVITY","settings":"SETTINGS_ACTIVITY","studio":"THEME_ACTIVITY"}
+    req(all(comp==components[component(label)] for label,comp in calls),"actual capture components agree with receipt classifier")
+def label_selftest():
+    java=(BASE/"AppearanceEntry.inc").read_text(encoding="utf-8")
+    route=(BASE/"route-check.py").read_text(encoding="utf-8")
+    checker=(BASE/"check.py").read_text(encoding="utf-8")
+    runner=(BASE/"run.sh").read_text(encoding="utf-8")
+    check_label_contract(java,route,checker,runner)
+    cases=[
+        (java.replace('"legacy-appearance"','"legacy-appearances"',1),route,checker,runner),
+        (java.replace('"compose-appearance"','"compose-appearances"',1),route,checker,runner),
+        (java,route.replace('"legacy-appearance"','"legacy-appearances"',1),checker,runner),
+        (java,route,checker.replace('"compose-appearance"','"compose-appearances"',1),runner),
+        (java,route,checker,runner.replace("legacy-list legacy-appearance ","legacy-list legacy-appearances ",1)),
+        (java.replace('settingsCapture(mode+"-appearance",THEME_ACTIVITY);','settingsCapture(mode+"-appearances",THEME_ACTIVITY);',1),route,checker,runner),
+        (java.replace('settingsCapture(mode+"-appearance",THEME_ACTIVITY);','settingsCapture(mode+"-appearance",SETTINGS_ACTIVITY);',1),route,checker,runner),
+        (java.replace('"legacy-list","legacy-appearance"','"legacy-appearance","legacy-list"',1),route,checker,runner),
+    ]
+    for i,args in enumerate(cases):
+        req(args!=(java,route,checker,runner),"negative input actually changed "+str(i))
+        try:check_label_contract(*args)
+        except AssertionError:continue
+        raise AssertionError("negative label case accepted "+str(i))
+    print("CP_HOME_APPEARANCE_CAPTURE_LABEL_SELFTEST_PASS cases=8")
+
 if sys.argv[1:]==["selftest"]:
+    label_selftest()
     subprocess.run([sys.executable,str(BASE/"route-check.py"),"selftest"],check=True)
     selftest();sys.exit(0)
 # Original checker unchanged: all 14 original log markers are still required.
