@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp291_compose_semantics_pass_visual_system_overlay_failure_retry_consumed_guard_source_only",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-compact-route-semantics-pass-visual-blocked-291.md",
+  "status": "cp292_android_window_guard_source_compile_in_progress_visual_environment_blocked",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-window-guard-android-compile-292.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Attempt2 real Compose semantics PASS, all screenshots obscured by System UI ANR and post-crash Bluetooth 3 SIGABRT; overall FAIL. Cleanup verified. Test-only guard pure JVM PASS, Android adapter unverified; no third run.",
-  "next": "291: do not repeat either attempt of Run46458590022 or reuse current macos-15-intel/API35 AOSP configuration for visual qualification without a separately evidenced change to the environment; bounded retry consumed. Attempt2 compact job142011503607 ran actual lab Compose semantics and 6 screenshots with 320x501dp/font1.5/RTL, all semantic assertions and synthetic cancel-confirm passed, BUT all six screenshots display System UI isn't responding and post-crash buffer contains 3 native Bluetooth SIGABRTs. Overall FAIL and visual/runtime environment qualification OPEN. Preserve both immutable artifacts15399246794 and15400874331, plus original Player15349673345 and 288 failure15397207055. No ignore/dismiss/disable system dialog or Bluetooth, no log clearing, no permission or protection changes, TCG, forced vCPU, production/device/release/promotion. Test-only source a17ccaccb8be882c0816ee4c4190b63c511959f7 adds before/after each screenshot UiAutomation window metadata and conservative focus/active/occlusion guard; pure JVM helper cases 11 PASS, actual Android adapter compilation/runtime NOT yet verified. Original workflow remains pinned to dd5d66dbda8594c21398798841675af47f4e456f; do not modify or retry it. A future separately qualified route must compile the adapter, use ordinary lab signing and an independently justified healthy local guest, extract each per-capture windows receipt even on fail, collect events am_anr plus existing crash/ANR buffers and read-only window diagnostics, retain screenshot evidence and manual review; all original checks plus clean visible foreground, no overlay, and cleanup. Do not call new guard physical touch or visual success; may need actual global input checks. If no healthy supported environment available, record blocker and progress independent source work only. Production owner/IPC, Appearance production sign/runtime, ARM64/device parity remain open. Player explicit close failure remains a separate track; no new run, derivative or assertion relaxation; exact lifecycle cause unknown. Verify refs and active statuses before writes; Native-Compose and qa/visual-smoke-45879366577 only; CL/Html/feature/download-stability read-only.",
+  "build_note": "CP292 isolated Android test compile triggered; exact source and test blobs pinned; no APK/sign/runtime; visual environment remains blocked; prior semantic success/visual failure unchanged.",
+  "next": "292: Verify live Native-Compose and isolated QA refs and all five active Actions statuses first. Review exact new source-only run46472481851/job142037769546, QA aecafab7fc3d83691229d7f55e46f06c56d42b0e, source a17ccaccb8be882c0816ee4c4190b63c511959f7. Do not repeat an active or completed compile. Inspect actual task plan, graph guard, pinned source and three test blobs, BUILD SUCCESSFUL and CP_292_WINDOW_GUARD_ANDROID_TEST_COMPILE_PASS receipt and artifact; require absence of APK/AAB/sign/install. If failed, diagnose the exact reason without loosening source-only gate; no compile success claim until verified. Existing 11 JVM cases not repeated. No new visual run: local Linux x86_64 lacks adb/emulator/sdkmanager/Gradle, SDK env/paths and /dev/kvm; previous Ubuntu KVM unavailable, existing macOS Intel AOSP35 failed with Bluetooth SIGABRT and System UI overlays. No independently evidenced healthy disposable supported guest available in this session. Preserve original two attempts of 46458590022 and artifacts15399246794/15400874331; no third attempt or same environment without new independent health evidence. Any future separately qualified guest must use ordinary lab signing, original strict crash/ANR/permission gates, six before/after window receipts, event am_anr and read-only diagnostics, manual unobscured screenshot review and cleanup. No Player rerun or derivative selected; keep 15349673345/15397207055 and nine-case/ten-frame gates. If justified separately, diagnostic-only trace monotonic first lease loss before/after seq3 capture and close without behavior change. Original production candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine, data, legacy and signing remain unchanged. Production owner/IPC, Appearance runtime admission and ARM64/device parity open. No release, promotion, phone, paid infrastructure, TCG, permission/protection changes, system dialog dismissal, log clearing or Bluetooth disable. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "a17ccaccb8be882c0816ee4c4190b63c511959f7",
+  "last_verified_head": "582b53fb0d7c38903f623b8dce730a87f0f60bcc",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -37355,5 +37355,52 @@
     "player_failure_open": true,
     "release": false,
     "next": "291: do not repeat either attempt of Run46458590022 or reuse current macos-15-intel/API35 AOSP configuration for visual qualification without a separately evidenced change to the environment; bounded retry consumed. Attempt2 compact job142011503607 ran actual lab Compose semantics and 6 screenshots with 320x501dp/font1.5/RTL, all semantic assertions and synthetic cancel-confirm passed, BUT all six screenshots display System UI isn't responding and post-crash buffer contains 3 native Bluetooth SIGABRTs. Overall FAIL and visual/runtime environment qualification OPEN. Preserve both immutable artifacts15399246794 and15400874331, plus original Player15349673345 and 288 failure15397207055. No ignore/dismiss/disable system dialog or Bluetooth, no log clearing, no permission or protection changes, TCG, forced vCPU, production/device/release/promotion. Test-only source a17ccaccb8be882c0816ee4c4190b63c511959f7 adds before/after each screenshot UiAutomation window metadata and conservative focus/active/occlusion guard; pure JVM helper cases 11 PASS, actual Android adapter compilation/runtime NOT yet verified. Original workflow remains pinned to dd5d66dbda8594c21398798841675af47f4e456f; do not modify or retry it. A future separately qualified route must compile the adapter, use ordinary lab signing and an independently justified healthy local guest, extract each per-capture windows receipt even on fail, collect events am_anr plus existing crash/ANR buffers and read-only window diagnostics, retain screenshot evidence and manual review; all original checks plus clean visible foreground, no overlay, and cleanup. Do not call new guard physical touch or visual success; may need actual global input checks. If no healthy supported environment available, record blocker and progress independent source work only. Production owner/IPC, Appearance production sign/runtime, ARM64/device parity remain open. Player explicit close failure remains a separate track; no new run, derivative or assertion relaxation; exact lifecycle cause unknown. Verify refs and active statuses before writes; Native-Compose and qa/visual-smoke-45879366577 only; CL/Html/feature/download-stability read-only."
+  },
+  "native_compose_ui_rollout_292": {
+    "entry_head": "582b53fb0d7c38903f623b8dce730a87f0f60bcc",
+    "entry_qa": "9819bdadbf94f66dc44b065fc5862d8cf2beed2f",
+    "qa_head": "aecafab7fc3d83691229d7f55e46f06c56d42b0e",
+    "source_commit": "a17ccaccb8be882c0816ee4c4190b63c511959f7",
+    "session": "memory/sessions/2026-11-30_cp-dl-window-guard-android-compile-292.md",
+    "active_actions_at_entry": 0,
+    "run": 46472481851,
+    "job": 142037769546,
+    "run_attempt": 1,
+    "compile_status": "in_progress",
+    "android_adapter_compiled": false,
+    "compile_artifact": null,
+    "source_only": true,
+    "jvm_checks_repeated": false,
+    "apk_build_requested": false,
+    "signing_requested": false,
+    "android_runtime": false,
+    "local_environment": {
+      "host": "Linux x86_64",
+      "adb": false,
+      "emulator": false,
+      "sdkmanager": false,
+      "gradle": false,
+      "kvm": false,
+      "sdk_env": false,
+      "adb_server_socket": false
+    },
+    "healthy_guest_evidence": false,
+    "visual_run": false,
+    "visual_qualified": false,
+    "old_run_retried": false,
+    "player_rerun": false,
+    "player_derivative": false,
+    "original_player_failure_open": true,
+    "production_owner_ipc_verified": false,
+    "appearance_signing_runtime_open": true,
+    "engine_data_unchanged": true,
+    "legacy_retained": true,
+    "original_candidate_changed": false,
+    "app_code_changed": false,
+    "new_build_triggered": false,
+    "new_qa_run_triggered": true,
+    "physical_arm64_verified": false,
+    "release": false,
+    "next": "292: Verify live Native-Compose and isolated QA refs and all five active Actions statuses first. Review exact new source-only run46472481851/job142037769546, QA aecafab7fc3d83691229d7f55e46f06c56d42b0e, source a17ccaccb8be882c0816ee4c4190b63c511959f7. Do not repeat an active or completed compile. Inspect actual task plan, graph guard, pinned source and three test blobs, BUILD SUCCESSFUL and CP_292_WINDOW_GUARD_ANDROID_TEST_COMPILE_PASS receipt and artifact; require absence of APK/AAB/sign/install. If failed, diagnose the exact reason without loosening source-only gate; no compile success claim until verified. Existing 11 JVM cases not repeated. No new visual run: local Linux x86_64 lacks adb/emulator/sdkmanager/Gradle, SDK env/paths and /dev/kvm; previous Ubuntu KVM unavailable, existing macOS Intel AOSP35 failed with Bluetooth SIGABRT and System UI overlays. No independently evidenced healthy disposable supported guest available in this session. Preserve original two attempts of 46458590022 and artifacts15399246794/15400874331; no third attempt or same environment without new independent health evidence. Any future separately qualified guest must use ordinary lab signing, original strict crash/ANR/permission gates, six before/after window receipts, event am_anr and read-only diagnostics, manual unobscured screenshot review and cleanup. No Player rerun or derivative selected; keep 15349673345/15397207055 and nine-case/ten-frame gates. If justified separately, diagnostic-only trace monotonic first lease loss before/after seq3 capture and close without behavior change. Original production candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine, data, legacy and signing remain unchanged. Production owner/IPC, Appearance runtime admission and ARM64/device parity open. No release, promotion, phone, paid infrastructure, TCG, permission/protection changes, system dialog dismissal, log clearing or Bluetooth disable. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only."
   }
 }
