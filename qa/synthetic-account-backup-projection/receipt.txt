@@ -1,0 +1,11 @@
+PASS initial readiness and repeated display checks=209
+PASS explicit import confirmation and cancellation checks=15
+PASS export snapshot and explicit alternative document checks=18
+PASS commit is not projection and partial result retained checks=20
+PASS hidden view does not cancel owner and late UI is rejected checks=23
+PASS foreign keys and stale owner sequence checks=21
+PASS malformed fresh current event fails closed checks=22
+PASS exhaustive declared phase graph checks=8816
+PASS revision and ordinal bounds checks=19
+PASS foreign thread cannot use public operations checks=4
+CP_ACCOUNT_BACKUP_DISPLAY_JVM_PASS cases=10 assertions=9167 phase_pairs=912 runtime=JVM source=synthetic actions=none
