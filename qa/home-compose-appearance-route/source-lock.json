@@ -1,0 +1,14 @@
+{
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/ui/settings/SettingsActivity.smali": "a81a5bf9f61422c386e786cb17430770ff559200",
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/b34.smali": "96834c96db530e3209097ccad114625d914d0fee",
+  "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/j34.smali": "ea0b23a99a7130dae75ac7d6f47ea7a17f564bc2",
+  "Cinemana_PATCH252_Project/app/res/layout-v22/fragment_settings_list.xml": "ef62c5d160acb245456dc2ee2370fedc5d2a368f",
+  "Cinemana_PATCH252_Project/app/AndroidManifest.xml": "c5b5cd23a99b8f00b943089aebed64f35735f2f9",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/ThemeStudio142.smali": "5943008f6e0dd63e94206e473deec12553983233",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/ThemeEngine142.smali": "10e09031f2932f2e4419996276734b508b164d7c",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/ThemeEngine142$1.smali": "1b8df46eedd5f4a091a76a6a66c6182a568e8592",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/ThemeStudio142$7.smali": "90c30f2e2c2c9f7b6e12232bf786e0232ca2ab42",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/ThemeStudio142$8.smali": "58684f0947c3c0bfceb625ded2c5f6ba48f3495f",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/I18n161.smali": "572f40504a3049a77611a33a1463bb2364aeea62",
+  "Cinemana_PATCH252_Project/app/smali_classes6/com/shabakaty/cinemana/ca1/StartupUpdate160.smali": "74c392d60bdabeee9f92958365c3fe64c751aaf0"
+}
