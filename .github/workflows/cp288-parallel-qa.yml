@@ -1,0 +1,124 @@
+name: CP 288 AOSP API35 boot diagnostics and Compose compile
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp288-parallel-qa.yml', 'qa/cp288/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp288-parallel-qa-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  emulator:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/cp287-macos
+            qa/cp288
+            qa/player-display-runtime-handoff
+            qa/synthetic-player-display-android
+          persist-credentials: false
+      - name: Verify existing Intel Hypervisor framework before SDK or package setup
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp288-readiness"
+          mkdir -p "$E"
+          uname -sm | tee "$E/host.txt"
+          sw_vers >> "$E/host.txt"
+          test "$(uname -m)" = x86_64
+          test "$(sysctl -n kern.hv_support)" = 1
+          test -x "$ANDROID_HOME/emulator/emulator"
+          "$ANDROID_HOME/emulator/emulator" -accel-check > "$E/pre-accel-check.txt" 2>&1
+          python3 qa/cp287-macos/check-accel.py "$E/pre-accel-check.txt" | tee "$E/pre-accel-validation.txt"
+          printf 'CP_287_HVF_PRESENT\n' | tee "$E/hypervisor.txt"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35 emulator platform-tools system-images;android-35;default;x86_64'
+      - name: Provide standard user-space CLI tools for unchanged Bash handoff
+        run: |
+          set -euo pipefail
+          # Ordinary tool installation only. No privileged command, host configuration,
+          # hypervisor change, kernel extension or permission changes.
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          if ! brew list --versions bash >/dev/null 2>&1; then brew install bash; fi
+          if ! brew list --versions coreutils >/dev/null 2>&1; then brew install coreutils; fi
+          B="$(brew --prefix bash)/bin"
+          C="$(brew --prefix coreutils)/libexec/gnubin"
+          test -x "$B/bash"
+          test -x "$C/timeout"
+          test -x "$C/sha256sum"
+          printf '%s\n%s\n' "$B" "$C" >> "$GITHUB_PATH"
+      - name: Boot local API35 and admit only original fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash -n qa/cp288/boot-and-handoff.sh
+          bash qa/cp288/boot-and-handoff.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP288-aosp-api35-readiness-and-handoff
+          path: |
+            ${{ runner.temp }}/cp288-readiness/
+            ${{ runner.temp }}/cp288-handoff/
+            !${{ runner.temp }}/cp288-handoff/**/fixture.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+  compile:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 70c72439c09d8c1586e8d834f8f06a7444ed6edb
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile source only, no package or signing
+        working-directory: patches/compose-lab
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp288-compile"
+          mkdir -p "$E"
+          git rev-parse HEAD | tee "$E/source.txt"
+          test "$(git rev-parse HEAD)" = 70c72439c09d8c1586e8d834f8f06a7444ed6edb
+          test ! -e ../../signing/checkpoint145-debug.keystore
+          for task in compileDebugKotlin compileDebugAndroidTestKotlin; do
+            gradle --no-daemon ":app:$task" --dry-run | tee "$E/$task-plan.txt"
+            sed -E 's/^(:app:bundleDebugClassesToCompileJar) SKIPPED$/CP_288_ALLOWED_INTERNAL_COMPILER_JAR/' "$E/$task-plan.txt" > "$E/$task-plan-guard.txt"
+            if grep -E '^:app:(validateSigning|sign|packageDebug( |$)|packageDebugAndroidTest( |$)|assemble|bundle|publish|install)' "$E/$task-plan-guard.txt"; then
+              echo "Packaging/signing task refused" >&2
+              exit 1
+            fi
+            gradle --no-daemon ":app:$task" | tee "$E/$task.txt"
+          done
+          printf 'CP_288_COMPOSE_COMPILE_PASS source_only=true android_runtime=false\n' | tee "$E/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP288-compose-compile
+          path: ${{ runner.temp }}/cp288-compile/
+          if-no-files-found: warn
+          retention-days: 14
