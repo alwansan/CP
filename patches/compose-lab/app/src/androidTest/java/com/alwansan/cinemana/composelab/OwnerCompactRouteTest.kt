@@ -16,7 +16,10 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.graphics.Bitmap
+import android.graphics.Rect
+import android.view.accessibility.AccessibilityWindowInfo
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -40,14 +43,50 @@ class OwnerCompactRouteTest {
         // QA must explicitly select this class and request the strict viewport gate.
         assumeTrue("dedicated compact viewport admission",InstrumentationRegistry.getArguments().getString("cp289Compact")=="true")
         val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val automation=instrumentation.uiAutomation
+        // Test-observer flag only. Never dismiss or change any system window.
+        val info=automation.serviceInfo
+        info.flags=info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        automation.serviceInfo=info
+        fun windows():List<CompactWindowSample> = automation.windows.map { w ->
+            val rect=Rect()
+            w.getBoundsInScreen(rect)
+            CompactWindowSample(w.root?.packageName?.toString(),w.type,w.layer,w.isActive,w.isFocused,
+                rect.left,rect.top,rect.right,rect.bottom)
+        }
         fun capture(name:String){
             rule.waitForIdle()
-            val image=checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+            val before=runCatching { windows() }
+            val image=checkNotNull(automation.takeScreenshot())
             try {
                 instrumentation.targetContext.openFileOutput("cp289-$name.png",0).use {
                     assertTrue("actual screenshot $name",image.compress(Bitmap.CompressFormat.PNG,100,it))
                 }
             } finally { image.recycle() }
+            val after=runCatching { windows() }
+            val target=instrumentation.targetContext.packageName
+            val problems=mutableListOf<String>()
+            val evidence=buildString {
+                appendLine("stage=$name target=$target")
+                for ((whenCaptured,result) in listOf("before" to before,"after" to after)) {
+                    result.fold(onSuccess={ observed ->
+                        appendLine("$whenCaptured windows=${observed.size}")
+                        observed.forEach { appendLine(it.toString()) }
+                        compactWindowProblem(observed,target,AccessibilityWindowInfo.TYPE_APPLICATION)?.let {
+                            problems.add("$whenCaptured: $it")
+                        }
+                    },onFailure={ error ->
+                        problems.add("$whenCaptured: observer unavailable: ${error.javaClass.simpleName}")
+                    })
+                }
+                appendLine("problems=$problems")
+            }
+            // Preserve the screenshot and observed metadata even when the gate fails.
+            instrumentation.targetContext.openFileOutput("cp289-$name-windows.txt",0).bufferedWriter().use {
+                it.write(evidence)
+            }
+            Log.i("CP289Compact","window gate $name problems=$problems")
+            assertTrue("unobscured lab window required: $name $problems",problems.isEmpty())
         }
         val longTitle=("عنوان حلقة اصطناعي طويل لاختبار التفاف النص والوصول إلى القائمة ".repeat(2)).trim()
         val targetTitle="حلقة الهدف الاصطناعية"
