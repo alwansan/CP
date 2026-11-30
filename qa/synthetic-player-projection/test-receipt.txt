@@ -1,0 +1,10 @@
+PASS initial_and_explicit_open assertions=16
+PASS sample_then_ready assertions=14
+PASS ready_then_sample_and_unknown assertions=8
+PASS wrong_identity_and_sequence assertions=15
+PASS invalid_current_sample_rolls_back assertions=77
+PASS pause_resume_requires_new_lease assertions=21
+PASS episode_owner_and_destroy assertions=31
+PASS bounded_arithmetic_and_stale_invalid_no_effect assertions=9
+PASS owner_thread_confinement assertions=7
+CP_PLAYER_PROJECTION_PASS cases=9 assertions=198 source=synthetic runtime=JVM actions=none
