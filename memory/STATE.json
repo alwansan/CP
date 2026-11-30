@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "download_foreground_notification_source_audit_pass_runtime_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-download-foreground-notification-boundary-283.md",
+  "status": "synthetic_foreground_notification_display_pass_runtime_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-synthetic-foreground-notification-display-284.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "283 source-only FileDownloader library foreground-service notification boundary PASS; 20 exact matching blobs/46 witnesses/354 anchors/46 deletion negatives/21 scoped absences/39 absent literals. No app or QA change.",
-  "next": "283 FileDownloader library foreground-service notification request/configuration/connection/IPC/platform-call boundary CLOSED only for 20 pinned matching source blobs/46 ordered witnesses/354 anchors/46 deletion negatives/21 absence scopes/39 absent literals. Actual original service mode, OS lifecycle, foreground status, notification permission/channel/visibility, custom configuration callers, per-task and other notifications, pending intents/actions, dispatch/delivery/receipt, process freshness, localization/Compose/accessibility/device parity OPEN. Do not treat isRunServiceForeground, isConnected, log or start/stop return as OS proof; one-way IPC is not acknowledgement. Do not substitute any policy. If useful and distinct, 284 may test isolated pure JVM display-only supplied request hint, connection hint, separately supplied OS foreground and notification visibility, permission/channel observation with explicit unknown/missing/unavailable and scope/generation/revision admission; no original service/platform query, notification posting/clearing, permission request or action/receipt inference. Otherwise identify genuinely independent unclosed safe source-only scope or stop explicitly. Verify live refs and active Actions at entry. No replay 265–283, dock/Cast/backup/font233/subtitle236/Appearance239 or Search/Home IME. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list or engine/Room/queue/MKV change, app network, permissions, restart or Compose activation. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim.",
+  "build_note": "284 local synthetic six-field JVM PASS; exact tested QA blobs verified; 283 source boundary remains separately closed. No app/Android change or CI run.",
+  "next": "284 foreground-service notification six-field synthetic sequential display-only JVM contract CLOSED for exact fixture: 15625 fixed-order combinations, 2880 admission orders across four frames, 49 rejected observations, 82 malformed/immutability rejection checks, 518260 ignored synthetic events, 2424621 assertions. 283 pinned source boundary separately CLOSED. Actual OS/service foreground state, notification permission/channel/visibility, service mode and lifecycle, custom config callers, per-task/other notification producers, pending intents/actions, dispatch/delivery/receipt, authenticated owner and real generation/revision/time freshness, concurrency, observer lifecycle, Compose/localization/accessibility/device parity remain OPEN. Never infer acknowledgement from start/stop/one-way return or connected callback, or visibility from permission/channel. No policy change. At next entry verify both live refs and all active Actions statuses; if no authorized ready local Android runtime, identify a genuinely independent useful unclosed safe source-only boundary from matrix/history or stop explicitly; no repetitive synthetic variants for their own sake. No replay 265–284, dock/Cast/backup/font233/subtitle236/Appearance239 or Search/Home IME. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, post/clear notification, restart or Compose activation. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "0545e2a4258f5c938eb9a5dafe9a996983de957e",
+  "last_verified_head": "02d9abe757a20bd8e6cfe8abbe9afb0a73e94a07",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -36930,5 +36930,53 @@
     ],
     "next": "283 FileDownloader library foreground-service notification request/configuration/connection/IPC/platform-call boundary CLOSED only for 20 pinned matching source blobs/46 ordered witnesses/354 anchors/46 deletion negatives/21 absence scopes/39 absent literals. Actual original service mode, OS lifecycle, foreground status, notification permission/channel/visibility, custom configuration callers, per-task and other notifications, pending intents/actions, dispatch/delivery/receipt, process freshness, localization/Compose/accessibility/device parity OPEN. Do not treat isRunServiceForeground, isConnected, log or start/stop return as OS proof; one-way IPC is not acknowledgement. Do not substitute any policy. If useful and distinct, 284 may test isolated pure JVM display-only supplied request hint, connection hint, separately supplied OS foreground and notification visibility, permission/channel observation with explicit unknown/missing/unavailable and scope/generation/revision admission; no original service/platform query, notification posting/clearing, permission request or action/receipt inference. Otherwise identify genuinely independent unclosed safe source-only scope or stop explicitly. Verify live refs and active Actions at entry. No replay 265–283, dock/Cast/backup/font233/subtitle236/Appearance239 or Search/Home IME. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list or engine/Room/queue/MKV change, app network, permissions, restart or Compose activation. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim.",
     "doc": "memory/sessions/2026-11-30_cp-dl-download-foreground-notification-boundary-283.md"
+  },
+  "native_compose_ui_rollout_284": {
+    "entry_native_compose": "02d9abe757a20bd8e6cfe8abbe9afb0a73e94a07",
+    "entry_qa": "7d7932918078818e50f25bd18714032ca28a3af0",
+    "qa_commit": "8669b63f20f75de33935e1bdad5d707133724afa",
+    "session": "memory/sessions/2026-11-30_cp-dl-synthetic-foreground-notification-display-284.md",
+    "scope": "synthetic sequential JVM display only",
+    "status": "PASS",
+    "active_actions_at_entry_and_pre_qa_write": {
+      "queued": 0,
+      "in_progress": 0,
+      "waiting": 0,
+      "requested": 0,
+      "pending": 0
+    },
+    "qa_runs_observed": 0,
+    "local_jdk": "OpenJDK 21.0.12.1",
+    "compile": "javac --release 17 -Xlint:all -Werror",
+    "dependency": "java.base only",
+    "counts": {
+      "grid": 15625,
+      "orders": 2880,
+      "rejected": 49,
+      "malformed": 82,
+      "ignored_returns": 518260,
+      "assertions": 2424621
+    },
+    "tested_blobs": {
+      "ForegroundDisplay.java": "a2cc3b8adfebb10a033825de94a776150a61d715",
+      "ForegroundDisplayTest.java": "c39c5624086102fedf83d84892a81aa0b79fbe03",
+      "stdout.txt": "e25f156778e1b394761216532d1d23bc3fdc632a",
+      "README.md": "341ee9587934d4a56ceb0fe1102b307aa5d19a09"
+    },
+    "fields": [
+      "REQUEST_HINT",
+      "CONNECTION_HINT",
+      "OS_FOREGROUND",
+      "VISIBILITY",
+      "PERMISSION",
+      "CHANNEL"
+    ],
+    "android_runtime": "not tested; local authorized ready runtime not established",
+    "app_code_changed": false,
+    "new_build_triggered": false,
+    "route_promoted": false,
+    "candidate_artifact": 15311175135,
+    "source_session_283_closed": true,
+    "next": "284 foreground-service notification six-field synthetic sequential display-only JVM contract CLOSED for exact fixture: 15625 fixed-order combinations, 2880 admission orders across four frames, 49 rejected observations, 82 malformed/immutability rejection checks, 518260 ignored synthetic events, 2424621 assertions. 283 pinned source boundary separately CLOSED. Actual OS/service foreground state, notification permission/channel/visibility, service mode and lifecycle, custom config callers, per-task/other notification producers, pending intents/actions, dispatch/delivery/receipt, authenticated owner and real generation/revision/time freshness, concurrency, observer lifecycle, Compose/localization/accessibility/device parity remain OPEN. Never infer acknowledgement from start/stop/one-way return or connected callback, or visibility from permission/channel. No policy change. At next entry verify both live refs and all active Actions statuses; if no authorized ready local Android runtime, identify a genuinely independent useful unclosed safe source-only boundary from matrix/history or stop explicitly; no repetitive synthetic variants for their own sake. No replay 265–284, dock/Cast/backup/font233/subtitle236/Appearance239 or Search/Home IME. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, post/clear notification, restart or Compose activation. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only."
   }
 }
