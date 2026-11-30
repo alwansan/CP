@@ -50,7 +50,7 @@ jobs:
           bash -n qa-checkout/qa/appearance-compose-host-fixture/run.sh
           python3 -m py_compile qa-checkout/qa/appearance-compose-host-fixture/verify.py
           project=source/patches/native-compose-appearance-host
-          gradle --no-daemon -p "$project" :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee "$out/build.txt"
+          gradle --no-daemon --stacktrace -p "$project" :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee "$out/build.txt"
           for apk in "$project/app/build/outputs/apk/debug/app-debug.apk" "$project/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"; do
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
             "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$apk" | tee -a "$out/permissions.txt"
