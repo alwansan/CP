@@ -34,6 +34,9 @@ for name,sha in locks.items():
 
 '''
         data=replace_once(data,block,"")
+        # Remove fixture-only geometry logging; rendering is unchanged.
+        data=replace_once(data,"                                        if (activity.packageName == \"com.alwansan.cinemana.appearanceprobe\") {\n                                            Log.i(\"CPAppearanceHost\", \"CP_APPEARANCE_MEASURE index=$index originalWidth=${row.widthPx} originalHeight=${row.heightPx} originalBaseline=${row.baselinePx} childHeight=${child.height} childBaseline=$childBaseline placedTop=$top\")\n                                        }\n","")
+        assert "CP_APPEARANCE_MEASURE" not in data
         assert data.count("@JvmStatic fun attachReadOnly(activity: Activity): AutoCloseable")==1
         assert "attachFixture" not in data and "appearanceprobe" not in data
     (dst/name).write_text(data,encoding="utf-8")
