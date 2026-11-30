@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_original_host_static_qualified_runtime_admission_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-runtime-admission-review-254.md",
+  "status": "appearance_original_host_payload_verifier_ready_runtime_admission_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-payload-admission-verifier-255.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Static qualification closed; signing route reviewed historically, no derived payload or live signer attestation, no runtime.",
-  "next": "Do not repeat any closed gate. Static preflight is CLOSED (46349901961); actual ThemeStudio142 runtime admission remains OPEN, not failed. Existing normal CI signing configuration historically worked for original candidate and separate instrumentation only; availability for a new derivative has not been exercised, and 15345683850 contains receipts, not new DEX bytes. Next distinct stage, if authorized existing signing is usable without any protection change, is a strictly isolated pre-install payload/certificate/identity admission gate, no emulator or runtime until pass; reproduce only needed overlay bytes to locked digest (not a repeat of prior visual tests), require exact fixed APK and all non-signature payload bytes except classes12.dex, unchanged binary manifest/resources/permissions/components, same cert using ordinary signing, explicit separate instrumentation, no new exports/default activation, no APK publication. If any mismatch or unavailable signing, stop without install. Then actual original header/rows/accessibility/real header touch/return, unchanged dedicated prefs including disk receipt, cleanup/restoration and live PNGs, no preset/TMDB/login/network override. Preserve fixed candidate15311175135, failures46347986403/46348272031 and closed fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
+  "build_note": "Read-only payload admission verifier and actual comparator baseline pass; no actual signed derivative, SDK signer absent locally, runtime open.",
+  "next": "Read-only admission verifier implemented and baseline checked. Do not repeat static/fixture/visual gates. Real derivative acceptance remains OPEN: only use existing explicitly authorized ordinary signing route if live availability is established, without new credential path or protection change. The qualified new DEX bytes are absent from the receipt artifact; reproduce only the required locked payload if a normal route is available. Before any install, use exact QA verifier blob e3f125f2e802ea25059f549dfd11070d193662d3 to require identical retained payloads and compression/alignment, locked manifest/resources/new DEX and SDK apksigner v1/v2/v3 exact certificate; independently verify separate instrumentation identity/permissions. No actual derivative, runtime, preset/TMDB/login/network override. If ordinary signing remains unavailable, record blocker and choose another independent safe task rather than replaying closed tests. Preserve fixed candidate15311175135, failures46347986403/46348272031, fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "6878cff580777e4b50fc4573d0d66d689ce0bb01",
+  "last_verified_head": "fb61fd8ecec66dea9e74cecf54d4f8f8f3bd1933",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -34934,5 +34934,49 @@
     ],
     "next": "Do not repeat any closed gate. Static preflight is CLOSED (46349901961); actual ThemeStudio142 runtime admission remains OPEN, not failed. Existing normal CI signing configuration historically worked for original candidate and separate instrumentation only; availability for a new derivative has not been exercised, and 15345683850 contains receipts, not new DEX bytes. Next distinct stage, if authorized existing signing is usable without any protection change, is a strictly isolated pre-install payload/certificate/identity admission gate, no emulator or runtime until pass; reproduce only needed overlay bytes to locked digest (not a repeat of prior visual tests), require exact fixed APK and all non-signature payload bytes except classes12.dex, unchanged binary manifest/resources/permissions/components, same cert using ordinary signing, explicit separate instrumentation, no new exports/default activation, no APK publication. If any mismatch or unavailable signing, stop without install. Then actual original header/rows/accessibility/real header touch/return, unchanged dedicated prefs including disk receipt, cleanup/restoration and live PNGs, no preset/TMDB/login/network override. Preserve fixed candidate15311175135, failures46347986403/46348272031 and closed fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-runtime-admission-review-254.md"
+  },
+  "native_compose_ui_rollout_255": {
+    "entry_head": "fb61fd8ecec66dea9e74cecf54d4f8f8f3bd1933",
+    "entry_qa": "0976ddc27796f7afb5c6568495efadc0e504d583",
+    "qa_head": "2234d63d892d8fd9da958eb8625f3325530e1616",
+    "static_run": 46349901961,
+    "static_qualified": true,
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_zip_bytes": 58346644,
+    "candidate_apk_bytes": 58346053,
+    "candidate_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "apk_entries": 2699,
+    "payload_entries": 2696,
+    "stored_entries": 1399,
+    "stored_native_libraries": 4,
+    "alignment_checked": true,
+    "inventory_sha256": "0a8c4b12d4ea93f6442bac6f48a080b5bcd4bf5d9e16159b2d158dc310c20d7d",
+    "verifier_blob": "e3f125f2e802ea25059f549dfd11070d193662d3",
+    "python_compile": true,
+    "synthetic_positive": 2,
+    "synthetic_negative": 11,
+    "baseline_pass": true,
+    "local_sdk_signature_verified": false,
+    "actual_derivative_accepted": false,
+    "current_derivative_signer_verified": false,
+    "original_derivative_assembled": false,
+    "original_derivative_signed": false,
+    "installed": false,
+    "runtime_linkage": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": false,
+    "retained_failures": [
+      46347986403,
+      46348272031
+    ],
+    "next": "Read-only admission verifier implemented and baseline checked. Do not repeat static/fixture/visual gates. Real derivative acceptance remains OPEN: only use existing explicitly authorized ordinary signing route if live availability is established, without new credential path or protection change. The qualified new DEX bytes are absent from the receipt artifact; reproduce only the required locked payload if a normal route is available. Before any install, use exact QA verifier blob e3f125f2e802ea25059f549dfd11070d193662d3 to require identical retained payloads and compression/alignment, locked manifest/resources/new DEX and SDK apksigner v1/v2/v3 exact certificate; independently verify separate instrumentation identity/permissions. No actual derivative, runtime, preset/TMDB/login/network override. If ordinary signing remains unavailable, record blocker and choose another independent safe task rather than replaying closed tests. Preserve fixed candidate15311175135, failures46347986403/46348272031, fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-payload-admission-verifier-255.md"
   }
 }
