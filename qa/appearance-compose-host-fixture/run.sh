@@ -15,10 +15,15 @@ offline_samples(){
   for attempt in $(seq 1 30); do
     adb shell dumpsys connectivity > "$report/$phase-current.txt"
     { adb shell settings get global airplane_mode_on; adb shell settings get global wifi_on; } | tr -d '\r' > "$report/$phase-settings-current.txt"
-    if python3 "$checker" "$report/$phase-current.txt" offline && test "$(xargs < "$report/$phase-settings-current.txt")" = "1 0"; then
+    adb shell cmd wifi status > "$report/$phase-wifi-current.txt"
+    cp "$report/$phase-current.txt" "$report/$phase-attempt-$attempt-connectivity.txt"
+    cp "$report/$phase-settings-current.txt" "$report/$phase-attempt-$attempt-settings.txt"
+    cp "$report/$phase-wifi-current.txt" "$report/$phase-attempt-$attempt-wifi.txt"
+    if python3 "$checker" "$report/$phase-current.txt" offline "$report/$phase-settings-current.txt" "$report/$phase-wifi-current.txt"; then
       n=$((n+1))
       cp "$report/$phase-current.txt" "$report/$phase-offline-$n.txt"
       cp "$report/$phase-settings-current.txt" "$report/$phase-settings-$n.txt"
+      cp "$report/$phase-wifi-current.txt" "$report/$phase-wifi-$n.txt"
       if test "$n" = 3; then return 0; fi
     else
       n=0

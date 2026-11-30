@@ -1,13 +1,12 @@
 import hashlib,json,re,struct,sys,zlib
 from pathlib import Path
+from offline import require as offline,selftest
 r=Path(sys.argv[1])
-def offline(p):
-    s=p.read_text()
-    assert re.search(r'Active default network:\s*none',s),p
-    m=re.search(r'Current Networks:\s*\n(.*?)(?=\n\S|\Z)',s,re.S)
-    assert m and not m.group(1).strip(),p
-if len(sys.argv)==3 and sys.argv[2]=="offline":
-    offline(r)
+if len(sys.argv)==2 and sys.argv[1]=="selftest":
+    selftest()
+    sys.exit()
+if len(sys.argv)==5 and sys.argv[2]=="offline":
+    offline(r,sys.argv[3],sys.argv[4])
     sys.exit()
 s=(r/'instrumentation.txt').read_text()
 assert 'INSTRUMENTATION_CODE: -1' in s and 'OK (3 tests)' in s,s
@@ -26,8 +25,7 @@ anr=(r/'lastanr.txt').read_text()
 assert 'no anr has occurred since boot' in anr.lower(),anr
 for phase in ['before','after']:
     for n in range(1,4):
-        offline(r/f'{phase}-offline-{n}.txt')
-        assert (r/f'{phase}-settings-{n}.txt').read_text().split()==['1','0']
+        offline(r/f'{phase}-offline-{n}.txt',r/f'{phase}-settings-{n}.txt',r/f'{phase}-wifi-{n}.txt')
 rows=[]
 for label in ['fixture-original','fixture-compose','fixture-restored']:
     b=(r/f'{label}.png').read_bytes()

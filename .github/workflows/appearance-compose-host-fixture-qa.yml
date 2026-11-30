@@ -48,7 +48,8 @@ jobs:
           done < qa-checkout/qa/appearance-compose-host-fixture/source.lock
           cp qa-checkout/qa/appearance-compose-host-fixture/source.lock "$out/source.lock"
           bash -n qa-checkout/qa/appearance-compose-host-fixture/run.sh
-          python3 -m py_compile qa-checkout/qa/appearance-compose-host-fixture/verify.py
+          python3 -m py_compile qa-checkout/qa/appearance-compose-host-fixture/{verify,offline}.py
+          python3 qa-checkout/qa/appearance-compose-host-fixture/verify.py selftest | tee "$out/offline-selftest.txt"
           project=source/patches/native-compose-appearance-host
           gradle --no-daemon --stacktrace -p "$project" :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee "$out/build.txt"
           for apk in "$project/app/build/outputs/apk/debug/app-debug.apk" "$project/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"; do
