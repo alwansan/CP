@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "font_root_outline_coverage_pass_closed_bounded_gate",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-font-root-outline-233.md",
+  "status": "original_subtitle_route_dual_receipt_pass_closed_bounded_gate",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-subtitle-receipt-closure-236.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Pure and detached batch handoff fixture ART scopes CLOSED. 46315548235/15332052041 independently reviewed; same candidate, no app changes or new build.",
-  "next": "Enlarged-font1.3 RTL dock + actual original Account/Settings list/General entry-return-rollback gate PASS/CLOSED on exact same intermediate signed candidate, run46323988016/art15335346938 independently verified ZIP/raw/PNG. Preserve three historical failures; do not replay font workload. Audit remaining unclosed route/receipt/destination/dispatch/render/accessibility/performance gates against exact candidate evidence, choose distinct authorized untested offline gate if possible. If service/identity/device dependence record blocked without bypass. Search/Home IME FAILED/BLOCKED no third retry; Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone open. No default/final/old UI disable; owner/queue/legacy retained.",
+  "next": "Original subtitle entry/preview/return gate CLOSED. Do not repeat run46326662773 or font gate233, preserve all historical failures. Next distinct candidate route: actual local Appearance/Theme Studio from Account/Settings and Back. Pinned source shows exact ca1_theme_studio142 tag -> SettingsActivity.openThemeStudio -> ThemeStudio142 (not exported). Exclude TMDB API row, keys and credentials. Before runtime trace ThemeStudio142 build/updatePreview, ThemeEngine142.prepare/apply and callbacks/preferences; only observation-safe entry/visible local preview/read-only controls/return/rollback; no preset/toggle/save/custom changes. If unsafe or dependent on service/identity/device, document blocked and choose another unclosed authorized offline gate. Search/Home IME FAILED/BLOCKED no retry; Guest Seek BLOCKED; loaded routes, receipt/destination/dispatch, full renderer/accessibility/performance, physical ARM64/phone OPEN. No default/final release, no old UI disable, no auth/permission bypass, no secrets or force push; only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "864f01936782995f978b5e592674de1293eab232",
+  "last_verified_head": "117e8e251727b0e72daf3bf0c318f4113943a4dc",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33541,5 +33541,145 @@
     "actual_arm64_verified": false,
     "final_apk": false,
     "next": "Enlarged-font1.3 RTL dock + actual original Account/Settings list/General entry-return-rollback gate PASS/CLOSED on exact same intermediate signed candidate, run46323988016/art15335346938 independently verified ZIP/raw/PNG. Preserve three historical failures; do not replay font workload. Audit remaining unclosed route/receipt/destination/dispatch/render/accessibility/performance gates against exact candidate evidence, choose distinct authorized untested offline gate if possible. If service/identity/device dependence record blocked without bypass. Search/Home IME FAILED/BLOCKED no third retry; Guest Seek BLOCKED; loaded routes/full renderer/full accessibility/performance/physical ARM64/phone open. No default/final/old UI disable; owner/queue/legacy retained."
+  },
+  "native_compose_ui_rollout_234": {
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "app_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "entry_head": "4454979b809bae3cb33c3e17fee74313e5c4401c",
+    "entry_qa": "174392dd1ee7528fbbb14e08b6b1921e77f9ae53",
+    "qa": "582c3e12d0889ba435c20cbba4c840c0ef1c7b50",
+    "first_failed_run": {
+      "run": 46325645660,
+      "prepare": 141543672969,
+      "reason": "javac stale general identifiers"
+    },
+    "corrected_gate": {
+      "run": 46325719792,
+      "prepare": 141543911319,
+      "job": 141544022580,
+      "status": "in_progress_at_session234",
+      "runtime_verified": false
+    },
+    "new_qa_run_triggered": true,
+    "qa_code_changed": true,
+    "doc": "memory/sessions/2026-11-30_cp-dl-subtitle-settings-route-234.md"
+  },
+  "native_compose_ui_rollout_235": {
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "app_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "entry_head": "cc8e1343c3d8ae41b6d3db9eb8b4d91bf52fab0c",
+    "entry_qa": "582c3e12d0889ba435c20cbba4c840c0ef1c7b50",
+    "qa": "7e4144a2f69568c4c34ab0655065b8309722fd27",
+    "failed_gate": {
+      "run": 46325719792,
+      "job": 141544022580,
+      "artifact": 15335747968,
+      "conclusion": "failure",
+      "instrumentation_code": -1,
+      "original_clear_markers": 13,
+      "missing": "compose-profile",
+      "png_files": 14,
+      "zip_sha256": "5c2da2e7b1f3bfd37d4cb7453b9ca1632d429cdfa575920e02a5905086066224"
+    },
+    "corrected_gate": {
+      "run": 46326662773,
+      "prepare": 141546924442,
+      "job": 141547009813,
+      "status": "in_progress_at_session235",
+      "runtime_verified": false
+    },
+    "new_qa_run_triggered": true,
+    "qa_code_changed": true,
+    "doc": "memory/sessions/2026-11-30_cp-dl-subtitle-capture-receipt-235.md"
+  },
+  "native_compose_ui_rollout_236": {
+    "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_id": 15311175135,
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "legacy_retained": true,
+    "actual_arm64_verified": false,
+    "final_apk": false,
+    "app_code_changed": false,
+    "search_ime_status": "FAILED_BLOCKED_NO_THIRD_RETRY",
+    "guest_seek_status": "BLOCKED",
+    "entry_head": "117e8e251727b0e72daf3bf0c318f4113943a4dc",
+    "entry_qa": "7e4144a2f69568c4c34ab0655065b8309722fd27",
+    "qa": "7e4144a2f69568c4c34ab0655065b8309722fd27",
+    "previous_failed_runs": [
+      46325645660,
+      46325719792
+    ],
+    "closed_gate": {
+      "run": 46326662773,
+      "prepare_job": 141546924442,
+      "job": 141547009813,
+      "artifact": 15336685156,
+      "zip_bytes": 2850599,
+      "zip_sha256": "ac4cf8811c0ce14663edff08322443e33a21bd82996a8dc8396ce282874bfcf4",
+      "entries": 87,
+      "crc": "pass",
+      "conclusion": "success",
+      "instrumentation_code": -1,
+      "runtime_exit": 0,
+      "cleanup_exit": 0,
+      "scope": "actual original Account/Settings/Subtitles local preview/return/rollback, legacy and explicit Compose dock, fresh offline API35 x86_64",
+      "source_verified": true,
+      "recorded_same_signer": true,
+      "independent_apk_probe_rehash": false,
+      "original_clear_markers": 14,
+      "log_receipts": 14,
+      "instrumentation_receipts": 14,
+      "raw_json_match": true,
+      "all_png_hash_size_match": true,
+      "app_offline_observations": 26,
+      "taps": 8,
+      "backs": 4,
+      "requests": 2,
+      "acks": 2,
+      "measured_controls": 6,
+      "values_equal": true,
+      "rollback": true,
+      "png_files": 14,
+      "distinct_pngs": 11,
+      "visual_review": true,
+      "crash_anr": "clean",
+      "offline_before_install": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "offline_before_runtime": [
+        true,
+        true,
+        true
+      ],
+      "offline_after_runtime": [
+        true,
+        true,
+        true
+      ],
+      "compose_settings_renderer": false,
+      "playback_verified": false,
+      "full_parity": false
+    },
+    "new_qa_run_triggered": false,
+    "qa_code_changed": false,
+    "next": "Original subtitle entry/preview/return gate CLOSED. Do not repeat run46326662773 or font gate233, preserve all historical failures. Next distinct candidate route: actual local Appearance/Theme Studio from Account/Settings and Back. Pinned source shows exact ca1_theme_studio142 tag -> SettingsActivity.openThemeStudio -> ThemeStudio142 (not exported). Exclude TMDB API row, keys and credentials. Before runtime trace ThemeStudio142 build/updatePreview, ThemeEngine142.prepare/apply and callbacks/preferences; only observation-safe entry/visible local preview/read-only controls/return/rollback; no preset/toggle/save/custom changes. If unsafe or dependent on service/identity/device, document blocked and choose another unclosed authorized offline gate. Search/Home IME FAILED/BLOCKED no retry; Guest Seek BLOCKED; loaded routes, receipt/destination/dispatch, full renderer/accessibility/performance, physical ARM64/phone OPEN. No default/final release, no old UI disable, no auth/permission bypass, no secrets or force push; only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-subtitle-receipt-closure-236.md"
   }
 }
