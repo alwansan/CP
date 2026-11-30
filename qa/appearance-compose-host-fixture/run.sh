@@ -58,6 +58,13 @@ for label in fixture-original fixture-compose fixture-restored; do
     echo "CP_APPEARANCE_CAPTURE_MISSING_OR_INVALID $label" | tee -a "$report/capture-errors.txt"
   fi
 done
+{
+  adb uninstall "$pkg.test"
+  adb uninstall "$pkg"
+  adb shell pm list packages "$pkg" | tr -d '\r' > "$report/packages-after-uninstall.txt"
+  test ! -s "$report/packages-after-uninstall.txt"
+  echo CP_APPEARANCE_FIXTURE_UNINSTALL_PASS packagesAbsent=true
+} | tee "$report/uninstall-witness.txt"
 offline_samples after
 test "$status" = 0
 python3 "$checker" "$report" | tee "$report/witness.txt"

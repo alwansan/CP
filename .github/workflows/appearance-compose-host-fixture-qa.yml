@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 'c697fe8def1997a981d5e4499639e5921f71ca03'
+          ref: '9bc4b03c3c03c899d33880eea1845685a5e29c25'
           path: source
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -41,7 +41,7 @@ jobs:
           mkdir -p "$out"
           git -C source rev-parse HEAD > "$out/source-head.txt"
           git -C qa-checkout rev-parse HEAD > "$out/qa-head.txt"
-          test "$(cat "$out/source-head.txt")" = 'c697fe8def1997a981d5e4499639e5921f71ca03'
+          test "$(cat "$out/source-head.txt")" = '9bc4b03c3c03c899d33880eea1845685a5e29c25'
           test "$(cat "$out/qa-head.txt")" = "$GITHUB_SHA"
           while read -r sha path; do
             test "$(git -C source hash-object "$path")" = "$sha"
@@ -50,7 +50,7 @@ jobs:
           bash -n qa-checkout/qa/appearance-compose-host-fixture/run.sh
           test "$(git -C qa-checkout hash-object qa/home-compose-search-query-settled/boot.py)" = d70940ba745e7c445d3fbd51889f74d4dc0b7d86
           test "$(git -C qa-checkout hash-object qa/home-compose-nested-reselect/preflight.py)" = 4f08d3f741e9b582991f7305d1f856e543868be8
-          python3 -m py_compile qa-checkout/qa/appearance-compose-host-fixture/{verify,offline,readiness}.py
+          python3 -m py_compile qa-checkout/qa/appearance-compose-host-fixture/{verify,offline,readiness,visual}.py
           python3 qa-checkout/qa/appearance-compose-host-fixture/readiness.py selftest | tee "$out/readiness-selftest.txt"
           python3 qa-checkout/qa/appearance-compose-host-fixture/verify.py selftest | tee "$out/offline-selftest.txt"
           project=source/patches/native-compose-appearance-host
