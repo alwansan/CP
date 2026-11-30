@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_original_host_payload_verifier_ready_runtime_admission_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-payload-admission-verifier-255.md",
+  "status": "player_lifecycle_source_audit_complete_appearance_runtime_admission_open",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-player-lifecycle-boundary-256.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Read-only payload admission verifier and actual comparator baseline pass; no actual signed derivative, SDK signer absent locally, runtime open.",
-  "next": "Read-only admission verifier implemented and baseline checked. Do not repeat static/fixture/visual gates. Real derivative acceptance remains OPEN: only use existing explicitly authorized ordinary signing route if live availability is established, without new credential path or protection change. The qualified new DEX bytes are absent from the receipt artifact; reproduce only the required locked payload if a normal route is available. Before any install, use exact QA verifier blob e3f125f2e802ea25059f549dfd11070d193662d3 to require identical retained payloads and compression/alignment, locked manifest/resources/new DEX and SDK apksigner v1/v2/v3 exact certificate; independently verify separate instrumentation identity/permissions. No actual derivative, runtime, preset/TMDB/login/network override. If ordinary signing remains unavailable, record blocker and choose another independent safe task rather than replaying closed tests. Preserve fixed candidate15311175135, failures46347986403/46348272031, fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
+  "build_note": "Independent six-blob original player lifecycle source audit passed; no runtime or original derivative, Appearance signing admission open.",
+  "next": "Appearance static link qualified and payload verifier ready; actual normally signed derivative admission remains OPEN, no live signing availability proved, no repeat of closed gates. Independent player lifecycle source audit CLOSED within source-only scope (QA 6cbd9958a1d1a3353463aaed0f54d1c9d7d8e32e, 6 exact blobs, 19 witnesses, 118 ordered anchors, 11 negative mutations rejected). Next distinct safe step: isolated synthetic display-only player state projection with immutable supplied scalars, stable owner/route identity, no actual player/seek/progress/subtitle observer invocation, no network or permission changes, explicit close/restore; test stale and late state rejection, lifecycle and no actions. No production model or media, no direct app launch/injected model as substitute. Actual original player entry/playback and appearance runtime remain open until authorized ordinary signer and/or isolated device/owned media and existing route available. Preserve fixed candidate15311175135, failures46347986403/46348272031, fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "fb61fd8ecec66dea9e74cecf54d4f8f8f3bd1933",
+  "last_verified_head": "2963ea79417cca2bd5a581dfd59d54f54a912caa",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -34978,5 +34978,43 @@
     ],
     "next": "Read-only admission verifier implemented and baseline checked. Do not repeat static/fixture/visual gates. Real derivative acceptance remains OPEN: only use existing explicitly authorized ordinary signing route if live availability is established, without new credential path or protection change. The qualified new DEX bytes are absent from the receipt artifact; reproduce only the required locked payload if a normal route is available. Before any install, use exact QA verifier blob e3f125f2e802ea25059f549dfd11070d193662d3 to require identical retained payloads and compression/alignment, locked manifest/resources/new DEX and SDK apksigner v1/v2/v3 exact certificate; independently verify separate instrumentation identity/permissions. No actual derivative, runtime, preset/TMDB/login/network override. If ordinary signing remains unavailable, record blocker and choose another independent safe task rather than replaying closed tests. Preserve fixed candidate15311175135, failures46347986403/46348272031, fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-payload-admission-verifier-255.md"
+  },
+  "native_compose_ui_rollout_256": {
+    "entry_head": "2963ea79417cca2bd5a581dfd59d54f54a912caa",
+    "entry_qa": "2234d63d892d8fd9da958eb8625f3325530e1616",
+    "qa_head": "6cbd9958a1d1a3353463aaed0f54d1c9d7d8e32e",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "appearance_static_qualified": true,
+    "appearance_runtime_admission_open": true,
+    "current_derivative_signer_verified": false,
+    "player_source_audit_pass": true,
+    "source_blobs": 6,
+    "source_witnesses": 19,
+    "ordered_anchors": 118,
+    "negative_mutations_rejected": 11,
+    "core_js_executed": true,
+    "node_cli_locally_executed": false,
+    "audit_blob": "e21681b2195693bfdd1718f9306ee85e45bb69cd",
+    "receipt_blob": "ab14ea822e4c330fcaf01518f1ef04cd48ae8060",
+    "player_launched": false,
+    "player_runtime_verified": false,
+    "persistence_verified": false,
+    "original_derivative_assembled": false,
+    "original_derivative_signed": false,
+    "installed": false,
+    "original_renderer_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": false,
+    "retained_failures": [
+      46347986403,
+      46348272031
+    ],
+    "next": "Appearance static link qualified and payload verifier ready; actual normally signed derivative admission remains OPEN, no live signing availability proved, no repeat of closed gates. Independent player lifecycle source audit CLOSED within source-only scope (QA 6cbd9958a1d1a3353463aaed0f54d1c9d7d8e32e, 6 exact blobs, 19 witnesses, 118 ordered anchors, 11 negative mutations rejected). Next distinct safe step: isolated synthetic display-only player state projection with immutable supplied scalars, stable owner/route identity, no actual player/seek/progress/subtitle observer invocation, no network or permission changes, explicit close/restore; test stale and late state rejection, lifecycle and no actions. No production model or media, no direct app launch/injected model as substitute. Actual original player entry/playback and appearance runtime remain open until authorized ordinary signer and/or isolated device/owned media and existing route available. Preserve fixed candidate15311175135, failures46347986403/46348272031, fixture250/Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek, engine/Room/queue/MKV/legacy.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-player-lifecycle-boundary-256.md"
   }
 }
