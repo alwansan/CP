@@ -1,0 +1,36 @@
+info: kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)
+1da367bd8490f4b447809edf9718af22cad1e572
+d0f590bee4aa0d8e052c3f30f22d08268af82185
+9610e0b6254e93d071a773f38b3576d15f581786
+040c2624c233e1e1e9a85d460638ea8924692d14
+c0bee3b0ba9f71bf7441955d302fdcf0aed8612c
+fb2c2870954f5a7e5616581b281847797b57765a
+c6e5f9ceb621a3a862734e21f34216f221aa4002
+16ff20f8d7db2d8103e00ceed266826f4542057e
+CaptureReceipt.kt:144:34: warning: unnecessary non-null assertion (!!) on a non-null receiver of type Path
+            Files.writeString(dir!!.resolve("verdict.txt"),"$reason\nvisual_qualified=false\n",CREATE_NEW)
+                                 ^
+PASS durable pre claim precedes every callback and full chain accepts
+PASS new gate cannot repeat capture after acceptance
+PASS same gate cannot repeat capture
+PASS separate registered shot can complete
+PASS capture exception consumes pre and post and retains observations
+PASS missing after consumes pre and post
+PASS encoder failure consumes pre and post retains encoded prefix
+PASS expired ticket burns capture slot without observation
+PASS wrong clock domain invokes no callbacks
+PASS clock throws before observation burns pre slot
+PASS clock failure after encoding cannot accept valid receipt
+PASS missing pre mirror rejects before all callbacks
+PASS partial pre record rejects without repair
+PASS missing post mirror burns pre and never observes
+PASS post stage already consumed cannot start capture
+PASS corrupt matching post chain rejects before callbacks
+PASS stage journal substitution rejects via pinned headers
+PASS missing or overlapping archive roots burn pre without capture
+PASS explicit reinitialization of used or partial session refuses
+PASS unknown ticket context rejected at construction
+PASS real new JVM halts before observation then restart cannot capture
+PASS real new JVM halts inside capture then restart cannot recapture
+PASS two real JVMs compete and exactly one enters capture
+CP_303_PRE_CAPTURE_PASS cases=23 synthetic=true android_runtime=false visual_qualified=false
