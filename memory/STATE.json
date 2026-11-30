@@ -12,10 +12,10 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "app_owned_task_notification_source_trace_closed_runtime_open",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-app-owned-task-notification-source-boundary-286.md",
+  "status": "parallel_qa_and_compose_287_source_compile_pass_runtime_pending",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-parallel-api35-compose-review-287.md",
   "verified_at": "2026-11-30",
-  "app_code_changed": false,
+  "app_code_changed": true,
   "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "285 source-only FileDownloader per-task notification boundary PASS; 9 pinned matching blobs/62 witnesses/320 anchors/62 deletion negatives/10 absence scopes/44 absent literals. No app or QA change.",
-  "next": "286 positive pinned source trace CLOSED for the specific app-owned ey0→mc4→i13/g13/h13→x41/bc1→xj registration/build/post boundary, 18 matching existing source blobs; error conditional notify, finished bc1 skips notify, and error retry extra defaults to zero and receiver requests RenewPathsWorker rather than direct per-task restart. No tests or execution. Do not infer runtime delivery, channel, permission, active visibility, action receipt, real identity, output readiness or all-program absence. STOP this source-only chain here unless a genuinely independent useful positive source path exists and remains within authorization; no repeat 265–286 or redundant synthetic test. Preserve 285 library and 283 foreground-service boundaries. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, notification posting/clearing, restart or Compose activation. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only. Verify both refs and five active Actions statuses before writes.",
+  "build_note": "287 main Kotlin compile PASS; instrumentation-source compile guard false-positive corrected separately. No APK built or signed/release. Mac HVF, SDK and CLI setup PASS; runtime not established.",
+  "next": "287: review exact runs 46450675328/job141960015919 (HVF, SDK and CLI setup passed, boot/handoff in progress; runtime unproven) and 46451031230/job141961325539 (test source compile, in progress) before further writes/rerun. Main Kotlin compile PASS at fedcbda4a7c610aaf8f14b2f3acf83052fc06e99. Require actual clean local API35 x86_64 boot, unchanged artifact15349673345/handoff260, nine cases, ten screenshots, ten accessibility snapshots and cleanup/uninstall. No repeat265–286 or failed Linux probes, forced TCG, permission/security change, phone/remote ADB/paid runner, APK rebuild/resign, release/promotion, engine/data/legacy change. Fixed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da; Appearance new signing admission/runtime open. Write only Native-Compose and qa/visual-smoke-45879366577; verify both heads and all five active statuses before writing.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "76adfc3de18af28142483434476d8e9f0134ec90",
+  "last_verified_head": "fedcbda4a7c610aaf8f14b2f3acf83052fc06e99",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -37087,5 +37087,44 @@
     "android_runtime": "not attempted; prior authorized-ready-emulator blocker retained",
     "route_promoted": false,
     "next": "286 positive pinned source trace CLOSED for the specific app-owned ey0→mc4→i13/g13/h13→x41/bc1→xj registration/build/post boundary, 18 matching existing source blobs; error conditional notify, finished bc1 skips notify, and error retry extra defaults to zero and receiver requests RenewPathsWorker rather than direct per-task restart. No tests or execution. Do not infer runtime delivery, channel, permission, active visibility, action receipt, real identity, output readiness or all-program absence. STOP this source-only chain here unless a genuinely independent useful positive source path exists and remains within authorization; no repeat 265–286 or redundant synthetic test. Preserve 285 library and 283 foreground-service boundaries. Player Android BLOCKED: no repeat46356064835/46356379596, TCG, permission change, rebuild/resign, remote ADB or user phone; only artifact15349673345 and handoff260 on authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance ordinary signing admission and runtime OPEN; no bypass or repeat static46349901961/fixture46344901709 or Guest Seek. Cast mapping/observer/Compose/remote lifecycle/device and language owner/dock localization runtime OPEN. Fixed staged candidate15311175135 from c88acc8b3a17bdc03c4131c637b58afb4d7967da; failures46347986403/46348272031/46356064835/46356379596 retained; legacy retained; no release, default activation, external entry, signing or physical ARM64 claim. No actual config/preferences/files/markers/logs/scans/cleanup/account/DB/SQL, owner/init/query/hydrate/dispatch/download list, engine/Room/queue/MKV change, app network, permissions, service start/stop, notification posting/clearing, restart or Compose activation. Write only Native-Compose and qa/visual-smoke-45879366577; CL/Html/feature/download-stability read-only. Verify both refs and five active Actions statuses before writes."
+  },
+  "native_compose_ui_rollout_287": {
+    "entry_head": "154b593ee4dbec823a4f6e61d861cf3d84abfaca",
+    "entry_qa": "8669b63f20f75de33935e1bdad5d707133724afa",
+    "source_commit": "fedcbda4a7c610aaf8f14b2f3acf83052fc06e99",
+    "qa_head": "b35c46a00d6345b5158803254a6fcfbfd4af07cd",
+    "session": "memory/sessions/2026-11-30_cp-dl-parallel-api35-compose-review-287.md",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "candidate_changed": false,
+    "main_compile_pass": true,
+    "main_compile_artifact": 15394690395,
+    "test_compile_run": 46451031230,
+    "test_compile_job": 141961325539,
+    "test_compile_status": "in_progress",
+    "android_ui_runtime_verified": false,
+    "player_runtime_verified": false,
+    "fixture_id": 15349673345,
+    "mac_preflight_pass": true,
+    "mac_sdk_setup_pass": true,
+    "mac_cli_setup_pass": true,
+    "mac_run": 46450675328,
+    "mac_job": 141960015919,
+    "mac_status": "boot_handoff_step_in_progress",
+    "prior_failures": [
+      46356064835,
+      46356379596,
+      46450108069,
+      46450387547
+    ],
+    "linux_blocker_artifact": 15393117921,
+    "mac_guard_artifact": 15394715272,
+    "ordinary_signing_historical_run": 46261076787,
+    "ordinary_signing_historical_verified": true,
+    "new_signing": false,
+    "release": false,
+    "legacy_preserved": true,
+    "engine_data_unchanged": true,
+    "next": "287: review exact runs 46450675328/job141960015919 (HVF, SDK and CLI setup passed, boot/handoff in progress; runtime unproven) and 46451031230/job141961325539 (test source compile, in progress) before further writes/rerun. Main Kotlin compile PASS at fedcbda4a7c610aaf8f14b2f3acf83052fc06e99. Require actual clean local API35 x86_64 boot, unchanged artifact15349673345/handoff260, nine cases, ten screenshots, ten accessibility snapshots and cleanup/uninstall. No repeat265–286 or failed Linux probes, forced TCG, permission/security change, phone/remote ADB/paid runner, APK rebuild/resign, release/promotion, engine/data/legacy change. Fixed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da; Appearance new signing admission/runtime open. Write only Native-Compose and qa/visual-smoke-45879366577; verify both heads and all five active statuses before writing."
   }
 }
