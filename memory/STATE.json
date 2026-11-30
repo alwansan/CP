@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "synthetic_cast_dlna_projection_jvm_pass_android_runtime_blocked",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-synthetic-cast-projection-262.md",
+  "status": "account_backup_source_ownership_audit_pass_android_runtime_blocked",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-account-backup-ownership-boundary-263.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "Independent synthetic Cast/DLNA display-only Kotlin/JVM contract PASS 11 cases/1346 checks, exact tested blobs. No original runtime or Android. Player fixture remains blocked.",
-  "next": "Cast/DLNA synthetic display-only JVM contract CLOSED in exact tested scope (11 cases/1346 assertions), QA358059d5dffb9d42fe71a20c5d2acb1a050ab377. Source ownership audit261 CLOSED. Actual original state mapping, observer, view/Compose mount, Cast/DLNA discovery/remote session lifecycle/device parity OPEN. Do not repeat source261, JVM262 or player JVM257; no original service/provider/receiver, media, commands, progress, subtitle dispatch, discovery, network or permission change. No Android environment available, so do not add/retry another speculative Android fixture. If no genuinely authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0, choose distinct open route from matrix, e.g. read-only source ownership/side-effect boundary for account backup/export/import (verify actual source and prior evidence, no account/data/network, file export/import, persistence or destructive action). If authorized emulator actually available, use exact player fixture15349673345 + handoff260 before new builds; no forced TCG/KVM changes, remote ADB/user phone, rebuild or resign. Appearance normal signing admission OPEN, no protection bypass; do not rerun static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Fixed candidate15311175135, recorded failures46347986403/46348272031/46356064835/46356379596, engine/Room/queue/MKV/legacy retained. Original runtime/persistence/Compose/physical ARM64 still unverified; no production data/network, release/default activation/new permission/external entry/signing changes.",
+  "next": "Account backup/export/import source ownership boundary263 CLOSED only in pinned static scope (9 exact blobs, 32 ordered witnesses, 195 anchors, 32 in-memory first-anchor-removal negatives; historical PATCH274 log reviewed). Actual SAF provider/cancel/re-entry, storage/migration, persistent replacement/projection/notifications/concurrency and Compose/device parity OPEN. No original account editor/init/data()/picker/export/import/snapshot/restore/scan/save, file or preference/database operation, permission or network invocation. Do not repeat audit263, source261, JVM262 or player JVM257. A distinct next safe task may model display-only backup affordance and explicit user-intent/result ownership with entirely supplied synthetic state; no picker, URI/path, real file, account, persistence, permission, network, action dispatch or original owner invocation; not a claim of runtime parity. Player Android remains BLOCKED; do not repeat 46356064835/46356379596, force TCG, change permissions, rebuild/re-sign or use remote ADB/user phone. Only exact artifact15349673345 + handoff260 on a genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance normal signing admission OPEN, no bypass; do not repeat static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Cast original state mapping/observer/Compose/remote lifecycle/device OPEN; never use name/hashCode as stable identity or close remote session when hiding display. Fixed candidate15311175135, failures46347986403/46348272031/46356064835/46356379596, engine/Room/queue/MKV/legacy retained; no release/default activation/new permission/external entry/signing, production data/network or physical ARM64 claim.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "efc074ef46cbd119a2bae597ca367ac29a97e5bd",
+  "last_verified_head": "554f01694d1e038b8ae1db952d7f14d17291d338",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -35374,5 +35374,62 @@
     ],
     "next": "Cast/DLNA synthetic display-only JVM contract CLOSED in exact tested scope (11 cases/1346 assertions), QA358059d5dffb9d42fe71a20c5d2acb1a050ab377. Source ownership audit261 CLOSED. Actual original state mapping, observer, view/Compose mount, Cast/DLNA discovery/remote session lifecycle/device parity OPEN. Do not repeat source261, JVM262 or player JVM257; no original service/provider/receiver, media, commands, progress, subtitle dispatch, discovery, network or permission change. No Android environment available, so do not add/retry another speculative Android fixture. If no genuinely authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0, choose distinct open route from matrix, e.g. read-only source ownership/side-effect boundary for account backup/export/import (verify actual source and prior evidence, no account/data/network, file export/import, persistence or destructive action). If authorized emulator actually available, use exact player fixture15349673345 + handoff260 before new builds; no forced TCG/KVM changes, remote ADB/user phone, rebuild or resign. Appearance normal signing admission OPEN, no protection bypass; do not rerun static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Fixed candidate15311175135, recorded failures46347986403/46348272031/46356064835/46356379596, engine/Room/queue/MKV/legacy retained. Original runtime/persistence/Compose/physical ARM64 still unverified; no production data/network, release/default activation/new permission/external entry/signing changes.",
     "doc": "memory/sessions/2026-11-30_cp-dl-synthetic-cast-projection-262.md"
+  },
+  "native_compose_ui_rollout_263": {
+    "entry_head": "554f01694d1e038b8ae1db952d7f14d17291d338",
+    "entry_qa": "358059d5dffb9d42fe71a20c5d2acb1a050ab377",
+    "qa_head": "358059d5dffb9d42fe71a20c5d2acb1a050ab377",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "account_backup_source_audit_pass": true,
+    "source_blob_count": 9,
+    "ordered_witnesses": 32,
+    "ordered_anchors": 195,
+    "first_anchor_removal_negatives_rejected": 32,
+    "source_blobs": {
+      "app/smali/com/shabakaty/downloader/jg3.smali": "149511c6abf24260bef58544162c2ed78a67cdbb",
+      "app/AndroidManifest.xml": "c5b5cd23a99b8f00b943089aebed64f35735f2f9",
+      "LocalAccountActivity.java": "0b81458cd3f886a0f7ccc5e17d8f54ba1ca31b59",
+      "LocalRuntime.java": "bb8961da1372f61eb374471c82d9384bc5cedaf8",
+      "LocalAccountStore.java": "6945c7557fb060b99480f8728cbdcfce64e53380",
+      "BackupState.java": "fec7b605189c870719f6b594b652716901a8d14b",
+      "LocalAccountActivity.smali": "987bf2d818992490504d7eae796ebc28500979c9",
+      "LocalRuntime.smali": "184a89ee7f68618f15fb79760dbda90a79192b79",
+      "LocalAccountStore.smali": "a4cecaa7687b3e3b920f43745cc8fdf27c80a47b"
+    },
+    "historical_account_run": 40839279548,
+    "historical_account_job": 123331445273,
+    "historical_account_source": "82d7f67037f67659115d41782d3a9b5bf4e0bd02",
+    "historical_log_reviewed": true,
+    "source_only": true,
+    "account_editor_invoked": false,
+    "account_store_invoked": false,
+    "account_or_user_files_accessed": false,
+    "export_invoked": false,
+    "import_invoked": false,
+    "persistence_mutated": false,
+    "permission_changes": false,
+    "app_network_used": false,
+    "actual_saf_verified": false,
+    "actual_account_restore_verified": false,
+    "compose_account_parity_verified": false,
+    "cast_source_audit_closed": true,
+    "cast_synthetic_contract_closed": true,
+    "cast_runtime_verified": false,
+    "player_android_fixture_blocked": true,
+    "appearance_runtime_admission_open": true,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": false,
+    "retained_failures": [
+      46347986403,
+      46348272031,
+      46356064835,
+      46356379596
+    ],
+    "next": "Account backup/export/import source ownership boundary263 CLOSED only in pinned static scope (9 exact blobs, 32 ordered witnesses, 195 anchors, 32 in-memory first-anchor-removal negatives; historical PATCH274 log reviewed). Actual SAF provider/cancel/re-entry, storage/migration, persistent replacement/projection/notifications/concurrency and Compose/device parity OPEN. No original account editor/init/data()/picker/export/import/snapshot/restore/scan/save, file or preference/database operation, permission or network invocation. Do not repeat audit263, source261, JVM262 or player JVM257. A distinct next safe task may model display-only backup affordance and explicit user-intent/result ownership with entirely supplied synthetic state; no picker, URI/path, real file, account, persistence, permission, network, action dispatch or original owner invocation; not a claim of runtime parity. Player Android remains BLOCKED; do not repeat 46356064835/46356379596, force TCG, change permissions, rebuild/re-sign or use remote ADB/user phone. Only exact artifact15349673345 + handoff260 on a genuinely available authorized already booted disposable local API35 x86_64 emulator with SDK35.0.0. Appearance normal signing admission OPEN, no bypass; do not repeat static46349901961/fixture46344901709/Appearance239/subtitle236/font233 or blocked Search/Home IME/Guest Seek. Cast original state mapping/observer/Compose/remote lifecycle/device OPEN; never use name/hashCode as stable identity or close remote session when hiding display. Fixed candidate15311175135, failures46347986403/46348272031/46356064835/46356379596, engine/Room/queue/MKV/legacy retained; no release/default activation/new permission/external entry/signing, production data/network or physical ARM64 claim.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-account-backup-ownership-boundary-263.md"
   }
 }
