@@ -1,0 +1,411 @@
+{
+  "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "source_blobs": {
+    "manifest": [
+      "Cinemana_PATCH252_Project/app/AndroidManifest.xml",
+      "c5b5cd23a99b8f00b943089aebed64f35735f2f9"
+    ],
+    "activity": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/player/VideoPlayerActivity.smali",
+      "3cb1765ff0dcfac6eb128484df70961c9d473854"
+    ],
+    "view": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/player/CinemanaPlayerView.smali",
+      "84d78a01293e4b7ac0d2aedf393596335799b68f"
+    ],
+    "model": [
+      "Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/q10.smali",
+      "05556edc769fa37763b76882fd70dc7bd68b7e67"
+    ],
+    "progress": [
+      "Cinemana_PATCH252_Project/app/smali_classes2/com/shabakaty/downloader/q10$c.smali",
+      "cf50235d0fabce089ed866fb29b5be564ccddb67"
+    ],
+    "player": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/s64.smali",
+      "eaff634c7d0460727c2f8e35711bdec577f2d04c"
+    ]
+  },
+  "witness_count": 19,
+  "anchor_count": 118,
+  "witnesses": [
+    {
+      "id": "original_activity_manifest_source",
+      "file": "manifest",
+      "range": [
+        86,
+        86
+      ],
+      "witness_lines": [
+        86
+      ]
+    },
+    {
+      "id": "activity_creation",
+      "file": "activity",
+      "method": "onCreate(Landroid/os/Bundle;)V",
+      "range": [
+        979,
+        987
+      ],
+      "witness_lines": [
+        982,
+        984
+      ]
+    },
+    {
+      "id": "original_model_and_startup",
+      "file": "activity",
+      "method": "ca1OnCreateBase(Landroid/os/Bundle;)V",
+      "range": [
+        546,
+        615
+      ],
+      "witness_lines": [
+        550,
+        563,
+        566,
+        570,
+        572,
+        577,
+        595,
+        607,
+        610,
+        612
+      ]
+    },
+    {
+      "id": "original_initialization",
+      "file": "activity",
+      "method": "I1()V",
+      "range": [
+        277,
+        346
+      ],
+      "witness_lines": [
+        280,
+        283,
+        336,
+        343
+      ]
+    },
+    {
+      "id": "start_original_observer",
+      "file": "activity",
+      "method": "onStart()V",
+      "range": [
+        1434,
+        1485
+      ],
+      "witness_lines": [
+        1448,
+        1450,
+        1457,
+        1467,
+        1479,
+        1482
+      ]
+    },
+    {
+      "id": "pause_progress_side_effect",
+      "file": "activity",
+      "method": "onPause()V",
+      "range": [
+        1006,
+        1039
+      ],
+      "witness_lines": [
+        1012,
+        1031,
+        1035,
+        1037
+      ]
+    },
+    {
+      "id": "resume_original_rebind",
+      "file": "activity",
+      "method": "onResume()V",
+      "range": [
+        1092,
+        1432
+      ],
+      "witness_lines": [
+        1322,
+        1327,
+        1347,
+        1353,
+        1359,
+        1362,
+        1364,
+        1400,
+        1419,
+        1426,
+        1429
+      ]
+    },
+    {
+      "id": "back_nested_sheet_or_original_cleanup",
+      "file": "activity",
+      "method": "onBackPressed()V",
+      "range": [
+        872,
+        897
+      ],
+      "witness_lines": [
+        879,
+        881,
+        885,
+        887,
+        889,
+        891,
+        892,
+        894
+      ]
+    },
+    {
+      "id": "stop_original_observer",
+      "file": "activity",
+      "method": "onStop()V",
+      "range": [
+        1487,
+        1514
+      ],
+      "witness_lines": [
+        1493,
+        1505,
+        1508,
+        1511
+      ]
+    },
+    {
+      "id": "destroy_original_cleanup",
+      "file": "activity",
+      "method": "onDestroy()V",
+      "range": [
+        989,
+        1004
+      ],
+      "witness_lines": [
+        996,
+        998,
+        1001
+      ]
+    },
+    {
+      "id": "guarded_activity_cleanup",
+      "file": "activity",
+      "method": "k0()V",
+      "range": [
+        653,
+        831
+      ],
+      "witness_lines": [
+        657,
+        659,
+        661,
+        664,
+        671,
+        683,
+        686,
+        737,
+        821,
+        825,
+        827,
+        829,
+        830
+      ]
+    },
+    {
+      "id": "one_existing_player_model",
+      "file": "view",
+      "method": "getPlayer()Lcom/shabakaty/downloader/s64;",
+      "range": [
+        1756,
+        1768
+      ],
+      "witness_lines": [
+        1760,
+        1765,
+        1767
+      ]
+    },
+    {
+      "id": "view_cleanup_progress_and_detach",
+      "file": "view",
+      "method": "B()V",
+      "range": [
+        1114,
+        1217
+      ],
+      "witness_lines": [
+        1122,
+        1131,
+        1135,
+        1137,
+        1148,
+        1151,
+        1162,
+        1172,
+        1186,
+        1193,
+        1195,
+        1203,
+        1212,
+        1214
+      ]
+    },
+    {
+      "id": "view_binding_original_listener_and_owner",
+      "file": "view",
+      "method": "z()V",
+      "range": [
+        4830,
+        5379
+      ],
+      "witness_lines": [
+        4841,
+        4852,
+        4859,
+        4880,
+        4885,
+        4898,
+        4922,
+        4931,
+        5364,
+        5366,
+        5369,
+        5376
+      ]
+    },
+    {
+      "id": "progress_job_not_sync_receipt",
+      "file": "model",
+      "method": "v(Lcom/shabakaty/cinemana/domain/models/local/VideoModel;J)Lcom/shabakaty/downloader/e92;",
+      "range": [
+        1304,
+        1345
+      ],
+      "witness_lines": [
+        1312,
+        1316,
+        1328,
+        1340,
+        1344
+      ]
+    },
+    {
+      "id": "progress_dispatch_boundary",
+      "file": "progress",
+      "method": "t(Ljava/lang/Object;)Ljava/lang/Object;",
+      "range": [
+        147,
+        231
+      ],
+      "witness_lines": [
+        195,
+        200,
+        203,
+        206,
+        209
+      ]
+    },
+    {
+      "id": "surface_identity_guard",
+      "file": "player",
+      "method": "H(Landroid/view/SurfaceView;)V",
+      "range": [
+        1188,
+        1222
+      ],
+      "witness_lines": [
+        1202,
+        1213,
+        1215,
+        1218
+      ]
+    },
+    {
+      "id": "player_state_forwarding",
+      "file": "player",
+      "method": "z(Z)V",
+      "range": [
+        3056,
+        3082
+      ],
+      "witness_lines": [
+        3060,
+        3065,
+        3069,
+        3079
+      ]
+    },
+    {
+      "id": "player_stop_dispatch",
+      "file": "player",
+      "method": "t0(Z)V",
+      "range": [
+        2742,
+        2777
+      ],
+      "witness_lines": [
+        2748,
+        2759,
+        2767,
+        2770,
+        2774
+      ]
+    }
+  ],
+  "negative_cases": [
+    {
+      "file": "manifest",
+      "rejected": "manifest: changed export/permission/process declaration"
+    },
+    {
+      "file": "activity",
+      "rejected": "pause_progress_side_effect"
+    },
+    {
+      "file": "activity",
+      "rejected": "start_original_observer"
+    },
+    {
+      "file": "activity",
+      "rejected": "guarded_activity_cleanup"
+    },
+    {
+      "file": "activity",
+      "rejected": "back_nested_sheet_or_original_cleanup"
+    },
+    {
+      "file": "view",
+      "rejected": "view_cleanup_progress_and_detach"
+    },
+    {
+      "file": "view",
+      "rejected": "view_cleanup_progress_and_detach"
+    },
+    {
+      "file": "view",
+      "rejected": "view_binding_original_listener_and_owner"
+    },
+    {
+      "file": "model",
+      "rejected": "progress_job_not_sync_receipt"
+    },
+    {
+      "file": "progress",
+      "rejected": "progress_dispatch_boundary"
+    },
+    {
+      "file": "player",
+      "rejected": "surface_identity_guard"
+    }
+  ],
+  "source_only": true,
+  "app_launched": false,
+  "apk_assembled": false,
+  "signing_attempted": false,
+  "persistence_verified": false,
+  "runtime_verified": false
+}
