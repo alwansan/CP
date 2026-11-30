@@ -66,13 +66,51 @@ private fun OwnerReadSession(foreground:Boolean,onDrawState:((OwnerScreen,Int,In
     // explicitly; a metadata-only change still skips the equal list slice.
     val current=client
     val state=current?.screen ?: OwnerScreen()
-    OwnerReadContent(state,current,realOwner,presentation,groups,switchGroups,{reconnect++},close,onDrawState)
+    val actions=remember(current){current?.let(::LiveOwnerReadActions)}
+    OwnerReadContent(state,actions,realOwner,presentation,groups,switchGroups,{reconnect++},close,onDrawState)
+}
+
+/**
+ * UI event boundary only. Production supplies the existing live client adapter;
+ * Android tests supply synthetic snapshots/events without starting or binding an owner.
+ * No capability validation, permission, command handling or persistence moves here.
+ */
+internal interface OwnerReadActions {
+    fun request(nav:Int)
+    fun leaveMembers()
+    fun openMembers(row:OwnerGroupRow)
+    fun openItemDestinations(row:OwnerRow,handle:String)
+    fun leaveItemDestinations()
+    fun itemDestinationPage(next:Boolean)
+    fun prepareItem(destination:OwnerDestination)
+    fun cancelItem(prompt:OwnerItemPrompt)
+    fun confirmItem(prompt:OwnerItemPrompt)
+    fun createGroup(name:String)
+    fun prepareGroupMutation(row:OwnerGroupRow,action:OwnerGroupMutation.Action,name:String?=null)
+    fun cancelGroupMutation(prompt:OwnerMutationPrompt)
+    fun confirmGroupMutation(prompt:OwnerMutationPrompt)
+}
+private class LiveOwnerReadActions(private val client:LabOwnerClient):OwnerReadActions {
+    override fun request(nav:Int)=client.request(nav)
+    override fun leaveMembers()=client.leaveMembers()
+    override fun openMembers(row:OwnerGroupRow)=client.openMembers(row)
+    override fun openItemDestinations(row:OwnerRow,handle:String)=client.openItemDestinations(row,handle)
+    override fun leaveItemDestinations()=client.leaveItemDestinations()
+    override fun itemDestinationPage(next:Boolean)=client.itemDestinationPage(next)
+    override fun prepareItem(destination:OwnerDestination)=client.prepareItem(destination)
+    override fun cancelItem(prompt:OwnerItemPrompt)=client.cancelItem(prompt)
+    override fun confirmItem(prompt:OwnerItemPrompt)=client.confirmItem(prompt)
+    override fun createGroup(name:String)=client.createGroup(name)
+    override fun prepareGroupMutation(row:OwnerGroupRow,action:OwnerGroupMutation.Action,name:String?)=
+        client.prepareGroupMutation(row,action,name)
+    override fun cancelGroupMutation(prompt:OwnerMutationPrompt)=client.cancelGroupMutation(prompt)
+    override fun confirmGroupMutation(prompt:OwnerMutationPrompt)=client.confirmGroupMutation(prompt)
 }
 
 /** Actual route content, also exercised with synthetic snapshots by the
  * standalone Compose regression. No independent live state reads below it. */
 @Composable
-internal fun OwnerReadContent(state:OwnerScreen,current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,
+internal fun OwnerReadContent(state:OwnerScreen,current:OwnerReadActions?,realOwner:Boolean,presentation:Boolean,
     groups:Boolean,switchGroups:(Boolean)->Unit,reconnect:()->Unit,close:()->Unit,
     onDrawState:((OwnerScreen,Int,Int)->Unit)?=null,onRowsComposed:(()->Unit)?=null) {
     val drawObserver=if(onDrawState==null)Modifier else Modifier.drawWithContent {
@@ -139,7 +177,7 @@ internal fun OwnerReviewBody(prompt:Any,tag:String,content:@Composable ColumnSco
 }
 
 @Composable
-private fun ItemMembershipPanel(state:OwnerScreen,current:LabOwnerClient,modifier:Modifier) {
+private fun ItemMembershipPanel(state:OwnerScreen,current:OwnerReadActions,modifier:Modifier) {
     val picker=state.state.startsWith("item-picker")
     val prompt=state.itemPrompt
     Column(modifier,verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -221,7 +259,7 @@ internal fun OwnerActionFlow(content:@Composable ()->Unit) {
 }
 
 @Composable
-private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
+private fun OwnerReadHeader(state:OwnerScreen,current:OwnerReadActions?,realOwner:Boolean,presentation:Boolean,groups:Boolean,reconnect:()->Unit,close:()->Unit) {
     val groupRoot=groups&&!state.memberRoute
     val memberTransition=state.memberOpening||state.memberReturning
     val mutationLocked=groupMutationLocked(state)||itemLocked(state)
@@ -277,7 +315,7 @@ private fun OwnerReadHeader(state:OwnerScreen,current:LabOwnerClient?,realOwner:
 }
 
 @Composable
-private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
+private fun GroupCreateControls(current:OwnerReadActions,state:OwnerScreen) {
     var dialog by remember(current) { mutableStateOf(false) }
     var name by remember(current) { mutableStateOf("") }
     val canCreate=!state.busy && !groupMutationLocked(state) && !itemLocked(state) && state.pid>0 && state.page>0 && state.state=="observed" && state.createStatus!="UNKNOWN"
@@ -311,7 +349,7 @@ private fun GroupCreateControls(current:LabOwnerClient,state:OwnerScreen) {
 /** Only the current owner-published prompt authorizes a decision. Local
  * menu/name input is not a capability and cannot commit a mutation. */
 @Composable
-private fun GroupMutationDialogs(state:OwnerScreen,current:LabOwnerClient,selected:OwnerGroupRow?,clear:()->Unit) {
+private fun GroupMutationDialogs(state:OwnerScreen,current:OwnerReadActions,selected:OwnerGroupRow?,clear:()->Unit) {
     val prompt=state.mutationPrompt
     if(prompt!=null && state.state=="mutation-confirmation" && !state.busy) {
         var decided by remember(current,prompt){mutableStateOf(false)}
@@ -415,7 +453,7 @@ internal fun OwnerReadRows(readSnapshot:()->OwnerScreen,realOwner:Boolean,presen
 internal fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null,
     itemActions:OwnerItemActions = noItemActions,onItem:((OwnerRow,String)->Unit)?=null) {
     if(onComposed!=null) SideEffect { onComposed() }
-    LazyColumn(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    LazyColumn(modifier.testTag("owner-download-list"),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         // Real owner keys are opaque, reader-local, and stable across shifts.
         // The standalone fixture protocol keeps page-local fallback keys.
         items(visible.rows,key={it.displayKey.ifEmpty { "${visible.page}:${it.index}" }},contentType={"ipc"}) { row ->
