@@ -1,0 +1,14 @@
+# Synthetic Cast/DLNA display-only contract — session 262
+
+Pure Kotlin/JVM, independent of the application, closed source audit 261 and player contract 257. No original service/provider/receiver/player, Android SDK, discovery, pairing, network I/O, device identifier/address, media, playback, progress, subtitles, notification dispatch, command or persistence API. All identities and events are synthetic scalar values. This is a proposed contract, not an SDK mapping or runtime equivalence proof.
+
+Model: a host owner and increasing epoch, explicitly bound route/session scope with increasing generation, one reference-identity lease. Samples cannot change the owner or scope. The display remains the exact legacy object until both ready and a valid sample. Unknown/unavailable are distinct; no-session accepts only UNKNOWN/UNAVAILABLE; session accepts UNKNOWN/CONNECTING/CONNECTED/DISCONNECTED. DISCONNECTED is terminal within a scope; reconnect requires explicit newer generation. UNKNOWN never erases established connected or terminal history. Lifecycle revisions and sample sequence are independently increasing. Closing, stopping, destroying and replacement invalidate the lease and frame, restoring the same legacy reference (or no host on destroy). Fresh malformed current samples consume their revision and fail closed; stale/foreign/fake-lease samples are ignored. The sequence and phase watermarks survive close/pause within a scope. All operations require the creating thread. No action, listener or callback API.
+
+Reproduce with local Kotlin compiler and JDK, no Android/emulator or external dependencies:
+
+    kotlinc CastProjection.kt CastProjectionTest.kt -include-runtime -d /tmp/cp-cast-display.jar
+    java -jar /tmp/cp-cast-display.jar
+
+Actual local kotlinc-jvm 1.9.0 / OpenJDK 21.0.12.1: 11 named cases, 1346 checks, including 100 route/session-presence/phase-pair combinations (invalid first phase stops the pair), identity, lifecycle, stale and forged lease, Long bounds and all 9 public operations rejected on foreign thread. Receipt is actual stdout. Exact tested model Git blob 60baccc9d247739afc6f73b1a02a8de76204b844 SHA256 05341752493f4239de585c2319876a9812558804277fc111a3abb4a1438260a7; test blob 742cbf1d3165a5a2ed506fb05f87cadb677aa1f6 SHA256 9d53b185f6b4d3ba96ba39bdfa9b35343fc47a57f515f090d2f6bca3da205728; stdout blob 30e51782c0eef2bc3918a549d85a22ef280c3dc7 SHA256 ff80121a1f18bd77b56027bbcb0aa62801ac92b52be2b242c66c44f724bc403d. No jar committed or workflow added.
+
+No real View/Compose/accessibility or original Cast/DLNA observer, state mapping, callback freshness, remote cleanup, device/permissions or runtime claim. Player Android fixture remains blocked after two attempts; use exact handoff260 only on authorized already booted disposable emulator. Appearance normal signing admission open. Preserve original candidate, engine/Room/queue/MKV/legacy. Do not rerun closed audit261/JVM257 or prior closed gates.

@@ -1,0 +1,12 @@
+PASS stage_and_exact_legacy assertions=19
+PASS unknown_unavailable_not_connected assertions=22
+PASS identity_and_sequence assertions=28
+PASS route_and_session_replacement assertions=32
+PASS terminal_survives_close_and_pause assertions=32
+PASS pause_resume_freshness assertions=25
+PASS destroy_and_host_epoch assertions=25
+PASS malformed_staged_and_active assertions=18
+PASS phase_matrix_both_routes assertions=1112
+PASS long_bounds_no_wrap assertions=22
+PASS thread_confinement assertions=11
+CP_CAST_DISPLAY_JVM_PASS cases=11 assertions=1346 source=synthetic actions=none runtime=JVM
