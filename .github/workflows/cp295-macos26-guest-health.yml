@@ -1,0 +1,285 @@
+name: CP 295 macOS 26 Intel clean API35 guest health only
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp295-macos26-guest-health.yml']
+permissions:
+  contents: read
+concurrency:
+  group: cp295-single-guest-health
+  cancel-in-progress: false
+jobs:
+  clean-guest:
+    if: github.repository == 'alwansan/CP' && github.ref == 'refs/heads/qa/visual-smoke-45879366577' && github.run_attempt == 1 && github.event.repository.private == false
+    runs-on: macos-26-intel
+    timeout-minutes: 35
+    steps:
+      - name: One independent clean-guest probe; no app checkout or app operations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'CP295_PY'
+          import datetime, hashlib, json, os, pathlib, re, struct, subprocess, time, traceback
+          from pathlib import Path
+          
+          E = Path(os.environ["RUNNER_TEMP"]) / "cp295-guest"
+          E.mkdir(exist_ok=False)
+          A = None
+          EMU = None
+          guest = None
+          stream = None
+          serial = "emulator-5554"
+          started = time.monotonic()
+          outcome = {"status": "failed", "visual_qualified": False, "manual_review_required": True,
+                     "observation_seconds_required": 180, "samples": [], "app_actions": False}
+          def utc():
+              return datetime.datetime.now(datetime.timezone.utc).isoformat()
+          def note(s):
+              line = f"{utc()} elapsed={time.monotonic()-started:.3f} {s}"
+              print(line, flush=True)
+              with (E/"timeline.txt").open("a") as f:
+                  f.write(line+"\n")
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+          def run(name, argv, seconds=25, check=True, data=None):
+              note(name+" "+repr([str(x) for x in argv]))
+              with (E/(name+".out")).open("wb") as o, (E/(name+".err")).open("wb") as e:
+                  try:
+                      p = subprocess.run([str(x) for x in argv], input=data, stdout=o, stderr=e, timeout=seconds)
+                      rc = p.returncode
+                  except subprocess.TimeoutExpired:
+                      rc = 124
+              (E/(name+".rc")).write_text(str(rc)+"\n")
+              require(not check or rc == 0, name+" returned "+str(rc))
+              return rc, (E/(name+".out")).read_bytes()
+          def txt(b):
+              return b.decode("utf-8", errors="replace").replace("\r","").strip()
+          def devices(name):
+              _, raw = run(name, [A,"devices","-l"], 15)
+              lines = txt(raw).splitlines()
+              require(lines and lines[0]=="List of devices attached", "unrecognized adb listing")
+              return [x.split() for x in lines[1:] if x.strip()]
+          def sole(name):
+              rows = devices(name)
+              require(len(rows)==1 and rows[0][:2]==[serial,"device"], "not sole local emulator: "+repr(rows))
+          def adb(name, args, seconds=25, check=True):
+              return run(name,[A,"-s",serial]+args,seconds,check)
+          def shell(name, args, seconds=25, check=True):
+              return adb(name,["shell"]+args,seconds,check)
+          def check_hvf(label):
+              _, raw = run(label,[EMU,"-accel-check"],30)
+              s=txt(raw)
+              require(re.search(r"(?m)^accel:\n0\nHypervisor\.Framework OS X Version [0-9.]+(?: is installed and usable\.?)?\naccel$",s) is not None,
+                      "HVF not proven by emulator -accel-check")
+          def focus(raw):
+              s=txt(raw)
+              found=re.findall(r"(?m)^\s*mCurrentFocus=(Window\{[^\n]+\})\s*$",s)
+              apps=re.findall(r"(?m)^\s*mFocusedApp=(ActivityRecord\{[^\n]+\})\s*$",s)
+              displays=re.findall(r"(?m)^\s*mTopFocusedDisplayId=(\d+)\s*$",s)
+              require(len(found)==1 and len(apps)==1, "ambiguous/missing focused window or app")
+              require(displays==["0"], "missing or non-default top focused display")
+              require(re.search(r"\bu0 com\.android\.launcher3/[^\s}]+",found[0]) is not None and
+                      re.search(r"\bu0 com\.android\.launcher3/[^\s}]+",apps[0]) is not None,
+                      "not focused on AOSP system launcher")
+              require(not re.search(r"Window\{[^\n}]*(?:Application Not Responding|Application Error|PermissionController|PermissionDialog|SystemUIDialog|ErrorDialog)[^\n}]*\}",s,re.I),
+                      "potential blocking system window")
+              return [found[0],apps[0],displays[0]]
+          def logs(tag):
+              _, ev=adb(tag+"-events",["logcat","-d","-b","events","-v","threadtime"],35)
+              _, cr=adb(tag+"-crash",["logcat","-d","-b","crash","-v","threadtime"],25)
+              _, anr=shell(tag+"-lastanr",["dumpsys","-t","10","activity","lastanr"],20)
+              require(re.search(r"(?m)^\d\d-\d\d\s+\d\d:\d\d:\d\d\.\d+\s+\d+\s+\d+\s+[VDIWEFAS]\s+\S+",txt(ev)),
+                      "missing parseable event records")
+              require(not re.search(r"\b(?:am_anr|am_crash|am_native_crash)\s*:",txt(ev)), "crash or ANR event")
+              require(not [x for x in txt(cr).splitlines() if x.strip() and not re.fullmatch(r"-+ beginning of crash",x.strip())],
+                      "nonempty crash buffer")
+              require("<no ANR has occurred since boot>" in txt(anr),"lastanr is not clean")
+          def diagnostic():
+              if A is None or guest is None:
+                  return
+              try:
+                  sole("final-devices")
+              except Exception as e:
+                  note("final diagnostics skipped: "+str(e))
+                  return
+              for name,args in [
+                  ("final-window",["shell","dumpsys","-t","15","window"]),
+                  ("final-activity",["shell","dumpsys","-t","15","activity","activities"]),
+                  ("final-lastanr",["shell","dumpsys","-t","10","activity","lastanr"]),
+                  ("final-events",["logcat","-d","-b","events","-v","threadtime"]),
+                  ("final-crash",["logcat","-d","-b","crash","-v","threadtime"]),
+                  ("final-system",["logcat","-d","-b","system","-v","threadtime"]),
+                  ("final-main",["logcat","-d","-b","main","-v","threadtime"])]:
+                  try:
+                      sole(name+"-devices")
+                      adb(name,args,35,False)
+                  except Exception as e:
+                      note("diagnostic incomplete "+name+": "+str(e))
+          def stop(p):
+              if p is not None and p.poll() is None:
+                  p.terminate()
+                  try: p.wait(timeout=15)
+                  except subprocess.TimeoutExpired:
+                      p.kill()
+                      p.wait(timeout=10)
+          def sample(i):
+              tag=f"sample-{i:02d}"
+              require(guest.poll() is None and stream is not None and stream.poll() is None,"emulator or log stream exited")
+              sole(tag+"-devices-before")
+              _, b=shell(tag+"-window-before",["dumpsys","-t","15","window"],25)
+              before=focus(b)
+              _, png=adb(tag+"-screen",["exec-out","screencap","-p"],25)
+              require(len(png)>24 and png[:8]==b"\x89PNG\r\n\x1a\n" and png[12:16]==b"IHDR" and
+                      png[-12:]==b"\x00\x00\x00\x00IEND\xaeB\x60\x82","invalid or incomplete screenshot")
+              dims=struct.unpack(">II",png[16:24])
+              require(all(v>0 for v in dims),"invalid display dimensions")
+              (E/(tag+".png")).write_bytes(png)
+              _, b=shell(tag+"-window-after",["dumpsys","-t","15","window"],25)
+              after=focus(b)
+              require(before==after,"focused window/app/display changed around screenshot")
+              sole(tag+"-devices-after")
+              _, pm=shell(tag+"-pm",["pm","path","android"],20)
+              require(txt(pm).startswith("package:"),"package manager not ready")
+              logs(tag)
+              sample_time=time.monotonic()
+              outcome["samples"].append({"sample":i,"utc":utc(),"monotonic":sample_time,"window":before,"dimensions":dims})
+              note(tag+" complete, manual screenshot review still required")
+          try:
+              note("CP295 attempt 1; host-only clean guest health")
+              require(os.environ.get("GITHUB_RUN_ATTEMPT")=="1","no retry allowed")
+              require(os.environ.get("RUNNER_ENVIRONMENT")=="github-hosted","not GitHub-hosted")
+              for k in ("ADB_SERVER_SOCKET","ANDROID_ADB_SERVER_ADDRESS","ANDROID_ADB_SERVER_PORT","ADB_SERVER_PORT","ANDROID_SERIAL","ANDROID_I_WANT_MY_TCG"):
+                  require(not os.environ.get(k), "unexpected external ADB or acceleration override "+k)
+              _, host=run("host-uname",["uname","-sm"])
+              _, vers=run("host-os",["sw_vers"])
+              _, hv=run("host-hvf",["sysctl","-n","kern.hv_support"])
+              require(txt(host)=="Darwin x86_64" and re.search(r"(?m)^ProductVersion:\s+26(?:\.|$)",txt(vers)),"not macOS 26 Intel")
+              require(txt(hv)=="1","host HVF unavailable")
+              run("host-hardware",["sysctl","hw.logicalcpu","hw.memsize"])
+              (E/"runner-identity.json").write_text(json.dumps({k:os.environ.get(k) for k in
+                  ("ImageOS","ImageVersion","RUNNER_OS","RUNNER_ARCH","RUNNER_ENVIRONMENT","GITHUB_SHA","GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT")},indent=2))
+              sdk=Path(os.environ["ANDROID_HOME"])
+              A=str(sdk/"platform-tools/adb")
+              EMU=str(sdk/"emulator/emulator")
+              sm=sdk/"cmdline-tools/latest/bin/sdkmanager"
+              avd=sdk/"cmdline-tools/latest/bin/avdmanager"
+              for tool in (A,EMU,sm,avd):
+                  require(os.access(tool,os.X_OK),"required preinstalled SDK tool absent: "+str(tool))
+              run("adb-version",[A,"version"])
+              run("emulator-version",[EMU,"-version"])
+              run("sdkmanager-version",[sm,"--version"],60)
+              check_hvf("hvf-before")
+              require(not devices("devices-before"),"preexisting device; no boot")
+              _, ps=run("host-processes-before",["ps","-axo","pid,comm"])
+              require(not re.search(r"(?mi)^\s*\d+\s+.*(?:/emulator/emulator|qemu-system-(?:x86_64|aarch64))\s*$",txt(ps)),"preexisting emulator process")
+              image=sdk/"system-images/android-35/default/x86_64"
+              if not (image/"source.properties").is_file():
+                  # SDK system image only; no app, APK, build-tools, SDK upgrade or license override.
+                  run("sdk-aosp-image",[sm,"--install","system-images;android-35;default;x86_64"],480,data=b"")
+              require((image/"source.properties").is_file(),"AOSP API35 image missing")
+              (E/"image-source.properties").write_bytes((image/"source.properties").read_bytes())
+              require((image/"system.img").is_file(),"system image absent")
+              check_hvf("hvf-after")
+              home=Path(os.environ["RUNNER_TEMP"])/"cp295-avd"
+              home.mkdir(exist_ok=False)
+              os.environ["ANDROID_AVD_HOME"]=str(home)
+              run("avd-create",[avd,"create","avd","--name","cp295_guest","--package","system-images;android-35;default;x86_64","--device","pixel_6"],120,data=b"no\n")
+              config=home/"cp295_guest.avd/config.ini"
+              (E/"avd-config.ini").write_bytes(config.read_bytes())
+              require(re.search(r"(?m)^image\.sysdir\.1\s*=\s*system-images/android-35/default/x86_64/?\s*$",config.read_text()),"unexpected AVD image")
+              require(not devices("devices-prelaunch"),"unexpected device before launch")
+              argv=[EMU,"-avd","cp295_guest","-port","5554","-accel","on","-gpu","swiftshader","-no-window","-noaudio","-no-snapshot","-no-metrics"]
+              note("ONE COLD LAUNCH "+repr(argv))
+              with (E/"emulator.log").open("wb") as emulog:
+                  guest=subprocess.Popen(argv,stdout=emulog,stderr=subprocess.STDOUT)
+              deadline=time.monotonic()+900
+              i=0
+              while time.monotonic()<deadline:
+                  require(guest.poll() is None,"emulator exited before boot")
+                  i+=1
+                  rows=devices(f"boot-{i:03d}-devices")
+                  require(len(rows)<=1 and (not rows or rows[0][0]==serial),"unexpected device during boot")
+                  if rows and rows[0][:2]==[serial,"device"]:
+                      if stream is None:
+                          with (E/"live-logcat.txt").open("wb") as lo,(E/"live-logcat.err").open("wb") as le:
+                              stream=subprocess.Popen([A,"-s",serial,"logcat","-b","main","-b","system","-b","events","-b","crash","-v","threadtime"],stdout=lo,stderr=le)
+                      rc, boot=shell(f"boot-{i:03d}-prop",["getprop","sys.boot_completed"],15,False)
+                      if rc==0 and txt(boot)=="1":
+                          rc,pm=shell(f"boot-{i:03d}-pm",["pm","path","android"],20,False)
+                          if rc==0 and txt(pm).startswith("package:"):
+                              break
+                  time.sleep(10)
+              else:
+                  raise RuntimeError("cold boot or PM deadline expired")
+              sole("guest-admission-devices")
+              _, props=shell("guest-properties",["getprop"],25)
+              p=txt(props)
+              for k,v in (("ro.kernel.qemu","1"),("ro.build.version.sdk","35"),("ro.product.cpu.abi","x86_64"),("sys.boot_completed","1")):
+                  require(f"[{k}]: [{v}]" in p,"unexpected guest property "+k)
+              _, packages=shell("guest-third-party-packages",["pm","list","packages","-3"],20)
+              require(not txt(packages),"third-party packages present on fresh guest")
+              # First sample immediately after readiness; no wait-to-pass, no dismissals.
+              sample(0)
+              t0=outcome["samples"][0]["monotonic"]
+              for n in range(1,7):
+                  time.sleep(max(0,t0+n*30-time.monotonic()))
+                  sample(n)
+              elapsed=outcome["samples"][-1]["monotonic"]-t0
+              require(elapsed>=180,"insufficient observation")
+              # A continuously captured buffer supplements snapshots; never clear logs.
+              require(stream.poll() is None,"logcat stream stopped prematurely")
+              live=txt((E/"live-logcat.txt").read_bytes())
+              require(bool(live),"empty continuous log")
+              require(not re.search(r"\b(?:am_anr|am_crash|am_native_crash)\s*:|FATAL EXCEPTION|Fatal signal\s+\d+|ANR in ",live,re.I),
+                      "fatal/ANR signature in continuous log")
+              outcome["observation_seconds_actual"]=elapsed
+              outcome["status"]="automated_health_checks_pass_pending_manual_review"
+              note("CP295 automated checks pass; not qualified until raw screenshots and logs reviewed")
+          except BaseException as e:
+              outcome["failure"]=repr(e)
+              (E/"exception.txt").write_text(traceback.format_exc())
+              note("CP295 FAIL: "+repr(e))
+          finally:
+              diagnostic()
+              # Recheck the final raw crash/ANR/event evidence on a would-be success.
+              if outcome["status"].startswith("automated"):
+                  try:
+                      for name in ("final-events","final-crash","final-lastanr","final-window","final-activity","final-system","final-main"):
+                          require((E/(name+".rc")).read_text().strip()=="0","final diagnostic failed "+name)
+                      ev=txt((E/"final-events.out").read_bytes())
+                      cr=txt((E/"final-crash.out").read_bytes())
+                      anr=txt((E/"final-lastanr.out").read_bytes())
+                      require(not re.search(r"\b(?:am_anr|am_crash|am_native_crash)\s*:",ev),"final crash/ANR event")
+                      require(not [x for x in cr.splitlines() if x.strip() and not re.fullmatch(r"-+ beginning of crash",x.strip())],"final crash buffer nonempty")
+                      require("<no ANR has occurred since boot>" in anr,"final ANR")
+                      focus((E/"final-window.out").read_bytes())
+                      for name in ("final-system","final-main"):
+                          require(not re.search(r"FATAL EXCEPTION|Fatal signal\s+\d+|ANR in ",txt((E/(name+".out")).read_bytes()),re.I),"final fatal or ANR signature")
+                  except Exception as e:
+                      outcome["status"]="failed"
+                      outcome["failure"]=repr(e)
+                      note("CP295 final evidence rejected: "+repr(e))
+              try:
+                  stop(stream)
+                  stop(guest)
+              except Exception as e:
+                  outcome["status"]="failed"
+                  outcome["cleanup_failure"]=repr(e)
+              outcome["ended_utc"]=utc()
+              outcome["elapsed_seconds"]=time.monotonic()-started
+              (E/"result.json").write_text(json.dumps(outcome,indent=2)+"\n")
+              with (E/"SHA256SUMS.txt").open("w") as f:
+                  for p in sorted(E.iterdir()):
+                      if p.is_file() and p.name!="SHA256SUMS.txt":
+                          f.write(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n")
+              print(json.dumps(outcome,indent=2),flush=True)
+          raise SystemExit(0 if outcome["status"].startswith("automated") else 1)
+          CP295_PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP295-macos26-intel-raw-guest-health
+          path: ${{ runner.temp }}/cp295-guest/
+          if-no-files-found: error
+          retention-days: 14
