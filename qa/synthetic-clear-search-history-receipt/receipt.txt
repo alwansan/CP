@@ -1,0 +1,10 @@
+PASS intent-and-confirmation
+PASS local-dismiss-and-hidden-confirmation
+PASS non-authoritative-hints-and-observations
+PASS receipt-admission-matrix
+PASS late-result-and-no-reissue
+PASS first-authoritative-terminal-wins
+PASS unavailable-is-not-terminal
+PASS refresh-independent-of-receipt
+PASS no-receipt-in-inactive-phases
+CP_SYNTHETIC_CLEAR_RECEIPT_PASS cases=9 assertions=794 receipt_matrix=96 hint_observation_orders=48 terminal_pairs=12 runtime=JVM owner=synthetic
