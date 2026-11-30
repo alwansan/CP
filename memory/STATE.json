@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_compose_fixture_androidx_repair_launched",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-compose-fixture-androidx-repair-241.md",
+  "status": "appearance_compose_fixture_packaging_stacktrace_launched",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-packaging-stacktrace-242.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original APK unchanged; standalone dormant appearance fixture first build failed on AndroidX flag, one-file repair and corrected isolated CI launched. Local JVM labels PASS; Android runtime unverified.",
-  "next": "Inspect only corrected fixture run 46331430788 job 141561912775 source 3a38787969103ff7429522277e188ed05ca0a315 QA a4362af0046f09fa429cf81aa2a990a842aec2d9; no blind repeat. Verify artifact, 11 source locks, build, offline runtime, 3 tests, exact 2 mounts/closes and screenshot review; even fixture pass is synthetic only, not actual same-package renderer. If failure preserve and fix first supported cause. No replay of 238/236/233, original failure 46328475819, Search/Home IME or Guest Seek. Actual renderer, full nine loaded routes, live content, performance/accessibility, authorized physical ARM64/phone OPEN. No default activation, theme application/restart, secrets, TMDB or bypass. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
+  "build_note": "Original APK unchanged; AndroidX repair reached packageDebug then failed with IncrementalSplitterRunnable and no nested cause. QA-only stacktrace diagnostic launched; no runtime proof.",
+  "next": "Inspect only diagnostic run 46333373229 job 141568054003 on QA 4fe166346e9b3d6d7a0d822d635cf5bc62e68e49, source 3a38787969103ff7429522277e188ed05ca0a315; no competing run. Diagnose nested stacktrace before packaging change; preserve both failures. If successful, verify build, 11 source locks, 3 tests, 2 mounts/closes, offline and PNGs; actually measure Arabic and Latin Dark/OLED glyph left/right bounds in original/Compose/restored with pixel ROIs and deltas. TextAlign.Start vs Gravity.START in RTL is unmeasured hypothesis, not parity. Dedicated synthetic preference snapshots and actual Back/cleanup remain necessary. No original host integration before evidence, no default activation, theme application, release, TMDB, secrets or bypass. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked, no retry. Nine full loaded routes/live content/accessibility/performance/ARM64/phone open. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "3a38787969103ff7429522277e188ed05ca0a315",
+  "last_verified_head": "87c385150068b6ca8e2f896fb2c47b9bf2918f88",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -33905,5 +33905,56 @@
     "final_apk": false,
     "next": "Inspect only corrected fixture run 46331430788 job 141561912775 source 3a38787969103ff7429522277e188ed05ca0a315 QA a4362af0046f09fa429cf81aa2a990a842aec2d9; no blind repeat. Verify artifact, 11 source locks, build, offline runtime, 3 tests, exact 2 mounts/closes and screenshot review; even fixture pass is synthetic only, not actual same-package renderer. If failure preserve and fix first supported cause. No replay of 238/236/233, original failure 46328475819, Search/Home IME or Guest Seek. Actual renderer, full nine loaded routes, live content, performance/accessibility, authorized physical ARM64/phone OPEN. No default activation, theme application/restart, secrets, TMDB or bypass. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-compose-fixture-androidx-repair-241.md"
+  },
+  "native_compose_ui_rollout_242": {
+    "entry_head": "87c385150068b6ca8e2f896fb2c47b9bf2918f88",
+    "entry_qa": "a4362af0046f09fa429cf81aa2a990a842aec2d9",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "source": "3a38787969103ff7429522277e188ed05ca0a315",
+    "first_failure": {
+      "run": 46331208477,
+      "job": 141561205954,
+      "stage": "checkDebugAarMetadata",
+      "artifact": 15337408754,
+      "bytes": 2682,
+      "sha256": "b8905522fbdf772116439a2b5e498defdea1c7d87895be3e8f0f7ff4524dc119"
+    },
+    "second_failure": {
+      "run": 46331430788,
+      "job": 141561912775,
+      "conclusion": "failure",
+      "stage": ":app:packageDebug",
+      "outer_exception": "PackageAndroidArtifact$IncrementalSplitterRunnable",
+      "root_cause_verified": false,
+      "artifact": 15338097507,
+      "bytes": 2300,
+      "sha256": "ee1135cb73443142e09e1535c272d715795f40335e5fc0e1e3c040c7bcc236bc",
+      "crc_entries_incoming_checkpoint": 4,
+      "zip_independently_redownloaded_this_session": false,
+      "raw_log_lines": 1552,
+      "runtime_skipped": true
+    },
+    "diagnostic_qa": "4fe166346e9b3d6d7a0d822d635cf5bc62e68e49",
+    "diagnostic_run": {
+      "id": 46333373229,
+      "job": 141568054003,
+      "status": "in_progress",
+      "conclusion": null,
+      "change": "--stacktrace only",
+      "source_locks": 11
+    },
+    "visual_alignment_measured": false,
+    "fixture_back_and_preferences_verified": false,
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "next": "Inspect only diagnostic run 46333373229 job 141568054003 on QA 4fe166346e9b3d6d7a0d822d635cf5bc62e68e49, source 3a38787969103ff7429522277e188ed05ca0a315; no competing run. Diagnose nested stacktrace before packaging change; preserve both failures. If successful, verify build, 11 source locks, 3 tests, 2 mounts/closes, offline and PNGs; actually measure Arabic and Latin Dark/OLED glyph left/right bounds in original/Compose/restored with pixel ROIs and deltas. TextAlign.Start vs Gravity.START in RTL is unmeasured hypothesis, not parity. Dedicated synthetic preference snapshots and actual Back/cleanup remain necessary. No original host integration before evidence, no default activation, theme application, release, TMDB, secrets or bypass. Original Appearance239/subtitle236/font233 closed; Search/Home IME and Guest Seek blocked, no retry. Nine full loaded routes/live content/accessibility/performance/ARM64/phone open. Preserve owner/engine/queue/legacy, only Native-Compose and isolated QA writable.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-packaging-stacktrace-242.md"
   }
 }
