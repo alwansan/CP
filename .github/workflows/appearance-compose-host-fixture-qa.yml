@@ -1,0 +1,83 @@
+name: CP dormant Appearance Compose host fixture
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/appearance-compose-host-fixture-qa.yml','qa/appearance-compose-host-fixture/**']
+permissions:
+  contents: read
+concurrency:
+  group: cp-appearance-host-fixture
+  cancel-in-progress: false
+jobs:
+  fixture:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa-checkout
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '5fc2cdb61bc480df063e2bf463defb5cf99cda24'
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build independent debug fixture and lock exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/cp-appearance-host-fixture"
+          mkdir -p "$out"
+          git -C source rev-parse HEAD > "$out/source-head.txt"
+          git -C qa-checkout rev-parse HEAD > "$out/qa-head.txt"
+          test "$(cat "$out/source-head.txt")" = '5fc2cdb61bc480df063e2bf463defb5cf99cda24'
+          test "$(cat "$out/qa-head.txt")" = "$GITHUB_SHA"
+          while read -r sha path; do
+            test "$(git -C source hash-object "$path")" = "$sha"
+          done < qa-checkout/qa/appearance-compose-host-fixture/source.lock
+          cp qa-checkout/qa/appearance-compose-host-fixture/source.lock "$out/source.lock"
+          bash -n qa-checkout/qa/appearance-compose-host-fixture/run.sh
+          python3 -m py_compile qa-checkout/qa/appearance-compose-host-fixture/verify.py
+          project=source/patches/native-compose-appearance-host
+          gradle --no-daemon -p "$project" :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee "$out/build.txt"
+          for apk in "$project/app/build/outputs/apk/debug/app-debug.apk" "$project/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"; do
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$apk" | tee -a "$out/permissions.txt"
+            sha256sum "$apk" >> "$out/apk-sha256.txt"
+          done
+          ! grep -E 'android.permission.(INTERNET|ACCESS_NETWORK_STATE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL_STORAGE)' "$out/permissions.txt"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$project/app/build/outputs/apk/debug/app-debug.apk" | grep -F "package: name='com.alwansan.cinemana.appearanceprobe'"
+          echo CP_APPEARANCE_FIXTURE_BUILD_PASS | tee "$out/build-witness.txt"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Offline Android fixture only
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 1800
+          emulator-options: '-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim'
+          script: bash qa-checkout/qa/appearance-compose-host-fixture/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP-Appearance-Host-Fixture-Evidence
+          path: ${{ runner.temp }}/cp-appearance-host-fixture/
+          if-no-files-found: error

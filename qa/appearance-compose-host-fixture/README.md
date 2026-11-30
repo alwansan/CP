@@ -1,0 +1,1 @@
+Independent fixture, source 5fc2cdb61bc480df063e2bf463defb5cf99cda24. No original APK installation, no release, no production signing, no preference mutations. API35 x86_64; offline witness and 3 screenshots. Android fixture is not original-host parity. Inspect exact run and evidence before any integration.
