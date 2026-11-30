@@ -1,0 +1,1 @@
+CP_DIAGNOSTIC_DISPLAY_JVM_PASS combinations=20 transitions=400 rejected=1360 callbacks=13840 assertions=37180 runtime=JVM source=synthetic ports=none
