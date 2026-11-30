@@ -1,0 +1,13 @@
+PASS actual pinned archive
+REJECT archive byte mutation: archive SHA256
+REJECT archive truncation: archive size
+REJECT APK bytes: APK byte identity
+REJECT QA mismatch: QA commit
+REJECT permissions: permissions receipt
+REJECT manifest exported: exported activity
+REJECT manifest wrong package: manifest package
+REJECT signature receipt: certificate receipt
+REJECT model receipt: model lock receipt
+REJECT isolation receipt: isolation receipt
+REJECT missing receipt: receipt set
+CP_PLAYER_HANDOFF_LOCAL_PASS archive=1 negatives=11 runtime=not_run
