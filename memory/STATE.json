@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp307_group_dialog_source_checks_pass_test_compile_in_progress",
-  "last_session": "memory/sessions/2026-12-01_cp-dl-group-dialog-body-307.md",
+  "status": "cp308_group_page_scroll_source_checks_pass_test_compile_in_progress",
+  "last_session": "memory/sessions/2026-12-01_cp-dl-group-page-scroll-308.md",
   "verified_at": "2026-12-01",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "CP304 corrected source+Android-test compile artifact verified; CP305 actual published-state root-tab guard staged in QA, 284 JVM checks and 8 wiring checks passed; main-only cumulative compile in_progress. No app merge/Android runtime/visual approval.",
-  "next": "CP308 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before writes. CP306 source-only main compile 46514520174/job142186414777/artifact15424806441 independently verified completed success, downloaded ZIP 3991 bytes SHA256 224da3478f197eacd784595a1316819bc1f5cfbed3d9d9ad2971c32575cb2118, eight CRC clean, source 74921eb8f04a496ca647dda4d3324c8d894cf97f, exact CP304+305+306 patched panel blob b2b7b5f04af78e05209a332d44e6daea2c9a3d15 reconstructed and matched. No repeat CP304–306 compile or fixtures. CP307 QA 32b9886cc17aab8d6d366c27042081c12786164c adds incremental real OwnerReadPanel patch b59c58edfc7099384c8dcbe6edf1e7e0175a03fd -> cumulative panel c74cb515630f46f3a27b628450a47af8dc024d30. Group create/rename/manage AlertDialog text slots now use scrollable OwnerGroupDialogBody with stable remembered scroll, no key on draft; existing name validation, labels, decisions, enabled rules, owner commands and previous prompt review bodies unchanged. 14 exact source checks including inverse whole-source equality PASS; two new Compose regression methods in OwnerGroupDialogBodyTest.kt 859556d4ca5e3a7995605de62c88afa235e0bde0 staged, NOT executed. Review source-only compileDebugAndroidTestKotlin 46516300106/job142192700193, in_progress at checkpoint; verify actual log/artifact ZIP SHA/CRC, exact cumulative panel/test/blob chain and task graph, no replay while active. No keyboard/IME, compact dialog, focus/scroll/action delivery, Android runtime, TalkBack or visual claim. Continue independent actual route source gap if useful; keep patches isolated in QA, no direct app writes causing emulator or prerelease, coordinate independently qualified healthy guest before Android/visual proof. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, KVM host failure 46506379163 before guest, no retry or clock/CP303 work. Preserve CP295 closed failure, Player original evidence/failure, original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass.",
+  "next": "CP309 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before writes. CP307 source/test compile 46516300106/job142192700193/artifact15424868230 independently verified completed success, actual ZIP 4388 bytes SHA256 a2286756c60fe922bfb4b44dfd039f80923a0960c2e9005dd99d7900b90b82ee, eight CRC clean, exact source 74921eb8f04a496ca647dda4d3324c8d894cf97f and cumulative panel c74cb515630f46f3a27b628450a47af8dc024d30 independently reconstructed and matched, test 859556d4ca5e3a7995605de62c88afa235e0bde0. 25 executed Gradle tasks; compileDebugKotlin/Java and compileDebugAndroidTestKotlin, no Android test execution. Do not repeat CP304–307 workflows or fixtures. CP308 QA be43a66627c36360606edab9e7c9aff08b6964f2 adds actual OwnerReadPanel patch 8cbe46876264ae7147a93aa73b4a45501a70a66b -> cumulative panel 02cc2a8518998a40285c13013c428e50d9239e5e. Group-root scroll state keyed only by distinct last composed observed nonbusy positive root page, not pending/error/member route pages; preserve existing stable row keys/visibility/commands/owner state. 12 exact source checks including inverse proof PASS; 2 staged Compose tests in OwnerGroupPageScrollTest.kt a904dec151ee20a1355ad8a31de6e7aa9aebdbed NOT executed. Review source-only compileDebugAndroidTestKotlin 46518005513/job142198763317 in_progress at checkpoint; verify actual log and downloaded artifact SHA/CRC/source/test/patch/task graph before closing compile; no duplicate while active. Do not claim actual same-page/member return offset, list clamping, real lifecycle/coalescing, Android runtime or visuals from source identity. Continue independent actual route gap if useful; keep patches isolated in QA, no direct app writes triggering emulator or prerelease, only coordinate guest/visual validation after independently qualified healthy guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, KVM host failure 46506379163 before guest, no retry or CP303/clock work. Preserve CP295 closed failure, Player original failure/evidence, original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "93055d0da7e0c7389bec338af3c84ed3e856dd56",
+  "last_verified_head": "2caf7d223e5c61fc47f5782fe67df3dad0401d95",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -38156,5 +38156,55 @@
     "original_candidate_changed": false,
     "release": false,
     "next": "CP308 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before writes. CP306 source-only main compile 46514520174/job142186414777/artifact15424806441 independently verified completed success, downloaded ZIP 3991 bytes SHA256 224da3478f197eacd784595a1316819bc1f5cfbed3d9d9ad2971c32575cb2118, eight CRC clean, source 74921eb8f04a496ca647dda4d3324c8d894cf97f, exact CP304+305+306 patched panel blob b2b7b5f04af78e05209a332d44e6daea2c9a3d15 reconstructed and matched. No repeat CP304–306 compile or fixtures. CP307 QA 32b9886cc17aab8d6d366c27042081c12786164c adds incremental real OwnerReadPanel patch b59c58edfc7099384c8dcbe6edf1e7e0175a03fd -> cumulative panel c74cb515630f46f3a27b628450a47af8dc024d30. Group create/rename/manage AlertDialog text slots now use scrollable OwnerGroupDialogBody with stable remembered scroll, no key on draft; existing name validation, labels, decisions, enabled rules, owner commands and previous prompt review bodies unchanged. 14 exact source checks including inverse whole-source equality PASS; two new Compose regression methods in OwnerGroupDialogBodyTest.kt 859556d4ca5e3a7995605de62c88afa235e0bde0 staged, NOT executed. Review source-only compileDebugAndroidTestKotlin 46516300106/job142192700193, in_progress at checkpoint; verify actual log/artifact ZIP SHA/CRC, exact cumulative panel/test/blob chain and task graph, no replay while active. No keyboard/IME, compact dialog, focus/scroll/action delivery, Android runtime, TalkBack or visual claim. Continue independent actual route source gap if useful; keep patches isolated in QA, no direct app writes causing emulator or prerelease, coordinate independently qualified healthy guest before Android/visual proof. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, KVM host failure 46506379163 before guest, no retry or clock/CP303 work. Preserve CP295 closed failure, Player original evidence/failure, original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass."
+  },
+  "native_compose_ui_rollout_308": {
+    "entry_head": "2caf7d223e5c61fc47f5782fe67df3dad0401d95",
+    "entry_qa": "32b9886cc17aab8d6d366c27042081c12786164c",
+    "qa_head": "be43a66627c36360606edab9e7c9aff08b6964f2",
+    "session": "memory/sessions/2026-12-01_cp-dl-group-page-scroll-308.md",
+    "lab_read_only": true,
+    "lab_head": "5c354d336d2fef48ed54b48db9cc4ab7f27dc800",
+    "lab_guest_qualified": false,
+    "cp307_compile_run": 46516300106,
+    "cp307_compile_job": 142192700193,
+    "cp307_compile_artifact": 15424868230,
+    "cp307_compile_success": true,
+    "cp307_compile_zip_sha256": "a2286756c60fe922bfb4b44dfd039f80923a0960c2e9005dd99d7900b90b82ee",
+    "cp307_compile_zip_bytes": 4388,
+    "cp307_compile_zip_members": 8,
+    "cp307_compile_crc_clean": true,
+    "cp307_cumulative_panel": "c74cb515630f46f3a27b628450a47af8dc024d30",
+    "cp307_cumulative_reconstructed": true,
+    "patch_blob": "8cbe46876264ae7147a93aa73b4a45501a70a66b",
+    "cumulative_panel_blob": "02cc2a8518998a40285c13013c428e50d9239e5e",
+    "test_blob": "a904dec151ee20a1355ad8a31de6e7aa9aebdbed",
+    "source_checks_blob": "48f50e0e0cf528cff37f2115c154aee4d6446f3d",
+    "source_wiring_checks": 12,
+    "source_wiring_pass": 12,
+    "compose_regression_methods": 2,
+    "compose_regression_executed": false,
+    "compile_run": 46518005513,
+    "compile_job": 142198763317,
+    "compile_status": "in_progress",
+    "active_before_docs": {
+      "queued": [],
+      "in_progress": [
+        46518005513
+      ],
+      "requested": [],
+      "waiting": [],
+      "pending": []
+    },
+    "scope": "root group page keyed lazy scroll state identity, source-only",
+    "source_patch_staged": true,
+    "source_patch_merged": false,
+    "android_runtime": false,
+    "visual_qualified": false,
+    "app_code_changed": false,
+    "engine_data_unchanged": true,
+    "legacy_retained": true,
+    "original_candidate_changed": false,
+    "release": false,
+    "next": "CP309 UI: verify live Native-Compose, QA and read-only lab refs and all five active Actions statuses before writes. CP307 source/test compile 46516300106/job142192700193/artifact15424868230 independently verified completed success, actual ZIP 4388 bytes SHA256 a2286756c60fe922bfb4b44dfd039f80923a0960c2e9005dd99d7900b90b82ee, eight CRC clean, exact source 74921eb8f04a496ca647dda4d3324c8d894cf97f and cumulative panel c74cb515630f46f3a27b628450a47af8dc024d30 independently reconstructed and matched, test 859556d4ca5e3a7995605de62c88afa235e0bde0. 25 executed Gradle tasks; compileDebugKotlin/Java and compileDebugAndroidTestKotlin, no Android test execution. Do not repeat CP304–307 workflows or fixtures. CP308 QA be43a66627c36360606edab9e7c9aff08b6964f2 adds actual OwnerReadPanel patch 8cbe46876264ae7147a93aa73b4a45501a70a66b -> cumulative panel 02cc2a8518998a40285c13013c428e50d9239e5e. Group-root scroll state keyed only by distinct last composed observed nonbusy positive root page, not pending/error/member route pages; preserve existing stable row keys/visibility/commands/owner state. 12 exact source checks including inverse proof PASS; 2 staged Compose tests in OwnerGroupPageScrollTest.kt a904dec151ee20a1355ad8a31de6e7aa9aebdbed NOT executed. Review source-only compileDebugAndroidTestKotlin 46518005513/job142198763317 in_progress at checkpoint; verify actual log and downloaded artifact SHA/CRC/source/test/patch/task graph before closing compile; no duplicate while active. Do not claim actual same-page/member return offset, list clamping, real lifecycle/coalescing, Android runtime or visuals from source identity. Continue independent actual route gap if useful; keep patches isolated in QA, no direct app writes triggering emulator or prerelease, only coordinate guest/visual validation after independently qualified healthy guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only, KVM host failure 46506379163 before guest, no retry or CP303/clock work. Preserve CP295 closed failure, Player original failure/evidence, original candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/device/paid infrastructure/remote ADB/protection bypass."
   }
 }
