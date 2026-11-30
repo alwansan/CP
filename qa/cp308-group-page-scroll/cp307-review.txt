@@ -1,0 +1,23 @@
+# CP308 independent verification of CP307
+Actual run46516300106 job142192700193 attempt1 completed success; downloaded ZIP artifact15424868230.
+4388 bytes, SHA256 a2286756c60fe922bfb4b44dfd039f80923a0960c2e9005dd99d7900b90b82ee matches GitHub API and upload log. Python zipfile.testzip clean; eight entries, no APK/AAB. Actual member CRC32 and SHA256:
+compileDebugAndroidTestKotlin-plan-guard.txt 8f314f7c 680e411ec369e6c1985adbfd9471b5f4f2705f048b483165f126b9d400d62f9c
+blobs.txt 087d0d4a d7adf4a890fbdb0d307063150a189d067b66d4f207777f97dca93e1334274986
+compileDebugAndroidTestKotlin-plan.txt 8c5f34c6 748be9113267b7b20901bebb9dc582b4c5b9b11bb3a4746f64582e9a6561411c
+compileDebugAndroidTestKotlin.txt dd3faf1f c5b2bbe2bdb38faf25cde4a189a0557bddb303aa74b9cfeaf6f872707e22ba34
+qa.txt be172297 41626ba4e66177cfd249094380a615380cfed231302bfd50f8ba08baa78b99a0
+result.txt 96f1b037 a96a16f808011e64d1d742360f31f2060351646f19a8cbbef7008bf657bc324c
+source-only.init.gradle 1e342482 8508dfb701cbe07cd40d91cc9206e6a6372aa2a8fd65aec89f13553fdc3cb5f8
+source.txt 708257eb 7de768263b60cb6fe5cd82fc967c53b0b73159e357ee9f61aad730303eea7e05
+source 74921eb8f04a496ca647dda4d3324c8d894cf97f; QA 32b9886cc17aab8d6d366c27042081c12786164c.
+Independent exact-context patch application and Git SHA1 on fetched pinned UTF8 bytes:
+base/current main bc3d0a2f533776b2f2dc3c046804325d65de2ff8
+CP304 patch e6e2cfbce896a9ef8eeb48d63a6260149bfb02f4 -> 693121e3f5d1e11d4070b890656e03cff1c517cc
+CP305 patch 2e89b07d6e3425ae73542465bef397bb9696a9a3 -> 8bac7d13c3846e73457876d95fce5bff2d58cad5
+CP306 patch b08c012f38a0ffb2272a66205c00b168985d7b18 -> b2b7b5f04af78e05209a332d44e6daea2c9a3d15
+CP307 patch b59c58edfc7099384c8dcbe6edf1e7e0175a03fd -> c74cb515630f46f3a27b628450a47af8dc024d30
+policy de86029ba63391f3fa4483fc03c9f7255f09cd12
+labels 0809c24396e3e99c9e05eb75ff80bb3793acc06c
+dialog test 859556d4ca5e3a7995605de62c88afa235e0bde0
+source checks 695fccfb8ae5149d615fdfccba1c982a29d85562
+All six artifact blob entries match. Dry run and compile each reported BUILD SUCCESSFUL in 1m, 25 actionable tasks executed. Main Kotlin/Java and AndroidTest Kotlin compiled; bundleDebugClassesToCompileJar is only permitted internal compiler jar, packageDebugResources is resource processing. No sign/package APK/assemble/install/connected/managed-device task in plan or actual trace; init graph guard and no APK/AAB check preserved. Existing warnings retained. Marker CP307_GROUP_DIALOG_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false. No prior workflow or test execution repeated.

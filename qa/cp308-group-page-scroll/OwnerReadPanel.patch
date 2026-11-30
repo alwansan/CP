@@ -1,0 +1,43 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -138,7 +138,7 @@
+     }
+     val memberRoute=state.memberRoute
+     val memberTransition=state.memberRoute||state.memberOpening||state.memberReturning
+-    val groupScroll=rememberLazyListState()
++    val groupScroll=rememberOwnerGroupScroll(groups,state)
+     val itemActive=state.state.startsWith("item-")
+     val rootTabsAllowed=ownerRootTabsAllowed(state)
+     var selected by remember(current,state.responseSerial){mutableStateOf<OwnerGroupRow?>(null)}
+@@ -443,12 +443,24 @@
+     if(message.isNotEmpty())Text(message,Modifier.testTag("group-mutation-result"),style=MaterialTheme.typography.bodySmall)
+ }
+ 
+-/** Only a successful group reply renders names. A stale/failed reply
+- * hides old group rows. Display order labels are not authority. */
+-@Composable
+-private fun OwnerGroupRows(state:OwnerScreen,modifier:Modifier,scroll:LazyListState,manage:((OwnerGroupRow)->Unit)?,open:(OwnerGroupRow)->Unit) {
+-    val rows=if(state.state=="observed"||state.memberOpening||state.memberReturning)state.groupRows else emptyList()
+-    LazyColumn(modifier,state=scroll,verticalArrangement=Arrangement.spacedBy(6.dp)) {
++/** Start a newly observed root group page at its first row. Keep the
++ * same scroll-state identity across reads and member-route page numbers.
++ * Page numbers are presentation state only, not owner capabilities. */
++@Composable
++internal fun rememberOwnerGroupScroll(groups:Boolean,state:OwnerScreen):LazyListState {
++    var lastRootPage by remember { mutableIntStateOf(0) }
++    val page=if(groups && state.state=="observed" && !state.busy && state.page>0 &&
++        !state.memberRoute && !state.memberOpening && !state.memberReturning) state.page else lastRootPage
++    SideEffect { if(lastRootPage!=page) lastRootPage=page }
++    return key(page) { rememberLazyListState() }
++}
++
++/** Only a successful group reply renders names. A stale/failed reply
++ * hides old group rows. Display order labels are not authority. */
++@Composable
++private fun OwnerGroupRows(state:OwnerScreen,modifier:Modifier,scroll:LazyListState,manage:((OwnerGroupRow)->Unit)?,open:(OwnerGroupRow)->Unit) {
++    val rows=if(state.state=="observed"||state.memberOpening||state.memberReturning)state.groupRows else emptyList()
++    LazyColumn(modifier.testTag("owner-group-list"),state=scroll,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+         itemsIndexed(rows,key={_,row->row.displayKey},contentType={_,_->"group"}) { index,row ->
+             val enabled=!state.busy&&!groupMutationLocked(state)&&!itemLocked(state)&&state.state=="observed"&&row.selectionHandle.isNotEmpty()
+             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
