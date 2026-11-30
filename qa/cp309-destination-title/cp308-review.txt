@@ -1,0 +1,24 @@
+# CP309 independent verification of CP308
+Actual run46518005513 job142198763317 attempt1 completed success; downloaded ZIP artifact15425743741.
+4385 bytes, SHA256 4e5ac66b4305dc41afc3e2d3dd851135a8176d52fb85f4999a3f039286f7f018 matches GitHub API and upload log. Python zipfile.testzip() returned None; eight entries CRC clean, no APK/AAB. Actual members CRC32 and SHA256:
+compileDebugAndroidTestKotlin-plan.txt 666d0eb2 6fe8316224f95a3d7758cb4a4d8f85435808eef1979ac14daaae804ac210fed6
+compileDebugAndroidTestKotlin-plan-guard.txt 84848459 35f5b998ad70a7248618e0db3811a7ea07ac06def8cbd07f0e27696cac9acf02
+compileDebugAndroidTestKotlin.txt 4122c032 f38d0a4942d07f7130ff96b799568ea2af70aae35552e402a315ea6557aa085e
+blobs.txt 6d3c51aa 35b8a2e9a6df60c3e611466fc8fa7eea3f8fe03f0cefebc833880efaec7cae2c
+qa.txt 8e6e0e61 2e43b0bc61c4b49e939167e3d1e53d396245e253db0ff81ad0bb852968e31034
+source-only.init.gradle 1e342482 8508dfb701cbe07cd40d91cc9206e6a6372aa2a8fd65aec89f13553fdc3cb5f8
+result.txt 9ffa3ac5 1d5e4b58599813beee43e5aabce7e3ef1d50f6f9ce791470204d075ac0d95483
+source.txt 708257eb 7de768263b60cb6fe5cd82fc967c53b0b73159e357ee9f61aad730303eea7e05
+source 74921eb8f04a496ca647dda4d3324c8d894cf97f; QA be43a66627c36360606edab9e7c9aff08b6964f2.
+Independent exact-context patch application and Git SHA1 on fetched pinned UTF8 bytes:
+base/current main bc3d0a2f533776b2f2dc3c046804325d65de2ff8
+CP304 patch e6e2cfbce896a9ef8eeb48d63a6260149bfb02f4 -> 693121e3f5d1e11d4070b890656e03cff1c517cc
+CP305 patch 2e89b07d6e3425ae73542465bef397bb9696a9a3 -> 8bac7d13c3846e73457876d95fce5bff2d58cad5
+CP306 patch b08c012f38a0ffb2272a66205c00b168985d7b18 -> b2b7b5f04af78e05209a332d44e6daea2c9a3d15
+CP307 patch b59c58edfc7099384c8dcbe6edf1e7e0175a03fd -> c74cb515630f46f3a27b628450a47af8dc024d30
+CP308 patch 8cbe46876264ae7147a93aa73b4a45501a70a66b -> 02cc2a8518998a40285c13013c428e50d9239e5e
+policy de86029ba63391f3fa4483fc03c9f7255f09cd12
+labels 0809c24396e3e99c9e05eb75ff80bb3793acc06c
+page scroll test a904dec151ee20a1355ad8a31de6e7aa9aebdbed
+source checks 48f50e0e0cf528cff37f2115c154aee4d6446f3d
+All six artifact blob entries match. Actual dry run 45s, compile 47s; 25/25 actionable tasks executed. Main Kotlin/Java and AndroidTest Kotlin compiled. Allowed internal compiler jar only; packageDebugResources processes resources; no APK packaging, signing, assemble, install, connected or guest tasks in actual trace or plan. Existing always-true and other warnings preserved. Marker CP308_GROUP_PAGE_SCROLL_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false. No rerun of old workflows/fixtures, no Android tests executed.

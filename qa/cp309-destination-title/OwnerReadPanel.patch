@@ -1,0 +1,16 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -236,8 +236,10 @@
+                     Card(onClick={current.prepareItem(destination)},enabled=!state.busy&&destination.handle.isNotEmpty(),
+                         modifier=Modifier.fillMaxWidth().testTag(if(destination.root)"item-destination-root" else "item-destination-card")){
+                         Column(Modifier.padding(12.dp)){
+-                            Text(if(destination.root)"إزالة من المجموعة (دون مجموعة)" else destination.title,
+-                                maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.titleMedium)
++                            // Show the complete bounded owner title before choosing a destination.
++                            // A shared prefix must not conceal the distinguishing suffix.
++                            Text(if(destination.root)"إزالة من المجموعة (دون مجموعة)" else destination.title.ifBlank{"مجموعة دون اسم"},
++                                modifier=Modifier.testTag("item-destination-title"),style=MaterialTheme.typography.titleMedium)
+                             if(destination.handle.isEmpty())Text("هذه الوجهة غير متاحة للتعديل هنا",style=MaterialTheme.typography.bodySmall)
+                         }
+                     }
