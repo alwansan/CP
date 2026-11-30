@@ -1,0 +1,584 @@
+{
+  "source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+  "source_blobs": {
+    "manifest": [
+      "Cinemana_PATCH252_Project/app/AndroidManifest.xml",
+      "c5b5cd23a99b8f00b943089aebed64f35735f2f9"
+    ],
+    "provider": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/helpers/casting/CastOptionsProvider.smali",
+      "12c48b7d7b13f335ca2111d96ecfe5207829faab"
+    ],
+    "service": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/helpers/casting/DLNAControllerService.smali",
+      "9cc6d17fffb864998fae3b988e8f11400d1820f0"
+    ],
+    "controls": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/helpers/casting/DLNAControlsActivity.smali",
+      "bbf13f626992431a55bbb0bec26d18917a5a129d"
+    ],
+    "expanded": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/helpers/casting/ExpandedControlsActivity.smali",
+      "113e83ff3bcb7faf3c3978801ac8b720d3d9b153"
+    ],
+    "receiver": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/cinemana/helpers/casting/receivers/RemoteReceiver.smali",
+      "1dca2dde19d9f4ebf7ce487768b1e5f395a66a6a"
+    ],
+    "menu": [
+      "Cinemana_PATCH252_Project/app/res/menu/expanded_controller.xml",
+      "a638a48d343505fe0a5f7284699f479f951ac6c0"
+    ],
+    "public": [
+      "Cinemana_PATCH252_Project/app/res/values/public.xml",
+      "9f11e6e321732ff83f8e1ef290bdeb5797139a04"
+    ],
+    "discovery": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/hy1.smali",
+      "3e2114005f837771e12f25705d7393462087acf3"
+    ],
+    "binding": [
+      "Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/sw.smali",
+      "51fc1e05748a52047f7f076223110db23d2ee186"
+    ]
+  },
+  "witness_count": 23,
+  "ordered_anchors": 138,
+  "observed_absences": 6,
+  "negative_cases_rejected": 22,
+  "witnesses": [
+    {
+      "id": "manifest_boundary",
+      "file": "manifest",
+      "method": null,
+      "range": [
+        1,
+        293
+      ],
+      "witness_lines": [
+        88,
+        89,
+        110,
+        113,
+        114
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "menu_provider",
+      "file": "menu",
+      "method": null,
+      "range": [
+        1,
+        6
+      ],
+      "witness_lines": [
+        4
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "resource_ids",
+      "file": "public",
+      "method": null,
+      "range": [
+        1,
+        7166
+      ],
+      "witness_lines": [
+        4139,
+        5323
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "provider_config",
+      "file": "provider",
+      "method": "b(Landroid/content/Context;)Lcom/shabakaty/downloader/vw;",
+      "range": [
+        69,
+        341
+      ],
+      "witness_lines": [
+        294,
+        297,
+        300,
+        307,
+        319,
+        338,
+        340
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "expanded_menu",
+      "file": "expanded",
+      "method": "onCreateOptionsMenu(Landroid/view/Menu;)Z",
+      "range": [
+        83,
+        193
+      ],
+      "witness_lines": [
+        98,
+        100,
+        105,
+        110,
+        113,
+        125,
+        132,
+        136
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "selector_binding",
+      "file": "binding",
+      "method": "a(Landroid/content/Context;Landroid/view/MenuItem;)V",
+      "range": [
+        58,
+        191
+      ],
+      "witness_lines": [
+        61,
+        92,
+        97,
+        104,
+        113,
+        117,
+        133,
+        151,
+        155,
+        166
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "null_binder",
+      "file": "service",
+      "method": "onBind(Landroid/content/Intent;)Landroid/os/IBinder;",
+      "range": [
+        602,
+        612
+      ],
+      "witness_lines": [
+        609,
+        611
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "start_policy",
+      "file": "service",
+      "method": "onStartCommand(Landroid/content/Intent;II)I",
+      "range": [
+        949,
+        955
+      ],
+      "witness_lines": [
+        952,
+        954
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "service_create",
+      "file": "service",
+      "method": "onCreate()V",
+      "range": [
+        614,
+        744
+      ],
+      "witness_lines": [
+        646,
+        649,
+        657,
+        664,
+        676
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "discovery_setup",
+      "file": "service",
+      "method": "f(Landroid/content/Context;)V",
+      "range": [
+        244,
+        325
+      ],
+      "witness_lines": [
+        248,
+        265,
+        272,
+        303,
+        308,
+        311,
+        316,
+        322
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "discovery_constructor",
+      "file": "discovery",
+      "method": "<init>(Lcom/shabakaty/cinemana/helpers/casting/DLNAControllerService;Landroid/content/Context;Lcom/connectsdk/discovery/CapabilityFilter;Lcom/connectsdk/discovery/CapabilityFilter;)V",
+      "range": [
+        41,
+        59
+      ],
+      "witness_lines": [
+        44,
+        46,
+        50,
+        52,
+        54,
+        56
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "discovery_worker",
+      "file": "discovery",
+      "method": "run()V",
+      "range": [
+        143,
+        719
+      ],
+      "witness_lines": [
+        156,
+        160,
+        163,
+        199,
+        206,
+        210,
+        223,
+        226,
+        237,
+        246,
+        255,
+        264,
+        275,
+        288,
+        299,
+        308,
+        315,
+        317,
+        318,
+        321,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "service_destroy",
+      "file": "service",
+      "method": "onDestroy()V",
+      "range": [
+        746,
+        782
+      ],
+      "witness_lines": [
+        750,
+        757,
+        761,
+        768,
+        776,
+        779
+      ],
+      "observed_absences": 3
+    },
+    {
+      "id": "task_removed",
+      "file": "service",
+      "method": "onTaskRemoved(Landroid/content/Intent;)V",
+      "range": [
+        1002,
+        1020
+      ],
+      "witness_lines": [
+        1013,
+        1017
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "media_event",
+      "file": "service",
+      "method": "onStartDlnaCastEvent(Lcom/shabakaty/downloader/xb4;)V",
+      "range": [
+        957,
+        1000
+      ],
+      "witness_lines": [
+        981,
+        984,
+        997
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "media_boundary",
+      "file": "service",
+      "method": "g(Ljava/lang/String;Landroid/content/Context;)V",
+      "range": [
+        327,
+        533
+      ],
+      "witness_lines": [
+        407,
+        430,
+        489,
+        503,
+        514,
+        529
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "notification_commands",
+      "file": "service",
+      "method": "onDlnaNotificationEvent(Lcom/shabakaty/downloader/tu0;)V",
+      "range": [
+        784,
+        947
+      ],
+      "witness_lines": [
+        825,
+        873,
+        917,
+        927,
+        938
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "receiver_dispatch",
+      "file": "receiver",
+      "method": "onReceive(Landroid/content/Context;Landroid/content/Intent;)V",
+      "range": [
+        18,
+        107
+      ],
+      "witness_lines": [
+        22,
+        48,
+        75,
+        102,
+        106
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "controls_create",
+      "file": "controls",
+      "method": "onCreate(Landroid/os/Bundle;)V",
+      "range": [
+        279,
+        628
+      ],
+      "witness_lines": [
+        286,
+        291,
+        294,
+        312,
+        462,
+        519
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "controls_start",
+      "file": "controls",
+      "method": "onStart()V",
+      "range": [
+        769,
+        783
+      ],
+      "witness_lines": [
+        773,
+        776,
+        780
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "controls_stop",
+      "file": "controls",
+      "method": "onStop()V",
+      "range": [
+        785,
+        810
+      ],
+      "witness_lines": [
+        789,
+        796,
+        804,
+        807
+      ],
+      "observed_absences": 3
+    },
+    {
+      "id": "controls_rebind",
+      "file": "controls",
+      "method": "onDlnaNotificationEvent(Lcom/shabakaty/downloader/tu0;)V",
+      "range": [
+        630,
+        767
+      ],
+      "witness_lines": [
+        652,
+        684,
+        689,
+        704,
+        714,
+        719,
+        723,
+        741,
+        758,
+        762
+      ],
+      "observed_absences": 0
+    },
+    {
+      "id": "controls_timed",
+      "file": "controls",
+      "method": "p0()V",
+      "range": [
+        812,
+        857
+      ],
+      "witness_lines": [
+        818,
+        820,
+        849,
+        854
+      ],
+      "observed_absences": 0
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "manifest_boundary",
+      "anchor": 4,
+      "rejected": true
+    },
+    {
+      "id": "menu_provider",
+      "anchor": 1,
+      "rejected": true
+    },
+    {
+      "id": "resource_ids",
+      "anchor": 1,
+      "rejected": true
+    },
+    {
+      "id": "provider_config",
+      "anchor": 2,
+      "rejected": true
+    },
+    {
+      "id": "expanded_menu",
+      "anchor": 6,
+      "rejected": true
+    },
+    {
+      "id": "selector_binding",
+      "anchor": 7,
+      "rejected": true
+    },
+    {
+      "id": "null_binder",
+      "anchor": 1,
+      "rejected": true
+    },
+    {
+      "id": "start_policy",
+      "anchor": 1,
+      "rejected": true
+    },
+    {
+      "id": "service_create",
+      "anchor": 5,
+      "rejected": true
+    },
+    {
+      "id": "discovery_setup",
+      "anchor": 8,
+      "rejected": true
+    },
+    {
+      "id": "discovery_constructor",
+      "anchor": 1,
+      "rejected": true
+    },
+    {
+      "id": "discovery_worker",
+      "anchor": 17,
+      "rejected": true
+    },
+    {
+      "id": "service_destroy",
+      "anchor": 4,
+      "rejected": true
+    },
+    {
+      "id": "task_removed",
+      "anchor": 1,
+      "rejected": true
+    },
+    {
+      "id": "media_event",
+      "anchor": 3,
+      "rejected": true
+    },
+    {
+      "id": "media_boundary",
+      "anchor": 6,
+      "rejected": true
+    },
+    {
+      "id": "notification_commands",
+      "anchor": 4,
+      "rejected": true
+    },
+    {
+      "id": "receiver_dispatch",
+      "anchor": 4,
+      "rejected": true
+    },
+    {
+      "id": "controls_start",
+      "anchor": 3,
+      "rejected": true
+    },
+    {
+      "id": "controls_stop",
+      "anchor": 2,
+      "rejected": true
+    },
+    {
+      "id": "controls_rebind",
+      "anchor": 6,
+      "rejected": true
+    },
+    {
+      "id": "controls_timed",
+      "anchor": 4,
+      "rejected": true
+    }
+  ],
+  "source_only": true,
+  "core_executed_in_js": true,
+  "node_cli_executed": false,
+  "android_runtime": false,
+  "network_discovery_performed": false,
+  "cast_session_started": false,
+  "production_changes": false
+}
