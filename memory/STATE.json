@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "appearance_fixture_clean_gate_closed_original_host_pending",
-  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-clean-closure-250.md",
+  "status": "appearance_original_host_link_preflight_corrected_pending",
+  "last_session": "memory/sessions/2026-11-30_cp-dl-appearance-original-link-preflight-251.md",
   "verified_at": "2026-11-30",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "Original signed APK unchanged. Isolated Appearance fixture run46344901709 verified clean overall success, exact RGB parity, real fixture header touch and preferences/cleanup. Original host integration remains OPEN.",
-  "next": "Fixture gate CLOSED: do not repeat run46344901709. Next distinct gate: isolated same-package read-only actual ThemeStudio142 renderer. First audit current candidate Compose relocation/merge, entry keep rule and exact resource/DEX collisions. Use fixed signed 15311175135 as untouched comparator; any derived QA APK must be separately identified, ephemeral, no release/default activation, no fixture entry, no new manifest permission or production behavior. Instrument actual original Activity only on explicit opt-in; verify real header touch/return, live row identities and accessibility, no preset actions, exact original theme prefs unchanged, lifecycle/cleanup and original restoration, real PNG measurements. Do not invoke preset setMode/restartApp, TMDB/login, closed original Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek. Preserve engine/Room/queue/MKV/signing/legacy; only Native-Compose and isolated QA writable. Full route/phone/ARM64 remain OPEN.",
+  "build_note": "Only QA unsigned standalone link preflight, no original-app build or release.",
+  "next": "Inspect corrected unsigned build-only preflight 46348272031 job 141615622368 at QA eb25fbb5e14e593f2d98b9551f36bb68de44528a; preserve failure 46347986403, no blind retry. Verify exact artifact and receipts, stable DEX/ABI/resource/JNI/service boundaries before any ephemeral normally signed same-package runtime gate. No actual ThemeStudio142 pass yet. Do not repeat closed fixture or other closed/blocked gates; original candidate unchanged, legacy retained.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "ca0a372044d1af42a8ce25512dda5d55940114b5",
+  "last_verified_head": "2f2935fe5b470c20532e98570f277db2cbe22578",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -11023,7 +11023,7 @@
     ],
     "source_head": "b503d8a3d6ec58a6f45ec9eb4729d3b966c3f712"
   },
-  "new_qa_run_triggered": false,
+  "new_qa_run_triggered": true,
   "native_compose_ui_rollout_140": {
     "status": "qa_retry_startup_failed",
     "entry_main": "4fcdbadd323914cd207bdf36f47b5f7c14be3c40",
@@ -34740,5 +34740,58 @@
     "new_qa_run_triggered": false,
     "next": "Fixture gate CLOSED: do not repeat run46344901709. Next distinct gate: isolated same-package read-only actual ThemeStudio142 renderer. First audit current candidate Compose relocation/merge, entry keep rule and exact resource/DEX collisions. Use fixed signed 15311175135 as untouched comparator; any derived QA APK must be separately identified, ephemeral, no release/default activation, no fixture entry, no new manifest permission or production behavior. Instrument actual original Activity only on explicit opt-in; verify real header touch/return, live row identities and accessibility, no preset actions, exact original theme prefs unchanged, lifecycle/cleanup and original restoration, real PNG measurements. Do not invoke preset setMode/restartApp, TMDB/login, closed original Appearance239/subtitle236/font233, blocked Search/Home IME/Guest Seek. Preserve engine/Room/queue/MKV/signing/legacy; only Native-Compose and isolated QA writable. Full route/phone/ARM64 remain OPEN.",
     "doc": "memory/sessions/2026-11-30_cp-dl-appearance-fixture-clean-closure-250.md"
+  },
+  "native_compose_ui_rollout_251": {
+    "entry_head": "2f2935fe5b470c20532e98570f277db2cbe22578",
+    "entry_qa": "4af3d18d261f8ee6c5c3a1b982d65439e6ad278b",
+    "qa_head": "eb25fbb5e14e593f2d98b9551f36bb68de44528a",
+    "candidate_id": 15311175135,
+    "candidate_source": "c88acc8b3a17bdc03c4131c637b58afb4d7967da",
+    "apk_sha256": "ddb61181f6be3735d9c36f7d67aa7a374255679a9fc6defcf73ccc508612ebfe",
+    "candidate_audit": {
+      "zip_sha256": "76cbfb7cf2ad846db77cfd1a93791582cafd558ae3891bc17dd3e89cdc9d923d",
+      "dex_count": 14,
+      "definitions": 20230,
+      "duplicates": 0,
+      "isolated_definitions": 2467,
+      "retained_definitions": 17763,
+      "resources": 7425,
+      "original_resources": 7162,
+      "isolated_resources": 263,
+      "resource_id_map_matches": true,
+      "appearance_mount_present": false,
+      "v1_verified": true,
+      "v2_v3_crypto_verified_locally": false
+    },
+    "fixture_source": "b94fc866b0c248993d6e45d8fcc45b30e9686a4a",
+    "fixture_gate_closed": true,
+    "fixture_repeated": false,
+    "first_preflight": {
+      "commit": "b6a31cb700ed5301cddff149d8030693088b0728",
+      "run": 46347986403,
+      "job": 141614727776,
+      "status": "completed",
+      "conclusion": "failure",
+      "first_failure": "prepare.py line38 fixture-only measurement branch retained; before Gradle",
+      "artifact": 15344827277
+    },
+    "corrected_preflight": {
+      "run": 46348272031,
+      "job": 141615622368,
+      "status": "in_progress",
+      "commit": "eb25fbb5e14e593f2d98b9551f36bb68de44528a",
+      "scope": "unsigned standalone build only",
+      "local_exact_removal_replay": true
+    },
+    "original_renderer_verified": false,
+    "theme_application_verified": false,
+    "default_activation": false,
+    "original_candidate_changed": false,
+    "legacy_retained": true,
+    "physical_arm64_verified": false,
+    "final_apk": false,
+    "new_qa_run_triggered": true,
+    "next": "Inspect corrected unsigned build-only preflight 46348272031 job 141615622368 at QA eb25fbb5e14e593f2d98b9551f36bb68de44528a; preserve failure 46347986403, no blind retry. Verify exact artifact and receipts, stable DEX/ABI/resource/JNI/service boundaries before any ephemeral normally signed same-package runtime gate. No actual ThemeStudio142 pass yet. Do not repeat closed fixture or other closed/blocked gates; original candidate unchanged, legacy retained.",
+    "doc": "memory/sessions/2026-11-30_cp-dl-appearance-original-link-preflight-251.md"
   }
 }
