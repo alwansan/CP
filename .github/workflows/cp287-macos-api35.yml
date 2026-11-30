@@ -1,0 +1,75 @@
+name: CP 287 independent Intel macOS API35 admission
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp287-macos-api35.yml', 'qa/cp287-macos/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp287-macos-api35-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  emulator:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            qa/cp287-macos
+            qa/player-display-runtime-handoff
+            qa/synthetic-player-display-android
+          persist-credentials: false
+      - name: Verify existing Intel Hypervisor framework before SDK or package setup
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp287-readiness"
+          mkdir -p "$E"
+          uname -sm | tee "$E/host.txt"
+          sw_vers >> "$E/host.txt"
+          test "$(uname -m)" = x86_64
+          test "$(sysctl -n kern.hv_support)" = 1
+          test -x "$ANDROID_HOME/emulator/emulator"
+          "$ANDROID_HOME/emulator/emulator" -accel-check > "$E/pre-accel-check.txt" 2>&1
+          grep -Fq 'Hypervisor.Framework' "$E/pre-accel-check.txt"
+          grep -Fq 'installed and usable' "$E/pre-accel-check.txt"
+          printf 'CP_287_HVF_PRESENT\n' | tee "$E/hypervisor.txt"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35 emulator platform-tools system-images;android-35;google_apis;x86_64'
+      - name: Provide standard user-space CLI tools for unchanged Bash handoff
+        run: |
+          set -euo pipefail
+          # Ordinary tool installation only. No privileged command, host configuration,
+          # hypervisor change, kernel extension or permission changes.
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          if ! brew list --versions bash >/dev/null 2>&1; then brew install bash; fi
+          if ! brew list --versions coreutils >/dev/null 2>&1; then brew install coreutils; fi
+          B="$(brew --prefix bash)/bin"
+          C="$(brew --prefix coreutils)/libexec/gnubin"
+          test -x "$B/bash"
+          test -x "$C/timeout"
+          test -x "$C/sha256sum"
+          printf '%s\n%s\n' "$B" "$C" >> "$GITHUB_PATH"
+      - name: Boot local API35 and admit only original fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash -n qa/cp287-macos/boot-and-handoff.sh
+          bash qa/cp287-macos/boot-and-handoff.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP287-macos-api35-readiness-and-handoff
+          path: |
+            ${{ runner.temp }}/cp287-readiness/
+            ${{ runner.temp }}/cp287-handoff/
+            !${{ runner.temp }}/cp287-handoff/**/fixture.apk
+          if-no-files-found: warn
+          retention-days: 14
