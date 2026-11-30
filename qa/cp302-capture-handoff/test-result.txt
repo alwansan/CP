@@ -1,0 +1,30 @@
+info: kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)
+1da367bd8490f4b447809edf9718af22cad1e572
+d0f590bee4aa0d8e052c3f30f22d08268af82185
+9610e0b6254e93d071a773f38b3576d15f581786
+040c2624c233e1e1e9a85d460638ea8924692d14
+c0bee3b0ba9f71bf7441955d302fdcf0aed8612c
+fb2c2870954f5a7e5616581b281847797b57765a
+a7a74fbedaed29eb69b44c6dde9ee927cb7bed08
+CaptureReceipt.kt:144:34: warning: unnecessary non-null assertion (!!) on a non-null receiver of type Path
+            Files.writeString(dir!!.resolve("verdict.txt"),"$reason\nvisual_qualified=false\n",CREATE_NEW)
+                                 ^
+PASS complete CP301 to CP300 chain and matching raw sidecars
+PASS new handoff object replay rejected by persistent gate
+PASS same handoff instance cannot resubmit
+PASS distinct registered ticket can independently complete
+PASS failed encoder consumes ticket and preserves partial bytes
+PASS failed after observation consumes without eligible receipt
+PASS wrong ticket result consumes expected not foreign ticket
+PASS missing producer raw sidecar suppresses receipt
+PASS changed original sidecar copied verbatim and rejected
+PASS missing outcome rejects even intact receipt and PNG
+PASS changed observation notes rejected and retained verbatim
+PASS changed outcome notes rejected despite matching image
+PASS symlink sidecar rejected without following
+PASS transfer root failure still consumes and retains original object
+PASS authority archive failure does not promote inner evidence
+PASS stale receipt rejected by CP300 original age policy
+PASS wrong independent clock domain rejects and requires quarantine
+PASS missing authority journal rejects without reinit
+CP_302_HANDOFF_PASS cases=18 synthetic=true android_runtime=false visual_qualified=false
