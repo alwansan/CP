@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp325_pending_compile_admission_synthetic_pass_dependency_blocked",
-  "last_session": "memory/sessions/2026-12-01_cp-dl-pending-compile-admission-325.md",
+  "status": "cp327_real_source_staging_blocked_git_transport_dns",
+  "last_session": "memory/sessions/2026-12-01_cp-dl-real-source-staging-blocked-327.md",
   "verified_at": "2026-12-01",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "CP325 pinned combined source staging manifest and script, local synthetic Git 7/7 pass. 27 QA file blob identities verified, actual CP staging not performed. CP322/323/324 tests pending compile/run; no independent Maven recovery evidence. No new workflow or UI patch.",
-  "next": "CP326 UI: verify live Native-Compose, QA d9c48d1c4b85d9abe5f74460f540f46ad19d9a97, read-only lab 8094ef9626a610fdd2af40ce09e78fccd26d0d84 and all five active Actions statuses before any write/run. Prior CP321 and CP322 ZIP evidence already verified, no replay; CP322 46550573972/job142312543160 failed HTTP 429 before Kotlin at 01:09 UTC 2026-12-01. Latest post-failure run46552140825/job142317931694 is separate KVM ACL trial only, not dependency recovery; no new compile. Cache metadata request unsupported, local Kotlin/Java present but Gradle/SDK/inspected cache unavailable. CP325 prepared exact inert admission (not a workflow) at QA d9c48d1c4b85d9abe5f74460f540f46ad19d9a97: inputs.txt 7a12d6d90b18260d908f6880615445e667ea6b3e, stage-inputs.sh 30b964535ee78239bba0a797f37b20b85e1329a6, test-staging.py 1d76fcdcfbf6bbc0dc2474e9f282192a7f8e00b0, result 44805832eaf2d411eb1d549e32a846ab1232e5e2. All 27 source input path/blob identities matched pinned QA ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb, previous 21 cumulative hashes retained, final panel cfc4619dc0dcf05da6986aa026eb546635ead13c. 7/7 local synthetic Git checks passed (21 real Git apply operations + six copies, five admission refusals and absence of build/signing output); actual CP source staging not executed, no Kotlin/Compose compile from CP325. No new UI patch; CP322/323/324 six methods across three test classes remain pending. CP324 pure helper JVM 249816 valid/7 invalid pass remains closed, do not repeat. If and only if approved existing dependency availability or genuinely complete authorized cache is independently demonstrated, prepare one new isolated source-only compile for three pending classes using pinned source staging plus prior task-graph/no-APK guards. Do not run old workflow, use mirror, probe Maven by repeated downloads or evade rate limit. Actual staging must use exact CP325 script/manifest directory and separate clean detached base 74921eb8f04a496ca647dda4d3324c8d894cf97f and immutable QA ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb, no actual developer workspace. If no new evidence, report precise blocker and stop without accumulating more uncompiled patches or repetitive checks. Only genuinely independent useful work if available. No actual Android/RTL/visual/accessibility/performance/live owner/product proof, no lab writes/runs or CP303/clock/CP295/Player replay. Lab host KVM only not guest qualification. Preserve candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/fallback/legacy; no QA merge/package/sign/release/device until product gates and qualified guest, no paid infrastructure/remote ADB/protection bypass.",
+  "build_note": "CP327 real source staging blocked before checkout by GitHub DNS failure exit128; exact CP325 script/manifest verified, actual applies/copies/final diff not run. QA unchanged. CP322 translation gate unchanged.",
+  "next": "CP327 actual source staging remains BLOCKED before checkout (not a pass). Reopen only when a genuine authorized Git object transport or two genuine clean detached disposable sparse checkouts are available. Verify live Native-Compose, QA d9c48d1c4b85d9abe5f74460f540f46ad19d9a97, read-only lab 8094ef9626a610fdd2af40ce09e78fccd26d0d84, and all five active Actions statuses before any write/run. Use source 74921eb8f04a496ca647dda4d3324c8d894cf97f and immutable QA ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb only, CP325 script/manifest from d9c48d1c4b85d9abe5f74460f540f46ad19d9a97 in a third directory; independently verified blobs 30b964535ee78239bba0a797f37b20b85e1329a6 and 7a12d6d90b18260d908f6880615445e667ea6b3e. Use approved partial Git transport with blob:none and narrowly scoped sparse checkout only; no signing keys, full archives, developer checkout, fabricated commit or substitute synthetic input. If authorized isolated Git-enabled environment can prepare genuine sparse checkouts, file upload of those checkouts with authentic .git objects (no credentials or signing material) is an alternative input; verify before use. Do not claim that such checkouts have already been supplied. Run exact CP325 stage-inputs.sh only in two distinct clean detached disposable checkouts with explicit CP325_DISPOSABLE_SOURCE=1; verify 21 actual ordered applies, six copies, exact tracked/untracked/index diff scope, clean QA, unchanged heads, and final cfc4619dc0dcf05da6986aa026eb546635ead13c. Preserve raw logs and checksums. No synthetic fixture replay, app patch, Gradle, Maven, Actions, APK, signing or Android in this source-only checkpoint. If transport still unavailable, stop and report precise blocker, no repetitive synthetic/static substitution. Translation gate unchanged: separate CP322 46550573972/job142312543160 HTTP 429 before Kotlin, approved existing dependency availability or genuinely complete authorized cache must be independently demonstrated before a new isolated source-only compile for pending CP322/323/324 six methods. No old-run replay, alternate mirror or rate-limit evasion; CP321/322 ZIP and CP324 JVM pass already verified. Preserve lab host-KVM-only evidence, no lab write/run, CP303/clock/CP295/Player replay, product candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/fallback/legacy. No merge/package/sign/release/device or paid infrastructure/remote ADB/protection bypass.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "3f0faba4f247307054b26a6f5d64b1735d0f7f15",
+  "last_verified_head": "dfdfbf7b45e1f5cd463b5086115f3a668c4a5f52",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -38837,5 +38837,39 @@
     "app_code_changed": false,
     "product_gate": false,
     "next": "CP326 UI: verify live Native-Compose, QA d9c48d1c4b85d9abe5f74460f540f46ad19d9a97, read-only lab 8094ef9626a610fdd2af40ce09e78fccd26d0d84 and all five active Actions statuses before any write/run. Prior CP321 and CP322 ZIP evidence already verified, no replay; CP322 46550573972/job142312543160 failed HTTP 429 before Kotlin at 01:09 UTC 2026-12-01. Latest post-failure run46552140825/job142317931694 is separate KVM ACL trial only, not dependency recovery; no new compile. Cache metadata request unsupported, local Kotlin/Java present but Gradle/SDK/inspected cache unavailable. CP325 prepared exact inert admission (not a workflow) at QA d9c48d1c4b85d9abe5f74460f540f46ad19d9a97: inputs.txt 7a12d6d90b18260d908f6880615445e667ea6b3e, stage-inputs.sh 30b964535ee78239bba0a797f37b20b85e1329a6, test-staging.py 1d76fcdcfbf6bbc0dc2474e9f282192a7f8e00b0, result 44805832eaf2d411eb1d549e32a846ab1232e5e2. All 27 source input path/blob identities matched pinned QA ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb, previous 21 cumulative hashes retained, final panel cfc4619dc0dcf05da6986aa026eb546635ead13c. 7/7 local synthetic Git checks passed (21 real Git apply operations + six copies, five admission refusals and absence of build/signing output); actual CP source staging not executed, no Kotlin/Compose compile from CP325. No new UI patch; CP322/323/324 six methods across three test classes remain pending. CP324 pure helper JVM 249816 valid/7 invalid pass remains closed, do not repeat. If and only if approved existing dependency availability or genuinely complete authorized cache is independently demonstrated, prepare one new isolated source-only compile for three pending classes using pinned source staging plus prior task-graph/no-APK guards. Do not run old workflow, use mirror, probe Maven by repeated downloads or evade rate limit. Actual staging must use exact CP325 script/manifest directory and separate clean detached base 74921eb8f04a496ca647dda4d3324c8d894cf97f and immutable QA ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb, no actual developer workspace. If no new evidence, report precise blocker and stop without accumulating more uncompiled patches or repetitive checks. Only genuinely independent useful work if available. No actual Android/RTL/visual/accessibility/performance/live owner/product proof, no lab writes/runs or CP303/clock/CP295/Player replay. Lab host KVM only not guest qualification. Preserve candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/fallback/legacy; no QA merge/package/sign/release/device until product gates and qualified guest, no paid infrastructure/remote ADB/protection bypass."
+  },
+  "native_compose_ui_rollout_327": {
+    "entry_main": "dfdfbf7b45e1f5cd463b5086115f3a668c4a5f52",
+    "entry_qa": "d9c48d1c4b85d9abe5f74460f540f46ad19d9a97",
+    "lab_read_only": "8094ef9626a610fdd2af40ce09e78fccd26d0d84",
+    "source_base": "74921eb8f04a496ca647dda4d3324c8d894cf97f",
+    "immutable_input_qa": "ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb",
+    "script_ref": "d9c48d1c4b85d9abe5f74460f540f46ad19d9a97",
+    "script_blob": "30b964535ee78239bba0a797f37b20b85e1329a6",
+    "manifest_blob": "7a12d6d90b18260d908f6880615445e667ea6b3e",
+    "script_bytes": 4892,
+    "manifest_bytes": 3644,
+    "input_hashes_verified": true,
+    "git_version": "2.47.3",
+    "git_transport_preflight": "Could not resolve host: github.com",
+    "git_exit": 128,
+    "real_checkouts": 0,
+    "actual_applied_patches": 0,
+    "actual_copied_sources": 0,
+    "actual_final_panel_verified": false,
+    "actual_diff_verified": false,
+    "synthetic_replay": false,
+    "actual_cp_source_staged": false,
+    "dependency_recovery_demonstrated": false,
+    "tests_compiled": false,
+    "tests_executed": false,
+    "new_qa_run_triggered": false,
+    "source_only": true,
+    "android_runtime": false,
+    "visual_qualified": false,
+    "lab_changed": false,
+    "app_code_changed": false,
+    "product_gate": false,
+    "next": "CP327 actual source staging remains BLOCKED before checkout (not a pass). Reopen only when a genuine authorized Git object transport or two genuine clean detached disposable sparse checkouts are available. Verify live Native-Compose, QA d9c48d1c4b85d9abe5f74460f540f46ad19d9a97, read-only lab 8094ef9626a610fdd2af40ce09e78fccd26d0d84, and all five active Actions statuses before any write/run. Use source 74921eb8f04a496ca647dda4d3324c8d894cf97f and immutable QA ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb only, CP325 script/manifest from d9c48d1c4b85d9abe5f74460f540f46ad19d9a97 in a third directory; independently verified blobs 30b964535ee78239bba0a797f37b20b85e1329a6 and 7a12d6d90b18260d908f6880615445e667ea6b3e. Use approved partial Git transport with blob:none and narrowly scoped sparse checkout only; no signing keys, full archives, developer checkout, fabricated commit or substitute synthetic input. If authorized isolated Git-enabled environment can prepare genuine sparse checkouts, file upload of those checkouts with authentic .git objects (no credentials or signing material) is an alternative input; verify before use. Do not claim that such checkouts have already been supplied. Run exact CP325 stage-inputs.sh only in two distinct clean detached disposable checkouts with explicit CP325_DISPOSABLE_SOURCE=1; verify 21 actual ordered applies, six copies, exact tracked/untracked/index diff scope, clean QA, unchanged heads, and final cfc4619dc0dcf05da6986aa026eb546635ead13c. Preserve raw logs and checksums. No synthetic fixture replay, app patch, Gradle, Maven, Actions, APK, signing or Android in this source-only checkpoint. If transport still unavailable, stop and report precise blocker, no repetitive synthetic/static substitution. Translation gate unchanged: separate CP322 46550573972/job142312543160 HTTP 429 before Kotlin, approved existing dependency availability or genuinely complete authorized cache must be independently demonstrated before a new isolated source-only compile for pending CP322/323/324 six methods. No old-run replay, alternate mirror or rate-limit evasion; CP321/322 ZIP and CP324 JVM pass already verified. Preserve lab host-KVM-only evidence, no lab write/run, CP303/clock/CP295/Player replay, product candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/fallback/legacy. No merge/package/sign/release/device or paid infrastructure/remote ADB/protection bypass."
   }
 }
