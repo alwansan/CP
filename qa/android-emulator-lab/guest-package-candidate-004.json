@@ -62,12 +62,19 @@
     "expected_build_id": "AE3A.240806.043",
     "expected_fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
     "build_identity_evidence": "historical RAFT reference; verify exact image metadata and runtime; not an archive digest",
-    "size_bytes": null,
-    "publisher_checksum": null,
+    "size_bytes": 1738815903,
+    "publisher_checksum": {
+      "algorithm": "SHA-1",
+      "declared_type": "sha1",
+      "value": "0103e6dab21290c4b9d16550a3ce99476f884eef",
+      "scope": "publisher-declared ZIP checksum, not measured archive bytes",
+      "evidence": "https://github.com/alwansan/CP/actions/runs/46584221019/job/142426020789",
+      "bytes_verified": false
+    },
     "sha256": null,
-    "official_revision_metadata_verified": false,
+    "official_revision_metadata_verified": true,
     "installed_file_manifest_sha256": null,
-    "package_license_reference": null,
+    "package_license_reference": "android-sdk-license",
     "excluded_variants": [
       "google_apis_playstore",
       "ps16k",
@@ -79,7 +86,7 @@
       "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-2.xml",
       "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml"
     ],
-    "metadata_attempt_result": "unavailable through current web reader; not evidence of nonexistence",
+    "metadata_attempt_result": "unavailable through current web reader; not evidence of nonexistence; superseded for sys-img2-3.xml by the one authorized CI metadata-only GET in 005 (HTTP 200); do not repeat.",
     "derived_candidate_match": {
       "classification": "CORROBORATED_DERIVED_METADATA_NOT_PUBLISHER_VERIFIED",
       "package_path": "system-images;android-35;google_apis;x86_64",
@@ -119,8 +126,74 @@
       "archive_bytes_verified": false,
       "license_entitlement_verified": false,
       "approved_for_admission": false,
-      "note": "Separate candidate matching fields; do not promote to size_bytes, publisher_checksum, sha256, package_license_reference or official_revision_metadata_verified. No download, XML retry, license acceptance or execution. All original gates remain."
-    }
+      "note": "Separate candidate matching fields; do not promote to size_bytes, publisher_checksum, sha256, package_license_reference or official_revision_metadata_verified. No download, XML retry, license acceptance or execution. All original gates remain. Historical 004 snapshot retained; 005 separately verifies publisher metadata. The derived source itself has not become a direct Google response."
+    },
+    "extension_level": 13,
+    "base_extension": true,
+    "minimum_emulator_revision": "33.1.24",
+    "publisher_metadata_005": {
+      "classification": "PUBLISHER_METADATA_MATCH_ONLY",
+      "closed": true,
+      "authorization_consumed": true,
+      "source_commit": "ba725740663ec3c0c9c7016e19a2532964d778af",
+      "run_id": 46584221019,
+      "job_id": 142426020789,
+      "job_url": "https://github.com/alwansan/CP/actions/runs/46584221019/job/142426020789",
+      "workflow_blob": "25cb2499145475932803104980d9236a2b0e284d",
+      "attempt": 1,
+      "artifact_count": 0,
+      "raw_xml_retained": false,
+      "evidence_scope": "Original CP005_REPORT extracted from GitHub job log; no raw XML available for independent rehash; archive bytes were not requested or measured",
+      "report": {
+        "admission_status": "DOCUMENTATION_ONLY_BLOCKED_NOT_ADMITTED",
+        "archive_bytes_verified": false,
+        "attempt": "1",
+        "body_bytes_read": 240650,
+        "checksum_type_confirmed": true,
+        "finished_utc": "2026-12-01T05:36:48.465104+00:00",
+        "guest_qualified": false,
+        "http_status": 200,
+        "image_os": "ubuntu24",
+        "image_version": "20261122.23.1",
+        "job": "metadata-only",
+        "license_accepted": false,
+        "license_entitlement_verified": false,
+        "matched_record": {
+          "abi": "x86_64",
+          "api": "35",
+          "archive_name": "x86_64-35_r09.zip",
+          "archive_size_bytes": 1738815903,
+          "base_extension": "true",
+          "checksum_type_confirmed": "SHA-1",
+          "checksum_type_declared": "sha1",
+          "checksum_value": "0103e6dab21290c4b9d16550a3ce99476f884eef",
+          "extension": "13",
+          "license_definition_present": true,
+          "license_reference": "android-sdk-license",
+          "minimum_emulator": "33.1.24",
+          "path": "system-images;android-35;google_apis;x86_64",
+          "revision": "9",
+          "tag": "google_apis"
+        },
+        "publisher_metadata_match": true,
+        "request_count": 1,
+        "run_id": "46584221019",
+        "runner_arch": "X64",
+        "runner_environment": "github-hosted",
+        "schema": "cp-android-lab-metadata-005-v1",
+        "source": "ba725740663ec3c0c9c7016e19a2532964d778af",
+        "started_utc": "2026-12-01T05:36:48.367062+00:00",
+        "status": "PUBLISHER_METADATA_MATCH_ONLY",
+        "url": "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml",
+        "xml_bytes": 240650,
+        "xml_sha256": "f46a7c36aba029eba520189f731901a95c8f423bc446d16c326bf351efd8855e"
+      }
+    },
+    "archive_bytes_verified": false,
+    "observed_zip_sha1": null,
+    "zip_sha256_origin": null,
+    "license_entitlement_verified": false,
+    "build_identity_verified": false
   },
   "platform_tools": {
     "revision": "37.0.3",
@@ -143,15 +216,59 @@
     "owner_authorized_acceptance_evidence": null,
     "package_specific_terms_verified": false,
     "accepted_by_this_session": false,
-    "no_redistribution": true
+    "no_redistribution": true,
+    "publisher_package_reference_verified": true,
+    "license_definition_present_in_005": true,
+    "license_definition_text_retained": false,
+    "owner_scope_for_hosted_ci_verified": false,
+    "entitlement_verified": false,
+    "public_terms_observed_date": "2026-04-28",
+    "public_terms_review_source": "https://developer.android.com/studio/terms"
   },
   "missing_gates": [
     "new explicit authorization and coordination",
-    "official exact system-image size and publisher checksum plus algorithm; verified revision/package license mapping",
     "owner-authorized terms and permission for exact packages and ephemeral preparation",
+    "owner review of applicable SDK/emulator/package terms and explicit acceptance of SHA-1-only publisher integrity policy; verify official emulator archive URL before any authorized transfer",
     "trusted official bytes verification and complete installed file/tool manifest",
     "runner identity and read-only dependency closure including libpulse0/launcher/qemu",
     "non-root KVM and exact emulator -accel-check on a new authorized runner",
     "one clean stock guest with local ADB, PM/window stability, raw evidence and cleanup"
-  ]
+  ],
+  "next_step_review": {
+    "status": "PLAN_ONLY_NO_EXECUTION_AUTHORIZED",
+    "phase": "owner-rights-evidence-first; separate bounded archive verification only after new approval; no guest in that verification",
+    "owner_evidence_required": {
+      "authorized_role_and_entity": true,
+      "actual_acceptance_date_utc": true,
+      "official_terms_url_and_version_or_text_digest": true,
+      "exact_packages_and_license_review": true,
+      "hosted_ci_scope_and_eligibility": true,
+      "additional_conditions_or_written_permission_if_required": true,
+      "explicit_download_only_authorization": true,
+      "no_secrets_or_license_file_transfer": true
+    },
+    "archive_verification": {
+      "new_authorization_required": true,
+      "system_image_expected_size": 1738815903,
+      "system_image_expected_publisher_sha1": "0103e6dab21290c4b9d16550a3ce99476f884eef",
+      "system_image_local_sha256": null,
+      "emulator_expected_size": 350068887,
+      "emulator_expected_publisher_sha256": "a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26",
+      "verify_before_extraction": true,
+      "download_only_no_install_or_execute": true,
+      "no_archive_publication_or_cache": true,
+      "sha1_is_not_sha256": true,
+      "sha1_policy_review_required": true
+    },
+    "guest_gate": {
+      "new_separate_authorization": true,
+      "verified_entitlement_required": true,
+      "verified_exact_bytes_and_file_manifest_required": true,
+      "read_only_host_library_closure_required": true,
+      "non_root_kvm_access_required": true,
+      "emulator_accel_check_required": true,
+      "no_acl_change_without_new_specific_authorization": true,
+      "guest_qualified": false
+    }
+  }
 }
