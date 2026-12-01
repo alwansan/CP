@@ -1,0 +1,5 @@
+# CP319 — Selected item title in actual membership route
+
+Source-only QA patch against cumulative CP304–318. The selected item title is distinct from the destination title (CP309) and download card title (CP316). LabOwnerClient publishes the already bounded row.title as itemTitle when opening; the old actual panel ellipsizes it at two lines. The patch keeps that same title and bounds the independently scrollable header at 112dp; title change resets its local scroll. No new IO, callbacks, owner state or capability. Existing picker/decision controls and dialog, diagnostic/legacy paths, engine, data and fallback unchanged.
+
+Cumulative input 135d457b1038ba1032098e28340f2abfe2537d8b; output 3a5c0472d6a0ee0c891e6b210cac427e88605361. Ten exact source checks, two synthetic actual-route Compose methods authored, not executed. The new workflow compiles only test source on the pinned base plus cumulative patches; no packaging, signing, APK, install or Android runtime. Local 320x501dp RTL/font 1.3 constraints in the test are not device evidence. The 112dp bound and actual reachability, announcements, layout and performance remain unqualified. No lab work.

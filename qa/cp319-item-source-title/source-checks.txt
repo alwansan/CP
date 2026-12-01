@@ -1,0 +1,11 @@
+1. PASS cumulative CP318 panel matches downloaded artifact
+2. PASS unique previous source-title anchor
+3. PASS exact-context patch application
+4. PASS inverse restores whole CP318 source
+5. PASS title-keyed local presentation state
+6. PASS bounded 112dp scrollable title area
+7. PASS removed source title line cap/ellipsis
+8. PASS same published itemTitle, no guessed replacement
+9. PASS no new callback or owner command
+10. PASS all code after source title unchanged
+CP319_ITEM_SOURCE_TITLE_SOURCE_CHECKS_PASS checks=10 android_runtime=false visual_qualified=false

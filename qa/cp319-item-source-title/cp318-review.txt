@@ -1,0 +1,15 @@
+CP318 review, 2026-12-01
+Run 46544783762 job 142292522684 completed success; artifact 15437902734.
+Actual ZIP 4385 bytes; SHA256 9dcebdb868139ea7f4a97de02258c7a3fd28ed9e33007538b1c367ce2f7bc5f2 matches API; unzip -t eight entries CRC clean, no APK/AAB.
+source.txt 74921eb8f04a496ca647dda4d3324c8d894cf97f; qa.txt 971bb63119be84f7b490643615d0ec63afd0aa5d.
+Independent exact-context reconstruction CP304-318 (15 cumulative panel hashes match workflow); live main and pinned base panel both bc3d0a2f533776b2f2dc3c046804325d65de2ff8.
+Six artifact Git blobs independently matched:
+135d457b1038ba1032098e28340f2abfe2537d8b OwnerReadPanel.kt
+de86029ba63391f3fa4483fc03c9f7255f09cd12 OwnerRootTabPolicy.kt
+0809c24396e3e99c9e05eb75ff80bb3793acc06c OwnerRowActionLabels.kt
+22c520ed6af4ede084a5a9144b49572b2dfa0bc5 OwnerReadLoadingTest.kt
+154017b501999f2ba6cadac19eb5641d01e1eb1a OwnerReadPanel.patch
+fc098b83c6b0c9557f8cea6b182a74e17b42e154 source-checks.txt
+Dry-run 51s; actual compile 51s; 25/25 tasks executed. Kotlin/Java/AndroidTest Kotlin, resource processing/internal compiler JAR. No packaging/signing/install/connected tasks. Previous deprecation warnings and OwnerReadPanel condition always true warning; not runtime.
+CP318_OWNER_READ_LOADING_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false.
+No replay, no Android runtime, layout/visual/performance or product qualification.

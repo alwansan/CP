@@ -1,0 +1,252 @@
+name: CP319 Downloads selected item title test-source compile
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp319-item-source-title-compile.yml', 'qa/cp319-item-source-title/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cp319-item-source-title-compile-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/qa/visual-smoke-45879366577'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: qa-input
+          sparse-checkout: |
+            qa/cp304-download-binding
+            qa/cp305-download-root-tabs
+            qa/cp306-download-row-labels
+            qa/cp307-group-dialog-body
+            qa/cp308-group-page-scroll
+            qa/cp309-destination-title
+            qa/cp310-result-live-region
+            qa/cp311-member-back-guard
+            qa/cp312-root-tab-wrap
+            qa/cp313-item-picker-loading
+            qa/cp314-group-root-title
+            qa/cp315-owner-count-freshness
+            qa/cp316-download-row-title
+            qa/cp317-empty-member-notice
+            qa/cp318-owner-read-loading
+            qa/cp319-item-source-title
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 74921eb8f04a496ca647dda4d3324c8d894cf97f
+          path: source
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile cumulative UI source only
+        working-directory: source/patches/compose-lab
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cp319-compile"
+          mkdir -p "$E"
+          Q="$GITHUB_WORKSPACE/qa-input/qa/cp305-download-root-tabs"
+          R="$GITHUB_WORKSPACE/qa-input/qa/cp306-download-row-labels"
+          T="$GITHUB_WORKSPACE/qa-input/qa/cp307-group-dialog-body"
+          U="$GITHUB_WORKSPACE/qa-input/qa/cp308-group-page-scroll"
+          V="$GITHUB_WORKSPACE/qa-input/qa/cp309-destination-title"
+          W="$GITHUB_WORKSPACE/qa-input/qa/cp310-result-live-region"
+          X="$GITHUB_WORKSPACE/qa-input/qa/cp311-member-back-guard"
+          Y="$GITHUB_WORKSPACE/qa-input/qa/cp312-root-tab-wrap"
+          Z="$GITHUB_WORKSPACE/qa-input/qa/cp313-item-picker-loading"
+          AA="$GITHUB_WORKSPACE/qa-input/qa/cp314-group-root-title"
+          AB="$GITHUB_WORKSPACE/qa-input/qa/cp315-owner-count-freshness"
+          AC="$GITHUB_WORKSPACE/qa-input/qa/cp316-download-row-title"
+          AD="$GITHUB_WORKSPACE/qa-input/qa/cp317-empty-member-notice"
+          AE="$GITHUB_WORKSPACE/qa-input/qa/cp318-owner-read-loading"
+          AF="$GITHUB_WORKSPACE/qa-input/qa/cp319-item-source-title"
+          P="$GITHUB_WORKSPACE/qa-input/qa/cp304-download-binding/OwnerReadPanel.patch"
+          S="$GITHUB_WORKSPACE/source"
+          F=app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+          D=app/src/main/java/com/alwansan/cinemana/composelab
+          test "$(git rev-parse HEAD)" = 74921eb8f04a496ca647dda4d3324c8d894cf97f
+          test ! -e ../../signing/checkpoint145-debug.keystore
+          git rev-parse HEAD | tee "$E/source.txt"
+          git -C "$GITHUB_WORKSPACE/qa-input" rev-parse HEAD | tee "$E/qa.txt"
+          test "$(git hash-object "$F")" = bc3d0a2f533776b2f2dc3c046804325d65de2ff8
+          test "$(git hash-object "$P")" = e6e2cfbce896a9ef8eeb48d63a6260149bfb02f4
+          git -C "$S" apply --check "$P"
+          git -C "$S" apply "$P"
+          test "$(git hash-object "$F")" = 693121e3f5d1e11d4070b890656e03cff1c517cc
+          git -C "$S" apply --check "$Q/OwnerReadPanel.patch"
+          git -C "$S" apply "$Q/OwnerReadPanel.patch"
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test "$(git hash-object "$Q/OwnerRootTabPolicy.kt")" = de86029ba63391f3fa4483fc03c9f7255f09cd12
+          test "$(git hash-object "$Q/OwnerRootTabPolicyChecks.kt")" = 6f6071060f351d21c85aa369ea551e280712fd31
+          test "$(git hash-object "$Q/test-result.txt")" = 9d878c72afa0f26e4cd68c899eecd6ac407c804d
+          test ! -e "$D/OwnerRootTabPolicy.kt"
+          cp "$Q/OwnerRootTabPolicy.kt" "$D/"
+          test "$(git hash-object "$F")" = 8bac7d13c3846e73457876d95fce5bff2d58cad5
+          test "$(git hash-object "$R/OwnerReadPanel.patch")" = b08c012f38a0ffb2272a66205c00b168985d7b18
+          git -C "$S" apply --check "$R/OwnerReadPanel.patch"
+          git -C "$S" apply "$R/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = b2b7b5f04af78e05209a332d44e6daea2c9a3d15
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test "$(git hash-object "$R/OwnerRowActionLabels.kt")" = 0809c24396e3e99c9e05eb75ff80bb3793acc06c
+          test "$(git hash-object "$R/OwnerRowActionLabelChecks.kt")" = f7f2395caeb6d2abfcb9b803fa156148de049a62
+          test "$(git hash-object "$R/test-result.txt")" = 0e2166bb501a4f82573c152400e34cd5828fdedf
+          test ! -e "$D/OwnerRowActionLabels.kt"
+          cp "$R/OwnerRowActionLabels.kt" "$D/"
+          test "$(git hash-object "$T/OwnerReadPanel.patch")" = b59c58edfc7099384c8dcbe6edf1e7e0175a03fd
+          git -C "$S" apply --check "$T/OwnerReadPanel.patch"
+          git -C "$S" apply "$T/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = c74cb515630f46f3a27b628450a47af8dc024d30
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          A=app/src/androidTest/java/com/alwansan/cinemana/composelab
+          test ! -e "$A/OwnerGroupDialogBodyTest.kt"
+          test "$(git hash-object "$T/OwnerGroupDialogBodyTest.kt")" = 859556d4ca5e3a7995605de62c88afa235e0bde0
+          test "$(git hash-object "$T/source-checks.txt")" = 695fccfb8ae5149d615fdfccba1c982a29d85562
+          test "$(git hash-object "$U/OwnerReadPanel.patch")" = 8cbe46876264ae7147a93aa73b4a45501a70a66b
+          git -C "$S" apply --check "$U/OwnerReadPanel.patch"
+          git -C "$S" apply "$U/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = 02cc2a8518998a40285c13013c428e50d9239e5e
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerGroupPageScrollTest.kt"
+          test "$(git hash-object "$U/OwnerGroupPageScrollTest.kt")" = a904dec151ee20a1355ad8a31de6e7aa9aebdbed
+          test "$(git hash-object "$U/source-checks.txt")" = 48f50e0e0cf528cff37f2115c154aee4d6446f3d
+          test "$(git hash-object "$V/OwnerReadPanel.patch")" = e5c886664336a35d7d785c8b02130cb7ea13d8e9
+          git -C "$S" apply --check "$V/OwnerReadPanel.patch"
+          git -C "$S" apply "$V/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = ce47684c835c2d220dbc431e3b63ece888708d64
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerDestinationTitleTest.kt"
+          test "$(git hash-object "$V/OwnerDestinationTitleTest.kt")" = 0b9a07d8acbc825c8e164466518e08c49d5ff724
+          test "$(git hash-object "$V/source-checks.txt")" = ee4185f535e51dbaf29e2cd70410920a4ee08443
+          test "$(git hash-object "$W/OwnerReadPanel.patch")" = e7661b89b0994fdc06609a282326167201ac5ec8
+          git -C "$S" apply --check "$W/OwnerReadPanel.patch"
+          git -C "$S" apply "$W/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = ec5c354081b34cedda59185ce3eaf91ca93caaec
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerResultLiveRegionTest.kt"
+          test "$(git hash-object "$W/OwnerResultLiveRegionTest.kt")" = 2eff28b86c15ac1b5d2f5acb40529987c5326b91
+          test "$(git hash-object "$W/source-checks.txt")" = 7d9a4d72bc89ecc173113bb353d00887149e62bf
+          test "$(git hash-object "$X/OwnerReadPanel.patch")" = 2a9bd874afe7babc9e19cb5cb0683f2b9a9a1c30
+          git -C "$S" apply --check "$X/OwnerReadPanel.patch"
+          git -C "$S" apply "$X/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = 3e4069a78dead967cd247225077c6acb0e63c4e2
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerMemberBackGuardTest.kt"
+          test "$(git hash-object "$X/OwnerMemberBackGuardTest.kt")" = ebc91906facf0ad4c3569f0e9a6a99017d27bc99
+          test "$(git hash-object "$X/source-checks.txt")" = 40d8adf1daf7f3e4dedfdae163d2596505939203
+          test "$(git hash-object "$Y/OwnerReadPanel.patch")" = 19665e1b34060cf87ec157a346b7634194258570
+          git -C "$S" apply --check "$Y/OwnerReadPanel.patch"
+          git -C "$S" apply "$Y/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = c845f6026a9e209a40379f956b17bd2e39a8f453
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerRootTabWrapTest.kt"
+          test "$(git hash-object "$Y/OwnerRootTabWrapTest.kt")" = 7d726106df835ca75f325d99f06093842554f5ce
+          test "$(git hash-object "$Y/source-checks.txt")" = e9e93a741b9c7e4609c5015b787d4ae716d5e0e7
+          test "$(git hash-object "$Z/OwnerReadPanel.patch")" = f4305cd34c6729d5ecc11bcba3339b53f2fc8819
+          git -C "$S" apply --check "$Z/OwnerReadPanel.patch"
+          git -C "$S" apply "$Z/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = d81cc6c0ea975d83fe0539d5b51d7496d7208019
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerItemPickerLoadingTest.kt"
+          test "$(git hash-object "$Z/OwnerItemPickerLoadingTest.kt")" = 5fbc9eeb9633e07d40e61c7f89ab25d01d670f66
+          test "$(git hash-object "$Z/source-checks.txt")" = ef2008c205fc8061a52c5bec86d7e5f89c113173
+          test "$(git hash-object "$AA/OwnerReadPanel.patch")" = 02af619bd5ec6585b26caf5df21d65c45554a19d
+          git -C "$S" apply --check "$AA/OwnerReadPanel.patch"
+          git -C "$S" apply "$AA/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = 62cca8b90605f99977de9b9a963bccc3d26564af
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerGroupRootTitleTest.kt"
+          test "$(git hash-object "$AA/OwnerGroupRootTitleTest.kt")" = 904bf1a114f014d44bd1e6157687bae9e294fdcb
+          test "$(git hash-object "$AA/source-checks.txt")" = cd826d8396d495a2400d9b1c28e67893f6a780da
+          test "$(git hash-object "$AB/OwnerReadPanel.patch")" = ce00a8d23006d9af696788ab2a68089543cf99d0
+          git -C "$S" apply --check "$AB/OwnerReadPanel.patch"
+          git -C "$S" apply "$AB/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = 4f25ed2dc4e8394cd0adb576b37e384e75f537ae
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerCountFreshnessTest.kt"
+          test "$(git hash-object "$AB/OwnerCountFreshnessTest.kt")" = 321a6b05a4f6869a0c4c7ec313c9b72a1c4436df
+          test "$(git hash-object "$AB/source-checks.txt")" = 6e9b220b8458f7eb1292d467fbd9312894c099f1
+          test "$(git hash-object "$AC/OwnerReadPanel.patch")" = c368e353dc01c64da4786f5c6be9e69391c9532f
+          git -C "$S" apply --check "$AC/OwnerReadPanel.patch"
+          git -C "$S" apply "$AC/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = 86475b472d146a83c0043b01fda360465c67ccdb
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerDownloadRowTitleTest.kt"
+          test "$(git hash-object "$AC/OwnerDownloadRowTitleTest.kt")" = 31a74bd64711a1c1812df527e9834d5f53d54fb4
+          test "$(git hash-object "$AC/source-checks.txt")" = b5a108361fd98a07e4b68865bc2fff9b7da2e8c8
+          test "$(git hash-object "$AD/OwnerReadPanel.patch")" = 64b7e0afd031f448f7545f9a2fdeb67de38256b9
+          git -C "$S" apply --check "$AD/OwnerReadPanel.patch"
+          git -C "$S" apply "$AD/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = e54f28e28c891fddebf7b874150c7708c8ee2e8f
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerEmptyMemberNoticeTest.kt"
+          test "$(git hash-object "$AD/OwnerEmptyMemberNoticeTest.kt")" = 8385cf36554158fefc912ca7d1fc43c21313b740
+          test "$(git hash-object "$AD/source-checks.txt")" = c556617681cf7d6f5ab518c4fa54b3bdf5c263f8
+          test "$(git hash-object "$AE/OwnerReadPanel.patch")" = 154017b501999f2ba6cadac19eb5641d01e1eb1a
+          git -C "$S" apply --check "$AE/OwnerReadPanel.patch"
+          git -C "$S" apply "$AE/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = 135d457b1038ba1032098e28340f2abfe2537d8b
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerReadLoadingTest.kt"
+          test "$(git hash-object "$AE/OwnerReadLoadingTest.kt")" = 22c520ed6af4ede084a5a9144b49572b2dfa0bc5
+          test "$(git hash-object "$AE/source-checks.txt")" = fc098b83c6b0c9557f8cea6b182a74e17b42e154
+          test "$(git hash-object "$AF/OwnerReadPanel.patch")" = 767db66fb3fe5e609cbcecd9a3d04ea05fb6c988
+          git -C "$S" apply --check "$AF/OwnerReadPanel.patch"
+          git -C "$S" apply "$AF/OwnerReadPanel.patch"
+          test "$(git hash-object "$F")" = 3a5c0472d6a0ee0c891e6b210cac427e88605361
+          test "$(git -C "$S" diff --name-only)" = "patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt"
+          test ! -e "$A/OwnerItemSourceTitleTest.kt"
+          test "$(git hash-object "$AF/OwnerItemSourceTitleTest.kt")" = 37e793831f0c0c20228fa137c698134f713e15d8
+          test "$(git hash-object "$AF/source-checks.txt")" = 718f9f75cd8f2541861ec722d440fe4b0613d8e9
+          cp "$AF/OwnerItemSourceTitleTest.kt" "$A/"
+          for f in "$F" "$D/OwnerRootTabPolicy.kt" "$D/OwnerRowActionLabels.kt" "$A/OwnerItemSourceTitleTest.kt" "$AF/OwnerReadPanel.patch" "$AF/source-checks.txt"; do
+            printf '%s %s\n' "$(git hash-object "$f")" "$f" | tee -a "$E/blobs.txt"
+          done
+          # Also reject forbidden tasks in the actual graph, before any task executes.
+          cat > "$E/source-only.init.gradle" <<'GRADLE'
+          gradle.taskGraph.whenReady { graph ->
+              graph.allTasks.each { t ->
+                  def n = t.name.toLowerCase(java.util.Locale.ROOT)
+                  def compilerJar = t.path == ':app:bundleDebugClassesToCompileJar'
+                  if (!compilerJar && (n.startsWith('validatesigning') || n.startsWith('sign') ||
+                      n == 'packagedebug' || n == 'packagedebugandroidtest' ||
+                      n.startsWith('assemble') || n.startsWith('bundle') ||
+                      n.startsWith('publish') || n.startsWith('install') ||
+                      n.startsWith('connected') || n.startsWith('manageddevice'))) {
+                      throw new GradleException("Source-only gate refused " + t.path)
+                  }
+              }
+          }
+          GRADLE
+          for task in compileDebugAndroidTestKotlin; do
+            gradle --no-daemon ":app:$task" --dry-run | tee "$E/$task-plan.txt"
+            sed -E 's/^(:app:bundleDebugClassesToCompileJar) SKIPPED$/CP_319_ALLOWED_INTERNAL_COMPILER_JAR/' "$E/$task-plan.txt" > "$E/$task-plan-guard.txt"
+            if grep -E '^:app:(validateSigning|sign|packageDebug( |$)|packageDebugAndroidTest( |$)|assemble|bundle|publish|install)' "$E/$task-plan-guard.txt"; then
+              echo "Packaging/signing task refused" >&2
+              exit 1
+            fi
+            gradle --no-daemon --init-script "$E/source-only.init.gradle" ":app:$task" | tee "$E/$task.txt"
+          done
+          if find app/build -type f \( -name '*.apk' -o -name '*.aab' \) -print | grep .; then exit 1; fi
+          printf 'CP319_ITEM_SOURCE_TITLE_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false\n' | tee "$E/result.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP319-item-source-title-compile
+          path: ${{ runner.temp }}/cp319-compile/
+          if-no-files-found: warn
+          retention-days: 14

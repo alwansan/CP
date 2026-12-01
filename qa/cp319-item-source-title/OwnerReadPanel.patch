@@ -1,0 +1,20 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -221,7 +221,15 @@
+     val prompt=state.itemPrompt
+     Column(modifier,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+         Text("عضوية المجموعة",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.testTag("item-membership-title"))
+-        Text(state.itemTitle,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.titleMedium)
++        // The selected item is distinct from the destination. Preserve the
++        // bounded published title without letting it consume the picker height.
++        key(state.itemTitle) {
++            Box(Modifier.fillMaxWidth().heightIn(max=112.dp)
++                .verticalScroll(rememberScrollState()).testTag("item-membership-source-scroll")) {
++                Text(state.itemTitle,modifier=Modifier.testTag("item-membership-source-title"),
++                    style=MaterialTheme.typography.titleMedium)
++            }
++        }
+         Text(when(state.state){
+             "item-picker"->"اختر المجموعة الوجهة"
+             "item-picker-reading"->"جارٍ قراءة المجموعات"
