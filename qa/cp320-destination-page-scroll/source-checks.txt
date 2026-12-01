@@ -1,0 +1,11 @@
+1. PASS cumulative CP319 panel matches downloaded artifact
+2. PASS unique destination LazyColumn anchor
+3. PASS exact-context patch application
+4. PASS inverse restores whole CP319 source
+5. PASS state keyed by published destinationPage
+6. PASS no key on root/member page, responseSerial or busy flag
+7. PASS dedicated destination list test tag and explicit LazyListState
+8. PASS no new callback, effect or owner command
+9. PASS entire row renderer/keys/eligibility/decision path after patch unchanged
+10. PASS all preceding code including CP319 title scroll and picker controls unchanged
+CP320_DESTINATION_PAGE_SCROLL_SOURCE_CHECKS_PASS checks=10 android_runtime=false visual_qualified=false

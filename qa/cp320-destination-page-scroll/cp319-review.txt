@@ -1,0 +1,15 @@
+CP319 review, 2026-12-01
+Run 46546284105 job 142297760821 completed success; artifact 15439416742.
+Actual ZIP 4389 bytes; SHA256 33ca224ba3a4fb898b9296e66f1d52c732cbb9a69953d8eb4031a822287aaac2 matches API. Python zipfile.testzip() None, eight entries CRC clean, no APK/AAB.
+source.txt 74921eb8f04a496ca647dda4d3324c8d894cf97f; qa.txt 796bd82f1ba180a83bafdc8b30d7bd0afe393129.
+Independent exact-context reconstruction CP304–319 (16 cumulative panel hashes match workflow); live main and pinned base panel both bc3d0a2f533776b2f2dc3c046804325d65de2ff8.
+Six artifact Git blobs independently matched:
+3a5c0472d6a0ee0c891e6b210cac427e88605361 OwnerReadPanel.kt
+de86029ba63391f3fa4483fc03c9f7255f09cd12 OwnerRootTabPolicy.kt
+0809c24396e3e99c9e05eb75ff80bb3793acc06c OwnerRowActionLabels.kt
+37e793831f0c0c20228fa137c698134f713e15d8 OwnerItemSourceTitleTest.kt
+767db66fb3fe5e609cbcecd9a3d04ea05fb6c988 OwnerReadPanel.patch
+718f9f75cd8f2541861ec722d440fe4b0613d8e9 source-checks.txt
+Dry-run 64s; actual compile 66s; 25/25 tasks executed. Kotlin/Java/AndroidTest Kotlin, resource processing/internal compiler JAR. No package/sign/install/connected tasks. Existing deprecation and OwnerReadPanel condition-always-true warnings.
+CP319_ITEM_SOURCE_TITLE_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false.
+No replay, no Android runtime, layout/visual/performance or product qualification.

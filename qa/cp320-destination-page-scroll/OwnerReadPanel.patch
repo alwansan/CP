@@ -1,0 +1,16 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -254,7 +254,11 @@
+             }
+             if(state.busy)LinearProgressIndicator(modifier=Modifier.fillMaxWidth().testTag("item-picker-loading"))
+             if(!state.busy&&state.destinations.isEmpty())Text("لا توجد وجهات متاحة")
+-            LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
++            // The client publishes destinationPage only after an accepted reply.
++            // Reading/refresh retain that page; a new page starts at the top.
++            val destinationScroll=key(state.destinationPage) { rememberLazyListState() }
++            LazyColumn(Modifier.weight(1f).testTag("item-destination-list"),state=destinationScroll,
++                verticalArrangement=Arrangement.spacedBy(6.dp)){
+                 items(state.destinations,key={it.displayKey},contentType={"destination"}){destination->
+                     Card(onClick={current.prepareItem(destination)},enabled=!state.busy&&destination.handle.isNotEmpty(),
+                         modifier=Modifier.fillMaxWidth().testTag(if(destination.root)"item-destination-root" else "item-destination-card")){
