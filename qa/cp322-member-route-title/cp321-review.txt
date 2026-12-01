@@ -1,0 +1,15 @@
+CP321 review, 2026-12-01
+Run 46549014430 job 142307206633 completed success; artifact 15439892874.
+Actual ZIP 4391 bytes; SHA256 ac27f802df89955e0e84ae536213e8bc237513b2cfdfe01f653c27457422077a matches API; unzip -t eight CRC clean entries; no APK/AAB.
+source.txt 74921eb8f04a496ca647dda4d3324c8d894cf97f; qa.txt 74a5bdc19929c4a55af5ed024b3ffa110ae91c0d.
+Independent exact-context reconstruction CP304–321 (18 cumulative panel hashes match prior workflow); live main and pinned base panel both bc3d0a2f533776b2f2dc3c046804325d65de2ff8.
+Six artifact Git blobs independently matched:
+0781023eb3b732571d6499c3edefbe52347b3833 OwnerReadPanel.kt
+de86029ba63391f3fa4483fc03c9f7255f09cd12 OwnerRootTabPolicy.kt
+0809c24396e3e99c9e05eb75ff80bb3793acc06c OwnerRowActionLabels.kt
+bf2ed723b6705e4b4c0e6ad9f3fe038b30d05eef OwnerTerminalStatusTest.kt
+14cf1ccdceca6c6e6c8bc5c8a4ad2783df424080 OwnerReadPanel.patch
+e4a58525cc1eb986aafc960dcab7eeb44e07a7cf source-checks.txt
+Dry-run 63s; actual compile 64s; 25/25 tasks executed. Kotlin/Java/AndroidTest Kotlin, resource processing/internal compiler JAR only, no APK packaging/sign/install/connected tasks. Existing deprecation and condition-always-true warnings.
+CP321_OWNER_TERMINAL_STATUS_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false.
+No replay, no Android runtime, layout/visual/performance or product qualification.

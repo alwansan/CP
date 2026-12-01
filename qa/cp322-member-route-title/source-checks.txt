@@ -1,0 +1,11 @@
+1. PASS cumulative CP321 panel matches artifact and independent reconstruction
+2. PASS unique old member/root title anchor
+3. PASS exact-context patch application
+4. PASS inverse restores complete CP321 source
+5. PASS member branch retains published title and blank fallback
+6. PASS bounded independent scroll keyed by memberTitle
+7. PASS no line cap on member branch
+8. PASS unchanged root labels, typography, tag and two-line policy
+9. PASS no callback, effect, owner command or new IO
+10. PASS identical prefix and suffix including transition priority, diagnostics, gates, counts, results and rows
+CP322_MEMBER_ROUTE_TITLE_SOURCE_CHECKS_PASS checks=10 android_runtime=false visual_qualified=false

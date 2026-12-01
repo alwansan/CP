@@ -1,0 +1,28 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -324,9 +324,21 @@
+     val mutationLocked=groupMutationLocked(state)||itemLocked(state)
+     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+         if(presentation) {
+-            Text(if(state.memberRoute) state.memberTitle.ifBlank{"مجموعة دون اسم"} else if(groups) "مجموعات التنزيلات" else "التنزيلات",
+-                style=MaterialTheme.typography.headlineMedium,modifier=Modifier.testTag(if(state.memberRoute)"member-title" else "owner-title"),
+-                maxLines=2,overflow=TextOverflow.Ellipsis)
++            if(state.memberRoute) {
++                // Keep the published group identity readable without expanding
++                // the header indefinitely at compact heights or large text.
++                key(state.memberTitle) {
++                    Box(Modifier.fillMaxWidth().heightIn(max=112.dp)
++                        .verticalScroll(rememberScrollState()).testTag("member-title-scroll")) {
++                        Text(state.memberTitle.ifBlank{"مجموعة دون اسم"},
++                            style=MaterialTheme.typography.headlineMedium,modifier=Modifier.testTag("member-title"))
++                    }
++                }
++            } else {
++                Text(if(groups) "مجموعات التنزيلات" else "التنزيلات",
++                    style=MaterialTheme.typography.headlineMedium,modifier=Modifier.testTag("owner-title"),
++                    maxLines=2,overflow=TextOverflow.Ellipsis)
++            }
+             Text(when {
+                 state.memberOpening -> "جارٍ قراءة أعضاء المجموعة"
+                 state.memberReturning -> "جارٍ الرجوع إلى المجموعات"
