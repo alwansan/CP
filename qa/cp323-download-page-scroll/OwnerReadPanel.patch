@@ -1,0 +1,16 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+index 5680ca9..fa25423 100644
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -558,7 +558,10 @@
+ internal fun OwnerReadSlice(visible:OwnerListSlice,realOwner:Boolean,presentation:Boolean,modifier:Modifier,onComposed:(()->Unit)?=null,
+     itemActions:OwnerItemActions = noItemActions,onItem:((OwnerRow,String)->Unit)?=null) {
+     if(onComposed!=null) SideEffect { onComposed() }
+-    LazyColumn(modifier.testTag("owner-download-list"),verticalArrangement=Arrangement.spacedBy(6.dp)) {
++    // Page identity is local presentation state only. Keep it independent
++    // from response serial, row keys and freshness-only updates.
++    val scroll=if(presentation) key(visible.page) { rememberLazyListState() } else rememberLazyListState()
++    LazyColumn(modifier.testTag("owner-download-list"),state=scroll,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+         // Real owner keys are opaque, reader-local, and stable across shifts.
+         // The standalone fixture protocol keeps page-local fallback keys.
+         items(visible.rows,key={it.displayKey.ifEmpty { "${visible.page}:${it.index}" }},contentType={"ipc"}) { row ->

@@ -1,0 +1,10 @@
+CP322 independent evidence review (2026-12-01)
+run=46550573972 job=142312543160 attempt=1 completed/failure
+qa=15e4fc39792686d1441e6071f40603dff628a7b9
+source=74921eb8f04a496ca647dda4d3324c8d894cf97f
+artifact=15441620227 actual ZIP bytes=1773
+sha256=956978431d61ce76ef9b86a9bdd55dbcd6e9564e07f57322dbb3b64051282707 (local matches API and upload log)
+unzip -t: 5/5 members CRC clean. blobs.txt, qa.txt, source.txt, incomplete compileDebugAndroidTestKotlin-plan.txt, source-only.init.gradle. No APK/AAB, compile result or executed Kotlin task graph.
+Step 7 failed during Gradle classpath dependency resolution with Maven Central HTTP 429. Step 8 uploaded failure artifact. No evidence of Kotlin source failure or successful compile.
+Exact-context independent reconstruction from pinned base: 19/19 cumulative CP304-322 Git hashes match. Live main OwnerReadPanel blob matches base bc3d0a2f533776b2f2dc3c046804325d65de2ff8. All six artifact-listed Git blobs match (cumulative panel and five fetched blobs). Final CP322 panel 5680ca9786ccede7465ff5b7990c30dcb4d3365d.
+No CP321 replay, CP322 rerun, mirror, retry, Gradle invocation or Android execution in CP323.
