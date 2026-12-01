@@ -1,0 +1,29 @@
+{
+  "schema": "cp-lab-one-shot-metadata-005",
+  "authorization": "one public XML request only; no guest admission",
+  "parent": "90ec7c85b578db4ffe4cbb53a41cd26104155509",
+  "branch": "qa/android-emulator-lab",
+  "method": "GET",
+  "url": "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml",
+  "max_body_bytes": 4194304,
+  "request_timeout_seconds": 30,
+  "attempt": 1,
+  "redirects": 0,
+  "retries": 0,
+  "archive_download": false,
+  "license_acceptance": false,
+  "guest_qualified": false,
+  "status": "DOCUMENTATION_ONLY_BLOCKED_NOT_ADMITTED",
+  "expected_record": {
+    "path": "system-images;android-35;google_apis;x86_64",
+    "revision": 9,
+    "archive": "x86_64-35_r09.zip",
+    "size_bytes": 1738815903,
+    "checksum_type": "SHA-1 only if explicitly declared",
+    "checksum": "0103e6dab21290c4b9d16550a3ce99476f884eef",
+    "license_ref": "android-sdk-license",
+    "extension": 13,
+    "minimum_emulator": "33.1.24"
+  },
+  "note": "Consumed at first published push; never rerun or modify marker."
+}

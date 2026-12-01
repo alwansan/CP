@@ -1,0 +1,234 @@
+name: CP isolated r09 metadata-only 005
+on:
+  push:
+    branches: [qa/android-emulator-lab]
+    paths:
+      - 'qa/android-emulator-lab/metadata-only-once-005.json'
+permissions: {}
+concurrency:
+  group: cp-android-emulator-lab-host-gate
+  cancel-in-progress: false
+jobs:
+  metadata-only:
+    if: github.repository == 'alwansan/CP' && github.ref == 'refs/heads/qa/android-emulator-lab' && github.event.repository.private == false && github.event.before == '90ec7c85b578db4ffe4cbb53a41cd26104155509' && github.run_attempt == 1 && github.event.created == false && github.event.deleted == false && github.event.forced == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: One public Google XML GET and bounded metadata comparison
+        shell: bash
+        run: |
+          set -eu
+          /usr/bin/timeout --signal=TERM --kill-after=2s 60s /usr/bin/python3 -I -B - <<'PY'
+          import datetime, hashlib, http.client, json, os, platform, re, signal, ssl, sys
+          from xml.parsers import expat
+          from xml.etree.ElementTree import TreeBuilder
+          
+          HOST = "dl.google.com"
+          PATH = "/android/repository/sys-img/google_apis/sys-img2-3.xml"
+          LIMIT = 4 * 1024 * 1024
+          PACKAGE = "system-images;android-35;google_apis;x86_64"
+          ARCHIVE = "x86_64-35_r09.zip"
+          CHECKSUM = "0103e6dab21290c4b9d16550a3ce99476f884eef"
+          LICENSE = "android-sdk-license"
+          ROOT = "{http://schemas.android.com/sdk/android/repo/sys-img2/03}sdk-sys-img"
+          
+          def utc():
+              return datetime.datetime.now(datetime.timezone.utc).isoformat()
+          
+          report = {
+              "schema": "cp-android-lab-metadata-005-v1",
+              "url": "https://" + HOST + PATH,
+              "started_utc": utc(), "finished_utc": None,
+              "run_id": os.getenv("GITHUB_RUN_ID"), "job": os.getenv("GITHUB_JOB"),
+              "attempt": os.getenv("GITHUB_RUN_ATTEMPT"), "source": os.getenv("GITHUB_SHA"),
+              "runner_environment": os.getenv("RUNNER_ENVIRONMENT"),
+              "runner_arch": os.getenv("RUNNER_ARCH"), "image_os": os.getenv("ImageOS"),
+              "image_version": os.getenv("ImageVersion"),
+              "request_count": 0, "http_status": None, "body_bytes_read": 0,
+              "xml_bytes": None, "xml_sha256": None, "matched_record": None,
+              "checksum_type_confirmed": False, "publisher_metadata_match": False,
+              "archive_bytes_verified": False, "license_accepted": False,
+              "license_entitlement_verified": False, "guest_qualified": False,
+              "admission_status": "DOCUMENTATION_ONLY_BLOCKED_NOT_ADMITTED",
+              "status": "STOP_UNCLASSIFIED"
+          }
+          
+          class Stop(Exception):
+              pass
+          
+          def require(ok, reason):
+              if not ok:
+                  raise Stop(reason)
+          
+          def expired(signum, frame):
+              raise Stop("TIME_LIMIT")
+          
+          def safe_token(s, maxlen=128):
+              if isinstance(s, str) and len(s) <= maxlen and re.fullmatch(r"[A-Za-z0-9_.;:/-]+", s):
+                  return s
+              return None
+          
+          def one(node, name):
+              nodes = node.findall(name)
+              require(len(nodes) == 1, "MISSING_OR_DUPLICATE_" + name.upper().replace("-", "_").replace("/", "_"))
+              return nodes[0]
+          
+          def value(node, name):
+              item = one(node, name)
+              require(len(item) == 0, "NONSCALAR_FIELD")
+              return (item.text or "").strip()
+          
+          def parse_xml(data):
+              builder = TreeBuilder()
+              parser = expat.ParserCreate(namespace_separator="}")
+              depth, nodes = 0, 0
+              def tag(n):
+                  return "{" + n if "}" in n else n
+              def start(n, attrs):
+                  nonlocal depth, nodes
+                  depth += 1
+                  nodes += 1
+                  require(depth <= 64 and nodes <= 50000, "XML_STRUCTURE_LIMIT")
+                  builder.start(tag(n), {tag(k): v for k, v in attrs.items()})
+              def end(n):
+                  nonlocal depth
+                  builder.end(tag(n))
+                  depth -= 1
+              def reject(*args):
+                  raise Stop("XML_DTD_OR_ENTITY_REJECTED")
+              parser.StartElementHandler = start
+              parser.EndElementHandler = end
+              parser.CharacterDataHandler = builder.data
+              parser.StartDoctypeDeclHandler = reject
+              parser.EntityDeclHandler = reject
+              parser.UnparsedEntityDeclHandler = reject
+              parser.ExternalEntityRefHandler = reject
+              parser.SkippedEntityHandler = reject
+              parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
+              parser.Parse(data, True)
+              return builder.close()
+          
+          def check_xml(data):
+              root = parse_xml(data)
+              require(root.tag == ROOT, "UNEXPECTED_XML_SCHEMA")
+              candidates = [p for p in root.findall("remotePackage") if p.get("path") == PACKAGE]
+              require(len(candidates) == 1, "PACKAGE_MISSING_OR_AMBIGUOUS")
+              p = candidates[0]
+              rev = one(p, "revision")
+              details = one(p, "type-details")
+              archives = one(p, "archives").findall("archive")
+              require(len(archives) == 1, "ARCHIVE_MISSING_OR_AMBIGUOUS")
+              arch = archives[0]
+              require(all(arch.findtext(k, "all").strip() == "all" for k in ("host-os", "host-arch")), "ARCHIVE_HOST_MISMATCH")
+              complete = one(arch, "complete")
+              digest = one(complete, "checksum")
+              checksum = (digest.text or "").strip()
+              declared = digest.get("type")
+              confirmed_type = "SHA-1" if declared in ("sha1", "sha-1", "SHA-1") else None
+              license_ref = one(p, "uses-license").get("ref")
+              definitions = [x for x in root.findall("license") if x.get("id") == license_ref]
+              license_defined = (len(definitions) == 1 and definitions[0].get("type") == "text"
+                                 and bool((definitions[0].text or "").strip()))
+              dependencies = [x for x in one(p, "dependencies").findall("dependency") if x.get("path") == "emulator"]
+              require(len(dependencies) == 1, "EMULATOR_DEPENDENCY_MISSING_OR_AMBIGUOUS")
+              minimum = one(dependencies[0], "min-revision")
+              major, minor, micro = [value(minimum, k) for k in ("major", "minor", "micro")]
+              size = value(complete, "size")
+              zip_name = value(complete, "url")
+              revision = value(rev, "major")
+              api = value(details, "api-level")
+              abi = value(details, "abi")
+              tag_id = value(one(details, "tag"), "id")
+              extension = value(details, "extension-level")
+              base_extension = value(details, "base-extension")
+              # Report only bounded fields from the exact record; never license text, headers or arbitrary XML.
+              record = {
+                  "path": PACKAGE, "revision": safe_token(revision, 8),
+                  "api": safe_token(api, 8), "abi": safe_token(abi, 32),
+                  "tag": safe_token(tag_id, 32), "extension": safe_token(extension, 8),
+                  "base_extension": safe_token(base_extension, 8),
+                  "archive_name": zip_name if zip_name == ARCHIVE else None,
+                  "archive_size_bytes": int(size) if re.fullmatch(r"[0-9]{1,16}", size) else None,
+                  "checksum_value": checksum if re.fullmatch(r"[0-9a-fA-F]{1,128}", checksum) else None,
+                  "checksum_type_declared": safe_token(declared, 24),
+                  "checksum_type_confirmed": confirmed_type,
+                  "license_reference": license_ref if license_ref == LICENSE else None,
+                  "license_definition_present": license_defined,
+                  "minimum_emulator": safe_token(".".join((major, minor, micro)), 24)
+              }
+              report["matched_record"] = record
+              report["checksum_type_confirmed"] = confirmed_type is not None
+              require(revision == "9" and all(rev.findtext(k, "0").strip() == "0" for k in ("minor", "micro", "preview"))
+                      and api == "35" and abi == "x86_64" and tag_id == "google_apis"
+                      and extension == "13" and base_extension == "true"
+                      and zip_name == ARCHIVE and size == "1738815903" and checksum == CHECKSUM
+                      and license_ref == LICENSE and license_defined
+                      and (major, minor, micro) == ("33", "1", "24"), "PUBLISHER_RECORD_MISMATCH")
+              require(confirmed_type == "SHA-1", "CHECKSUM_TYPE_UNCONFIRMED_OR_DIFFERENT")
+              report["publisher_metadata_match"] = True
+          
+          signal.signal(signal.SIGALRM, expired)
+          try:
+              require(os.getenv("GITHUB_REPOSITORY") == "alwansan/CP"
+                      and os.getenv("GITHUB_REF") == "refs/heads/qa/android-emulator-lab"
+                      and os.getenv("GITHUB_EVENT_NAME") == "push"
+                      and os.getenv("GITHUB_RUN_ATTEMPT") == "1"
+                      and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
+                      and os.getenv("RUNNER_OS") == "Linux" and os.getenv("RUNNER_ARCH") == "X64"
+                      and os.getenv("ImageOS") == "ubuntu24" and platform.machine() == "x86_64"
+                      and os.getuid() != 0 and os.geteuid() != 0, "RUNNER_OR_EVENT_GUARD")
+              release = platform.freedesktop_os_release()
+              require(release.get("ID") == "ubuntu" and release.get("VERSION_ID") == "24.04", "OS_GUARD")
+              # Do not silently bypass a configured proxy, or use any credentials.
+              require(not any(os.environ.get(k) for k in ("HTTP_PROXY","HTTPS_PROXY","ALL_PROXY","http_proxy","https_proxy","all_proxy")), "PROXY_CONFIGURED_STOP")
+              signal.alarm(30)
+              conn = http.client.HTTPSConnection(HOST, 443, timeout=10, context=ssl.create_default_context())
+              try:
+                  report["request_count"] = 1
+                  conn.request("GET", PATH, headers={"Accept": "application/xml, text/xml", "Accept-Encoding": "identity", "Connection": "close", "User-Agent": "CP-Lab-005-metadata-only"})
+                  with conn.getresponse() as response:
+                      report["http_status"] = response.status
+                      require(response.status == 200, "HTTP_NON_200_STOP")
+                      require(response.getheader("Content-Encoding", "identity").lower() == "identity", "CONTENT_ENCODING_STOP")
+                      require(response.headers.get_content_type() in ("application/xml", "text/xml"), "NON_XML_CONTENT_TYPE")
+                      lengths = response.headers.get_all("Content-Length") or []
+                      require(len(lengths) <= 1, "AMBIGUOUS_CONTENT_LENGTH")
+                      length = None
+                      if lengths:
+                          require(bool(re.fullmatch(r"[0-9]{1,16}", lengths[0])), "BAD_CONTENT_LENGTH")
+                          length = int(lengths[0])
+                          require(0 < length <= LIMIT, "BODY_SIZE_LIMIT")
+                      buf = bytearray()
+                      while len(buf) < LIMIT:
+                          part = response.read(min(65536, LIMIT - len(buf)))
+                          if not part:
+                              break
+                          buf.extend(part)
+                          report["body_bytes_read"] = len(buf)
+                      require(len(buf) < LIMIT or response.isclosed(), "BODY_SIZE_LIMIT")
+                      require(bool(buf) and (length is None or len(buf) == length), "TRUNCATED_OR_EMPTY_BODY")
+                      data = bytes(buf)
+              finally:
+                  conn.close()
+                  signal.alarm(0)
+              report["xml_bytes"] = len(data)
+              report["xml_sha256"] = hashlib.sha256(data).hexdigest()
+              signal.alarm(20)
+              check_xml(data)
+              report["status"] = "PUBLISHER_METADATA_MATCH_ONLY"
+          except Stop as exc:
+              report["status"] = str(exc)
+          except ssl.SSLError:
+              report["status"] = "TLS_FAILURE_STOP"
+          except (TimeoutError, http.client.HTTPException, OSError):
+              report["status"] = "TRANSPORT_FAILURE_STOP"
+          except expat.ExpatError:
+              report["status"] = "INVALID_XML_STOP"
+          except Exception:
+              report["status"] = "UNEXPECTED_FAILURE_STOP"
+          finally:
+              signal.alarm(0)
+              report["finished_utc"] = utc()
+              print("CP005_REPORT " + json.dumps(report, sort_keys=True, separators=(",", ":")), flush=True)
+          sys.exit(0 if report["publisher_metadata_match"] else 1)
+          PY
