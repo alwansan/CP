@@ -170,3 +170,7 @@ CP290/291/296 محفوظة في memory/sessions عند الالتزام 72b82f12
 execution_authorized=false
 guest_qualified=false
 admission_status=NOT_ADMITTED
+
+## دفعة 014 — إحالة الأداة المحلية المنشورة
+
+012/013 مغلقتان؛ استخدم [classify.py المثبتة](https://github.com/alwansan/CP/blob/48113dbc63817979a50eb2da9a24027c30f290f2/qa/android-emulator-lab/classify.py) (3190 bytes، SHA-256 `ff2e53dd241748d9035e04b80445af5dfc77a17aec73235728cca5cbd158667f`، Git blob `fc569a5a9b5674eb56e2b06f83e46b358f4e518e`). مثال استدعاء محلي من جذر نسخة المستودع، دون شبكة أو بيانات خام مضمّنة: `python3 -I -B qa/android-emulator-lab/classify.py /path/to/local-step.txt 1`؛ المسار افتراضي لملف متاح ومصرح به مسبقاً، والعدد هو رقم أول سطر أصلي ويُستبدل بالقيمة الصحيحة. الأداة تشخّص مقطع تنفيذ مؤطراً من السجلات المحددة وتستبعد نص السكربت المطبوع؛ التصنيفات PRE_PM_FAILURE وREADY_WITH_FAILURE وUNCLASSIFIED_FAILURE وINSUFFICIENT_EVIDENCE ليست تأهيلاً، ولا يثبت صمت stdout صحة الضيف أو سبباً خفياً. `readiness_proven=false` و`execution_authorized=false` و`guest_qualified=false` و`admission_status=NOT_ADMITTED` دائماً. لا إعادة 009–013 أو اختبار 5/5 أو جولة تاريخية بلا مدخل جديد مؤهل، ولا تغيير لبوابات 008.
