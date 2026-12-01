@@ -1,0 +1,15 @@
+CP317 independent actual ZIP review
+run=46543333189 job=142287457165 completed/success
+artifact=15436304792 size=4396 sha256=566df3e824fb9bba0a67492f5586228ae56c3211a752648c3a4956e37cd9e075
+Python zipfile.testzip()=None; eight CRC-clean members; no APK/AAB.
+source=74921eb8f04a496ca647dda4d3324c8d894cf97f qa=bb77575cc49c3365f7d779632f771d3cd1c3a475
+dry-run 64s; actual compile 66s; 25/25 executed; Kotlin/Java/AndroidTest Kotlin; resource processing/internal compiler jar only.
+All 14 cumulative CP304–317 SHA1 values independently reconstructed and matched using exact-context patch application; current main panel equals pinned base.
+Independent Git blob identities matched:
+e54f28e28c891fddebf7b874150c7708c8ee2e8f OwnerReadPanel.kt
+de86029ba63391f3fa4483fc03c9f7255f09cd12 OwnerRootTabPolicy.kt
+0809c24396e3e99c9e05eb75ff80bb3793acc06c OwnerRowActionLabels.kt
+8385cf36554158fefc912ca7d1fc43c21313b740 OwnerEmptyMemberNoticeTest.kt
+64b7e0afd031f448f7545f9a2fdeb67de38256b9 OwnerReadPanel.patch
+c556617681cf7d6f5ab518c4fa54b3bdf5c263f8 source-checks.txt
+No replay or Android runtime, visual, actual viewport, TalkBack or product evidence.

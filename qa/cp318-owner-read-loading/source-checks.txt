@@ -1,0 +1,11 @@
+1. PASS CP317 cumulative and all artifact identities
+2. PASS live panel equals pinned base
+3. PASS single anchor
+4. PASS exact context application
+5. PASS inverse whole source
+6. PASS presentation and busy gate
+7. PASS only connecting/reading/member transitions
+8. PASS indeterminate indicator no numeric transfer
+9. PASS existing member and root conditions untouched
+10. PASS no new callback or scheduling
+CP318_OWNER_READ_LOADING_SOURCE_CHECKS_PASS checks=10 android_runtime=false visual_qualified=false
