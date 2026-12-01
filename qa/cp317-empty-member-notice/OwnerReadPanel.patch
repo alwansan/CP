@@ -1,0 +1,15 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -357,7 +357,11 @@
+             GroupCreateControls(current,state)
+             GroupMutationResult(state)
+         }
+         if(groupRoot&&state.memberNotice=="unavailable"&&!state.busy)Text("تعذر قراءة أعضاء المجموعة، اخترها من جديد")
++        if(presentation&&groupRoot&&state.memberNotice=="empty"&&countObserved&&!state.busy) {
++            Text("المجموعة التي فتحتها كانت فارغة عند القراءة",Modifier.testTag("member-empty-notice"),
++                style=MaterialTheme.typography.bodySmall)
++        }
+         if(presentation && countObserved) {
+             if(groupRoot && state.groupRows.isEmpty()) Text("لا توجد مجموعات")
+             if(!groupRoot && state.rows.isEmpty()) Text(if(groups)"لا توجد عناصر في هذه الصفحة" else "لا توجد تنزيلات")

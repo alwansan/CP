@@ -1,0 +1,11 @@
+1. PASS CP316 reconstructed blob exact
+2. PASS single anchor
+3. PASS exact context application
+4. PASS inverse whole source
+5. PASS existing observed-count predicate in scope
+6. PASS presentation root only
+7. PASS published empty only
+8. PASS suppressed while unsettled or busy
+9. PASS old unavailable notice unchanged
+10. PASS no new action or Toast or live-region
+CP317_EMPTY_MEMBER_NOTICE_SOURCE_CHECKS_PASS checks=10 android_runtime=false visual_qualified=false
