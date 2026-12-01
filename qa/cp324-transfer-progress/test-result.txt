@@ -1,0 +1,5 @@
+kotlinc-jvm 1.9.0 (JRE 21.0.12.1+1-1-deb13u1-Debian)
+CP324_OWNER_TRANSFER_PROGRESS_PASS valid=249816 invalid=7 seed=324 former29=28 formerNear=100 exact29=29 exactNear=99
+OwnerTransferProgress.kt git blob 0b43a7ef8bd596d3c656a3eba11d45d729fe25d6
+OwnerTransferProgressChecks.kt git blob 4040b315fa0edc75f6ff0277fd192cf5cbbfb0b8
+Local Kotlin/JVM only; no Gradle, Android SDK or Compose compilation/runtime.

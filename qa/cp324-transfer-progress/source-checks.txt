@@ -1,0 +1,7 @@
+CP324 exact source checks
+PASS pinned CP304-323 chain: 20 exact context patches and cumulative hashes match, including CP323 patch a8585447aaab6d90d099c826cb25f7c7e3ebdec9.
+PASS unique progress branch in actual DownloadObservationCard.
+PASS exact inverse restores cumulative CP323 panel fa254233ccd65d3635a8c4a96b4299136fd40e1c.
+PASS generated patch exact apply -> cfc4619dc0dcf05da6986aa026eb546635ead13c.
+PASS only presentation progress branch changed; observed/unknown-total contract from LabOwnerClient 6772d0a72fc10735ac727cf6f6175e3cec9809d5, unknown total explicitly -1. Row identity, status, readiness disclaimer, actions/gates and diagnostic rendering unchanged.
+PASS exact helper and JVM test blobs matched local compiled files.

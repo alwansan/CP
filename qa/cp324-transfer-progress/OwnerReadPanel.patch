@@ -1,0 +1,21 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+index fa25423..cfc4619 100644
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -600,11 +600,11 @@
+             Text(row.title.ifBlank { "عنصر ${row.index+1}" },modifier=Modifier.testTag("owner-download-row-title"),
+                 style=MaterialTheme.typography.titleMedium)
+             Text(label,style=MaterialTheme.typography.bodyMedium)
+-            if(observed && row.total>0) {
+-                val ratio=(row.progress.toDouble()/row.total.toDouble()).coerceIn(0.0,1.0)
+-                LinearProgressIndicator(progress={ratio.toFloat()},modifier=Modifier.fillMaxWidth())
+-                Text("${(ratio*100).toInt()}%")
+-            } else if(observed && row.progress>=0) {
++            val transfer=if(observed)ownerTransferProgress(row.progress,row.total) else null
++            if(transfer!=null) {
++                LinearProgressIndicator(progress={transfer.fraction},modifier=Modifier.fillMaxWidth())
++                Text("${transfer.percent}%")
++            } else if(observed && row.total==-1L && row.progress>=0) {
+                 Text("${row.progress} بايت · الحجم غير معروف")
+             }
+             if(itemAction!=null&&observed&&row.transport=="COMPLETED"){
