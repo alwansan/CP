@@ -12,8 +12,8 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp320_destination_page_scroll_source_checks_pass_test_compile_in_progress",
-  "last_session": "memory/sessions/2026-12-01_cp-dl-destination-page-scroll-320.md",
+  "status": "cp321_owner_terminal_status_source_checks_pass_test_compile_in_progress",
+  "last_session": "memory/sessions/2026-12-01_cp-dl-owner-terminal-status-321.md",
   "verified_at": "2026-12-01",
   "app_code_changed": false,
   "new_build_triggered": false,
@@ -31,8 +31,8 @@
     "internal_log_decode": "read local uploaded ZIP with 8 replacement characters; raw Android log valid UTF-8",
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
-  "build_note": "CP319 actual ZIP and six Git blob identities independently verified; CP320 destination page scroll isolated in QA, 10/10 source checks, two synthetic methods authored not executed; source-only compile observed in progress. No merge or runtime/visual approval.",
-  "next": "CP321 UI: verify live Native-Compose, QA and read-only lab refs plus all five active Actions statuses before writes/runs. CP319 run46546284105/job142297760821 completed success; actual ZIP artifact15439416742 4389 bytes SHA256 33ca224ba3a4fb898b9296e66f1d52c732cbb9a69953d8eb4031a822287aaac2 independently downloaded/CRC clean (8 members), all six artifact Git blobs matched, reconstructed CP304–319 cumulative panel 3a5c0472d6a0ee0c891e6b210cac427e88605361 from pinned base 74921eb8f04a496ca647dda4d3324c8d894cf97f; dry-run64s compile66s 25/25 executed. No replay. CP320 QA e7e6e90e2fab691a2dfc201fd7309974302ea3ed, actual ItemMembershipPanel patch a0882b5c0b87619fa4058a89d2a6474cad427deb -> cumulative b5ad237c4f8c04b4f68ec9dd8ab9279b5e0915e4 keys destination LazyListState by published destinationPage, not root/member page, response serial or busy flag. Client clears rows but retains page during next/refresh and publishes accepted page after validated observed reply. New page starts at top by state identity; exact same-page offset across temporary empty rows/key changes not guaranteed. Dedicated item-destination-list tag distinguishes title scroll. Earlier generic scroll selectors may need selector-only adaptation when jointly executing tests; no previous test replay. 10/10 exact source checks; two actual-route synthetic methods OwnerDestinationPageScrollTest.kt ea39da9e592ff999658b71bf0b6c24e9d0925279 authored NOT executed. Review only new source-only run46547561605/job142302215898 (observed in_progress Java setup); don't rerun. Download actual ZIP and independently verify size/SHA/CRC/source/test/patch/task graph; fix exact compile failure in QA only if needed. Continue a distinct useful actual Compose gap. No physical/device RTL, viewport/layout, exact scroll reachability, TalkBack, live owner, Android runtime/performance/visual or product proof. Keep QA patches isolated; no merge/package/sign/release/device until product gates and independently qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only; KVM failure46506379163 before guest; no lab writes/retry, CP303/clock/CP295/Player retry. Preserve signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/paid infrastructure/remote ADB/protection bypass.",
+  "build_note": "CP320 actual ZIP and six Git blob identities independently verified; CP321 terminal status presentation isolated in QA, 10/10 source checks, two synthetic methods authored not executed; source-only compile observed in progress. No merge or runtime/visual approval.",
+  "next": "CP322 UI: verify live Native-Compose, QA and read-only lab refs plus all five active Actions statuses before writes/runs. CP320 run46547561605/job142302215898 completed success; actual ZIP artifact15438599652 4390 bytes SHA256 0e746c44f1aa2b1df1dfbb65637156f0434f8fa61bfb42ec9f06c16f74d7f091 independently downloaded/CRC clean (8 members), all six artifact Git blobs matched, reconstructed CP304–320 cumulative panel b5ad237c4f8c04b4f68ec9dd8ab9279b5e0915e4 from pinned base 74921eb8f04a496ca647dda4d3324c8d894cf97f; dry-run51s compile51s 25/25 executed. No replay. CP321 QA 74a5bdc19929c4a55af5ed024b3ffa110ae91c0d, actual OwnerReadHeader patch 14cf1ccdceca6c6e6c8bc5c8a4ad2783df424080 -> cumulative 0781023eb3b732571d6499c3edefbe52347b3833 adds four distinct Arabic labels for existing terminal reasons timeout/disconnected/invalid/unavailable-terminal. No inferred network cause or mutation result, no retry/reconnect change; preserves member transitions, diagnostic state, generic error and loading/count/empty, UNKNOWN warnings and restrictions. 10/10 exact source checks; two actual-route synthetic methods OwnerTerminalStatusTest.kt bf2ed723b6705e4b4c0e6ad9f3fe038b30d05eef authored NOT executed. Review only new source-only run46549014430/job142307206633 (observed in_progress SDK setup); don't rerun. Download actual ZIP and independently verify size/SHA/CRC/source/test/patch/task graph; fix exact compile failure in QA only if needed. Continue a distinct useful actual Compose gap. Wording chosen for presentation only; physical device RTL, text wrap/accessibility, viewport/layout, exact scroll reachability, TalkBack, live owner, Android runtime/performance/visual or product proof remain unqualified. Keep QA patches isolated; no merge/package/sign/release/device until product gates and independently qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only; KVM failure46506379163 before guest; no lab writes/retry, CP303/clock/CP295/Player retry. Preserve signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/paid infrastructure/remote ADB/protection bypass.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
@@ -41,7 +41,7 @@
     "prompt/RESTORE_SESSION_AR.md",
     "memory/sessions/"
   ],
-  "last_verified_head": "683283dcd58a40b33dc8dfbb93244ab52684e6fe",
+  "last_verified_head": "342e547a13aab8efbe9e88ecf3f2cc8ebbe68740",
   "branch_actions": {
     "total_count": null,
     "latest_run_id": 45879366577,
@@ -38663,5 +38663,42 @@
     "app_code_changed": false,
     "product_gate": false,
     "next": "CP321 UI: verify live Native-Compose, QA and read-only lab refs plus all five active Actions statuses before writes/runs. CP319 run46546284105/job142297760821 completed success; actual ZIP artifact15439416742 4389 bytes SHA256 33ca224ba3a4fb898b9296e66f1d52c732cbb9a69953d8eb4031a822287aaac2 independently downloaded/CRC clean (8 members), all six artifact Git blobs matched, reconstructed CP304–319 cumulative panel 3a5c0472d6a0ee0c891e6b210cac427e88605361 from pinned base 74921eb8f04a496ca647dda4d3324c8d894cf97f; dry-run64s compile66s 25/25 executed. No replay. CP320 QA e7e6e90e2fab691a2dfc201fd7309974302ea3ed, actual ItemMembershipPanel patch a0882b5c0b87619fa4058a89d2a6474cad427deb -> cumulative b5ad237c4f8c04b4f68ec9dd8ab9279b5e0915e4 keys destination LazyListState by published destinationPage, not root/member page, response serial or busy flag. Client clears rows but retains page during next/refresh and publishes accepted page after validated observed reply. New page starts at top by state identity; exact same-page offset across temporary empty rows/key changes not guaranteed. Dedicated item-destination-list tag distinguishes title scroll. Earlier generic scroll selectors may need selector-only adaptation when jointly executing tests; no previous test replay. 10/10 exact source checks; two actual-route synthetic methods OwnerDestinationPageScrollTest.kt ea39da9e592ff999658b71bf0b6c24e9d0925279 authored NOT executed. Review only new source-only run46547561605/job142302215898 (observed in_progress Java setup); don't rerun. Download actual ZIP and independently verify size/SHA/CRC/source/test/patch/task graph; fix exact compile failure in QA only if needed. Continue a distinct useful actual Compose gap. No physical/device RTL, viewport/layout, exact scroll reachability, TalkBack, live owner, Android runtime/performance/visual or product proof. Keep QA patches isolated; no merge/package/sign/release/device until product gates and independently qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only; KVM failure46506379163 before guest; no lab writes/retry, CP303/clock/CP295/Player retry. Preserve signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/paid infrastructure/remote ADB/protection bypass."
+  },
+  "native_compose_ui_rollout_321": {
+    "entry_main": "342e547a13aab8efbe9e88ecf3f2cc8ebbe68740",
+    "entry_qa": "e7e6e90e2fab691a2dfc201fd7309974302ea3ed",
+    "lab_read_only": "5c354d336d2fef48ed54b48db9cc4ab7f27dc800",
+    "cp320_compile": {
+      "run_id": 46547561605,
+      "job_id": 142302215898,
+      "artifact_id": 15438599652,
+      "status": "completed/success",
+      "zip_bytes": 4390,
+      "sha256": "0e746c44f1aa2b1df1dfbb65637156f0434f8fa61bfb42ec9f06c16f74d7f091",
+      "crc_entries": 8,
+      "source": "74921eb8f04a496ca647dda4d3324c8d894cf97f",
+      "panel": "b5ad237c4f8c04b4f68ec9dd8ab9279b5e0915e4",
+      "compile_tasks": 25,
+      "android_runtime": false,
+      "review": "https://github.com/alwansan/CP/blob/74a5bdc19929c4a55af5ed024b3ffa110ae91c0d/qa/cp321-owner-terminal-status/cp320-review.txt"
+    },
+    "qa_sha": "74a5bdc19929c4a55af5ed024b3ffa110ae91c0d",
+    "patch": "14cf1ccdceca6c6e6c8bc5c8a4ad2783df424080",
+    "cumulative_panel": "0781023eb3b732571d6499c3edefbe52347b3833",
+    "source_checks": "10/10 pass",
+    "test_blob": "bf2ed723b6705e4b4c0e6ad9f3fe038b30d05eef",
+    "test_methods": 2,
+    "tests_executed": false,
+    "workflow_blob": "b16ce0f217f1f878cbc212984eb904b376fca210",
+    "run_id": 46549014430,
+    "job_id": 142307206633,
+    "observed_status": "in_progress",
+    "source_only": true,
+    "android_runtime": false,
+    "visual_qualified": false,
+    "lab_changed": false,
+    "app_code_changed": false,
+    "product_gate": false,
+    "next": "CP322 UI: verify live Native-Compose, QA and read-only lab refs plus all five active Actions statuses before writes/runs. CP320 run46547561605/job142302215898 completed success; actual ZIP artifact15438599652 4390 bytes SHA256 0e746c44f1aa2b1df1dfbb65637156f0434f8fa61bfb42ec9f06c16f74d7f091 independently downloaded/CRC clean (8 members), all six artifact Git blobs matched, reconstructed CP304–320 cumulative panel b5ad237c4f8c04b4f68ec9dd8ab9279b5e0915e4 from pinned base 74921eb8f04a496ca647dda4d3324c8d894cf97f; dry-run51s compile51s 25/25 executed. No replay. CP321 QA 74a5bdc19929c4a55af5ed024b3ffa110ae91c0d, actual OwnerReadHeader patch 14cf1ccdceca6c6e6c8bc5c8a4ad2783df424080 -> cumulative 0781023eb3b732571d6499c3edefbe52347b3833 adds four distinct Arabic labels for existing terminal reasons timeout/disconnected/invalid/unavailable-terminal. No inferred network cause or mutation result, no retry/reconnect change; preserves member transitions, diagnostic state, generic error and loading/count/empty, UNKNOWN warnings and restrictions. 10/10 exact source checks; two actual-route synthetic methods OwnerTerminalStatusTest.kt bf2ed723b6705e4b4c0e6ad9f3fe038b30d05eef authored NOT executed. Review only new source-only run46549014430/job142307206633 (observed in_progress SDK setup); don't rerun. Download actual ZIP and independently verify size/SHA/CRC/source/test/patch/task graph; fix exact compile failure in QA only if needed. Continue a distinct useful actual Compose gap. Wording chosen for presentation only; physical device RTL, text wrap/accessibility, viewport/layout, exact scroll reachability, TalkBack, live owner, Android runtime/performance/visual or product proof remain unqualified. Keep QA patches isolated; no merge/package/sign/release/device until product gates and independently qualified guest. Lab 5c354d336d2fef48ed54b48db9cc4ab7f27dc800 read-only; KVM failure46506379163 before guest; no lab writes/retry, CP303/clock/CP295/Player retry. Preserve signed candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/signing/fallback/legacy. No partial release/paid infrastructure/remote ADB/protection bypass."
   }
 }
