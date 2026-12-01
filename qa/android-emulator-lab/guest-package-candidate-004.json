@@ -79,7 +79,48 @@
       "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-2.xml",
       "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml"
     ],
-    "metadata_attempt_result": "unavailable through current web reader; not evidence of nonexistence"
+    "metadata_attempt_result": "unavailable through current web reader; not evidence of nonexistence",
+    "derived_candidate_match": {
+      "classification": "CORROBORATED_DERIVED_METADATA_NOT_PUBLISHER_VERIFIED",
+      "package_path": "system-images;android-35;google_apis;x86_64",
+      "revision": 9,
+      "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip",
+      "size_bytes": 1738815903,
+      "checksum": {
+        "algorithm": "SHA-1",
+        "value": "0103e6dab21290c4b9d16550a3ce99476f884eef",
+        "scope": "candidate ZIP metadata; not measured bytes"
+      },
+      "license_reference": "android-sdk-license",
+      "extension_level": 13,
+      "base_extension": true,
+      "minimum_emulator_revision": "33.1.24",
+      "sources": {
+        "nixpkgs": {
+          "commit": "3af254a22c07ab3f86e0ecedaf415ce3c49344b2",
+          "url": "https://github.com/NixOS/nixpkgs/blob/3af254a22c07ab3f86e0ecedaf415ce3c49344b2/pkgs/development/mobile/androidenv/repo.json#L10369-L10415",
+          "blob_sha": "7a6bdf8e0f9d1ff2b6b534fb14d06cc79899abcc",
+          "json_path": "images.35.google_apis.x86_64",
+          "sha1_line": 10375,
+          "last_available_day": 20782,
+          "generator": {
+            "url": "https://github.com/NixOS/nixpkgs/blob/3af254a22c07ab3f86e0ecedaf415ce3c49344b2/pkgs/development/mobile/androidenv/update.rb",
+            "blob_sha": "df0bb4e7aad94899f0d77829ec5ae339fce1625b",
+            "scope": "parse_image_xml and package_archives extract Google XML metadata; merges retained historical records; not a current direct Google response"
+          }
+        },
+        "holtdroid": {
+          "url": "https://github.com/holtdroid/holtdroid-redroid/blob/d85b0bed8385b2d721c0558d26a8fada9eef5e24/versions/15.env",
+          "blob_sha": "85610f218e0f08ffbad8daa7d02e9cf7abfda1f5",
+          "scope": "matches archive filename and SHA-1 only; source independence not established; no size, license or byte verification inferred"
+        }
+      },
+      "direct_publisher_response_verified": false,
+      "archive_bytes_verified": false,
+      "license_entitlement_verified": false,
+      "approved_for_admission": false,
+      "note": "Separate candidate matching fields; do not promote to size_bytes, publisher_checksum, sha256, package_license_reference or official_revision_metadata_verified. No download, XML retry, license acceptance or execution. All original gates remain."
+    }
   },
   "platform_tools": {
     "revision": "37.0.3",
