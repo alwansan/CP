@@ -1,0 +1,11 @@
+1. PASS cumulative CP320 source matches downloaded artifact
+2. PASS unique existing changed-status anchor
+3. PASS exact-context patch application
+4. PASS inverse restores entire CP320 source
+5. PASS four terminal reasons only
+6. PASS no duplicated prior state labels
+7. PASS insertion in actual presentation header before diagnostic branch
+8. PASS no callbacks, effects, or new IO
+9. PASS unchanged suffix including generic status, diagnostics, reconnect, action gates, result notices, row renderers
+10. PASS unchanged prefix including member transition priority and previous status labels
+CP321_OWNER_TERMINAL_STATUS_SOURCE_CHECKS_PASS checks=10 android_runtime=false visual_qualified=false

@@ -1,0 +1,14 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -340,6 +340,10 @@
+                 "mutation-canceling" -> "جارٍ إلغاء العملية"
+                 "connecting","reading" -> "جارٍ تحديث البيانات"
+                 "changed" -> "تغيرت القائمة، حدّث البيانات"
++                "timeout" -> "انتهت مهلة انتظار الاستجابة"
++                "disconnected" -> "اتصال خدمة التنزيلات غير قائم"
++                "invalid" -> "تعذر التحقق من الاستجابة"
++                "unavailable-terminal" -> "تعذر الوصول إلى خدمة التنزيلات"
+                 else -> "تعذر تحديث البيانات"
+                 }
+             },Modifier.testTag("owner-status"))

@@ -1,0 +1,15 @@
+CP320 review, 2026-12-01
+Run 46547561605 job 142302215898 completed success; artifact 15438599652.
+Actual ZIP 4390 bytes; SHA256 0e746c44f1aa2b1df1dfbb65637156f0434f8fa61bfb42ec9f06c16f74d7f091 matches API; eight entries CRC clean via Python zipfile.testzip() None; no APK/AAB.
+source.txt 74921eb8f04a496ca647dda4d3324c8d894cf97f; qa.txt e7e6e90e2fab691a2dfc201fd7309974302ea3ed.
+Independent exact-context reconstruction CP304–320 (17 cumulative panel hashes match prior workflow); live main and pinned base panel both bc3d0a2f533776b2f2dc3c046804325d65de2ff8.
+Six artifact Git blobs independently matched:
+b5ad237c4f8c04b4f68ec9dd8ab9279b5e0915e4 OwnerReadPanel.kt
+de86029ba63391f3fa4483fc03c9f7255f09cd12 OwnerRootTabPolicy.kt
+0809c24396e3e99c9e05eb75ff80bb3793acc06c OwnerRowActionLabels.kt
+ea39da9e592ff999658b71bf0b6c24e9d0925279 OwnerDestinationPageScrollTest.kt
+a0882b5c0b87619fa4058a89d2a6474cad427deb OwnerReadPanel.patch
+1d0472548570b21c641eae78cfa8c9a05f87c8ec source-checks.txt
+Dry-run 51s; actual compile 51s; 25/25 tasks executed. Kotlin/Java/AndroidTest Kotlin, resources/internal compiler JAR only, no APK packaging/sign/install/connected tasks. Existing deprecation and condition-always-true warnings.
+CP320_DESTINATION_PAGE_SCROLL_ANDROID_TEST_COMPILE_PASS source_only=true android_runtime=false visual_qualified=false.
+No replay, no Android runtime, layout/visual/performance or product qualification.
