@@ -1,0 +1,150 @@
+name: CP334 six POM route sample only
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths:
+      - '.github/workflows/cp334-pom-route-once.yml'
+      - 'qa/cp334-pom-route/once-334.txt'
+permissions: {}
+concurrency:
+  group: cp334-pom-route-once
+  cancel-in-progress: false
+jobs:
+  route:
+    if: github.repository == 'alwansan/CP' && github.event_name == 'push' && github.ref == 'refs/heads/qa/visual-smoke-45879366577' && github.event.before == '4c816cb71c467ef8f7543dc999a8f637366ad13f' && github.event.after == github.sha && github.event.forced == false && github.event.created == false && github.event.deleted == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Read six fixed POM paths once
+        shell: bash
+        run: |
+          timeout --signal=TERM --kill-after=2s 115s python3 -I -B -u - <<'PY'
+          import datetime, hashlib, http.client, json, os, re, signal, ssl
+          import xml.etree.ElementTree as ET
+          from xml.parsers import expat
+
+          HOST = 'repo.maven.apache.org'
+          LIMIT = 128 * 1024
+          SAMPLE = (
+              ('org.jetbrains.kotlin', 'kotlin-reflect', '1.9.23'),
+              ('org.jetbrains', 'annotations', '13.0'),
+              ('org.jetbrains.kotlin', 'kotlin-gradle-plugin', '2.0.21'),
+              ('org.jetbrains.kotlin', 'kotlin-gradle-plugins-bom', '2.0.21'),
+              ('org.jetbrains.kotlin', 'compose-compiler-gradle-plugin', '2.0.21'),
+              ('org.ow2.asm', 'asm', '9.6'),
+          )
+          class Stop(Exception):
+              pass
+          class Deadline(BaseException):
+              pass
+          def expired(*_):
+              raise Deadline()
+          def emit(**fields):
+              print(json.dumps(dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(), **fields), sort_keys=True), flush=True)
+          def reject_xml(*_):
+              raise Stop('XML_DTD_ENTITY')
+          def validate_pom(body, gav):
+              try:
+                  text = body.decode('utf-8-sig', 'strict')
+                  if '&' in text:
+                      raise Stop('XML_ENTITY_OR_AMPERSAND')
+                  parser = expat.ParserCreate()
+                  parser.StartDoctypeDeclHandler = reject_xml
+                  parser.EntityDeclHandler = reject_xml
+                  parser.ExternalEntityRefHandler = reject_xml
+                  parser.Parse(body, True)
+                  root = ET.fromstring(body)
+              except (UnicodeError, expat.ExpatError, ET.ParseError):
+                  raise Stop('XML_INVALID') from None
+              ns = '{http://maven.apache.org/POM/4.0.0}' if root.tag.startswith('{') else ''
+              if root.tag != ns + 'project':
+                  raise Stop('NOT_MAVEN_POM')
+              def field(node, name, optional=False):
+                  nodes = node.findall(ns + name)
+                  if optional and not nodes:
+                      return None
+                  if len(nodes) != 1 or len(nodes[0]) or nodes[0].text is None:
+                      raise Stop('GAV_FIELD')
+                  return nodes[0].text.strip()
+              if field(root, 'modelVersion') != '4.0.0':
+                  raise Stop('MODEL_VERSION')
+              group = field(root, 'groupId', True)
+              version = field(root, 'version', True)
+              if group is None or version is None:
+                  parents = root.findall(ns + 'parent')
+                  if len(parents) != 1:
+                      raise Stop('GAV_PARENT')
+                  if group is None:
+                      group = field(parents[0], 'groupId')
+                  if version is None:
+                      version = field(parents[0], 'version')
+              if (group, field(root, 'artifactId'), version) != gav:
+                  raise Stop('GAV_MISMATCH')
+
+          def read_one(gav, context, record):
+              group, artifact, version = gav
+              path = '/maven2/' + group.replace('.', '/') + '/' + artifact + '/' + version + '/' + artifact + '-' + version + '.pom'
+              record['path'] = path
+              conn = http.client.HTTPSConnection(HOST, 443, timeout=15, context=context)
+              try:
+                  conn.request('GET', path, headers={'Accept-Encoding': 'identity', 'Connection': 'close', 'User-Agent': 'CP334-route-sample/1'})
+                  response = conn.getresponse()
+                  record['http'] = response.status
+                  if response.status != 200:
+                      raise Stop('HTTP_' + str(response.status))
+                  def values(name):
+                      return [v for k, v in response.getheaders() if k.lower() == name]
+                  lengths = values('content-length')
+                  enc = values('content-encoding')
+                  if values('transfer-encoding') or values('content-range') or enc not in ([], ['identity']):
+                      raise Stop('BODY_FRAMING')
+                  if len(lengths) != 1 or not re.fullmatch(r'[0-9]{1,6}', lengths[0]):
+                      raise Stop('LENGTH_MISSING_OR_INVALID')
+                  size = int(lengths[0])
+                  if not 0 < size <= LIMIT:
+                      raise Stop('LENGTH_LIMIT')
+                  body = response.read(size)
+                  record['bytes'] = len(body)
+                  if len(body) != size:
+                      raise Stop('BODY_INCOMPLETE')
+                  record['sha256'] = hashlib.sha256(body).hexdigest()
+                  validate_pom(body, gav)
+              finally:
+                  conn.close()
+
+          def main():
+              count = 0
+              record = {}
+              signal.signal(signal.SIGALRM, expired)
+              signal.alarm(110)
+              try:
+                  identity = {k: os.environ.get(k, '') for k in ('RUNNER_ENVIRONMENT', 'RUNNER_OS', 'RUNNER_ARCH', 'ImageOS', 'ImageVersion')}
+                  if any(not re.fullmatch(r'[A-Za-z0-9._-]{1,100}', v) for v in identity.values()):
+                      raise Stop('RUNNER_METADATA')
+                  emit(runner=identity)
+                  if (identity['RUNNER_ENVIRONMENT'], identity['RUNNER_OS'], identity['RUNNER_ARCH'], identity['ImageOS']) != ('github-hosted', 'Linux', 'X64', 'ubuntu24'):
+                      raise Stop('RUNNER_MISMATCH')
+                  if any(os.environ.get(k) for k in ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy','SSLKEYLOGFILE')):
+                      raise Stop('PROXY_OR_KEYLOG_PRESENT')
+                  context = ssl.create_default_context()
+                  for gav in SAMPLE:
+                      count += 1
+                      record = {'request': count}
+                      read_one(gav, context, record)
+                      emit(status='POM_OK', **record)
+                      record = {}
+                  emit(status='ROUTE_SAMPLE_ONLY', requests=count)
+                  return 0
+              except Stop as e:
+                  emit(status='STOP', reason=str(e), requests=count, **record)
+              except Deadline:
+                  emit(status='STOP', reason='TOTAL_DEADLINE', requests=count, **record)
+              except Exception:
+                  emit(status='STOP', reason='TRANSPORT_OR_PARSER_ERROR', requests=count, **record)
+              finally:
+                  signal.alarm(0)
+              return 1
+
+          if __name__ == '__main__':
+              raise SystemExit(main())
+          PY

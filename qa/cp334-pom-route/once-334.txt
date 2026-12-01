@@ -1,0 +1,5 @@
+CP334 one-shot POM route sample only
+parent=4c816cb71c467ef8f7543dc999a8f637366ad13f
+branch=qa/visual-smoke-45879366577
+requests_max=6
+compile_allowed=false
