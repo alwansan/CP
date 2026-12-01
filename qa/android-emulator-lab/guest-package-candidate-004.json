@@ -1,0 +1,116 @@
+{
+  "schema": "cp-android-lab-candidate-manifest-v1",
+  "date": "2026-12-01",
+  "status": "DOCUMENTATION_ONLY_BLOCKED_NOT_ADMITTED",
+  "execution_authorized": false,
+  "guest_qualified": false,
+  "not_a_lockfile": true,
+  "lab_parent": "8094ef9626a610fdd2af40ce09e78fccd26d0d84",
+  "host": {
+    "label": "ubuntu-24.04",
+    "type": "standard github-hosted public repository",
+    "arch": "x86_64",
+    "historical_image_version": "20261122.23.1",
+    "historical_003_run": 46552140825,
+    "historical_003_job": 142317931694,
+    "acl_authorization_consumed": true,
+    "kvm_api_observed": 12,
+    "empty_vm_handle_only": true,
+    "new_host_access_verified": false,
+    "runner_image_can_be_pinned_by_label": false,
+    "libpulse0": {
+      "historical_raft_version": "1:16.1+dfsg1-2ubuntu10.1",
+      "historical_source": "https://github.com/alwansan/raf/actions/runs/46239750746/job/141273643603",
+      "presence_on_future_runner": null,
+      "required_dependency_closure_verified": false,
+      "install_authorized": false
+    }
+  },
+  "emulator": {
+    "platform": "linux-x64",
+    "channel": "stable",
+    "release_date": "2026-11-19",
+    "release_version": "37.3.10",
+    "expected_version_output": "37.3.10.0",
+    "build_id": 16970787,
+    "archive_name": "emulator-linux_x64-16970787.zip",
+    "publisher_archive": "https://developer.android.com/frame/studio/emulator_archive_b2d05b849998f038a092bd31436ad966734f354ddd64c956793785dc7087d5a4.frame",
+    "publisher_link_text": "emulator-linux_x64-16970787.zip",
+    "publisher_link_host": "redirector.gvt1.com",
+    "candidate_direct_url": "https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip",
+    "candidate_direct_url_verified": false,
+    "size_bytes": 350068887,
+    "checksum": {
+      "algorithm": "SHA-256",
+      "value": "a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26",
+      "scope": "publisher ZIP",
+      "evidence": "Google official archive metadata",
+      "bytes_verified": false
+    },
+    "installed_file_manifest_sha256": null,
+    "package_license_reviewed": false
+  },
+  "system_image": {
+    "package_path": "system-images;android-35;google_apis;x86_64",
+    "api": 35,
+    "tag": "google_apis",
+    "abi": "x86_64",
+    "revision": 9,
+    "archive_name": "x86_64-35_r09.zip",
+    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip",
+    "url_source": "https://github.com/google/android-emulator-container-scripts/blob/0aa7b0dc0556a8fa1827bf5c8a2f2a04e5301fb6/README.md#obtaining-system-image--emulator-urls",
+    "expected_build_id": "AE3A.240806.043",
+    "expected_fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+    "build_identity_evidence": "historical RAFT reference; verify exact image metadata and runtime; not an archive digest",
+    "size_bytes": null,
+    "publisher_checksum": null,
+    "sha256": null,
+    "official_revision_metadata_verified": false,
+    "installed_file_manifest_sha256": null,
+    "package_license_reference": null,
+    "excluded_variants": [
+      "google_apis_playstore",
+      "ps16k",
+      "ARM64",
+      "Chromium CIPD artifact/package digest"
+    ],
+    "metadata_attempts": [
+      "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-1.xml",
+      "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-2.xml",
+      "https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml"
+    ],
+    "metadata_attempt_result": "unavailable through current web reader; not evidence of nonexistence"
+  },
+  "platform_tools": {
+    "revision": "37.0.3",
+    "source": "https://github.com/alwansan/CP/actions/runs/46552140825/job/142317931694",
+    "scope": "historical installed files on CP003, not ZIP digests",
+    "adb_sha256": "7c8042370cb04ad0f6ead179174d8cc52f119ffbcafdefe6db9a4db49b731f95",
+    "package_xml_sha256": "20fa4e517eb13cfe477dc1c93b9dd65fc8a1e08fa3184594f078f77ea309243d",
+    "source_properties_sha256": "360a713f5700c3a1b2d5bbb8ed01c6d1ade768c3f7971df668b7234c057561a9",
+    "future_runner_match": null
+  },
+  "command_line_tools": {
+    "historical_runner_inventory_revision": "12.0",
+    "exact_tool_files_sha256": null,
+    "required_if_used": true,
+    "source": "https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md"
+  },
+  "license": {
+    "sdk_terms": "https://developer.android.com/studio/terms",
+    "archive_license_reference": "https://developer.android.com/studio/emulator_archive",
+    "owner_authorized_acceptance_evidence": null,
+    "package_specific_terms_verified": false,
+    "accepted_by_this_session": false,
+    "no_redistribution": true
+  },
+  "missing_gates": [
+    "new explicit authorization and coordination",
+    "official exact system-image size and publisher checksum plus algorithm; verified revision/package license mapping",
+    "owner-authorized terms and permission for exact packages and ephemeral preparation",
+    "trusted official bytes verification and complete installed file/tool manifest",
+    "runner identity and read-only dependency closure including libpulse0/launcher/qemu",
+    "non-root KVM and exact emulator -accel-check on a new authorized runner",
+    "one clean stock guest with local ADB, PM/window stability, raw evidence and cleanup"
+  ]
+}
