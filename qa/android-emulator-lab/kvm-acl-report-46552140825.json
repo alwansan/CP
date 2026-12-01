@@ -1,0 +1,213 @@
+{
+  "accel_check": "NOT_RUN_NO_PREINSTALLED_EMULATOR",
+  "acl_after": "user::rw-\ngroup::rw-\nother::---\n\n",
+  "acl_before": "user::rw-\ngroup::rw-\nother::---\n\n",
+  "acl_granted": "user::rw-\nuser:1001:rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+  "acl_package": "2.3.2-1build1.1",
+  "adb_started": false,
+  "apk_attempted": false,
+  "cleanup_verified": true,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/dpkg-query",
+        "-W",
+        "-f=${Version}",
+        "acl"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "2.3.2-1build1.1",
+      "utc": "2026-12-01T01:17:33Z"
+    },
+    {
+      "argv": [
+        "/usr/bin/getfacl",
+        "-cpn",
+        "/dev/kvm"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "user::rw-\ngroup::rw-\nother::---\n\n",
+      "utc": "2026-12-01T01:17:33Z"
+    },
+    {
+      "argv": [
+        "/usr/bin/setfacl",
+        "--test",
+        "-n",
+        "-m",
+        "u:1001:rw,m::rw",
+        "/dev/kvm"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "/dev/kvm: u::rw-,u:runner:rw-,g::rw-,m::rw-,o::---,*\n",
+      "utc": "2026-12-01T01:17:34Z"
+    },
+    {
+      "argv": [
+        "/usr/bin/getfacl",
+        "-cpn",
+        "/dev/kvm"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "user::rw-\ngroup::rw-\nother::---\n\n",
+      "utc": "2026-12-01T01:17:34Z"
+    },
+    {
+      "argv": [
+        "/usr/bin/sudo",
+        "-n",
+        "--",
+        "/usr/bin/setfacl",
+        "-n",
+        "-m",
+        "u:1001:rw,m::rw",
+        "/dev/kvm"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "",
+      "utc": "2026-12-01T01:17:34Z"
+    },
+    {
+      "argv": [
+        "/usr/bin/getfacl",
+        "-cpn",
+        "/dev/kvm"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "user::rw-\nuser:1001:rw-\ngroup::rw-\nmask::rw-\nother::---\n\n",
+      "utc": "2026-12-01T01:17:34Z"
+    },
+    {
+      "argv": [
+        "/usr/bin/sudo",
+        "-n",
+        "--",
+        "/usr/bin/setfacl",
+        "--set-file=-",
+        "/dev/kvm"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "",
+      "utc": "2026-12-01T01:17:34Z"
+    },
+    {
+      "argv": [
+        "/usr/bin/getfacl",
+        "-cpn",
+        "/dev/kvm"
+      ],
+      "rc": 0,
+      "stderr": "",
+      "stdout": "user::rw-\ngroup::rw-\nother::---\n\n",
+      "utc": "2026-12-01T01:17:34Z"
+    }
+  ],
+  "conflicting_process_names": [],
+  "cp_guest_qualified": false,
+  "denied_after_errno": 13,
+  "denied_before_errno": 13,
+  "empty_vm_created": true,
+  "empty_vm_fd_closed": true,
+  "ended_utc": "2026-12-01T01:17:34Z",
+  "environment": {
+    "GITHUB_JOB": "acl-access",
+    "GITHUB_REF": "refs/heads/qa/android-emulator-lab",
+    "GITHUB_REPOSITORY": "alwansan/CP",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "46552140825",
+    "GITHUB_SHA": "8727824d27ea720952bf153b43cee2314d63d80f",
+    "ImageOS": "ubuntu24",
+    "ImageVersion": "20261122.23.1",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_ENVIRONMENT": "github-hosted",
+    "RUNNER_OS": "Linux"
+  },
+  "euid": 1001,
+  "gid": 1001,
+  "grant_attempted": true,
+  "groups": [
+    4,
+    100,
+    116,
+    999,
+    1001
+  ],
+  "guest_attempted": false,
+  "guest_blocker": "No immutable official SDK/image manifest or licensed pinned system image established; no SDK download/install.",
+  "kernel": "7.0.0-1018-aws",
+  "kind": "single_user_acl_kvm_003",
+  "kvm_after": {
+    "acl_hex": null,
+    "ctime_ns": 1796087854453899845,
+    "device": 7,
+    "gid": 993,
+    "inode": 633,
+    "mode": "0o20660",
+    "rdev": 2792,
+    "uid": 0
+  },
+  "kvm_api_version": 12,
+  "kvm_before": {
+    "acl_hex": null,
+    "ctime_ns": 1796087235784000395,
+    "device": 7,
+    "gid": 993,
+    "inode": 633,
+    "mode": "0o20660",
+    "rdev": 2792,
+    "uid": 0
+  },
+  "kvm_fd_closed": true,
+  "kvm_granted": {
+    "acl_hex": "0200000001000600ffffffff02000600e903000004000600ffffffff10000600ffffffff20000000ffffffff",
+    "ctime_ns": 1796087854435899685,
+    "device": 7,
+    "gid": 993,
+    "inode": 633,
+    "mode": "0o20660",
+    "rdev": 2792,
+    "uid": 0
+  },
+  "machine": "x86_64",
+  "os_release": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+  "sdk_inventory": {
+    "emulator/emulator": {
+      "present": false
+    },
+    "emulator/package.xml": {
+      "present": false
+    },
+    "emulator/source.properties": {
+      "present": false
+    },
+    "platform-tools/adb": {
+      "present": true,
+      "sha256": "7c8042370cb04ad0f6ead179174d8cc52f119ffbcafdefe6db9a4db49b731f95"
+    },
+    "platform-tools/package.xml": {
+      "present": true,
+      "sha256": "20fa4e517eb13cfe477dc1c93b9dd65fc8a1e08fa3184594f078f77ea309243d"
+    },
+    "platform-tools/source.properties": {
+      "content": "Pkg.UserSrc=false\nPkg.Revision=37.0.3\n",
+      "present": true,
+      "sha256": "360a713f5700c3a1b2d5bbb8ed01c6d1ade768c3f7971df668b7234c057561a9"
+    },
+    "system-images/android-35/google_apis/x86_64/package.xml": {
+      "present": false
+    },
+    "system-images/android-35/google_apis/x86_64/source.properties": {
+      "present": false
+    }
+  },
+  "started_utc": "2026-12-01T01:17:33Z",
+  "status": "KVM_ACL_HOST_PASS_ANDROID_BLOCKED",
+  "uid": 1001
+}
