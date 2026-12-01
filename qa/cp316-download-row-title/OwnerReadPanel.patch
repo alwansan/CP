@@ -1,0 +1,14 @@
+diff --git a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+--- a/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
++++ b/patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+@@ -558,7 +558,9 @@
+     }
+     Card(Modifier.fillMaxWidth()) {
+         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+-            Text(row.title.ifBlank { "عنصر ${row.index+1}" },maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.titleMedium)
++            // Keep the complete bounded title visible before a row action.
++            Text(row.title.ifBlank { "عنصر ${row.index+1}" },modifier=Modifier.testTag("owner-download-row-title"),
++                style=MaterialTheme.typography.titleMedium)
+             Text(label,style=MaterialTheme.typography.bodyMedium)
+             if(observed && row.total>0) {
+                 val ratio=(row.progress.toDouble()/row.total.toDouble()).coerceIn(0.0,1.0)

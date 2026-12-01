@@ -1,0 +1,27 @@
+CP315 artifact actual independent local review
+run=46540568253 job=142277843923 completed/success
+artifact=15436950696 size=4392 sha256=a4779916876bee738778f3a9a944cff42ce7fb8823954aafdffee321fd88e8c1
+Python zipfile.testzip()=None; eight members; no APK/AAB.
+source=74921eb8f04a496ca647dda4d3324c8d894cf97f qa=b29e430c51968c3b46314266b97226228715f6dc
+actual compile 50s, dry-run 51s, 25 actionable tasks all executed; main Kotlin/Java and AndroidTest Kotlin. Internal compiler jar/resource processing only. Existing warning at panel line 182.
+base bc3d0a2f533776b2f2dc3c046804325d65de2ff8
+CP304 693121e3f5d1e11d4070b890656e03cff1c517cc
+CP305 8bac7d13c3846e73457876d95fce5bff2d58cad5
+CP306 b2b7b5f04af78e05209a332d44e6daea2c9a3d15
+CP307 c74cb515630f46f3a27b628450a47af8dc024d30
+CP308 02cc2a8518998a40285c13013c428e50d9239e5e
+CP309 ce47684c835c2d220dbc431e3b63ece888708d64
+CP310 ec5c354081b34cedda59185ce3eaf91ca93caaec
+CP311 3e4069a78dead967cd247225077c6acb0e63c4e2
+CP312 c845f6026a9e209a40379f956b17bd2e39a8f453
+CP313 d81cc6c0ea975d83fe0539d5b51d7496d7208019
+CP314 62cca8b90605f99977de9b9a963bccc3d26564af
+CP315 4f25ed2dc4e8394cd0adb576b37e384e75f537ae
+Independent UTF-8 Git blob SHA1 from fetched bytes and exact-context patch application:
+panel 4f25ed2dc4e8394cd0adb576b37e384e75f537ae MATCH
+policy de86029ba63391f3fa4483fc03c9f7255f09cd12 MATCH
+labels 0809c24396e3e99c9e05eb75ff80bb3793acc06c MATCH
+test 321a6b05a4f6869a0c4c7ec313c9b72a1c4436df MATCH
+patch ce00a8d23006d9af696788ab2a68089543cf99d0 MATCH
+checks 6e9b220b8458f7eb1292d467fbd9312894c099f1 MATCH
+No replay. No Android runtime, actual device layout, TalkBack, visual or product evidence.

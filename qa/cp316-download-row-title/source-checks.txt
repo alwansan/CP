@@ -1,0 +1,11 @@
+1. PASS pinned base equals main app
+2. PASS all 12 cumulative blob hashes matched
+3. PASS all six CP315 artifact blobs matched
+4. PASS exact one target
+5. PASS exact context patch
+6. PASS inverse whole source
+7. PASS same fallback expression
+8. PASS no title line cap in replacement
+9. PASS only presentation card changed
+10. PASS diagnostic/keys/action/freshness untouched
+CP316_DOWNLOAD_ROW_TITLE_SOURCE_CHECKS_PASS checks=10 android_runtime=false visual_qualified=false
