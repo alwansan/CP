@@ -128,3 +128,45 @@ guest_qualified=false
 admission_status=NOT_ADMITTED
 
 قبل أي كتابة لاحقة: تحقق من الرؤوس الحية والحالات الخمس وعزل المشغلات وعدم تداخل الواجهات. لا تغيير Native-Compose أو QA. أي تحديث توثيقي يجب أن يقتصر على وثيقة الاستعادة، دون marker أو workflow جديد.
+
+## دفعة 011 — تثبيت خلاصتي 009 و010
+
+009 مغلقة CLOSED_HISTORICAL_LOG_ORDER_AUDIT، و010 مغلقة CLOSED_LOG_OBSERVABILITY_AUDIT. لا إعادة التدقيق دون دليل جديد.
+
+### أدلة ترتيب الجاهزية
+
+- CP295: https://github.com/alwansan/CP/actions/runs/46479976889/job/142064341534
+- سجل التنفيذ: 79 فحص جهاز، 69 استدعاء boot_completed، صفر استدعاءات PM أثناء حلقة الإقلاع، وصفر عينات استقرار. السطر 458 يثبت انتهاء المهلة، والأسطر 475–481 تثبت الفشل وغياب العينات.
+- CP296 يحسم أن القراءات الـ69 أعادت exit=0 وقيمة فارغة، وأن فحص PM لم يُبلَغ. لا تخلط جاهزية خدمة PM الداخلية باجتياز فحص PM المطلوب.
+- CP289: https://github.com/alwansan/CP/actions/runs/46458590022/job/142011503607
+- READY في السطر 1901، ثم فشل الوظيفة في 1929. CP291 توثق اجتياز PM قبل READY، لكنها تثبت أيضاً ست صور محجوبة بنافذة System UI وثلاثة انهيارات Bluetooth رغم lastanr الخالي.
+
+القاعدة: READY_IS_NOT_GUEST_HEALTH. اكتمال الإقلاع وPM لا يكفي دون إثبات استقرار النافذة وصحة النظام ضمن مدة الرصد.
+
+### قابلية تشخيص الرفض
+
+CP289 attempt1:
+https://github.com/alwansan/CP/actions/runs/46458590022/job/141990084742
+
+الأسطر 1898–1901: HVF ناجح وADB بدأ ثم exit=1 دون READY أو سبب تشخيصي صريح. CP290 وثقت انهيار Bluetooth قبل التثبيت من الأثر الأصلي. لا يُعاد فحصه.
+
+مصدر شرط الرفض:
+https://github.com/alwansan/CP/blob/9819bdadbf94f66dc44b065fc5862d8cf2beed2f/qa/cp289-compose/boot-and-test.sh#L145-L148
+
+Git blob: 3c9b11ecd4ef4934ffd68c3a93749454b073ba49.
+
+القاعدة: UNCLASSIFIED_FAILURE_MUST_REMAIN_BLOCKED. نقص التشخيص لا يسمح بتجاوز شرط الرفض. أي تصميم مستقبلي مصرح به يسجل مرحلة الرفض وسببها ومرجع الدليل الخام دون تخفيف البوابات.
+
+### مراجع منع التكرار
+
+CP290/291/296 محفوظة في memory/sessions عند الالتزام 72b82f12a9373a5c235660c0c14bad8b23966646، بالبصمات التالية على الترتيب:
+
+- 2ad3547257e1a97edb26565900dcdb61d4d03508
+- 26f0aa6894585322f51bdf5660fb7db2938e917e
+- 176833c416d78b1f077128a5f2ec627547c7bda4
+
+لا إعادة تشغيل أو تمديد مهلة أو تعديل خدمات النظام. لا إعادة 003/005/006/007/008/009/010. شروط إعادة فتح مساري Google r09 وCuttlefish تبقى كما في 008.
+
+execution_authorized=false
+guest_qualified=false
+admission_status=NOT_ADMITTED
