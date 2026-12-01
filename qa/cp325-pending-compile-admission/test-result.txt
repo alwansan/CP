@@ -1,0 +1,8 @@
+PASS explicit disposable admission
+PASS dirty QA refusal
+PASS wrong QA pin refusal
+PASS wrong patch hash refusal before staging
+PASS reordered patch refusal before staging
+PASS 21 actual git applies + 6 copies; exact cumulative hashes and final scope
+PASS no build/signing outputs
+CP325_STAGING_FIXTURE_PASS checks=7 synthetic_only=true actual_CP_source_staging=false compiled=false android_runtime=false
