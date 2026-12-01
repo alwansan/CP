@@ -1,0 +1,132 @@
+name: CP328 real source staging only
+on:
+  push:
+    branches: ['qa/visual-smoke-45879366577']
+    paths: ['.github/workflows/cp328-real-source-staging-qa.yml']
+permissions:
+  contents: read
+concurrency:
+  group: cp328-real-source-staging-qa
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'alwansan/CP' && github.event_name == 'push' && github.ref == 'refs/heads/qa/visual-smoke-45879366577' && github.event.before == 'd9c48d1c4b85d9abe5f74460f540f46ad19d9a97' && github.event.after == github.sha && github.event.forced == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout pinned source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 74921eb8f04a496ca647dda4d3324c8d894cf97f
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            patches/compose-lab
+            patches/html-bridge/src
+      - name: Checkout pinned QA inputs
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb
+          path: qa-input
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            qa/cp304-download-binding
+            qa/cp305-download-root-tabs
+            qa/cp306-download-row-labels
+            qa/cp307-group-dialog-body
+            qa/cp308-group-page-scroll
+            qa/cp309-destination-title
+            qa/cp310-result-live-region
+            qa/cp311-member-back-guard
+            qa/cp312-root-tab-wrap
+            qa/cp313-item-picker-loading
+            qa/cp314-group-root-title
+            qa/cp315-owner-count-freshness
+            qa/cp316-download-row-title
+            qa/cp317-empty-member-notice
+            qa/cp318-owner-read-loading
+            qa/cp319-item-source-title
+            qa/cp320-destination-page-scroll
+            qa/cp321-owner-terminal-status
+            qa/cp322-member-route-title
+            qa/cp323-download-page-scroll
+            qa/cp324-transfer-progress
+      - name: Checkout pinned CP325 contract
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d9c48d1c4b85d9abe5f74460f540f46ad19d9a97
+          path: cp325-contract
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            qa/cp325-pending-compile-admission
+      - name: Verify and stage source only
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_NO_LAZY_FETCH: '1'
+          LC_ALL: C
+        run: |
+          set -euo pipefail
+          S="$GITHUB_WORKSPACE/source"
+          Q="$GITHUB_WORKSPACE/qa-input"
+          C="$GITHUB_WORKSPACE/cp325-contract"
+          T=qa/cp325-pending-compile-admission
+          B=74921eb8f04a496ca647dda4d3324c8d894cf97f
+          I=ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb
+          P=d9c48d1c4b85d9abe5f74460f540f46ad19d9a97
+          F=patches/compose-lab/app/src/main/java/com/alwansan/cinemana/composelab/OwnerReadPanel.kt
+          LOG="$RUNNER_TEMP/cp328-staging.log"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$S" != "$Q" && test "$Q" != "$C" && test "$S" != "$C"
+          git --version
+          check_checkout() {
+            local r="$1" pin="$2" state
+            test "$(git -C "$r" rev-parse --show-toplevel)" = "$r"
+            test "$(git -C "$r" rev-parse HEAD)" = "$pin"
+            test "$(git -C "$r" cat-file -t HEAD)" = commit
+            if git -C "$r" symbolic-ref -q HEAD >/dev/null; then exit 1; fi
+            state=$(git -C "$r" status --porcelain=v1 --untracked-files=all)
+            test -z "$state"
+            test "$(git -C "$r" rev-parse --is-shallow-repository)" = true
+            test "$(git -C "$r" config --get core.sparseCheckout)" = true
+            test "$(git -C "$r" config --get remote.origin.promisor)" = true
+            test "$(git -C "$r" config --get remote.origin.partialclonefilter)" = blob:none
+            if git -C "$r" config --local --get-regexp '^http\..*\.extraheader$' >/dev/null; then exit 1; fi
+            test ! -e "$r/signing"
+            printf 'CHECKOUT %s %s clean=true detached=true filter=blob:none\n' "$(basename "$r")" "$pin"
+          }
+          check_checkout "$S" "$B"
+          check_checkout "$Q" "$I"
+          check_checkout "$C" "$P"
+          test "$(git -C "$S" sparse-checkout list | sort)" = "$(printf '%s\n' patches/compose-lab patches/html-bridge/src | sort)"
+          test "$(git -C "$C" sparse-checkout list)" = "$T"
+          check_contract() {
+            local file="$1" sha="$2"
+            test -f "$C/$T/$file" && test ! -L "$C/$T/$file"
+            test "$(git -C "$C" rev-parse "HEAD:$T/$file")" = "$sha"
+            test "$(git -C "$C" hash-object --no-filters "$C/$T/$file")" = "$sha"
+            printf 'CONTRACT %s %s\n' "$file" "$sha"
+          }
+          check_contract stage-inputs.sh 30b964535ee78239bba0a797f37b20b85e1329a6
+          check_contract inputs.txt 7a12d6d90b18260d908f6880615445e667ea6b3e
+          test "$(git -C "$Q" sparse-checkout list | sort)" = "$(awk '$1 == "PATCH" { print $4 }' "$C/$T/inputs.txt" | sed 's,/[^/]*$,,' | sort -u)"
+          CP325_DISPOSABLE_SOURCE=1 bash "$C/$T/stage-inputs.sh" "$S" "$Q" 2>&1 | tee "$LOG"
+          sha256sum "$LOG"
+          test "$(grep -c '^PATCH ' "$LOG")" = 21
+          test "$(grep -c '^COPY ' "$LOG")" = 6
+          test "$(grep -c '^CP325_SOURCE_STAGING_PASS source_only=true compiled=false android_runtime=false$' "$LOG")" = 1
+          test "$(git -C "$S" hash-object --no-filters "$S/$F")" = cfc4619dc0dcf05da6986aa026eb546635ead13c
+          test "$(git -C "$S" diff --name-only)" = "$F"
+          git -C "$S" diff --cached --quiet
+          test "$(git -C "$S" ls-files --others --exclude-standard | wc -l)" = 6
+          test "$(git -C "$S" rev-parse HEAD)" = "$B"
+          check_checkout "$Q" "$I"
+          check_checkout "$C" "$P"
+          test ! -e "$S/signing" && test ! -e "$S/patches/compose-lab/app/build"
+          printf 'TRACKED %s\n' "$F"
+          git -C "$S" ls-files --others --exclude-standard
+          printf 'PANEL %s\n' "$(git -C "$S" hash-object --no-filters "$S/$F")"
+          printf 'CP328_SOURCE_STAGING_PASS patches=21 copies=6 index=unchanged source_head=%s qa_head=%s contract_head=%s compiled=false android_runtime=false\n' "$B" "$I" "$P"
