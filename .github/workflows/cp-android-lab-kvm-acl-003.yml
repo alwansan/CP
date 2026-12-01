@@ -1,0 +1,33 @@
+name: CP isolated KVM named-user ACL trial 003
+on:
+  push:
+    branches: [qa/android-emulator-lab]
+    paths:
+      - 'qa/android-emulator-lab/kvm-acl-once-003.json'
+permissions:
+  contents: read
+concurrency:
+  group: cp-android-emulator-lab-host-gate
+  cancel-in-progress: false
+jobs:
+  acl-access:
+    if: github.repository == 'alwansan/CP' && github.ref == 'refs/heads/qa/android-emulator-lab' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '5c354d336d2fef48ed54b48db9cc4ab7f27dc800'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/android-emulator-lab
+      - name: One named-user ACL, non-root KVM and restore
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object qa/android-emulator-lab/host_gate.py)" = "8c753c075ef27db1147350f695720775d84896ed"
+          sha256sum qa/android-emulator-lab/kvm_acl_trial_003.py
+          python3 -B -c "import ast,pathlib; ast.parse(pathlib.Path('qa/android-emulator-lab/kvm_acl_trial_003.py').read_text())"
+          python3 -B qa/android-emulator-lab/kvm_acl_trial_003.py

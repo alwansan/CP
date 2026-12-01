@@ -1,0 +1,8 @@
+{
+  "authorization": "2026-12-01 single new named-user ACL trial, no rerun",
+  "previous_run": 46506379163,
+  "previous_marker_immutable": true,
+  "scope": "standard public ubuntu-24.04, exact documented image, /dev/kvm only",
+  "guest": "blocked without immutable pin; no install or license acceptance",
+  "attempt": 1
+}
