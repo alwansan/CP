@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    واجهة جديدة كاملة — لا شاشات قديمة، لا WebView، لا أعمال ثقيلة على خيط الواجهة.
+
+    العمليات:
+      - العملية الرئيسية: واجهة Compose خفيفة فقط.
+      - :engine: كل العمليات الثقيلة (قراءة، تحميل، تحويل، Room، شبكة) معزولة هناك،
+        والتواصل مع الواجهة غير متزامن برسائل محدودة قراءة-فقط.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- لا صلاحيات تحميل/تخزين للواجهة؛ المحرك المنفصل يملك ما يلزمه. -->
+
+    <application
+        android:name=".CinemanaComposeApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.CinemanaCompose">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|uiMode|locale|layoutDirection|keyboardHidden|colorMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- خدمة المالك في عملية منفصلة: قراءة محدودة لا تكشف أي تفاصيل محرك. -->
+        <service
+            android:name=".engine.EngineOwnerService"
+            android:process=":engine"
+            android:exported="false" />
+    </application>
+</manifest>
