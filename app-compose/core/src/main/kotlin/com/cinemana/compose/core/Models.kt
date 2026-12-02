@@ -53,6 +53,7 @@ data class MediaCard(
     val subtitle: String? = null,
     val badgeAr: String? = null,
     val imageRef: String? = null, // مرجع صورة داخلي؛ لا رابط شبكة خام
+    val observation: Observation = Observation.UNKNOWN, // لا يُرسم غير OBSERVED كنجاح
 )
 
 /** بطاقة تنزيل معروضة. */

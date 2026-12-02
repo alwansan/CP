@@ -241,6 +241,7 @@ private fun MediaList(
                     Text(card.title, color = Ivory, fontWeight = FontWeight.Bold, maxLines = 2)
                     card.subtitle?.let { Text(it, color = Muted, maxLines = 1) }
                     card.badgeAr?.let { Text(it, color = Coral, fontSize = 12.sp) }
+                    observationSuffix(card.observation)?.let { Text(it, color = Muted, fontSize = 12.sp) }
                 }
             }
         }
@@ -256,6 +257,16 @@ private fun DownloadRow(card: MediaCard, selected: Boolean) {
             Text(card.title, color = Ivory, fontWeight = FontWeight.Bold, maxLines = 2)
             card.subtitle?.let { Text(it, color = Muted, fontSize = 12.sp) }
             card.badgeAr?.let { Text(it, color = Coral, fontSize = 12.sp) }
+            observationSuffix(card.observation)?.let { Text(it, color = Muted, fontSize = 12.sp) }
         }
     }
+}
+
+private fun observationSuffix(o: com.cinemana.compose.core.Observation): String? = when (o) {
+    com.cinemana.compose.core.Observation.OBSERVED -> null
+    com.cinemana.compose.core.Observation.NO_TRANSPORT_ROW -> "لا سجل نقل"
+    com.cinemana.compose.core.Observation.CONFLICT -> "تعارض"
+    com.cinemana.compose.core.Observation.STALE -> "قديم"
+    com.cinemana.compose.core.Observation.UNAVAILABLE -> "غير متاح"
+    com.cinemana.compose.core.Observation.UNKNOWN -> "مجهول"
 }
