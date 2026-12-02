@@ -34,3 +34,7 @@
 
 ## الخطوة التالية
 دمج same-package `:nativeui` باستخدام `patches/native-compose-*`؛ ربط `OwnerGateway` بـ`RealOwnerService` قراءة-فقط؛ تكافؤ المسارات التسعة؛ بوابات ART+الضغط+التوقيع؛ ثم المالك يختبر على هاتف ARM64 حتى «هاك جرب». تُحدَّث RESTORE/MEMORY/PLAN/ISSUES/STATE.
+## تحديث (خطوة ثانية) — 2026-12-03
+- `RealOwnerServiceGateway` يربط `OwnerGateway` بـ`cp.realowner.RealOwnerService` قراءة-فقط (Messenger خلفي، ATTACH/READ/DETACH، generation+serial+timeout، fail-closed، تحليل محدود PAGE→MediaCard، observation per-row، لا محرك/Room/مسارات/كتابة). `MediaCard.observation` + عرض صادق. مُترجم؛ 11/0.
+- `app-compose/integration/cancel_old_interfaces.py`: scratch للأصل `com.cinemana.pro`، إلغاء 12 واجهة قديمة، حفظ 79 مكوّن محرك + Application، factory=NativeGateFactory، واجهة جديدة وحيدة `:nativeui`+LAUNCHER؛ الأصل بلا تعديل؛ لا APK. commit 1028eb77...
+- لا بناء APK/ART/ضغط/هاتف؛ لا دمج app-compose DEX فعلي same-package بعد؛ لا «هاك جرب».

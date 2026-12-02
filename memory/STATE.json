@@ -12,7 +12,7 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "native_compose_new_ui_app_compose_created",
+  "status": "native_compose_app_compose_plus_real_owner_gateway_and_cancel_old_ui_scratch",
   "last_session": "memory/sessions/2026-12-03_cp-dl-cancel-old-ui-new-compose-328.md",
   "verified_at": "2026-12-01",
   "app_code_changed": true,
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "CP327 real source staging blocked before checkout by GitHub DNS failure exit128; exact CP325 script/manifest verified, actual applies/copies/final diff not run. QA unchanged. CP322 translation gate unchanged.",
-  "next": "app-compose/ standalone Kotlin+Compose replacement UI created; :core JVM 11 tests pass; app+core compile; no old-interface refs; NOT integrated same-package; no APK; no ART/device test. Original app/engine/data/signing unchanged. Next: same-package :nativeui integration via patches/native-compose-*, real OwnerGateway IPC binding, full 9-route parity, ART+pressure gates, phone test.",
+  "next": "app-compose standalone verified; RealOwnerServiceGateway compile-bound to cp.realowner.RealOwnerService; cancel_old_interfaces.py scratch transform verified (12 old screens cancelled, 79 engine components preserved, original untouched, no APK); NOT same-package built/ART/pressure/phone; no user هاك جرب.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
