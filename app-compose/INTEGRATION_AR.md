@@ -23,3 +23,9 @@
 
 ## لا إنتاج APK هنا
 هذه الوحدة للتحقق والتطوير فقط. البناء/التوقيع/التجربة للمالك لاحقاً؛ لا نُنتج APK ضمن هذه الجلسة.
+
+## التحقق scratch بلا APK — `app-compose/integration/build_scratch_combined.py`
+`build_scratch_combined.py <app> <out> com.cinemana.compose.MainActivity appended.dex...`:
+- scratch copy للأصل (لا يمسّ؛ `build/` مُستبعد)، `cancel_old_interfaces`، إلحاق `classesN.dex` بعد آخر DEX (تسلسل متصل)،
+- يتحقق: package، Application الأصلية، `NativeGateFactory`، لا شاشة قديمة/مرجع، LAUNCHER واحد=app-compose MainActivity، **المحرك محفوظ**، لا حزمة أصلية محجوزة في DEX المُلحق، لا `*.apk`، الأصل غير متغيّر،
+- **لا يُنتج APK**؛ المخرج scratch **source tree** + DEX مُلحق (`original_app_is_source_tree=true`, `zero_duplicate_class_verified=false`). **لا تحقق كامل من التعارضات/التجميع/ART**؛ المخرج المصدري ليس مُبنى وقت تشغيل. البناء الكامل + androidx/R8 + التوقيع + ART لاحقاً بلا إنتاج APK هنا.
