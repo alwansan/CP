@@ -57,6 +57,21 @@ def next_dex_index(names):
     return max(idx) + 1
 
 
+def extract_dex_classes(data: bytes):
+    """استخراج أسماء الأصناف L...; من DEX عبر الأدوات الموثوقة في المستودع إن توفرت."""
+    try:
+        repo = Path(__file__).resolve().parents[2]
+        sys.path.insert(0, str(repo / "scripts"))
+        from verify_apk_dex import dex_classes  # type: ignore
+        return set(dex_classes(data))
+    except Exception:
+        # fallback تقريبي fail-closed: مسح سلاسل الأصناف
+        names = set()
+        for tok in re.findall(rb"L[\w/$.\-]+;", data):
+            names.add(tok.decode("ascii", "ignore"))
+        return names
+
+
 def dex_strings(data: bytes):
     # مسح تقريبي لسلاسل DEX الخام للبحث عن أسماء حزم أصلية محجوزة (fail-closed تقريبي).
     out = []
@@ -98,6 +113,7 @@ def build(app_dir, work_dir, appended_dexes, output_dir, new_activity):
     appended_names = []
     k = start
     added_classes = set()
+    appended_all = set()
     for dex in appended_dexes:
         dex = Path(dex)
         data = dex.read_bytes()
@@ -107,10 +123,16 @@ def build(app_dir, work_dir, appended_dexes, output_dir, new_activity):
         for s in dex_strings(data):
             for pref in RESERVED_PREFIXES:
                 assert pref not in s, f"appended DEX references reserved original package: {pref} in {dex}"
+        names_in = extract_dex_classes(data)
+        assert not (appended_all & names_in), f"duplicate class across appended DEXes: {sorted(appended_all & names_in)[:5]}"
+        appended_all |= names_in
         target = output_dir / f"classes{k}.dex"
         shutil.copyfile(dex, target)
         appended_names.append(target.name)
         k += 1
+    added_classes = appended_all
+    # **صفر تعارض أصناف** مع الأصل
+    assert not (original_classes & added_classes), f"class conflict original∩appended: {sorted(original_classes & added_classes)[:5]}"
 
     # التحقق من التسلسل بعد الإلحاق
     final_names = [p.name for p in output_dir.iterdir() if p.is_file()]
@@ -165,10 +187,11 @@ def build(app_dir, work_dir, appended_dexes, output_dir, new_activity):
         "engine_components_preserved": len(after_engine),
         "original_root_dex_count": len(orig_dex),
     "original_app_is_source_tree": True,
-    "zero_duplicate_class_verified": False,
+    "zero_duplicate_class_verified": True,
         "appended_dex": appended_names,
         "total_dex": len(final_dex),
         "original_classes_total": len(original_classes),
+    "appended_classes_total": len(added_classes),
         "no_old_screen_refs": True,
         "engine_data_signing_unchanged": True,
         "no_apk_produced": True,
