@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "CP327 real source staging blocked before checkout by GitHub DNS failure exit128; exact CP325 script/manifest verified, actual applies/copies/final diff not run. QA unchanged. CP322 translation gate unchanged.",
-  "next": "app-compose standalone verified; RealOwnerServiceGateway compile-bound to cp.realowner.RealOwnerService; cancel_old_interfaces.py scratch transform verified (12 old screens cancelled, 79 engine components preserved, original untouched, no APK); NOT same-package built/ART/pressure/phone; no user هاك جرب.",
+  "next": "app-compose standalone verified; RealOwnerServiceGateway compile-bound to cp.realowner.RealOwnerService; cancel_old_interfaces.py scratch transform verified (12 old screens cancelled, 79 engine components preserved, original untouched, no APK); NOT same-package built/ART/pressure/phone; no user هاك جرب. zero_duplicate_class_verified=true (17644+180); still no full built combined/androidx/R8/cpui_/signing/ART/phone.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
