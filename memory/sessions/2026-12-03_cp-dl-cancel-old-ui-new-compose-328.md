@@ -38,3 +38,7 @@
 - `RealOwnerServiceGateway` يربط `OwnerGateway` بـ`cp.realowner.RealOwnerService` قراءة-فقط (Messenger خلفي، ATTACH/READ/DETACH، generation+serial+timeout، fail-closed، تحليل محدود PAGE→MediaCard، observation per-row، لا محرك/Room/مسارات/كتابة). `MediaCard.observation` + عرض صادق. مُترجم؛ 11/0.
 - `app-compose/integration/cancel_old_interfaces.py`: scratch للأصل `com.cinemana.pro`، إلغاء 12 واجهة قديمة، حفظ 79 مكوّن محرك + Application، factory=NativeGateFactory، واجهة جديدة وحيدة `:nativeui`+LAUNCHER؛ الأصل بلا تعديل؛ لا APK. commit 1028eb77...
 - لا بناء APK/ART/ضغط/هاتف؛ لا دمج app-compose DEX فعلي same-package بعد؛ لا «هاك جرب».
+## تحديث (خطوة ثالثة/رابعة) — 2026-12-03
+- `build_scratch_combined.py` scratch same-package combined: cancel 12 + app-compose Compose DEX + cp.nativegate DEX + **zero_duplicate_class_verified=true (17644+180, overlap=0)** + no_old_screen_refs + engine_data_signing_unchanged + no_apk_produced; original source tree untouched. commits 645a7d82/07142330/d57d709f...
+- **غير مُثبت:** مخرج scratch ليس مُبنى؛ لا androidx مُلحق/R8/موارد cpui_/توقيع/APK؛ لا ART/الضغط/RTL/هاتف ARM64/وقت تشغيل؛ لا «هاك جرب».
+- **معوق:** التحقق الكامل + ART + الاختبار على الهاتف يتطلب بناء scratch APK + تشغيل (متعارض مع «لا إنتاج APK») و/أو منك البناء/التوقيع + «هاك جرب». لا إنتاج APK مُسلَّم.
