@@ -12,10 +12,10 @@
     "artifact_id": 12881579576,
     "release": "local-account-PATCH274-10"
   },
-  "status": "cp327_real_source_staging_blocked_git_transport_dns",
-  "last_session": "memory/sessions/2026-12-01_cp-dl-real-source-staging-blocked-327.md",
+  "status": "native_compose_new_ui_app_compose_created",
+  "last_session": "memory/sessions/2026-12-03_cp-dl-cancel-old-ui-new-compose-328.md",
   "verified_at": "2026-12-01",
-  "app_code_changed": false,
+  "app_code_changed": true,
   "new_build_triggered": false,
   "device_test": "B1b1 416 native video dispatch return, zero missing Downloads and storage lock warnings; one ANR; MKV recovery progressed after restart",
   "cl": {
@@ -32,7 +32,7 @@
     "current_head": "e9799c985549d52cc683ae2a5907c8824e3bceac"
   },
   "build_note": "CP327 real source staging blocked before checkout by GitHub DNS failure exit128; exact CP325 script/manifest verified, actual applies/copies/final diff not run. QA unchanged. CP322 translation gate unchanged.",
-  "next": "CP327 actual source staging remains BLOCKED before checkout (not a pass). Reopen only when a genuine authorized Git object transport or two genuine clean detached disposable sparse checkouts are available. Verify live Native-Compose, QA d9c48d1c4b85d9abe5f74460f540f46ad19d9a97, read-only lab 8094ef9626a610fdd2af40ce09e78fccd26d0d84, and all five active Actions statuses before any write/run. Use source 74921eb8f04a496ca647dda4d3324c8d894cf97f and immutable QA ed52d5f376ea9c6fc81ae41934b1d7635ccb40fb only, CP325 script/manifest from d9c48d1c4b85d9abe5f74460f540f46ad19d9a97 in a third directory; independently verified blobs 30b964535ee78239bba0a797f37b20b85e1329a6 and 7a12d6d90b18260d908f6880615445e667ea6b3e. Use approved partial Git transport with blob:none and narrowly scoped sparse checkout only; no signing keys, full archives, developer checkout, fabricated commit or substitute synthetic input. If authorized isolated Git-enabled environment can prepare genuine sparse checkouts, file upload of those checkouts with authentic .git objects (no credentials or signing material) is an alternative input; verify before use. Do not claim that such checkouts have already been supplied. Run exact CP325 stage-inputs.sh only in two distinct clean detached disposable checkouts with explicit CP325_DISPOSABLE_SOURCE=1; verify 21 actual ordered applies, six copies, exact tracked/untracked/index diff scope, clean QA, unchanged heads, and final cfc4619dc0dcf05da6986aa026eb546635ead13c. Preserve raw logs and checksums. No synthetic fixture replay, app patch, Gradle, Maven, Actions, APK, signing or Android in this source-only checkpoint. If transport still unavailable, stop and report precise blocker, no repetitive synthetic/static substitution. Translation gate unchanged: separate CP322 46550573972/job142312543160 HTTP 429 before Kotlin, approved existing dependency availability or genuinely complete authorized cache must be independently demonstrated before a new isolated source-only compile for pending CP322/323/324 six methods. No old-run replay, alternate mirror or rate-limit evasion; CP321/322 ZIP and CP324 JVM pass already verified. Preserve lab host-KVM-only evidence, no lab write/run, CP303/clock/CP295/Player replay, product candidate15311175135/c88acc8b3a17bdc03c4131c637b58afb4d7967da, engine/data/fallback/legacy. No merge/package/sign/release/device or paid infrastructure/remote ADB/protection bypass.",
+  "next": "app-compose/ standalone Kotlin+Compose replacement UI created; :core JVM 11 tests pass; app+core compile; no old-interface refs; NOT integrated same-package; no APK; no ART/device test. Original app/engine/data/signing unchanged. Next: same-package :nativeui integration via patches/native-compose-*, real OwnerGateway IPC binding, full 9-route parity, ART+pressure gates, phone test.",
   "mandatory_handoff": [
     "memory/MEMORY.md",
     "memory/STATE.json",
