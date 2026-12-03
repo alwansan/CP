@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.cinemana.compose" // تطبيق مستقل بواجهة جديدة فقط — لا واجهات قديمة
+        applicationId = "com.cinemana.pro" // النسخة المحوَّلة: حزمة الأصل، واجهة جديدة فقط، لا واجهات قديمة
         minSdk = 28 // API28+ لاشتراط AppComponentFactory المنفصل في العملية الجديدة
         targetSdk = 35
         versionCode = 1
@@ -19,7 +19,7 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
+            isMinifyEnabled = false // المالك: لا حاجة لـR8/التشفير
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
