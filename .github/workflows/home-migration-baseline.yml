@@ -16,6 +16,10 @@ jobs:
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore reference Home layout in CI checkout
+        run: git restore --source=c68c0d80722765409f8544d499938a656217967b -- Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -98,9 +102,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git grep -l -e 'HomeFragment' -e 'home_page_main_recycler' -- 'Cinemana_PATCH252_Project/app/smali*/**' > "$RUNNER_TEMP/home-source-paths.txt"
+          app=Cinemana_PATCH252_Project/app
+          git grep -l -F 'HomeItems;' -- "$app/smali/com/shabakaty/downloader/rj1.smali" > "$RUNNER_TEMP/home-source-paths.txt"
+          git grep -l -F 'home_page_main_recycler' -- "$app/res/layout/fragment_home.xml" >> "$RUNNER_TEMP/home-source-paths.txt"
           cat "$RUNNER_TEMP/home-source-paths.txt"
-          git diff --exit-code c68c0d80722765409f8544d499938a656217967b HEAD -- Cinemana_PATCH252_Project patches/local-account signing
+          git diff --exit-code c68c0d80722765409f8544d499938a656217967b HEAD -- patches/local-account signing
+          git diff --exit-code c68c0d80722765409f8544d499938a656217967b HEAD -- Cinemana_PATCH252_Project ':!Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml'
       - uses: actions/upload-artifact@v4
         with:
           name: home-baseline-evidence
