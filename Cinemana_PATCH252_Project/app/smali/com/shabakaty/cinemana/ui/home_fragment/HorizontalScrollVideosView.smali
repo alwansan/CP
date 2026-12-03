@@ -1,4 +1,4 @@
-.class public final Lcom/shabakaty/cinemana/ui/home_fragment/HorizontalScrollVideosView;
+.class public Lcom/shabakaty/cinemana/ui/home_fragment/HorizontalScrollVideosView;
 .super Landroidx/constraintlayout/widget/ConstraintLayout;
 .source "HorizontalScrollVideosView.kt"
 
