@@ -32,8 +32,11 @@ keytool -genkeypair -keystore "$tmp/probe.jks" -storepass android -keypass andro
 adb shell getprop ro.build.version.sdk | tr -d '\r' | grep -x 35
 adb install "$tmp/probe.apk"
 # Hard fail for a crash, timeout, missing explicit success, or an unsuccessful instrumentation result.
-timeout 180 adb shell am instrument -w -r cpdl.artprobe/.Probe | tee "$tmp/result.txt"
+args=()
+if [[ "${2:-}" == --verify-home ]]; then args=(-e verify_home true); fi
+timeout 180 adb shell am instrument -w -r "${args[@]}" cpdl.artprobe/.Probe | tee "$tmp/result.txt"
 grep -F 'CPDL_ART_PASS family=' "$tmp/result.txt"
 grep -E 'INSTRUMENTATION_CODE: -1' "$tmp/result.txt"
 if grep -qE 'CPDL_ART_FAIL|INSTRUMENTATION_FAILED|Process crashed' "$tmp/result.txt"; then exit 1; fi
+if [[ "${2:-}" == --verify-home ]]; then grep -F 'CP_HOME_SECTION_DIFF_PASS' "$tmp/result.txt"; fi
 adb uninstall cpdl.artprobe

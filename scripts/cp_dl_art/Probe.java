@@ -27,9 +27,11 @@ public final class Probe extends Instrumentation {
     public static final class Cache {
         public List<Object> a() { return Collections.emptyList(); }
     }
+    private boolean verifyHome;
     interface Checked { void run() throws Throwable; }
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
+        verifyHome = args != null && "true".equals(args.getString("verify_home"));
         start();
     }
     private void main(Checked action) throws Throwable {
@@ -58,6 +60,43 @@ public final class Probe extends Instrumentation {
         }
         throw new AssertionError("refresh callback did not complete");
     }
+    private void verifyHomeSections(ClassLoader loader) throws Throwable {
+        Class<?> adapterType = Class.forName("com.shabakaty.downloader.yt1", true, loader);
+        Class<?> callbacks = Class.forName("com.shabakaty.downloader.vt1", false, loader);
+        Class<?> differ = Class.forName("com.shabakaty.cinemana.ca1.NuvioHomeDiff", true, loader);
+        Method submit = differ.getMethod("submit", adapterType, List.class);
+        Field rows = field(adapterType, "c");
+        String prefix = "com.shabakaty.cinemana.ui.home_fragment.HomeItem$";
+        Object slider = Class.forName(prefix + "Slider", true, loader).getConstructor().newInstance();
+        Object movies = Class.forName(prefix + "Horizontal$FeaturedMovies", true, loader).getConstructor().newInstance();
+        Object series = Class.forName(prefix + "Horizontal$FeaturedTvShows", true, loader).getConstructor().newInstance();
+        List<Object> first = Arrays.asList(slider, movies);
+        List<Object> expected = Arrays.asList(slider, series, movies);
+        Object[] adapter = new Object[1];
+        main(() -> {
+            adapter[0] = adapterType.getConstructor(callbacks).newInstance(new Object[]{null});
+            submit.invoke(null, adapter[0], first);
+            require(first.equals(rows.get(adapter[0])), "first Home section list did not apply");
+            submit.invoke(null, adapter[0], Arrays.asList(slider, movies, series));
+            submit.invoke(null, adapter[0], expected);
+            require(first.equals(rows.get(adapter[0])), "populated Home diff applied inline");
+        });
+        long deadline = SystemClock.uptimeMillis() + 8000;
+        while (SystemClock.uptimeMillis() < deadline) {
+            boolean[] settled = new boolean[1];
+            main(() -> settled[0] = expected.equals(rows.get(adapter[0])));
+            if (settled[0]) {
+                main(() -> {
+                    submit.invoke(null, adapter[0], Collections.emptyList());
+                    require(((List<?>) rows.get(adapter[0])).isEmpty(), "empty Home list did not clear");
+                });
+                System.out.println("CP_HOME_SECTION_DIFF_PASS");
+                return;
+            }
+            SystemClock.sleep(50);
+        }
+        throw new AssertionError("latest Home section generation was not committed");
+    }
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
@@ -72,6 +111,7 @@ public final class Probe extends Instrumentation {
                 while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
             }
             ClassLoader cl = new DexClassLoader(apk.getPath(), ctx.getCodeCacheDir().getPath(), null, ctx.getClassLoader());
+            if (verifyHome) verifyHomeSections(cl);
             int classes = 0;
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(ctx.getAssets().open("family.txt")))) {
                 String name;
