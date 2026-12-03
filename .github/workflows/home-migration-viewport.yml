@@ -95,6 +95,12 @@ jobs:
           script: bash scripts/cp_dl_art/run.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk && bash scripts/home_viewport_smoke.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk
 
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-viewport-diagnostics
+          path: ${{ runner.temp }}/home-viewport/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
         with:
           name: Cinemana-Home-Viewport-Android15
           path: |
