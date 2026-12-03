@@ -1,4 +1,4 @@
-.class public final Lcom/shabakaty/downloader/jj;
+.class public Lcom/shabakaty/downloader/jj;
 .super Lcom/shabakaty/downloader/ej;
 .source "BaseVideosAdapter.kt"
 

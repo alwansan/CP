@@ -7162,4 +7162,5 @@
     <public type="xml" name="standalone_badge_gravity_bottom_start" id="0x7f150006" />
     <public type="xml" name="standalone_badge_gravity_top_start" id="0x7f150007" />
     <public type="xml" name="standalone_badge_offset" id="0x7f150008" />
+    <public type="layout" name="cp_home_poster_card" id="0x7f0d016f" />
 </resources>
