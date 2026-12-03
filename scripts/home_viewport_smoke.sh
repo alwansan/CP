@@ -4,7 +4,7 @@ package=com.cinemana.pro
 evidence="${RUNNER_TEMP:?}/home-viewport"
 mkdir -p "$evidence"
 trap 'adb shell dumpsys activity activities > "$evidence/activities.txt" || true; adb logcat -b crash -d > "$evidence/crash.txt" || true' EXIT
-adb install "$1"
+adb install -r "$1"
 adb logcat -b crash -c
 adb logcat -b main -c
 launcher=$(adb shell cmd package resolve-activity --brief "$package" | tr -d '\r' | tail -1)
