@@ -90,7 +90,6 @@ public final class Probe extends Instrumentation {
                     submit.invoke(null, adapter[0], Collections.emptyList());
                     require(((List<?>) rows.get(adapter[0])).isEmpty(), "empty Home list did not clear");
                 });
-                System.out.println("CP_HOME_SECTION_DIFF_PASS");
                 return;
             }
             SystemClock.sleep(50);
@@ -111,7 +110,10 @@ public final class Probe extends Instrumentation {
                 while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
             }
             ClassLoader cl = new DexClassLoader(apk.getPath(), ctx.getCodeCacheDir().getPath(), null, ctx.getClassLoader());
-            if (verifyHome) verifyHomeSections(cl);
+            if (verifyHome) {
+                verifyHomeSections(cl);
+                result.putString("home_sections", "CP_HOME_SECTION_DIFF_PASS");
+            }
             int classes = 0;
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(ctx.getAssets().open("family.txt")))) {
                 String name;
