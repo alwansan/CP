@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/ui-migration-plan]
-    paths: ['.github/workflows/home-migration-viewport.yml', 'Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/home/**', 'scripts/home_viewport_smoke.sh']
+    paths: ['.github/workflows/home-migration-viewport.yml', 'Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/home/**', 'scripts/home_viewport_smoke.sh', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/rj1.smali', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/yt1.smali', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/ca1/Nuvio*.smali']
 permissions:
   contents: read
 concurrency:
