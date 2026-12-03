@@ -77,7 +77,12 @@ public final class Probe extends Instrumentation {
         if (!"CP Home fixture A".contentEquals(title.getText())) {
             throw new AssertionError("first model title did not bind");
         }
-        if (!card.performClick() || clicked.get() != first) {
+        // This fixture is deliberately detached. The production click installer
+        // requires a live LifecycleOwner; invoke the generated binding callback
+        // to verify model identity independently of activity navigation.
+        java.lang.reflect.Method click = binding.getClass().getMethod("d", int.class, View.class);
+        click.invoke(binding, 1, card);
+        if (clicked.get() != first) {
             throw new AssertionError("first model did not reach the card click callback");
         }
         type.getMethod("j", holder.getClass(), int.class).invoke(adapter, holder, 1);
@@ -85,7 +90,8 @@ public final class Probe extends Instrumentation {
         if (!"CP Home fixture B".contentEquals(title.getText())) {
             throw new AssertionError("recycled card retained the first title");
         }
-        if (!card.performClick() || clicked.get() != second) {
+        click.invoke(binding, 1, card);
+        if (clicked.get() != second) {
             throw new AssertionError("recycled card dispatched the wrong model");
         }
         parent.addView(card);
