@@ -16,6 +16,7 @@ def adb(*args):
 
 def wait_for(evidence, stage, *ids, absent=()):
     recovered_launcher = False
+    deferred_update = False
     for _ in range(8):
         adb("shell", "uiautomator", "dump", DUMP_PATH)
         data = adb("exec-out", "cat", DUMP_PATH)
@@ -46,6 +47,25 @@ def wait_for(evidence, stage, *ids, absent=()):
                 print("CP_HOME_EMULATOR_LAUNCHER_ANR_CLOSED")
                 time.sleep(1)
                 continue
+        labels = {
+            node.get("text") for node in tree if node.get("package") == PACKAGE
+        }
+        later = [
+            node for node in tree
+            if node.get("package") == PACKAGE
+            and node.get("text") == "لاحقًا"
+            and node.get("clickable") == "true"
+            and node.get("enabled") == "true"
+        ]
+        if (stage == "navigation-before" and not deferred_update
+                and {"هناك تحديث", "لا تعرض ثانية", "تحديث"} <= labels
+                and len(later) == 1):
+            (evidence / "navigation-update-sheet.xml").write_bytes(data)
+            tap(later[0])
+            deferred_update = True
+            print("CP_HOME_UPDATE_SHEET_DEFERRED")
+            time.sleep(1)
+            continue
         nodes = {}
         for node in tree:
             if node.get("package") == PACKAGE:
