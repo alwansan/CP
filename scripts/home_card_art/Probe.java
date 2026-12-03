@@ -56,7 +56,7 @@ public final class Probe extends Instrumentation {
         if (!binding.getClass().getName().equals("com.shabakaty.downloader.g42")) {
             throw new AssertionError("unexpected poster binding");
         }
-        View card = (View) binding.getClass().getMethod("getRoot").invoke(binding);
+        View card = (View) binding.getClass().getField("v").get(binding);
         int titleId = target.getResources().getIdentifier("video_title", "id", target.getPackageName());
         TextView title = card.findViewById(titleId);
         if (title == null || title.getEllipsize() != android.text.TextUtils.TruncateAt.END) {
