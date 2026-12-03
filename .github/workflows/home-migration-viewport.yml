@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/ui-migration-plan]
-    paths: ['.github/workflows/home-migration-viewport.yml', 'Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/home/**', 'scripts/home_viewport_smoke.sh', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/rj1.smali', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/yt1.smali', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/ca1/Nuvio*.smali']
+    paths: ['.github/workflows/home-migration-viewport.yml', 'Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/home/**', 'scripts/home_viewport_smoke.sh', 'scripts/home_navigation_probe.py', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/rj1.smali', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/yt1.smali', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/ca1/Nuvio*.smali']
 permissions:
   contents: read
 concurrency:
-  group: home-viewport-${{ github.ref }}
+  group: home-viewport-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   verify-build:
@@ -92,7 +92,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 1800
           emulator-options: ${{ steps.emulator_accel.outputs.options }}
-          script: bash scripts/cp_dl_art/run.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk && bash scripts/home_viewport_smoke.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk
+          script: bash scripts/cp_dl_art/run.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk && bash scripts/home_viewport_smoke.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk && python3 scripts/home_navigation_probe.py "$RUNNER_TEMP/home-viewport"
 
       - uses: actions/upload-artifact@v4
         if: always()
