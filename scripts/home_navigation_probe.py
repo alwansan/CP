@@ -15,12 +15,39 @@ def adb(*args):
 
 
 def wait_for(evidence, stage, *ids, absent=()):
+    recovered_launcher = False
     for _ in range(8):
         adb("shell", "uiautomator", "dump", DUMP_PATH)
         data = adb("exec-out", "cat", DUMP_PATH)
         (evidence / f"{stage}.xml").write_bytes(data)
+        tree = list(ET.fromstring(data).iter("node"))
+        launcher_title = any(
+            node.get("package") == "android"
+            and node.get("resource-id") == "android:id/alertTitle"
+            and node.get("text") == "Pixel Launcher isn't responding"
+            for node in tree
+        )
+        close = [
+            node for node in tree
+            if node.get("package") == "android"
+            and node.get("resource-id") == "android:id/aerr_close"
+            and node.get("text") == "Close app"
+            and node.get("enabled") == "true"
+            and node.get("clickable") == "true"
+        ]
+        if launcher_title and len(close) == 1 and not recovered_launcher:
+            windows = adb("shell", "dumpsys", "window", "windows").decode()
+            focus = next((line for line in windows.splitlines() if "mCurrentFocus=" in line), "")
+            if "Application Not Responding: com.google.android.apps.nexuslauncher" in focus:
+                (evidence / f"{stage}-launcher-anr.xml").write_bytes(data)
+                (evidence / f"{stage}-launcher-focus.txt").write_text(focus + "\\n")
+                tap(close[0])
+                recovered_launcher = True
+                print("CP_HOME_EMULATOR_LAUNCHER_ANR_CLOSED")
+                time.sleep(1)
+                continue
         nodes = {}
-        for node in ET.fromstring(data).iter("node"):
+        for node in tree:
             if node.get("package") == PACKAGE:
                 nodes.setdefault(node.get("resource-id"), []).append(node)
         if all(len(nodes.get(f"{PACKAGE}:id/{name}", ())) == 1 for name in ids) and all(
