@@ -1,0 +1,110 @@
+name: Home migration - reference baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/ui-migration-plan]
+    paths: ['.github/workflows/home-migration-baseline.yml']
+permissions:
+  contents: read
+concurrency:
+  group: home-baseline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-build:
+    if: github.ref == 'refs/heads/feature/ui-migration-plan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+      - name: Download pinned compiler and test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/local-tools"
+          curl --fail --location --retry 3 https://repo.maven.apache.org/maven2/org/robolectric/android-all/13-robolectric-9030017/android-all-13-robolectric-9030017.jar -o "$RUNNER_TEMP/local-tools/android.jar"
+          curl --fail --location --retry 3 https://storage.googleapis.com/r8-releases/raw/8.3.37/r8.jar -o "$RUNNER_TEMP/local-tools/r8.jar"
+          curl --fail --location --retry 3 https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar -o "$RUNNER_TEMP/local-tools/gson.jar"
+          echo '4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593  '"$RUNNER_TEMP/local-tools/gson.jar" | sha256sum --check
+      - name: Test account storage and API routing; compile helpers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 patches/local-account/run_tests.py --android-jar "$RUNNER_TEMP/local-tools/android.jar" --gson-jar "$RUNNER_TEMP/local-tools/gson.jar"
+          python3 patches/local-account/build.py --android-jar "$RUNNER_TEMP/local-tools/android.jar" --r8-jar "$RUNNER_TEMP/local-tools/r8.jar"
+          python3 patches/local-account/validate.py
+          python3 scripts/validate_recovery.py
+          python3 scripts/test_reference_guards.py
+          python3 scripts/test_recovery_flow.py
+          python3 scripts/test_apk_dex.py
+          python3 scripts/test_cp_dl.py
+          python3 scripts/test_mux_slots_dl.py
+          bash Cinemana_PATCH252_Project/build.sh
+      - name: Align, sign and verify test APK
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ secrets.CINEMANA_KEY_PASSWORD || secrets.CINEMANA_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ vars.CINEMANA_KEY_ALIAS || 'androiddebugkey' }}
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -f -p 4 Cinemana_PATCH252_Project/output/Cinemana_PATCH252_unsigned.apk "$RUNNER_TEMP/local-aligned.apk"
+          "$tools/apksigner" sign --ks signing/checkpoint145-debug.keystore --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out Cinemana_PATCH252_Project/output/Cinemana_CP_DL_B1b3_signed.apk "$RUNNER_TEMP/local-aligned.apk"
+          "$tools/apksigner" verify --verbose Cinemana_PATCH252_Project/output/Cinemana_CP_DL_B1b3_signed.apk
+          "$tools/zipalign" -c -p 4 Cinemana_PATCH252_Project/output/Cinemana_CP_DL_B1b3_signed.apk
+          python3 scripts/verify_apk_dex.py Cinemana_PATCH252_Project/output/Cinemana_CP_DL_B1b3_signed.apk --smali-root Cinemana_PATCH252_Project/app
+          sha256sum Cinemana_PATCH252_Project/output/Cinemana_CP_DL_B1b3_signed.apk > Cinemana_PATCH252_Project/output/CP_DL_SHA256SUMS.txt
+      - name: Detect emulator acceleration (ART gate still mandatory)
+        id: emulator_accel
+        shell: bash
+        run: |
+          set -euo pipefail
+          opts="-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim"
+          if [[ ! -c /dev/kvm ]]; then
+            sudo modprobe kvm || true
+            if grep -qm1 vmx /proc/cpuinfo; then sudo modprobe kvm_intel || true; fi
+            if grep -qm1 svm /proc/cpuinfo; then sudo modprobe kvm_amd || true; fi
+          fi
+          if [[ -c /dev/kvm ]]; then
+            sudo chmod a+rw /dev/kvm
+          fi
+          if [[ -c /dev/kvm && -r /dev/kvm && -w /dev/kvm ]]; then
+            echo "KVM device accessible"
+          else
+            echo "KVM unavailable; use software Android emulator, do not skip ART test"
+            opts="$opts -accel off"
+          fi
+          echo "options=$opts" >> "$GITHUB_OUTPUT"
+      - name: Verify signed APK on Android 15 ART and open batch dialog
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 1800
+          emulator-options: ${{ steps.emulator_accel.outputs.options }}
+          script: bash scripts/cp_dl_art/run.sh Cinemana_PATCH252_Project/output/Cinemana_CP_DL_B1b3_signed.apk
+
+      - name: Record home source boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          git grep -l -e 'HomeFragment' -e 'home_page_main_recycler' -- 'Cinemana_PATCH252_Project/app/smali*/**' > "$RUNNER_TEMP/home-source-paths.txt"
+          cat "$RUNNER_TEMP/home-source-paths.txt"
+          git diff --exit-code c68c0d80722765409f8544d499938a656217967b HEAD -- Cinemana_PATCH252_Project patches/local-account signing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-baseline-evidence
+          path: |
+            ${{ runner.temp }}/home-source-paths.txt
+            Cinemana_PATCH252_Project/output/CP_DL_SHA256SUMS.txt
+          if-no-files-found: error
