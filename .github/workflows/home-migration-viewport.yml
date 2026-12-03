@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/ui-migration-plan]
-    paths: ['.github/workflows/home-migration-viewport.yml']
+    paths: ['.github/workflows/home-migration-viewport.yml', 'Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/home/**', 'scripts/home_viewport_smoke.sh']
 permissions:
   contents: read
 concurrency:

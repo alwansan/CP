@@ -6,6 +6,7 @@ mkdir -p "$evidence"
 trap 'adb shell dumpsys activity activities > "$evidence/activities.txt" || true; adb logcat -b crash -d > "$evidence/crash.txt" || true' EXIT
 adb install "$1"
 adb logcat -b crash -c
+adb logcat -b main -c
 launcher=$(adb shell cmd package resolve-activity --brief "$package" | tr -d '\r' | tail -1)
 [[ "$launcher" == "$package/"* ]]
 adb shell am start -W -n "$launcher"
@@ -37,6 +38,7 @@ for attempt in {1..30}; do
     [[ "$pid" == "$(adb shell pidof "$package")" ]]
     adb shell dumpsys activity activities | grep 'topResumedActivity' | grep -F 'com.shabakaty.cinemana.ui.home_activity.HomeActivity'
     [[ -z "$(adb logcat -b crash -d -s AndroidRuntime:E | grep -F "Process: $package," || true)" ]]
+    adb logcat -b main -d --pid="$pid" -s CPHomeViewport:I | grep -F 'CP_HOME_VIEWPORT_MOUNTED'
     echo "CP_HOME_VIEWPORT_LAUNCH_PASS pid=$pid gestures=4"
     exit 0
   fi
