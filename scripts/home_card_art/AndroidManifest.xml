@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cpdl.homecardprobe">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
+    <application android:label="Home Card CI" />
+    <instrumentation android:name=".Probe" android:targetPackage="com.cinemana.pro" />
+</manifest>
