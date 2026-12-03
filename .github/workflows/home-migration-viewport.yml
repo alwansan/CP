@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feature/ui-migration-plan]
-    paths: ['.github/workflows/home-migration-viewport.yml', 'Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/home/**', 'scripts/home_viewport_smoke.sh', 'scripts/home_navigation_probe.py', 'scripts/cp_dl_art/**', 'scripts/home_card_art/**', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/rj1.smali', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/yt1.smali', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/ca1/Nuvio*.smali']
+    paths: ['.github/workflows/home-migration-viewport.yml', 'Cinemana_PATCH252_Project/app/res/layout/fragment_home.xml', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/home/**', 'scripts/home_viewport_smoke.sh', 'scripts/home_navigation_probe.py', 'scripts/home_pressure_probe.py', 'scripts/cp_dl_art/**', 'scripts/home_card_art/**', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/rj1.smali', 'Cinemana_PATCH252_Project/app/smali/com/shabakaty/downloader/yt1.smali', 'Cinemana_PATCH252_Project/app/smali_classes10/com/shabakaty/cinemana/ca1/Nuvio*.smali']
 permissions:
   contents: read
 concurrency:
@@ -96,7 +96,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 1800
           emulator-options: ${{ steps.emulator_accel.outputs.options }}
-          script: bash scripts/cp_dl_art/run.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk --verify-home && bash scripts/home_viewport_smoke.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk && python3 scripts/home_navigation_probe.py "$RUNNER_TEMP/home-viewport" && bash scripts/home_card_art/run.sh
+          script: bash scripts/cp_dl_art/run.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk --verify-home && bash scripts/home_viewport_smoke.sh Cinemana_PATCH252_Project/output/Cinemana_Home_Viewport_signed.apk && python3 scripts/home_navigation_probe.py "$RUNNER_TEMP/home-viewport" && python3 scripts/home_pressure_probe.py "$RUNNER_TEMP/home-viewport" && bash scripts/home_card_art/run.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
