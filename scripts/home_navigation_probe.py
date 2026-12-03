@@ -37,12 +37,18 @@ def wait_for(evidence, stage, *ids, absent=()):
             and node.get("clickable") == "true"
         ]
         if launcher_title and len(close) == 1 and not recovered_launcher:
-            windows = adb("shell", "dumpsys", "window", "windows").decode()
-            focus = next((line for line in windows.splitlines() if "mCurrentFocus=" in line), "")
-            if "Application Not Responding: com.google.android.apps.nexuslauncher" in focus:
-                (evidence / f"{stage}-launcher-anr.xml").write_bytes(data)
-                (evidence / f"{stage}-launcher-focus.txt").write_text(focus + "\\n")
-                tap(close[0])
+            windows = adb("shell", "dumpsys", "window").decode()
+            activities = adb("shell", "dumpsys", "activity", "activities").decode()
+            (evidence / f"{stage}-launcher-anr.xml").write_bytes(data)
+            (evidence / f"{stage}-launcher-focus.txt").write_text(
+                "\n".join(line for line in windows.splitlines() if "mCurrentFocus" in line)
+            )
+            app_resumed = any(
+                "topResumedActivity" in line and f"{PACKAGE}/" in line
+                for line in activities.splitlines()
+            )
+            if app_resumed and adb("shell", "getprop", "ro.kernel.qemu").strip() == b"1":
+                adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
                 recovered_launcher = True
                 print("CP_HOME_EMULATOR_LAUNCHER_ANR_CLOSED")
                 time.sleep(1)
